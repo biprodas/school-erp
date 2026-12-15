@@ -40,12 +40,16 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `ACCOUNT_LOCKED` | Too many failed sign-ins. Try again after ${lockedUntil.toISOString()}. |
 | `ACCOUNT_PENDING` | Please verify your email or use your invitation link. |
+| `ALREADY_IN_SCHOOL` | You are already signed in to this school |
 | `EMAIL_NOT_VERIFIED` | Please verify your email before logging in. |
 | `EMAIL_TAKEN` | Email already registered |
 | `IDENTITY_ALREADY_LINKED` | Another account of this provider is already linked |
 | `IDENTITY_IN_USE` | This account is already linked to another user |
 | `IDENTITY_NOT_LINKED` | No linked account |
 | `INVALID_CREDENTIALS` | Invalid credentials |
+| `LINK_EXPIRED` | This ${label} link has expired |
+| `LINK_INVALID` | Invalid activation link |
+| `LINK_USED` | This ${label} link was already used |
 | `MEMBERSHIP_PENDING` | Please activate your account using your invitation link. |
 | `PASSWORD_ALREADY_SET` | This person already has their own password |
 | `PASSWORD_REQUIRED` | Set a password before unlinking, so you can still sign in |
@@ -68,12 +72,19 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ROLLOVER_TARGET_NOT_EMPTY` | The target session already offers subject groups |
 | `SUBJECT_NOT_IN_SECTION` | The subject is not in the section's class and session |
 
+## classes
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `CLASS_HAS_STUDENTS` | Students are enrolled in this class; it cannot be removed |
+
 ## common
 
 | Code | Message (English) |
 | ---- | ----------------- |
 | `FOREIGN_KEY_VIOLATION` | A record with the same unique value already exists |
 | `PASSWORD_CHANGE_REQUIRED` | Please change your password to continue. |
+| `PLATFORM_PERMISSION_REQUIRED` | Your platform role does not allow this. |
 | `SLUG_TAKEN` | — |
 | `SOME_CODE` | — |
 | `UNIQUE_VIOLATION` | — |
@@ -250,6 +261,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `CURRICULUM_SWITCH_HAS_STUDENTS` | The school has students; its curriculum template can no longer be switched |
+| `CURRICULUM_TEMPLATE_IN_USE` | The school uses the "${inUse}" curriculum template; only one can be applied |
 | `ONBOARDING_INCOMPLETE` | Finish the required setup steps first |
 
 ## organizations
@@ -320,6 +333,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `INVALID_HOME_IMAGE_FILE` | homePage.${field} must be an uploaded home page image |
 | `INVALID_SIGNATURE_FILE` | ${field} must be an uploaded signature |
 
 ## shared
@@ -384,4 +398,6 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `ADMIN_ONLY` | Only a school admin can change a school admin |
 | `ALREADY_MEMBER` | User is already a member of this organization |
+| `CANNOT_CHANGE_OWN_ACCESS` | You cannot change your own status or platform role |
 | `IDENTIFIER_CONFLICT` | The email and the phone number belong to different accounts |
+| `LAST_SUPER_ADMIN` | The platform needs at least one active super admin |

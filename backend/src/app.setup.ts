@@ -41,7 +41,7 @@ export function configureApp(app: INestApplication): void {
     next();
   });
 
-  // Bull Board (platform super-admins, BullMQ only) is an Express router,
+  // Bull Board (platform `queues:manage`, BullMQ only) is an Express router,
   // so it's mounted here rather than through a controller.
   const queueBoard = app.get(QueueBoardService, { strict: false });
   if (queueBoard.enabled) app.use(QUEUE_BOARD_PATH, queueBoard.handle);

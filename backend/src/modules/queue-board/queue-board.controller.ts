@@ -2,7 +2,9 @@ import { Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { PlatformAdminGuard } from '~/common/guards/platform-admin.guard';
+import { PlatformPermissionsGuard } from '~/common/guards/platform-permissions.guard';
+import { RequirePlatformPermissions } from '~/common/decorators/require-platform-permissions.decorator';
+import { PLATFORM_PERMISSIONS } from '~/common/auth/platform-permissions';
 import { PlatformJwtAuthGuard } from '~/common/guards/platform-jwt-auth.guard';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
@@ -11,7 +13,8 @@ import { QueueBoardService } from './queue-board.service';
 @ApiTags('Platform / Queues')
 @ApiBearerAuth('platform-jwt')
 @Controller('platform/queues')
-@UseGuards(PlatformJwtAuthGuard, PlatformAdminGuard)
+@UseGuards(PlatformJwtAuthGuard, PlatformPermissionsGuard)
+@RequirePlatformPermissions(PLATFORM_PERMISSIONS.QUEUES_MANAGE)
 export class QueueBoardController {
   constructor(
     private readonly board: QueueBoardService,
@@ -19,7 +22,7 @@ export class QueueBoardController {
   ) {}
 
   /**
-   * A one-time link (valid 60 s) that opens the Bull Board dashboard in the
+   * A one-time link (valid 60 s, `queues:manage`) that opens the Bull Board dashboard in the
    * browser. Prefix the returned path with the API origin.
    */
   @Post('ticket')

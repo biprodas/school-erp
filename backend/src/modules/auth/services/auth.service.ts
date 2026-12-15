@@ -44,6 +44,7 @@ import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { signInRefusalReason } from './sign-in-audit';
 import { SessionService, type IssuedSession } from './session.service';
 import { IdentityService } from './identity.service';
+import { EntitlementService } from '~/modules/plans/services/entitlement.service';
 
 /** Global account states that may never sign in, in any organization. */
 const BLOCKED_ACCOUNT_STATUSES = new Set<string>([
@@ -71,6 +72,7 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly audit: AuditService,
     private readonly identities: IdentityService,
+    private readonly entitlements: EntitlementService,
     @InjectRepository(Organization)
     private readonly organizations: Repository<Organization>,
     @Inject(REQUEST) private readonly request: RequestWithOrg,
@@ -83,13 +85,19 @@ export class AuthService {
 
   // --- Activation (provisioned owners / invited members) ------------------
 
-  /** Validate an activation token and return the target user's details. */
+  /**
+   * Check an activation link without using it, and describe the invitation:
+   * who it is for, what they will be in the school (roles, school admin)
+   * and until when the link works. A membership suspended or removed since
+   * the invitation is refused here as activating would refuse it.
+   */
   async verifyActivation(rawToken: string) {
-    const { user } = await this.resolveToken(
+    const { user, record } = await this.resolveToken(
       rawToken,
       AuthTokenType.ACTIVATION,
       'activation',
     );
+    const membership = await this.activatableMembership(user.id);
     return {
       email: user.email,
       phone: user.phone,
@@ -97,6 +105,9 @@ export class AuthService {
       organization: this.organization,
       // True: the account keeps its password, which activation asks for.
       hasPassword: await this.credentials.hasOwnPassword(user.id),
+      isAdmin: membership.isAdmin,
+      roles: await this.getRoleNames(user.id),
+      expiresAt: record.expiresAt,
     };
   }
 
@@ -115,19 +126,7 @@ export class AuthService {
       AuthTokenType.ACTIVATION,
       'activation',
     );
-    const membership = await this.memberRepo.findByUserId(user.id);
-    if (!membership) {
-      throw new BadRequestException('Invalid activation link');
-    }
-    if (
-      membership.status !== MembershipStatus.PENDING &&
-      membership.status !== MembershipStatus.ACTIVE
-    ) {
-      throw new ForbiddenException({
-        message: `Membership is ${membership.status}`,
-        code: `MEMBERSHIP_${membership.status.toUpperCase()}`,
-      });
-    }
+    const membership = await this.activatableMembership(user.id);
 
     const keepsPassword = await this.credentials.hasOwnPassword(user.id);
     if (keepsPassword) {
@@ -384,8 +383,12 @@ export class AuthService {
     }
 
     const { password: _password, ...account } = membership.user;
-    const [roles, identities, org] = await Promise.all([
+    const [roles, permissions, identities, org, plan] = await Promise.all([
       this.getRoleNames(userId),
+      this.roleService.effectivePermissions(
+        userId,
+        membership.isAdmin === true,
+      ),
       this.identities.list(userId),
       this.organizations.findOne({
         where: { id: membership.orgId },
@@ -393,9 +396,11 @@ export class AuthService {
           id: true,
           slug: true,
           name: true,
+          status: true,
           onboardingCompletedAt: true,
         },
       }),
+      this.entitlements.summary(membership.orgId),
     ]);
     return {
       ...account,
@@ -403,15 +408,41 @@ export class AuthService {
       isAdmin: membership.isAdmin,
       membershipId: membership.id,
       roles,
+      // For UI gating only; every endpoint still checks its own permission.
+      permissions,
       identities,
       // The frontend's onboarding gate (doc/domains-and-routing.md 4.5).
       organization: {
         id: membership.orgId,
         slug: org?.slug ?? this.request.orgSlug,
         name: org?.name ?? null,
+        status: org?.status ?? null,
         onboardingCompletedAt: org?.onboardingCompletedAt ?? null,
       },
+      // For hiding or badging features outside the plan; guards still decide.
+      plan,
     };
+  }
+
+  /** The invitee's membership here, while it may still be activated. */
+  private async activatableMembership(userId: string): Promise<Membership> {
+    const membership = await this.memberRepo.findByUserId(userId);
+    if (!membership) {
+      throw new BadRequestException({
+        message: 'Invalid activation link',
+        code: 'LINK_INVALID',
+      });
+    }
+    if (
+      membership.status !== MembershipStatus.PENDING &&
+      membership.status !== MembershipStatus.ACTIVE
+    ) {
+      throw new ForbiddenException({
+        message: `Membership is ${membership.status}`,
+        code: `MEMBERSHIP_${membership.status.toUpperCase()}`,
+      });
+    }
+    return membership;
   }
 
   private async getRoleNames(userId: string): Promise<string[]> {
@@ -648,12 +679,32 @@ export class AuthService {
       hashToken(rawToken),
       type,
     );
-    if (!record || record.usedAt || record.expiresAt.getTime() < Date.now()) {
-      throw new BadRequestException(`Invalid or expired ${label} link`);
+    // Which way a link fails is told only to whoever holds it, so the page
+    // can say what to do next (sign in, ask for a new one).
+    if (!record) {
+      throw new BadRequestException({
+        message: `Invalid ${label} link`,
+        code: 'LINK_INVALID',
+      });
+    }
+    if (record.usedAt) {
+      throw new BadRequestException({
+        message: `This ${label} link was already used`,
+        code: 'LINK_USED',
+      });
+    }
+    if (record.expiresAt.getTime() < Date.now()) {
+      throw new BadRequestException({
+        message: `This ${label} link has expired`,
+        code: 'LINK_EXPIRED',
+      });
     }
     const user = await this.accountRepo.findById(record.userId);
     if (!user) {
-      throw new BadRequestException(`Invalid ${label} link`);
+      throw new BadRequestException({
+        message: `Invalid ${label} link`,
+        code: 'LINK_INVALID',
+      });
     }
     return { user, record };
   }

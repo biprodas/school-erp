@@ -43,6 +43,16 @@ export class OnboardingController {
     return this.onboarding.checklist();
   }
 
+  /**
+   * Setup's progress for any member of the school: staff wait on
+   * `/setting-up` until it ends, and see how far it has got.
+   */
+  @Get('progress')
+  @ResponseMessage('Setup progress')
+  progress() {
+    return this.onboarding.progress();
+  }
+
   @Post('complete')
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.ONBOARDING_MANAGE)
@@ -73,6 +83,18 @@ export class OnboardingController {
   @ResponseMessage('Template applied')
   applyCurriculum(@Param('code') code: string, @Body() dto: ApplyTemplateDto) {
     return this.templates.applyCurriculum(code, dto.academicYearId);
+  }
+
+  /**
+   * Replaces the curriculum template in use with this one: removes what
+   * the old one added (refused once there are students), adds the new.
+   */
+  @Post('templates/curriculum/:code/switch')
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.ONBOARDING_MANAGE)
+  @ResponseMessage('Template switched')
+  switchCurriculum(@Param('code') code: string, @Body() dto: ApplyTemplateDto) {
+    return this.templates.switchCurriculum(code, dto.academicYearId);
   }
 
   /** Adds the default fee heads the school doesn't have yet (idempotent). */

@@ -20,9 +20,13 @@ export class StartSignupDto {
   @Length(3, 100)
   schoolName: string;
 
-  @IsDefined()
+  /**
+   * Optional: the web signup leaves it to onboarding's profile step.
+   * Defaults to `school`.
+   */
+  @IsOptional()
   @IsEnum(OrganizationType)
-  type: OrganizationType;
+  type?: OrganizationType;
 
   @IsDefined()
   @IsString()
@@ -61,13 +65,15 @@ export class StartSignupDto {
   googleTicket?: string;
 }
 
-export class VerifySignupDto {
+export class PreviewSignupDto {
   @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(128)
   token: string;
+}
 
+export class VerifySignupDto extends PreviewSignupDto {
   /** A new address when the requested one was taken in the meantime. */
   @IsOptional()
   @IsString()

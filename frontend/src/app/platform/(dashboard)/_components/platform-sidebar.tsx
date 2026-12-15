@@ -8,7 +8,6 @@ import {
   ShieldUser,
   Users,
 } from "lucide-react";
-import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
@@ -38,7 +37,6 @@ export function PlatformSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
-  const { data: session } = useSession();
   const queueBoard = useOpenQueueBoard();
 
   return (
@@ -81,26 +79,25 @@ export function PlatformSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        {session?.user?.isAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Tools</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={queueBoard.open}
-                    disabled={queueBoard.isPending}
-                    tooltip="Bull Board: background job queues (opens in a new tab)"
-                  >
-                    <Layers />
-                    <span>Queues</span>
-                    <ExternalLink className="ml-auto size-3.5! opacity-60" />
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+        {/* The API checks `queues:manage`; others get a toast. */}
+        <SidebarGroup>
+          <SidebarGroupLabel>Tools</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={queueBoard.open}
+                  disabled={queueBoard.isPending}
+                  tooltip="Bull Board: background job queues (opens in a new tab)"
+                >
+                  <Layers />
+                  <span>Queues</span>
+                  <ExternalLink className="ml-auto size-3.5! opacity-60" />
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
     </Sidebar>
   );

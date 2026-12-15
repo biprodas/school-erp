@@ -6,6 +6,9 @@ import { Organization } from '~/modules/organizations/entities/organization.enti
 import { OrganizationType } from '~/modules/organizations/enums/organization-type.enum';
 import { OrganizationService } from '~/modules/organizations/services/organization.service';
 import { User } from '~/modules/users/entities/user.entity';
+import { Membership } from '~/modules/memberships/entities/membership.entity';
+import { MembershipRole } from '~/modules/memberships/enums/membership-role.enum';
+import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 import { UserStatus } from '~/modules/users/enums/user-status.enum';
 import { SessionService } from '~/modules/auth/services/session.service';
 import { AuditLog } from '~/modules/audit/entities/audit-log.entity';
@@ -116,8 +119,66 @@ describe('Onboarding (e2e)', () => {
     const refused = await school().post('/api/onboarding/complete').expect(409);
     expect(error(refused)).toMatchObject({
       code: 'ONBOARDING_INCOMPLETE',
-      missing: ['profile', 'session', 'classes', 'curriculum'],
+      missing: ['profile', 'session', 'curriculum', 'classes'],
     });
+  });
+
+  it('shows any staff member how far setup has got, not the checklist', async () => {
+    const users = e.rootDs.getRepository(User);
+    const staff = await users.save(
+      users.create({
+        email: `onb-staff-${runId}@e2e.test`,
+        name: 'Staff',
+        password: 'not-used',
+        status: UserStatus.ACTIVE,
+      }),
+    );
+    await e.rootDs.getRepository(Membership).save({
+      orgId: org.id,
+      userId: staff.id,
+      role: MembershipRole.MEMBER,
+      isAdmin: false,
+      status: MembershipStatus.ACTIVE,
+    });
+    const { sessionId } = await e.app
+      .get(SessionService)
+      .start(staff.id, org.id);
+    const staffToken = e.jwt.sign({
+      sub: staff.id,
+      orgId: org.id,
+      isAdmin: false,
+      sid: sessionId,
+    });
+    const asStaff = (url: string) =>
+      e
+        .http()
+        .get(url)
+        .set('x-tenant-id', org.slug)
+        .set('Authorization', `Bearer ${staffToken}`);
+
+    await asStaff('/api/onboarding/checklist').expect(403);
+    const progress = data<{
+      steps: { key: string; required: boolean; done: boolean }[];
+      percentage: number;
+      completedAt: string | null;
+    }>(await asStaff('/api/onboarding/progress').expect(200));
+    // The same steps as the admins' checklist (this member counts as staff).
+    const full = await checklist();
+    expect(progress.steps.map((s) => s.key)).toEqual(
+      full.steps.map((s) => s.key),
+    );
+    expect(progress.percentage).toBe(full.percentage);
+    expect(Object.keys(progress.steps[0]).sort()).toEqual([
+      'done',
+      'key',
+      'required',
+    ]);
+    expect(progress.completedAt).toBeNull();
+
+    // Not a staff member for the steps that follow.
+    await e.rootDs
+      .getRepository(Membership)
+      .delete({ orgId: org.id, userId: staff.id });
   });
 
   it('applies the NCTB template once, adding only what is missing', async () => {
@@ -171,6 +232,18 @@ describe('Onboarding (e2e)', () => {
     await school()
       .post('/api/onboarding/templates/curriculum/unknown/apply')
       .expect(404);
+
+    // One curriculum template per school, and the list says which.
+    const templates = data<{ curriculumInUse: string | null }>(
+      await school().get('/api/onboarding/templates').expect(200),
+    );
+    expect(templates.curriculumInUse).toBe('nctb');
+    const other = await school()
+      .post('/api/onboarding/templates/curriculum/cambridge/apply')
+      .expect(409);
+    expect((other.body as { code: string }).code).toBe(
+      'CURRICULUM_TEMPLATE_IN_USE',
+    );
   });
 
   it('computes progress from the data and completes once the required steps are done', async () => {
@@ -186,8 +259,8 @@ describe('Onboarding (e2e)', () => {
       .expect(201);
 
     list = await checklist();
-    expect(done(list)).toEqual(['profile', 'session', 'classes', 'curriculum']);
-    expect(list.percentage).toBe(50); // 4 of the 8 steps
+    expect(done(list)).toEqual(['profile', 'session', 'curriculum', 'classes']);
+    expect(list.percentage).toBe(57); // 4 of the 7 steps
     expect(list.canComplete).toBe(true);
 
     const completed = data<Checklist>(
@@ -239,6 +312,43 @@ describe('Onboarding (e2e)', () => {
     });
     expect(data<{ created: boolean }>(await apply()).created).toBe(false);
     expect(done(await checklist())).toContain('grading');
+  });
+
+  it('switches the curriculum template: the old one goes, the new one comes, own classes stay', async () => {
+    const own = data<{ id: string }>(
+      await school()
+        .post('/api/classes', { name: `Hifz ${runId}` })
+        .expect(201),
+    ).id;
+
+    const switched = data<{
+      previous: string | null;
+      removed: Record<string, number>;
+      created: Record<string, number>;
+    }>(
+      await school()
+        .post('/api/onboarding/templates/curriculum/cambridge/switch')
+        .expect(200),
+    );
+    expect(switched.previous).toBe('nctb');
+    // NCTB's ten classes (Class 6 with its section) and its subjects.
+    expect(switched.removed.classes).toBe(10);
+    expect(switched.removed.subjects).toBeGreaterThan(0);
+    expect(switched.created.classes).toBeGreaterThan(0);
+    expect(switched.created.classSubjects).toBeGreaterThan(0);
+
+    const classes = data<{ id: string; name: string }[]>(
+      await school().get('/api/classes?limit=100').expect(200),
+    );
+    const names = classes.map((c) => c.name);
+    expect(names).toContain('Year 1');
+    expect(names.some((n) => n.startsWith('Class '))).toBe(false);
+    expect(classes.some((c) => c.id === own)).toBe(true);
+    expect(
+      data<{ curriculumInUse: string }>(
+        await school().get('/api/onboarding/templates').expect(200),
+      ).curriculumInUse,
+    ).toBe('cambridge');
   });
 
   it('"Find your school" answers the same for known and unknown emails', async () => {

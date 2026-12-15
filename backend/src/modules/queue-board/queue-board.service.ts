@@ -28,7 +28,7 @@ interface BoardTokenPayload {
 }
 
 /**
- * The Bull Board dashboard for platform super-admins (BullMQ only; with the
+ * The Bull Board dashboard for platform staff with `queues:manage` (BullMQ only; with the
  * inline queue it isn't mounted). A browser page can't send the bearer
  * token, so access is a one-time ticket from `POST /platform/queues/ticket`,
  * traded on first load for an HttpOnly cookie scoped to the board's path.
