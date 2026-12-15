@@ -969,7 +969,7 @@ These end-to-end flows cut across modules. They drive screen design, API design 
 - An API-first design. Every UI capability is backed by a documented REST API with OpenAPI specs.
 - Automated tests: unit, integration, end-to-end for critical flows, and the GPA/fee calculation regression suites.
 - CI/CD with staging and production environments, and database migrations that never break the running version.
-- Technical choices: the backend stays on NestJS 11 with TypeORM and PostgreSQL. Background jobs and notifications run on BullMQ (Redis). PDFs (report cards, receipts, registers) are rendered from HTML with headless Chromium, which shapes Bangla text correctly. Files go to S3-compatible object storage (MinIO in local development) and are served through short-lived signed URLs.
+- Technical choices: the backend stays on NestJS 11 with TypeORM and PostgreSQL. Background jobs and notifications run on BullMQ (Redis). PDFs (report cards, receipts, registers) are rendered from HTML with headless Chromium, which shapes Bangla text correctly. Files go to S3-compatible object storage (RustFS in local development) and are served through short-lived signed URLs.
 
 ---
 
@@ -988,7 +988,7 @@ These end-to-end flows cut across modules. They drive screen design, API design 
 | Sign-in             | Google (OpenID Connect), including Google Workspace for Education accounts      | P0       |
 | Accounting          | Excel/CSV exports, Tally, QuickBooks formats                                    | P1       |
 | Government / boards | Education board registration exports, BANBEIS/EMIS data formats                | P1       |
-| File storage        | S3-compatible object storage with a CDN (MinIO locally), signed URLs           | P0       |
+| File storage        | S3-compatible object storage with a CDN (RustFS locally), signed URLs           | P0       |
 | PDF rendering       | HTML templates rendered by headless Chromium                                   | P0       |
 | Public API          | REST API with API keys per school, webhooks for key events (student admitted, payment received, result published) | P2 |
 

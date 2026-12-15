@@ -9,3 +9,4 @@ export {
   type JobPayload,
 } from './job.types';
 export { InlineJobQueue } from './inline-job.queue';
+export { BullJobQueue } from './bull-job.queue';

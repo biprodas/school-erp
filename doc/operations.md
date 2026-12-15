@@ -69,7 +69,7 @@ Suggested alerts:
 - Backups go to a separate bucket in another region, with object lock or versioning, encrypted at rest. The database credentials can't delete them.
 - A managed Postgres (RDS, Cloud SQL and similar) gives the same with automated backups and PITR enabled and retention set to 14 days or more. The restore drill below still applies.
 
-### Files (S3 or MinIO)
+### Files (S3 or another S3-compatible store)
 
 - Turn on bucket versioning and replicate to a second region.
 - Lifecycle: delete noncurrent versions after 30 days.

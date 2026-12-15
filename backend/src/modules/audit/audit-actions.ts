@@ -99,6 +99,7 @@ export const AUDIT_ACTIONS = {
   MEMBERSHIP_CREATED: 'membership.created',
   MEMBERSHIP_UPDATED: 'membership.updated',
   MEMBERSHIP_REMOVED: 'membership.removed',
+  QUEUE_BOARD_OPENED: 'queue_board.opened',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

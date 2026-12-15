@@ -3,9 +3,13 @@
 # the services they depend on. Override any value in a root `.env`
 # (see .env.docker.example).
 #
-#   docker compose up -d      # start
-#   docker compose down       # stop (keep data)
-#   docker compose down -v    # stop and wipe all data volumes
+#   npm run infra:up      # core services: postgres, redis, rustfs, mailpit
+#   npm run infra:tools   # + admin UIs (pgweb, RedisInsight, Bull Board), profile `tools`
+#   npm run infra:down    # stop everything (keep data)
+#   npm run infra:reset   # stop and wipe all data volumes
+#
+# Plain `docker compose up -d` starts the core services only; add
+# `--profile tools` to include the admin UIs.
 
 name: school-erp
 
@@ -27,24 +31,15 @@ services:
       timeout: 5s
       retries: 10
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
+  # Lightweight web SQL client, already connected to the compose database.
+  pgweb:
+    image: sosedoff/pgweb:latest
+    profiles: ['tools']
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@school-erp.dev}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
-      # Desktop mode: no login screen, no master password prompt.
-      PGADMIN_CONFIG_SERVER_MODE: 'False'
-      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
-    # libpq ignores a pgpass file that isn't 0600, so copy it before starting.
-    entrypoint: >
-      /bin/sh -c "cp /pgadmin4/pgpass.src /tmp/pgpass && chmod 600 /tmp/pgpass && exec /entrypoint.sh"
+      PGWEB_DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-school_erp}?sslmode=disable
     ports:
-      - '${PGADMIN_PORT:-5050}:80'
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
-      - ./docker/pgadmin/pgpass:/pgadmin4/pgpass.src:ro
+      - '${PGWEB_PORT:-8081}:8081'
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,6 +60,7 @@ services:
 
   redis-insight:
     image: redis/redisinsight:latest
+    profiles: ['tools']
     restart: unless-stopped
     environment:
       # Pre-register the compose Redis so the UI opens connected.
@@ -79,40 +75,59 @@ services:
       redis:
         condition: service_healthy
 
-  # MinIO no longer publishes minio/minio or minio/mc images; pgsty builds them
-  # from the upstream source (same binaries, commands and env vars).
-  minio:
-    image: pgsty/minio:latest
+  # BullMQ dashboard: finds the app's queues (prefix `bull`) in Redis on its own.
+  bull-board:
+    image: venatum/bull-board:latest
+    profiles: ['tools']
     restart: unless-stopped
-    command: ['server', '/data', '--console-address', ':9001']
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      BULL_VERSION: BULLMQ
+      BULL_PREFIX: bull
+      BULL_BOARD_TITLE: School ERP queues
     ports:
-      - '${MINIO_PORT:-9000}:9000'
-      - '${MINIO_CONSOLE_PORT:-9001}:9001'
+      - '${BULL_BOARD_PORT:-3001}:3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # S3-compatible object storage (S3 API :9000, web console :9001).
+  rustfs:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ':9000'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfsadmin}
+    ports:
+      - '${RUSTFS_PORT:-9000}:9000'
+      - '${RUSTFS_CONSOLE_PORT:-9001}:9001'
     volumes:
-      - minio_data:/data
+      - rustfs_data:/data
     healthcheck:
-      test: ['CMD', 'mc', 'ready', 'local']
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/health']
       interval: 5s
       timeout: 5s
       retries: 10
 
-  # One-shot: creates the app bucket (private) and exits.
-  minio-init:
+  # One-shot: creates the app bucket (private, the S3 default) and exits.
+  # Any S3 client works against RustFS; mc is small and idempotent here.
+  rustfs-init:
     image: pgsty/mc:latest
     depends_on:
-      minio:
+      rustfs:
         condition: service_healthy
     entrypoint: >
-      /bin/sh -c "mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD} &&
-      mc mb --ignore-existing local/$${MINIO_BUCKET} &&
-      mc anonymous set none local/$${MINIO_BUCKET}"
+      /bin/sh -c "mc alias set local http://rustfs:9000 $${RUSTFS_ACCESS_KEY} $${RUSTFS_SECRET_KEY} &&
+      mc mb --ignore-existing local/$${S3_BUCKET}"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
-      MINIO_BUCKET: ${MINIO_BUCKET:-school-erp}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-rustfsadmin}
+      S3_BUCKET: ${S3_BUCKET:-school-erp}
     restart: 'no'
 
   mailpit:
@@ -130,8 +145,7 @@ services:
 
 volumes:
   postgres_data:
-  pgadmin_data:
   redis_data:
   redis_insight_data:
-  minio_data:
+  rustfs_data:
   mailpit_data:

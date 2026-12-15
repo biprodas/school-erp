@@ -16,7 +16,7 @@
 - Items marked **(1b)** are listed only so Phase 1a leaves room for them; they are tracked in section 15.
 
 **Current state (2026-10-24):** M0–M8 are built. 813 unit tests and 190 e2e tests (25 suites) pass against Postgres 18 with RLS on, and the performance seed meets every target. Still open:
-- M0: CI has not yet run on GitHub, and there is no storage smoke test against a real S3/MinIO.
+- M0: CI has not yet run on GitHub, and there is no storage smoke test against a real S3/RustFS.
 - M4: the register PDF has not been compared with a paper register.
 - M8: operator tasks (a restore drill on the pilot environment, creating the pilot schools).
 - **M9 (pilot readiness, section 13) is next.** Its backend gaps (13.2) are done; deployment, checks by school staff, and security and operations remain. The frontend is being rebuilt from scratch and is planned separately, outside this document.
@@ -125,7 +125,7 @@ M4, M5 and M6 don't depend on one another, so they can be reordered (fees first 
 ### 4.2 Infrastructure modules
 
 - [x] **Dependencies:** `bullmq` + `ioredis`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `puppeteer` (24.x, the last CommonJS line), `exceljs`, `@fontsource/noto-sans-bengali` / `noto-serif-bengali`, `nestjs-cls` (for 4.5). *Not used: `@nestjs/bullmq` 12 and `file-type` 22 are ESM-only; the queue uses plain BullMQ behind `JobQueue`, and uploads use a built-in signature check (`modules/files/file-type.ts`).*
-- [x] **Local stack:** MinIO in `docker-compose.yml` (API :9000, console :9001) plus a `minio-init` job that creates the private `school-erp` bucket; `.env.docker.example` updated.
+- [x] **Local stack:** RustFS (originally MinIO) in `docker-compose.yml` (API :9000, console :9001) plus a `rustfs-init` job that creates the private `school-erp` bucket; `.env.docker.example` updated.
 - [x] **Env vars** in `env.validation.ts`, `backend/.env.example` and `.env.development`: `QUEUE_DRIVER`, `REDIS_URL`, `QUEUE_CONCURRENCY`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE`, `S3_SIGNED_URL_TTL`, `UPLOAD_MAX_BYTES`, `PDF_CONCURRENCY`, `PDF_CHROME_PATH`, `PDF_NO_SANDBOX`, `FIELD_ENCRYPTION_KEY`, `FIELD_ENCRYPTION_OLD_KEYS` (S3 credentials and the encryption key are required in production). *`JWT_REFRESH_TTL` comes with 4.3.*
 - [x] **`QueueModule`** (`src/shared/queue/`):
   - [x] Queues `mail`, `notifications`, `pdf`, `imports`, `billing`, `exports`. Inject `JobQueue` to enqueue; mark handlers with `@JobHandler(queue, name)` on singleton providers (found at startup by `JobHandlerRegistry`). BullMQ driver: one worker per queue with handlers, 3 attempts with exponential backoff by default.
@@ -265,7 +265,7 @@ A review of 4.1–4.7 found these security gaps; all are fixed, with unit tests 
 - [x] Email-or-phone login, lockout, refresh/session revoke and invites work end to end (e2e). *`test/auth-sessions.e2e-spec.ts`.*
 - [x] Scope rules are covered by the unit suite.
 - [x] Audit rows are written for auth and role changes, and the app role can't update or delete them. *`test/audit-log.e2e-spec.ts`.*
-- [ ] Queue, storage, PDF (with Bangla text) and numbering have passing smoke e2e tests. *Queue, numbering and PDF (`pdf.service.spec.ts` drives a real Chrome) pass. Storage is tested only in memory; the smoke test against MinIO is in M9.*
+- [ ] Queue, storage, PDF (with Bangla text) and numbering have passing smoke e2e tests. *Queue, numbering and PDF (`pdf.service.spec.ts` drives a real Chrome) pass. Storage is tested only in memory; the smoke test against RustFS is in M9.*
 - [ ] CI is green on a PR. *Every step passes locally; the workflow has not yet run on GitHub (M9 13.1).*
 
 ---
@@ -761,7 +761,7 @@ Migration `1792340000000-PlatformAndOnboarding` holds every schema change below 
   - the app role created out of band (LOGIN NOSUPERUSER NOBYPASSRLS);
   - secrets: `FIELD_ENCRYPTION_KEY`, JWT, S3, `SENTRY_DSN`, `METRICS_TOKEN`;
   - health-checked rollout (`doc/operations.md` §5).
-- [ ] Storage smoke e2e against a MinIO service container in CI: put, sign, get and delete. Every spec today uses `MemoryStorage`.
+- [ ] Storage smoke e2e against a RustFS service container in CI: put, sign, get and delete. Every spec today uses `MemoryStorage`.
 - [ ] Staging environment with the performance seed, used for the restore drill and the release-candidate e2e run.
 
 ### 13.2 Backend gaps from the review

@@ -78,6 +78,7 @@ import { OnboardingModule } from '~/modules/onboarding/onboarding.module';
 import { OAuthModule } from '~/modules/oauth/oauth.module';
 import { HostsModule } from '~/shared/hosts/app-hosts';
 
+import { QueueBoardModule } from '~/modules/queue-board/queue-board.module';
 @Module({
   imports: [
     // Background jobs (e.g. the custom-domain DNS check). Off under test so
@@ -111,6 +112,7 @@ import { HostsModule } from '~/shared/hosts/app-hosts';
     MailModule,
     HostsModule,
     QueueModule,
+    QueueBoardModule,
     CacheModule,
     ObservabilityModule,
     CredentialSlipModule,
@@ -202,6 +204,8 @@ export class AppModule {
         { path: 'platform/audit-logs', method: RequestMethod.ALL },
         { path: 'platform/audit-logs/*path', method: RequestMethod.ALL },
         { path: 'platform/plans', method: RequestMethod.ALL },
+        { path: 'platform/queues', method: RequestMethod.ALL },
+        { path: 'platform/queues/*path', method: RequestMethod.ALL },
         { path: 'platform/plans/*path', method: RequestMethod.ALL },
         { path: 'oauth', method: RequestMethod.ALL },
         { path: 'oauth/*path', method: RequestMethod.ALL },

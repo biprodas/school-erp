@@ -1,0 +1,13 @@
+{
+  "name": "school-erp",
+  "private": true,
+  "description": "Repo-root helpers for local infrastructure. The apps are separate npm projects in backend/ and frontend/.",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:tools": "docker compose --profile tools up -d",
+    "infra:down": "docker compose --profile tools down",
+    "infra:reset": "docker compose --profile tools down -v",
+    "infra:ps": "docker compose --profile tools ps",
+    "infra:logs": "docker compose --profile tools logs -f --tail=100"
+  }
+}

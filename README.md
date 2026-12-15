@@ -17,21 +17,25 @@ Monorepo for a school administration platform: admissions, academics, people (st
 
 ## Local infrastructure
 
-`docker-compose.yml` at the repo root runs the services the apps depend on (the apps themselves still run on the host):
+`docker-compose.yml` at the repo root runs the services the apps depend on (the apps themselves still run on the host). From the repo root (no `npm install` needed):
 
 ```bash
-docker compose up -d      # start
-docker compose ps         # status / health
-docker compose down       # stop, keep data
-docker compose down -v    # stop and wipe all data
+npm run infra:up      # core: Postgres, Redis, RustFS, Mailpit
+npm run infra:tools   # admin UIs too: pgweb, RedisInsight, Bull Board (compose profile `tools`)
+npm run infra:ps      # status / health
+npm run infra:logs    # follow logs
+npm run infra:down    # stop everything, keep data
+npm run infra:reset   # stop and wipe all data
 ```
 
 | Service | URL / port | Credentials |
 |---------|------------|-------------|
 | PostgreSQL 17 | `localhost:5433` (db `school_erp`) | `postgres` / `postgres` |
-| pgAdmin | http://localhost:5050 | no login; server pre-registered |
+| pgweb (`infra:tools`) | http://localhost:8081 | no login; connected to `school_erp` |
 | Redis 7 | `localhost:6379` | none |
-| RedisInsight | http://localhost:5540 | none; Redis pre-registered |
+| RedisInsight (`infra:tools`) | http://localhost:5540 | none; Redis pre-registered |
+| Bull Board (`infra:tools`) | http://localhost:3001 | none; shows the BullMQ queues |
+| RustFS (S3) | S3 API `localhost:9000`, console http://localhost:9001 (bucket `school-erp`) | `rustfsadmin` / `rustfsadmin` |
 | Mailpit | SMTP `localhost:1025`, UI http://localhost:8025 | any |
 
 Postgres uses host port 5433 so it can coexist with a native Postgres on 5432; set `DB_PORT=5433` in `backend/.env.development`. To change any port or credential, copy `.env.docker.example` to `.env` in the repo root.

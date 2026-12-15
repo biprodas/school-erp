@@ -266,7 +266,7 @@ export class ImportService {
           try {
             // A savepoint per row: a failure undoes only that row.
             row.result = await this.ds.runInTransaction(() =>
-              importer.commitRow(row.values as never, ctx, rowMails),
+              importer.commitRow(row.values, ctx, rowMails),
             );
             row.status = 'committed';
             mails.push(...rowMails);

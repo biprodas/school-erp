@@ -124,7 +124,7 @@ export const envValidationSchema = Joi.object({
     .uri({ scheme: ['redis', 'rediss'] })
     .default('redis://localhost:6379'),
   QUEUE_CONCURRENCY: Joi.number().integer().min(1).max(64).default(4),
-  // S3-compatible object storage (MinIO in docker compose).
+  // S3-compatible object storage (RustFS in docker compose).
   S3_ENDPOINT: Joi.string().uri().optional(),
   S3_REGION: Joi.string().default('us-east-1'),
   S3_BUCKET: Joi.string().when('NODE_ENV', {

@@ -1,13 +1,13 @@
 import { registerAs } from '@nestjs/config';
 
 export interface StorageConfig {
-  /** S3-compatible endpoint; MinIO locally. Unset = AWS S3. */
+  /** S3-compatible endpoint; RustFS locally. Unset = AWS S3. */
   endpoint?: string;
   region: string;
   bucket: string;
   accessKey: string;
   secretKey: string;
-  /** MinIO and most self-hosted S3 need path-style URLs. */
+  /** RustFS and most self-hosted S3 need path-style URLs. */
   forcePathStyle: boolean;
   /** Lifetime of signed download URLs, in seconds. */
   signedUrlTtl: number;

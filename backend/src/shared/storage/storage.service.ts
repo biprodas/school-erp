@@ -11,7 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import type { StorageConfig } from '~/config';
 
 /**
- * S3-compatible object storage (MinIO locally). Objects are private; clients
+ * S3-compatible object storage (RustFS locally). Objects are private; clients
  * download through short-lived signed URLs that a feature module hands out
  * after its own permission check. Keys look like `orgs/<orgId>/<kind>/<id>`.
  */

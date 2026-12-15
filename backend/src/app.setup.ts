@@ -11,6 +11,10 @@ import { parseTrustProxy } from './config/trust-proxy';
 import { GlobalExceptionFilter } from '~/common/filters/global-exception.filter';
 import { RequestIdMiddleware } from '~/common/middlewares/request-id.middleware';
 import { ResponseEnvelopeInterceptor } from '~/common/interceptors/response-envelope.interceptor';
+import {
+  QUEUE_BOARD_PATH,
+  QueueBoardService,
+} from '~/modules/queue-board/queue-board.service';
 
 /**
  * Request pipeline shared by `main.ts` and the e2e tests, so tests exercise
@@ -36,6 +40,11 @@ export function configureApp(app: INestApplication): void {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
+
+  // Bull Board (platform super-admins, BullMQ only) is an Express router,
+  // so it's mounted here rather than through a controller.
+  const queueBoard = app.get(QueueBoardService, { strict: false });
+  if (queueBoard.enabled) app.use(QUEUE_BOARD_PATH, queueBoard.handle);
 
   app.setGlobalPrefix('api');
 

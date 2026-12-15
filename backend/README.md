@@ -10,7 +10,8 @@ NestJS 11 API for the multi-tenant School ERP SaaS. It uses TypeORM with Postgre
 
 ```bash
 # 1. Start local infrastructure (from the repo root)
-docker compose up -d          # Postgres :5433, pgAdmin :5050, Redis :6379, RedisInsight :5540, MinIO :9000/:9001, Mailpit :1025/:8025
+npm run infra:up              # Postgres :5433, Redis :6379, RustFS :9000/:9001, Mailpit :1025/:8025
+                              # (npm run infra:tools adds pgweb :8081, RedisInsight :5540 and Bull Board :3001)
 
 # 2. Configure env (from backend/)
 cp -n .env.example .env.local   # skipped if it exists (.env.development works too); then set JWT_SECRET (min 32 chars)
@@ -142,7 +143,7 @@ The quickest way in dev is `npm run db:seed:core`, which creates ready-to-use pl
 
 1. Register with `POST /api/platform/auth/register`.
 2. Verify the email from the link in Mailpit (http://localhost:8025).
-3. Promote the account to admin, for example in pgAdmin:
+3. Promote the account to admin, for example in pgweb (http://localhost:8081):
    ```sql
    UPDATE public.users SET is_admin = true WHERE email = 'you@example.com';
    ```
@@ -166,13 +167,13 @@ There are two ways to build a local database. Pick one per database and stick to
 | RLS and grants | Re-applied on boot (`src/tenancy/rls.ts`) | `RowLevelSecurity` and `AppRoleGrants` migrations |
 | Use it for | Quick prototyping on a throwaway DB | Day-to-day work, and before writing a migration. Matches production |
 
-With sync, `docker compose up -d` and `npm run start:dev` are all you need. The rest of this section is the migrations path.
+With sync, `npm run infra:up` (repo root) and `npm run start:dev` are all you need. The rest of this section is the migrations path.
 
 ### Fresh local database with migrations
 
 1. **Start the infrastructure** (from the repo root):
    ```bash
-   docker compose up -d
+   npm run infra:up    # from the repo root
    ```
    Postgres listens on `localhost:5433` (user `postgres`). The `school_erp` database is created by the container.
 
@@ -181,7 +182,7 @@ With sync, `docker compose up -d` and `npm run start:dev` are all you need. The 
    docker compose exec postgres psql -U postgres -d school_erp -c \
      "CREATE ROLE school_erp_app LOGIN PASSWORD '<DB_APP_PASSWORD>' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
    ```
-   Roles belong to the Postgres server, not to one database. The role survives dropping and recreating `school_erp`, but not `docker compose down -v`, which deletes the volume.
+   Roles belong to the Postgres server, not to one database. The role survives dropping and recreating `school_erp`, but not `npm run infra:reset` (`docker compose down -v`), which deletes the volume.
 
    Instead of running the command, you can start the app once (`npm run start:dev`, any non-production `NODE_ENV`). It creates the role if it's missing. Do this only on an empty DB with `DB_SYNC=false`; otherwise sync builds the tables first and the initial migration then fails.
 
@@ -222,7 +223,7 @@ docker compose exec postgres psql -U postgres -c "CREATE DATABASE school_erp;"
 npm run db:migrate && npm run db:seed:core
 ```
 
-The app role is kept, so there's no need to create it again. To wipe everything (all databases, roles, MinIO files and mail), run `docker compose down -v` from the repo root, then start again at step 1.
+The app role is kept, so there's no need to create it again. To wipe everything (all databases, roles, RustFS files and mail), run `npm run infra:reset` from the repo root, then start again at step 1.
 
 ### Troubleshooting
 
@@ -297,7 +298,7 @@ NODE_ENV=production npm run db:migrate:prod   # runs dist/migrations with dist/d
 
 A synced DB already has the tables, so the initial migration fails on it with "relation already exists". Pick one fix:
 
-- **Reset (simplest):** drop and recreate the database (e.g. `school_erp`) in pgAdmin, then run `npm run db:migrate` and the seeders.
+- **Reset (simplest):** drop and recreate the database (e.g. `school_erp`, with the `DROP DATABASE` / `CREATE DATABASE` commands above), then run `npm run db:migrate` and the seeders.
 - **Keep the data:** mark the initial migration as applied, then run `npm run db:migrate`. The RLS migration is idempotent, so it runs fine on a synced DB. First run `npm run db:status` once so TypeORM creates the `migrations` table, then:
   ```sql
   INSERT INTO public.migrations ("timestamp", name) VALUES (1792231987093, 'InitialSchema1792231987093');

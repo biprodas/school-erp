@@ -289,6 +289,12 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ROLL_REPEATED` | — |
 | `ROLLBACK_WINDOW_PASSED` | A promotion can only be rolled back within 24 hours |
 
+## queue-board
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `QUEUE_BOARD_DISABLED` | The queue dashboard needs the BullMQ queue driver. |
+
 ## rbac
 
 | Code | Message (English) |

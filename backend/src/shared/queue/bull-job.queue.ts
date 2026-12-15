@@ -107,6 +107,11 @@ export class BullJobQueue
     }
   }
 
+  /** Every queue in `QUEUES`, for the platform queue dashboard. */
+  allQueues(): Queue[] {
+    return Object.values(QUEUES).map((name) => this.queue(name));
+  }
+
   async onApplicationShutdown(): Promise<void> {
     await Promise.all(this.workers.map((w) => w.close()));
     await Promise.all([...this.queues.values()].map((q) => q.close()));
