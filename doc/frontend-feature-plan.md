@@ -1,0 +1,297 @@
+# Frontend feature plan (web-2, Phase 1a screens)
+
+| Field   | Value |
+| ------- | ----- |
+| Status  | Proposed |
+| Date    | 2026-12-26 |
+| Scope   | `web-2/`: the staff screens, portal pages and platform console the Phase 1a pilot needs |
+| Related | `frontend-implementation-plan.md` (the slice before this one), `frontend-architecture.md`, `prd.md` 6.x, 7, 8.5, 12, `backend-plan.md`, `error-codes.md` |
+
+The first `web-2` slice (`frontend-implementation-plan.md`) built host routing, sign-in, signup, the session layer and BFF, the app shell, home dashboards, the onboarding wizard and the portal and admin shells. Every feature link in the staff sidebar (`features/shell/nav/config.ts`) and the portal menu (`features/portal/portal-nav.ts`) still opens "Coming soon" (`app/school/dashboard/[...slug]`, `app/school/student/[...slug]`), and the admin console has only its home page.
+
+The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds the screens on top of it, in the order a pilot school needs them, until the PRD 7 workflows run end to end in the browser: onboard a school, record daily attendance, bill and collect fees, publish exam results.
+
+---
+
+## 1. Principles
+
+- **Routes follow the sidebar.** Each milestone replaces the "Coming soon" page for its sidebar items, at the `href` already in `NAV`. A route that isn't built keeps falling through to the catch-all.
+- **Permission keys, not roles.** Pages, buttons and columns gate on the key of the endpoint behind them (`<Can>`, `use-permissions.ts`), as the sidebar does. The backend stays the authority: a 403 shows the shared "no access" state, never a broken page.
+- **Scope is the backend's job.** Teachers with `assigned` scope get filtered lists and 404s outside their sections (`AccessScope`, `StudentScope`). The UI doesn't re-implement scope; it shows what the API returns and treats 404 as "not found or not yours".
+- **Plan modules.** `GET /auth/me` carries `plan.modules`. A screen for a module the school doesn't have shows an upgrade note instead of calling the API (`MODULE_NOT_IN_PLAN`), and its sidebar items carry a badge.
+- **Mobile first** (360 px): lists collapse to cards, attendance is a one-tap list, forms are one column. The marks grid is the one desktop-first screen, with a usable phone fallback (one student at a time).
+- **Everything translated.** No literal UI text (the ESLint rule already enforces it); `en`, `bn` and `hi` catalogs stay in step (`messages.test.ts`). Money, numbers and dates only through `lib/format.ts`.
+- **Long work is a job.** Imports, billing runs, tabulation, report cards, monthly registers, exports and promotions return a job; the UI polls `GET /jobs/:id` and offers the download when it finishes.
+- **PDFs come from the backend.** The frontend downloads or opens them; it never lays out a printable document itself.
+
+---
+
+## 2. Milestones
+
+| # | Milestone | Depends on | Estimate | Status |
+| - | --------- | ---------- | -------- | ------ |
+| F0 | Shared building blocks | — | 1.5 weeks | ☐ |
+| F1 | Academic setup and staff | F0 | 2 weeks | ☐ |
+| F2 | Students and guardians | F1 | 2.5 weeks | ☐ |
+| F3 | Attendance and leave | F2 | 1.5 weeks | ☐ |
+| F4 | Fees and finance | F2 | 2.5 weeks | ☐ |
+| F5 | Exams and results | F2 | 2.5 weeks | ☐ |
+| F6 | Notices and communication | F0 | 1 week | ☐ |
+| F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☐ |
+| F8 | Administration, settings and reports | F0 | 1.5 weeks | ☐ |
+| F9 | Platform console | F0 | 1 week | ☐ |
+| F10 | Pilot hardening | all | 1.5 weeks | ☐ |
+
+About 19 weeks for one developer. F3, F4 and F5 don't depend on one another, so they can be reordered (fees first if a pilot school bills before its first exam). F6, F8 and F9 can run alongside any of them.
+
+Every milestone ends with the **exit checks** of the previous plan: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass in `web-2/`; the "Done when" scenarios have been tried by hand against the docker-compose stack at 360 px and on desktop; new strings exist in all three catalogs; the Playwright specs it adds pass with axe clean in light and dark.
+
+---
+
+## 3. F0. Shared building blocks
+
+Built once, before the first feature screen, so every list, form and job looks and behaves the same.
+
+API layer:
+
+- [ ] Decide the client (`frontend-implementation-plan.md` 8 deferred it to now): generate from `/api/docs` with orval and with hey-api, compare output size, TanStack Query hooks and how each handles the envelope, `meta` and `bigint` money strings. Adopt one, commit the generated code under `src/api/generated/` with an `npm run api:generate` script, and move the hand-written `features/*/api.ts` calls over as they are touched. If neither fits, keep writing by hand and record why.
+- [ ] Query key convention per resource (list with filters, detail by id) and invalidation helpers, so a mutation refreshes the lists that show it.
+- [ ] `ApiError.code` → message map grows per milestone (`features/*/errors.ts`), with the generic fallback; codes come from `doc/error-codes.md`.
+
+Components (`src/components/`):
+
+- [ ] `DataTable` on TanStack Table (`frontend-architecture.md` 3.6): server pagination from the `meta` envelope (`page`, `limit`, max 100), sorting and filters bound to the URL with `nuqs`, column visibility, row actions, a card layout below `md`, loading skeleton, empty state with the next action, and an error state with retry.
+- [ ] Filter bar pieces: search box (debounced), select, date range, session/class/section pickers.
+- [ ] Entity pickers (combobox with server search): session, class, section (of a session), subject, employee, student, guardian. Sections are listed for the session picked, defaulting to the current one.
+- [ ] Form patterns on the existing `form-field.tsx` / `use-action-form.ts`: create and edit in a sheet (side panel) for small records and a page for large ones; backend 400 field errors mapped onto fields; 409 (`UNIQUE_VIOLATION`, domain codes) shown at the form; unsaved-changes guard.
+- [ ] `ConfirmDialog` for destructive actions, with an optional required reason (corrections, cancellations, status changes).
+- [ ] `JobProgress`: starts from a job id, polls `GET /jobs/:id` with backoff, shows progress, error and the `downloadUrl` when there is a file; survives navigation (job ids in a small store) and shows finished jobs in a toast.
+- [ ] `FileDrop` for uploads (size and type hints from `file-purposes.ts`), and a download helper for signed URLs and PDF endpoints.
+- [ ] `StatusBadge` with one colour mapping for workflow states (draft, submitted, approved, published, cancelled, …).
+- [ ] `ModuleGate` (plan module missing → upgrade note) and a shared `NoAccess` state for 403.
+- [ ] `PageHeader` actions slot and breadcrumbs for detail pages (`pageLabel` covers sidebar pages; detail pages pass their record name).
+
+Tests:
+
+- [ ] Vitest: `DataTable` URL binding and pagination, form error mapping, `JobProgress` polling (fake timers), pickers' search debounce.
+- [ ] Playwright support: a fixture that signs up a school and seeds it through the API (session, classes, sections, a few students), reused by every milestone's spec.
+
+**Done when:** a sample list page (departments, F1) uses `DataTable`, filters survive a reload and the back button, and a job started on one page shows its result after navigating away.
+
+---
+
+## 4. F1. Academic setup and staff
+
+PRD 6.4. Onboarding already links here, and every later milestone picks sessions, classes and sections.
+
+| Screen | Route | Backend |
+| ------ | ----- | ------- |
+| Sessions | `/dashboard/academics/sessions` | `/academic-years` (list, create, edit, set current, delete), `POST /academic-years/:id/rollover` (job) |
+| Terms | inside the session detail | `/terms` |
+| Classes and sections | `/dashboard/academics/classes` | `/classes`, `/sections` (per session, shift, room) |
+| Subjects and groups | `/dashboard/academics/subjects` | `/subjects`, `/subject-groups`, `/subject-groups/:id/subjects` |
+| Curriculum | `/dashboard/academics/curriculum` | `/class-subjects` (type, group), `/class-subjects/:id/components`, `/class-subject-groups` |
+| Teacher assignments | `/dashboard/academics/teachers` | `/class-teachers`, `/subject-teachers` (effective-dated, `end`) |
+| Shifts and rooms | `/dashboard/academics/shifts-rooms` | `/shifts`, `/rooms`, `/periods` |
+| Staff directory | `/dashboard/staff` | `/employees` (photo, `invite`) |
+| Departments, designations | `/dashboard/staff/departments`, `/designations` | `/departments`, `/designations` (`default_role_id`) |
+
+- [ ] Sessions: required, non-overlapping dates (show the backend's overlap error at the field); "Set as current"; rollover from the previous session with a preview of what gets copied and a `JobProgress`.
+- [ ] Classes page: classes in order, each with its sections for the selected session; add and rename sections inline; a section can't be deleted while it has enrollments (show the 409).
+- [ ] Curriculum: per class and session, the subject list with type (compulsory, optional, fourth, elective), group and CQ/MCQ/practical/written/oral components with full and pass marks; "copy from class".
+- [ ] Teacher assignments: per section, the class teacher and subject teachers in effect today, with a change action that ends the current row and starts a new one on a date; ended rows shown as read-only history.
+- [ ] Staff directory: list with department and designation filters, profile with photo, and "Invite to sign in" (role defaults from the designation; slip for phone-only staff).
+
+**Done when:** an owner who finished onboarding can add a session, sections, a curriculum and teachers without leaving these screens, and a teacher assigned today sees that section in F3.
+
+---
+
+## 5. F2. Students and guardians
+
+PRD 6.6. The largest milestone; everything after it starts from a student.
+
+| Screen | Route | Backend |
+| ------ | ----- | ------- |
+| Directory | `/dashboard/students` | `GET /students` (filters), `GET /students/export` |
+| Admit | `/dashboard/students/new` | `POST /students`, enrollment, guardians |
+| Profile | `/dashboard/students/[id]` | `GET /students/:id/overview` plus the sub-resources below |
+| Import | `/dashboard/students/import` | `/imports` (templates, upload, preview, commit job) |
+| Promotions | `/dashboard/students/promotions` | `/promotions/batches` (draft, items, commit, rollback) |
+| ID cards, slips | `/dashboard/students/id-cards` | `POST /sections/:id/id-cards`, `POST /sections/:id/credential-slips` |
+| Certificates | `/dashboard/students/certificates` | `/certificates`, `POST /students/:id/certificates`, revoke, PDF |
+| Guardians | `/dashboard/guardians` | `/guardians`, `portal-slip` |
+
+- [ ] Directory: session, class, section, status, gender and search filters; columns for student ID, roll, class/section and primary guardian phone; export as a job.
+- [ ] Admit form in steps (student, enrollment, guardians, optional details), a duplicate check on guardian phone (link the existing guardian), the student ID generated unless the school allows manual IDs (`numbering.allowManualStudentId`).
+- [ ] Profile tabs: overview, guardians, addresses (geo pickers from `/public/geo`), emergency contacts, documents (upload, verify, download), medical record and notes (sensitive tabs only with `student_notes:read_sensitive`; opening them is audited, so load on demand), subjects (optional and fourth subjects for the enrollment), enrollment and transfers, status history.
+- [ ] Status change dialog driven by the allowed transitions; it closes the current enrollment, so it asks for a date and reason.
+- [ ] Portal access: issue a sign-in slip for the student or a guardian.
+- [ ] Import: download the template, upload, show row errors from the preview with row numbers, commit as a job, then a summary with links.
+- [ ] Promotions: pick session and class, preview the batch, override per student (promote, retain, transfer), commit as a job, roll back within 24 hours.
+- [ ] Guardians list and detail with their linked students.
+
+**Done when:** a school can import 200 students from the template, admit one by hand, change a status, issue a portal slip, and run a promotion and roll it back.
+
+---
+
+## 6. F3. Attendance and leave
+
+PRD 6.7, workflow 7.2. The screen teachers use every morning, mostly on phones.
+
+| Screen | Route | Backend |
+| ------ | ----- | ------- |
+| Take attendance | `/dashboard/attendance/take` | `GET/PUT /attendance/sections/:id`, `GET /attendance/submission-status` |
+| Registers | `/dashboard/attendance/registers` | `GET /attendance/sections/:id` by date, `.../corrections` |
+| Reports | inside registers | `/attendance/reports/daily`, `monthly-register` (PDF job), `defaulters`, `late-comers` |
+| Leave requests | `/dashboard/attendance/leaves` | `/student-leaves` (approve, reject, cancel, attachment) |
+| Holidays | `/dashboard/attendance/holidays` | `/holidays`, `POST /onboarding/templates/holidays/bd/apply` |
+| Statuses | settings | `/attendance/statuses` |
+
+- [ ] Take attendance: the teacher's sections for today (from the scope the API returns), a one-tap list defaulting to Present, quick "mark all", the period picker when `attendance.mode` is `period`, and a sticky submit with counts. Holidays and weekends show why the day is closed.
+- [ ] Changing a recorded status, or saving past the lock window (`attendance:edit_locked`), asks for a reason; the correction history is shown on the register.
+- [ ] Submission status for admins: which sections have and haven't submitted today.
+- [ ] Monthly register as a PDF job; daily summary, defaulters below a threshold, and late comers as tables with export.
+- [ ] Leave requests: list by status, the class teacher approves or rejects, attachment download.
+- [ ] Holidays calendar with the Bangladesh template.
+- [ ] Keyboard: arrows move between students, `P`/`A`/`L` set the status (PRD 8.5).
+
+**Done when:** a teacher on a 360 px phone takes a section's attendance in under a minute, a correction needs a reason, and the monthly register PDF downloads.
+
+---
+
+## 7. F4. Fees and finance
+
+PRD 6.10, workflow 7.3. Money is `bigint` minor units sent as strings; only `formatMoney` displays it and inputs convert through one helper.
+
+| Screen | Route | Backend |
+| ------ | ----- | ------- |
+| Fee setup | `/dashboard/fees/setup` | `/fee-heads`, `/fee-structures`, `/discount-types`, `/late-fine-rules`, `PATCH /settings/fees` |
+| Invoices | `/dashboard/fees/invoices` | `/invoices` (list, detail, cancel), `POST /invoices/billing-runs`, `GET /invoices/statement/:studentId` |
+| Collect | `/dashboard/fees/collect` | `GET /fees/dues`, `POST /payments` (`@Idempotent`), receipt PDF |
+| Payments | `/dashboard/fees/payments` | `/payments` (list, detail, cancel, PDF) |
+| Approvals | `/dashboard/fees/approvals` | `/fee-adjustments`, `/student-discounts` (approve, reject) |
+| Expenses, ledger | `/dashboard/expenses`, `/dashboard/ledger` | `/expenses` (categories, attachments, void), `GET /expenses/book` |
+| Reports | inside invoices | `/fees/reports/*` (defaulters, collection vs demand, head-wise, discounts, daily collection) |
+
+- [ ] Setup: fee heads with frequency, structures per class and session with amounts per head, discount types, late fine rules, and the billing day and due settings.
+- [ ] Billing run: pick month and classes, preview totals, run as a job, then the invoice list filtered to it.
+- [ ] Collect at the counter: find a student (ID, name, guardian phone), see dues by invoice line, enter the amount and method, see the allocation before saving, print the receipt (80 mm or A4). Each submit carries an idempotency key so a double tap or a retry never pays twice.
+- [ ] Payment detail and receipt cancellation with a reason (reverses the allocation; the receipt stays visible as cancelled).
+- [ ] Student statement and the fees tab on the student profile (F2).
+- [ ] Waivers, corrections, refunds and student discounts: request, then approve or reject with `fees:approve_waiver`; pending items badge in the sidebar.
+- [ ] Expenses with categories and attachments, voiding, and the ledger book.
+- [ ] Reports: due list with aging, collection vs demand, daily collection per collector, head-wise collection, discounts.
+
+**Done when:** an accountant bills a month, collects a partial payment at the counter, prints a receipt, cancels it with a reason, and the due list and daily collection match.
+
+---
+
+## 8. F5. Exams and results
+
+PRD 6.9, workflow 7.4.
+
+| Screen | Route | Backend |
+| ------ | ----- | ------- |
+| Exams | `/dashboard/exams` | `/exam-types`, `/exams` (subjects, open), `/terms` |
+| Mark entry | `/dashboard/exams/marks` | `/mark-sheets` (marks, submit, verify, approve, reopen) |
+| Results | `/dashboard/exams/results` | `/result-definitions` (tabulate, publish, merit list, failed, analysis, exports), `/results` (remarks) |
+| Report cards | `/dashboard/exams/report-cards` | `/result-definitions/:id/report-cards` (job), `/results/:id/report-card` |
+| Grading | `/dashboard/exams/grading` | `/grading-systems` (templates, scale), `/class-grading` |
+
+- [ ] Exams: create from an exam type and session, choose classes, review exam subjects copied from the curriculum (frozen once marks exist), open the exam (creates mark sheets).
+- [ ] Mark entry grid (`frontend-architecture.md` 3.6): one sheet per exam subject and section, a column per component, keyboard navigation (arrows, Enter, Tab), inline validation against full marks, absent marks, autosave with a saved indicator, and only the students who take the subject. Teachers see their own subjects (`canAccessSubject`).
+- [ ] Sheet workflow: submit, verify (when `results.verifyStep` is on), approve (one or many), reopen with a reason; approved sheets read-only; a progress board per exam showing each sheet's state.
+- [ ] Result definitions: each exam's own, plus weighted combinations; tabulate as a job once all sheets are approved; publish; results table per section with GPA and grade; merit list, failed list and analysis; remarks per student.
+- [ ] Report cards for a section as a PDF job (target: under 2 minutes for a section), and one student's card from the results table.
+- [ ] Grading: systems from templates, scales, which system each class uses.
+
+**Done when:** a school runs one exam from opening to published results with report cards, with a subject teacher entering marks by keyboard only.
+
+---
+
+## 9. F6. Notices and communication
+
+PRD 6.13.
+
+- [ ] Notices (`/dashboard/notices`): list and feed, compose with audience (whole school, classes, sections, roles, guardians), attachments, publish, and read counts (`/notices/:id/reads`).
+- [ ] Notification bell in the top bar: unread count, list, mark one or all read, links into the app (`/notifications`). Check what `features/notifications` already has before adding to it.
+- [ ] Communication log (`/dashboard/communication/log`): delivery logs with status and filters.
+- [ ] Notification templates (`/dashboard/communication/templates`): per-school text over the code defaults, with placeholders listed and a reset to default.
+
+**Done when:** a notice to one class reaches its guardians' portal feed and the bell, and its read count updates.
+
+---
+
+## 10. F7. Guardian and student portal
+
+PRD 6.14. The portal shell, child switcher and home already exist; these are the menu's other pages. Budget: the portal routes stay within the 320 KB initial JS limit and the Fast 3G checks in `e2e/performance.spec.ts`.
+
+- [ ] Attendance (`/student/attendance`): month calendar with statuses and the monthly percentage.
+- [ ] Results (`/student/results`): published results, subject marks and GPA, report card PDF.
+- [ ] Fees (`/student/fees`): dues and invoices, payment history, receipt PDFs. Online payment is Phase 1b, so the page leaves a slot for it.
+- [ ] Notices (`/student/notices`): feed and detail with attachments.
+- [ ] Leave: apply for a child with dates, reason and an attachment; see status.
+- [ ] Every page reads `?child=` and goes through the portal endpoints only (`/portal/children/:id/*`), which answer 404 for children not linked to the user.
+
+**Done when:** a guardian with two children switches between them and sees each one's attendance, results, dues and notices, and applies for leave that the class teacher sees in F3.
+
+---
+
+## 11. F8. Administration, settings and reports
+
+PRD 6.3, 6.22, 6.24.
+
+- [ ] Users (`/dashboard/admin/users`): members with roles and status, invite (email or phone), assign and remove roles, grant and revoke school admin, suspend and remove. Role choices are pre-checked against what the caller may grant; `GRANT_EXCEEDS_OWN` explains itself.
+- [ ] Roles (`/dashboard/admin/roles`): system and custom roles, permission matrix grouped by module, scope (school or assigned), clone a system role. Custom roles are a plan module (`ModuleGate`).
+- [ ] Audit log (`/dashboard/admin/audit-log`): filters by action, actor, entity and date; before/after diff.
+- [ ] School settings (`/dashboard/settings`): one page per section (profile, locale, numbering, portal, results, attendance, fees, notifications, security), logo and signature images, slug change with its warning.
+- [ ] Domains (`/dashboard/settings/domains`): add, DNS instructions, verify, set primary.
+- [ ] Data export (`/dashboard/settings/export`): school admins only, as a job.
+- [ ] Reports hub: one page listing the Phase 1a standard reports (PRD 6.22) with links into F3, F4 and F5, and dashboard exports (`POST /dashboards/exports`).
+
+**Done when:** an owner invites a teacher, gives them a cloned role, changes the school's numbering pattern and sees each action in the audit log.
+
+---
+
+## 12. F9. Platform console
+
+PRD 6.1 for Phase 1a: the super-admin assigns plans, limits and trials by hand. The console shell and sign-in exist (`app/admin`).
+
+- [ ] Schools: list with status, plan and trial end; detail with plan assignment, trial extension, limit overrides, owner activation resend (support can resend but never sees the token) and ownership transfer (`/organizations`).
+- [ ] Plans (`/platform/plans`): modules and limits, read-only except for super admins.
+- [ ] Platform users (`/platform/users`): staff with platform roles; the last-super-admin rule explained in the UI.
+- [ ] Platform audit log (`/platform/audit-logs`).
+- [ ] Queues: a button that gets a one-time Bull Board ticket (`POST /platform/queues/ticket`) and opens it.
+- [ ] Every action gated on the session's platform `permissions` (`PLATFORM_ROLE_PERMISSIONS`).
+
+**Done when:** a super admin extends a pilot school's trial and sets its plan, and a `support` user sees the same school read-only.
+
+---
+
+## 13. F10. Pilot hardening
+
+- [ ] Playwright specs for the four PRD 7 workflows end to end (onboarding, attendance, fees, results), in English and Bangla, at 360 px and desktop.
+- [ ] Teacher vs admin vs accountant: each role's sidebar, and a direct URL outside their permissions shows "no access".
+- [ ] Bangla copy reviewed by a native speaker for every new screen (with the backend's PDF and email review, `backend-plan.md` 13.3).
+- [ ] Axe clean on every new page in both themes; keyboard-only runs for attendance, marks and the fee counter.
+- [ ] Performance: the portal budgets hold; staff lists of 100 rows render without jank on a mid-range phone.
+- [ ] Short access tokens (B3, 15 minutes) switched on once refresh is proven across these screens.
+- [ ] `frontend-implementation-plan.md` status table brought up to date, and this plan's statuses ticked.
+
+**Done when:** the pilot exit checks in `backend-plan.md` 13 can be run in the browser by school staff.
+
+---
+
+## 14. Out of scope here
+
+Phase 1b and later: online fee payment (SSLCommerz, bKash), SMS and its wallet, web push, offline attendance and marks (Serwist, Dexie queue; `frontend-architecture.md` 8), installable PWA, self-serve subscription billing, staff attendance and leave, and every Phase 2 module in PRD 12 (timetable builder, HR and payroll, LMS, library, transport, admissions). The timetable sidebar entry stays out, as in the backend plan.
+
+---
+
+## 15. Open questions
+
+- Generated client: orval or hey-api? Decided at the start of F0; record the choice in `frontend-architecture.md` 3.7.
+- Does a pilot school need fees before exams? If yes, swap F4 and F5.
+- Marks grid: build on TanStack Table, or take AG Grid Community for that one screen if keyboard editing and copy-paste cost too much (`frontend-architecture.md` 3.6)? Decide after a one-day spike in F5.
+- Receipt printing at the counter: does the pilot use 80 mm thermal printers, and does the browser print dialog work well enough with them?
+- The old `frontend/` app: delete it once F2 lands, or keep it until the pilot starts?
