@@ -123,6 +123,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `EMPLOYEE_ALREADY_LINKED` | The employee already has a login in this school |
 | `EMPLOYEE_HAS_ASSIGNMENTS` | The employee is a current class or subject teacher; end those assignments first |
+| `EMPLOYEE_NID_FORBIDDEN` | Setting a staff member's NID needs employees:read_sensitive |
 | `EMPLOYEE_NUMBER_EXHAUSTED` | Could not generate a free employee number; enter one |
 | `EMPLOYEE_NUMBER_TAKEN` | Employee number already in use |
 | `FILE_REQUIRED` | Attach the image as the multipart field "file" |

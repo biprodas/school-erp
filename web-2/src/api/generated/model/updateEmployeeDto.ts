@@ -58,9 +58,4 @@ export interface UpdateEmployeeDto {
   departmentId?: string | null;
   /** @nullable */
   designationId?: string | null;
-  /**
-     * Link an existing member of the school as the employee's login. New
-     * logins come from `POST /employees/:id/invite`.
-     */
-  userId?: string;
 }

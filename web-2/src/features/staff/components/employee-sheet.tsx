@@ -23,6 +23,8 @@ import { Input } from "~/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select"
 import { Textarea } from "~/components/ui/textarea"
 import { toast } from "~/components/ui/toast"
+import { allows } from "~/features/access/permissions"
+import { usePermissions } from "~/features/access/use-permissions"
 import { invalidateApi } from "~/lib/api/invalidate"
 
 import {
@@ -76,6 +78,11 @@ export function EmployeeSheet({
   const t = useTranslations("staff.directory")
   const queryClient = useQueryClient()
   const editing = employee !== null
+  // The NID is shown and sent only by those who may read it: anyone else
+  // never sees it, and saving must not clear it.
+  const canNid = allows(usePermissions(), {
+    permission: "employees:read_sensitive",
+  })
 
   const departments = useDepartmentFindAll(
     { limit: 100 },
@@ -102,7 +109,7 @@ export function EmployeeSheet({
         nameBn: text(values.nameBn, editing),
         email: text(values.email, editing),
         phone: text(values.phone, editing),
-        nid: text(values.nid, editing),
+        ...(canNid && { nid: text(values.nid, editing) }),
         gender: text(values.gender, editing) as EmployeeGender | null,
         dob: text(values.dob, editing),
         joiningDate: text(values.joiningDate, editing),
@@ -267,7 +274,7 @@ export function EmployeeSheet({
         {input("dob", t("dobOptional"), { type: "date" })}
       </div>
       {input("qualification", t("qualificationOptional"))}
-      {input("nid", t("nidOptional"), { inputMode: "numeric" })}
+      {canNid && input("nid", t("nidOptional"), { inputMode: "numeric" })}
       <FormField id="employee-address" label={t("addressOptional")}>
         <Textarea id="employee-address" rows={2} {...register("address")} />
       </FormField>

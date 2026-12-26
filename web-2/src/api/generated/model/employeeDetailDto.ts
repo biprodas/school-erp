@@ -26,10 +26,12 @@ export interface EmployeeDetailDto {
      */
   nameBn: string | null;
   /**
-     * National ID, encrypted at rest: never filter or sort on it.
+     * National ID, encrypted at rest: never filter or sort on it. Not
+     * loaded with the record; `GET /employees/:id` adds it for holders of
+     * `employees:read_sensitive`.
      * @nullable
      */
-  nid: string | null;
+  nid?: string | null;
   /** @nullable */
   photoFileId: string | null;
   /** @nullable */

@@ -722,6 +722,7 @@ describe('Academic structure and staff (e2e)', () => {
       await admin().get(`/api/employees/${ids.rahman}`).expect(200),
     );
     expect(linked.userId).toBe(invite.userId);
+    ids.rahmanUser = invite.userId;
     const member = data<{ roles: { name: string }[] }>(
       await admin().get(`/api/users/${invite.userId}`).expect(200),
     );
@@ -786,5 +787,55 @@ describe('Academic structure and staff (e2e)', () => {
         employeeId: ids.karim,
       })
       .expect(404);
+  });
+
+  it('shows a staff NID only to holders of employees:read_sensitive', async () => {
+    const { id } = data<Row>(
+      await admin()
+        .post('/api/employees', {
+          firstName: 'Salma',
+          lastName: 'Begum',
+          nid: '1234567890',
+        })
+        .expect(201),
+    );
+    const listed = data<Record<string, unknown>[]>(
+      await admin().get('/api/employees?q=Salma').expect(200),
+    );
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).not.toHaveProperty('nid');
+    const forAdmin = data<{ nid?: string }>(
+      await admin().get(`/api/employees/${id}`).expect(200),
+    );
+    expect(forAdmin.nid).toBe('1234567890');
+
+    // A clerk who reads and edits staff, but not their NIDs.
+    const role = data<Row>(
+      await admin()
+        .post('/api/roles', {
+          name: 'staff_clerk',
+          permissions: ['employees:read', 'employees:update'],
+        })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/users/${ids.rahmanUser}/roles`, { roleId: role.id })
+      .expect(201);
+    const forClerk = data<Record<string, unknown>>(
+      await teacher().get(`/api/employees/${id}`).expect(200),
+    );
+    expect(forClerk).not.toHaveProperty('nid');
+    const refused = await teacher()
+      .patch(`/api/employees/${id}`, { nid: '0987654321' })
+      .expect(403);
+    expect(error(refused).code).toBe('EMPLOYEE_NID_FORBIDDEN');
+    await teacher()
+      .patch(`/api/employees/${id}`, { qualification: 'MSc' })
+      .expect(200);
+
+    // Accounts are linked only by inviting, which checks the roles given.
+    await teacher()
+      .patch(`/api/employees/${id}`, { userId: ids.rahmanUser })
+      .expect(400);
   });
 });

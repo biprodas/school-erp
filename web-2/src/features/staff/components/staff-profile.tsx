@@ -137,8 +137,11 @@ export function StaffProfile({ id }: { id: string }) {
     [t("gender"), employee.gender && td(`genders.${employee.gender}`)],
     [t("dob"), employee.dob && f.date(employee.dob)],
     [t("qualification"), employee.qualification],
-    [t("nid"), employee.nid],
     [t("address"), employee.address],
+    // Only sent to holders of employees:read_sensitive.
+    ...(employee.nid !== undefined
+      ? ([[t("nid"), employee.nid]] as [string, ReactNode][])
+      : []),
   ]
 
   const deleteError = remove.error

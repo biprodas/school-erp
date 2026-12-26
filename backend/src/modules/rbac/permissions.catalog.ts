@@ -66,6 +66,8 @@ export const PERMISSIONS = {
   EMPLOYEES_CREATE: 'employees:create',
   EMPLOYEES_UPDATE: 'employees:update',
   EMPLOYEES_DELETE: 'employees:delete',
+  /** A staff member's NID: read on the profile and set or changed. */
+  EMPLOYEES_READ_SENSITIVE: 'employees:read_sensitive',
   /** Staff Excel import. */
   EMPLOYEES_IMPORT: 'employees:import',
 

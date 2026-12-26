@@ -92,12 +92,4 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsUUID('4')
   designationId?: string | null;
-
-  /**
-   * Link an existing member of the school as the employee's login. New
-   * logins come from `POST /employees/:id/invite`.
-   */
-  @IsOptional()
-  @IsUUID('4')
-  userId?: string;
 }

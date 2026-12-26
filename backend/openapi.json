@@ -21894,7 +21894,7 @@
           "nid": {
             "type": "string",
             "nullable": true,
-            "description": "National ID, encrypted at rest: never filter or sort on it."
+            "description": "National ID, encrypted at rest: never filter or sort on it. Not\nloaded with the record; `GET /employees/:id` adds it for holders of\n`employees:read_sensitive`."
           },
           "photoFileId": {
             "type": "string",
@@ -22019,7 +22019,6 @@
           "lastName",
           "fullName",
           "nameBn",
-          "nid",
           "photoFileId",
           "email",
           "phone",
@@ -23349,11 +23348,6 @@
             "type": "string",
             "nullable": true,
             "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "description": "Link an existing member of the school as the employee's login. New\nlogins come from `POST /employees/:id/invite`.",
-            "format": "uuid"
           }
         },
         "required": [
@@ -23388,7 +23382,7 @@
           "nid": {
             "type": "string",
             "nullable": true,
-            "description": "National ID, encrypted at rest: never filter or sort on it."
+            "description": "National ID, encrypted at rest: never filter or sort on it. Not\nloaded with the record; `GET /employees/:id` adds it for holders of\n`employees:read_sensitive`."
           },
           "photoFileId": {
             "type": "string",
@@ -23517,7 +23511,6 @@
           "lastName",
           "fullName",
           "nameBn",
-          "nid",
           "photoFileId",
           "email",
           "phone",
@@ -23625,11 +23618,6 @@
           "designationId": {
             "type": "string",
             "nullable": true,
-            "format": "uuid"
-          },
-          "userId": {
-            "type": "string",
-            "description": "Link an existing member of the school as the employee's login. New\nlogins come from `POST /employees/:id/invite`.",
             "format": "uuid"
           }
         }

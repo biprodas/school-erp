@@ -72,6 +72,15 @@ export class EmployeeRepository extends BaseTenantRepository<Employee> {
     return this.repo.findOne({ where: { userId } });
   }
 
+  /** The NID alone (the column isn't loaded with the record). */
+  async findNid(id: string): Promise<string | null> {
+    const row = await this.repo.findOne({
+      where: { id },
+      select: { id: true, nid: true },
+    });
+    return row?.nid ?? null;
+  }
+
   /** Whether they are a class or subject teacher now (not ended). */
   hasCurrentAssignments(id: string): Promise<boolean> {
     return this.repo

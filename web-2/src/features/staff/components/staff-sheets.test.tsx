@@ -36,7 +36,13 @@ const GUARDIAN_ROLE = {
 }
 
 /** Answers reads; `write` is what a save sends and gets back. */
-function mockApi(writeAnswer: unknown = {}) {
+function mockApi(
+  writeAnswer: unknown = {},
+  me: { isAdmin: boolean; permissions: string[] } = {
+    isAdmin: true,
+    permissions: [],
+  }
+) {
   const fetchMock = vi.fn<
     (url: string, init?: RequestInit) => Promise<Response>
   >((url, init) => {
@@ -48,7 +54,7 @@ function mockApi(writeAnswer: unknown = {}) {
       return Promise.resolve(
         json({
           success: true,
-          data: { isAdmin: true, permissions: [], plan: { modules: [] } },
+          data: { ...me, plan: { modules: [] } },
         })
       )
     }
@@ -176,6 +182,41 @@ describe("EmployeeSheet", () => {
       nid: null,
       designationId: "d2",
     })
+  })
+})
+
+describe("EmployeeSheet without employees:read_sensitive", () => {
+  it("hides the NID and never sends it, so saving can't clear it", async () => {
+    const { write } = mockApi(
+      {},
+      { isAdmin: false, permissions: ["employees:read", "employees:update"] }
+    )
+    const onOpenChange = vi.fn()
+    const employee = {
+      id: "e1",
+      firstName: "Nasrin",
+      lastName: "Akter",
+      fullName: "Nasrin Akter",
+      employeeNumber: "EMP-1",
+      status: "active",
+    } as unknown as Employee
+    renderWith(
+      <EmployeeSheet open onOpenChange={onOpenChange} employee={employee} />
+    )
+
+    await screen.findByRole("option", { name: "Assistant Teacher" })
+    expect(screen.queryByLabelText("NID (optional)")).toBeNull()
+    await userEvent.type(
+      screen.getByLabelText("Qualification (optional)"),
+      "MSc"
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    const [, init] = write()!
+    const body = JSON.parse(init.body as string)
+    expect(body).not.toHaveProperty("nid")
+    expect(body.qualification).toBe("MSc")
   })
 })
 
