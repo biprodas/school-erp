@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  formatTimeOfDay,
   dateOptionsFor,
   formatDate,
   formatDateTime,
@@ -141,5 +142,12 @@ describe("dateOptionsFor", () => {
     expect(
       formatDateTime(at, { ...pattern, ...dateOptionsFor("bn") })
     ).toContain("২৫")
+  })
+})
+
+describe("formatTimeOfDay", () => {
+  it("drops the seconds and follows the numerals", () => {
+    expect(formatTimeOfDay("07:30:00")).toBe("07:30")
+    expect(formatTimeOfDay("13:05", { numerals: "bn" })).toBe("১৩:০৫")
   })
 })

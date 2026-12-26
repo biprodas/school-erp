@@ -17,6 +17,18 @@ export class ShiftRepository extends BaseTenantRepository<Shift> {
     return this.repo.findOne({ where: { name } });
   }
 
+  /** Whether a fee structure is set for the shift. */
+  hasFeeStructures(id: string): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('s')
+      .where('s.id = :id', { id })
+      .andWhere('s.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        'EXISTS (SELECT 1 FROM fee_structures fs WHERE fs.shift_id = s.id)',
+      )
+      .getExists();
+  }
+
   findFiltered(
     where: FindOptionsWhere<Shift>,
     page: PaginationQueryDto,

@@ -1,4 +1,5 @@
 import {
+  IsDefined,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -11,6 +12,7 @@ import {
 import { RoomType } from '../enums/room-type.enum';
 
 export class CreateRoomDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(60)

@@ -337,6 +337,12 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ROLLOVER_NOTHING_TO_COPY` | Choose at least one of sections, curriculum or teachers |
 | `ROLLOVER_SAME_SESSION` | Pick a different session to copy from |
 
+## rooms
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `ROOM_NAME_TAKEN` | Room name already in use |
+
 ## sections
 
 | Code | Message (English) |
@@ -367,6 +373,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `INVALID_TIME_RANGE` | A shift must end after it starts |
+| `SHIFT_IN_USE` | Fee structures are set for this shift; it cannot be deleted |
+| `SHIFT_NAME_TAKEN` | Shift name already in use |
 
 ## signup
 
@@ -420,6 +428,13 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `TENANT_MOVED` | Tenant "${oldSlug}" has moved to "${slug}" |
+
+## timetable
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `PERIOD_IN_USE` | Attendance was taken by this period; switch it off instead of deleting it |
+| `PERIOD_NAME_TAKEN` | Period name already in use |
 
 ## users
 

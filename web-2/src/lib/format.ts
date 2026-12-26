@@ -185,3 +185,9 @@ function render(date: Date, pattern: string, options: DateOptions): string {
   })
   return digits(text, options.numerals ?? "en")
 }
+
+/** A time of day from the API (`08:00:00`) as `08:00`, in the numerals. */
+export const formatTimeOfDay = (
+  value: string,
+  { numerals = "en" }: { numerals?: Numerals } = {}
+) => digits(value.slice(0, 5), numerals)

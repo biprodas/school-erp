@@ -107,11 +107,14 @@ export function SectionSheet({
         <FormField id="section-room" label={t("roomOptional")}>
           <NativeSelect id="section-room" {...register("roomId")}>
             <NativeSelectOption value="">{t("noneOption")}</NativeSelectOption>
-            {(rooms.data?.items ?? []).map((room) => (
-              <NativeSelectOption key={room.id} value={room.id}>
-                {room.name}
-              </NativeSelectOption>
-            ))}
+            {(rooms.data?.items ?? [])
+              // Rooms switched off aren't offered, but a section keeps its own.
+              .filter((room) => room.isActive || room.id === section?.roomId)
+              .map((room) => (
+                <NativeSelectOption key={room.id} value={room.id}>
+                  {room.name}
+                </NativeSelectOption>
+              ))}
           </NativeSelect>
         </FormField>
       </div>

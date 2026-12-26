@@ -338,7 +338,9 @@ export function TeachersBoard() {
                     key={cs.id}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
                   >
-                    <span className="w-full font-medium sm:w-40 sm:shrink-0">{subject}</span>
+                    <span className="w-full font-medium sm:w-40 sm:shrink-0">
+                      {subject}
+                    </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       {teachers.length ? (
                         teachers.map((row) => (

@@ -227,6 +227,26 @@ describe('Academic structure and staff (e2e)', () => {
         .post('/api/rooms', { name: '101', building: 'Main', capacity: 40 })
         .expect(201),
     ).id;
+    const takenShift = await admin()
+      .post('/api/shifts', {
+        name: 'Day',
+        startTime: '13:00',
+        endTime: '17:00',
+      })
+      .expect(409);
+    expect(error(takenShift).code).toBe('SHIFT_NAME_TAKEN');
+    const takenRoom = await admin()
+      .post('/api/rooms', { name: '101' })
+      .expect(409);
+    expect(error(takenRoom).code).toBe('ROOM_NAME_TAKEN');
+    const backwards = await admin()
+      .post('/api/periods', {
+        name: 'First',
+        startTime: '09:00',
+        endTime: '08:00',
+      })
+      .expect(400);
+    expect(error(backwards).code).toBe('INVALID_TIME_RANGE');
 
     const applied = data<{ created: Record<string, number> }>(
       await admin()

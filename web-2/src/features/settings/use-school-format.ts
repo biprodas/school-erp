@@ -9,6 +9,7 @@ import {
   formatDateTime,
   formatMoney,
   formatNumber,
+  formatTimeOfDay,
   type DateFormat,
   type MoneyOptions,
   type Numerals,
@@ -39,6 +40,8 @@ export function useSchoolFormat() {
     plain: (value: number) =>
       formatNumber(value, { numerals, grouping: "none" }),
     percent: (value: number) => `${formatNumber(value, { numerals })}%`,
+    /** `08:00:00` → `08:00`. */
+    time: (value: string) => formatTimeOfDay(value, { numerals }),
     /** `D MMM YYYY` for headings and lists (month names read better). */
     date: (value: string) =>
       formatDate(value, { timeZone, format: "D MMM YYYY", numerals, language }),

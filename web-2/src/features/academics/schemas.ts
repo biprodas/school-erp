@@ -222,3 +222,82 @@ export const totalMarks = (form: ClassSubjectForm): number | null =>
   form.components.length
     ? form.components.reduce((n, c) => n + (toNumber(c.fullMarks) ?? 0), 0)
     : toNumber(form.fullMarks)
+
+/** `HH:mm`, as `<input type="time">` gives it. */
+const time = z
+  .string()
+  .check(
+    z.minLength(1, message("required")),
+    z.regex(/^([01]\d|2[0-3]):[0-5]\d$/, message("invalid"))
+  )
+const optionalTime = z
+  .string()
+  .check(z.regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, message("invalid")))
+
+const placeName = (max: number) =>
+  z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, message("required")),
+      z.maxLength(max, message("tooLong"))
+    )
+
+/** A shift (`CreateShiftDto`): a name and when it runs, ending later. */
+export const shiftSchema = z
+  .object({
+    name: placeName(60),
+    startTime: time,
+    endTime: time,
+    sortOrder: wholeNumber,
+  })
+  .check(
+    z.refine((s) => !s.startTime || !s.endTime || s.endTime > s.startTime, {
+      ...message("endBeforeStart"),
+      path: ["endTime"],
+    })
+  )
+
+export type ShiftForm = z.input<typeof shiftSchema>
+
+export const ROOM_TYPES = [
+  "classroom",
+  "lab",
+  "hall",
+  "library",
+  "office",
+  "other",
+] as const
+
+/** A room (`CreateRoomDto`). */
+export const roomSchema = z.object({
+  name: placeName(60),
+  building: z.string().check(z.trim(), z.maxLength(120, message("tooLong"))),
+  capacity: wholeNumber,
+  type: z.enum(ROOM_TYPES),
+  isActive: z.boolean(),
+})
+
+export type RoomForm = z.input<typeof roomSchema>
+
+/** A period of the school day (`CreatePeriodDto`); times are optional. */
+export const periodSchema = z
+  .object({
+    name: placeName(80),
+    startTime: optionalTime,
+    endTime: optionalTime,
+    displayOrder: wholeNumber,
+    isActive: z.boolean(),
+  })
+  .check(
+    z.refine((p) => !p.startTime || !p.endTime || p.endTime > p.startTime, {
+      ...message("endBeforeStart"),
+      path: ["endTime"],
+    })
+  )
+
+export type PeriodForm = z.input<typeof periodSchema>
+
+/** `08:00:00` from the API → `08:00` for a time input. */
+export const hhmm = (time: string | null | undefined) =>
+  time ? time.slice(0, 5) : ""
