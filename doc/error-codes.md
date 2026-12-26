@@ -88,12 +88,19 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SLUG_TAKEN` | — |
 | `SOME_CODE` | — |
 | `UNIQUE_VIOLATION` | — |
+| `VALIDATION_FAILED` | — |
 
 ## data-export
 
 | Code | Message (English) |
 | ---- | ----------------- |
 | `SCHOOL_ADMIN_ONLY` | Only the owner or a school admin can export all data |
+
+## departments
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `DEPARTMENT_NAME_TAKEN` | Department name already in use |
 
 ## designations
 

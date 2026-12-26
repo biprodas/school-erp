@@ -28,7 +28,10 @@ export class DepartmentService {
   async create(dto: CreateDepartmentDto): Promise<Department> {
     const existing = await this.departmentRepo.findByName(dto.name);
     if (existing) {
-      throw new ConflictException('Department name already in use');
+      throw new ConflictException({
+        message: 'Department name already in use',
+        code: 'DEPARTMENT_NAME_TAKEN',
+      });
     }
 
     return this.departmentRepo.saveNew({
@@ -45,7 +48,10 @@ export class DepartmentService {
     if (dto.name && dto.name !== department.name) {
       const conflict = await this.departmentRepo.findByName(dto.name);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Department name already in use');
+        throw new ConflictException({
+          message: 'Department name already in use',
+          code: 'DEPARTMENT_NAME_TAKEN',
+        });
       }
     }
 

@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { parseTrustProxy } from './config/trust-proxy';
 import { GlobalExceptionFilter } from '~/common/filters/global-exception.filter';
+import { validationException } from '~/common/errors/validation-errors';
 import { RequestIdMiddleware } from '~/common/middlewares/request-id.middleware';
 import { ResponseEnvelopeInterceptor } from '~/common/interceptors/response-envelope.interceptor';
 import {
@@ -54,6 +55,7 @@ export function configureApp(app: INestApplication): void {
       transform: true,
       skipUndefinedProperties: true,
       forbidNonWhitelisted: true,
+      exceptionFactory: validationException,
     }),
   );
 

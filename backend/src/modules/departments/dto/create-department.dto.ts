@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsDefined,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -7,6 +8,7 @@ import {
 } from 'class-validator';
 
 export class CreateDepartmentDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

@@ -127,7 +127,16 @@
     "ownerNameTooLong": "Your name can have at most 100 characters",
     "signupPasswordTooShort": "Password needs at least 8 characters",
     "passwordTooLong": "Use at most 128 characters",
-    "noSchoolAtAddress": "There's no school at this address. Check the spelling."
+    "noSchoolAtAddress": "There's no school at this address. Check the spelling.",
+    "required": "Fill this in",
+    "tooLong": "This is too long",
+    "tooShort": "This is too short",
+    "phoneInvalid": "Enter a valid phone number",
+    "invalidChoice": "Choose one of the options",
+    "invalidDate": "Enter a valid date",
+    "invalidNumber": "Enter a valid number",
+    "unexpectedField": "This field isn't accepted",
+    "invalid": "Check this field"
   },
   "authErrors": {
     "invalidCredentials": "That email or phone number and password don't match an account at this school.",
@@ -1260,7 +1269,25 @@
       "active": "Active",
       "inactive": "Inactive",
       "emptyTitle": "No departments yet",
-      "emptyDescription": "Departments group your staff. They appear here once added."
+      "emptyDescription": "Departments group your staff. They appear here once added.",
+      "add": "Add department",
+      "addTitle": "Add a department",
+      "editTitle": "Edit department",
+      "formDescription": "Departments group your staff, such as Science or Administration.",
+      "save": "Save changes",
+      "added": "Department added",
+      "saved": "Department saved",
+      "deleted": "Department deleted",
+      "codeOptional": "Code (optional)",
+      "detailsOptional": "Description (optional)",
+      "activeLabel": "Active",
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "Staff in this department keep their records but lose the department.",
+      "nameTaken": "A department with this name already exists."
     }
   },
   "pickers": {
@@ -1285,5 +1312,32 @@
     "noClasses": "No classes yet",
     "noSections": "No sections in this session",
     "noSubjects": "No subjects yet"
+  },
+  "apiErrors": {
+    "validation": "Some fields need fixing.",
+    "alreadyExists": "A record like this already exists.",
+    "inUse": "It's in use elsewhere, so it can't be changed or removed.",
+    "conflict": "It changed or conflicts with another record. Reload and try again.",
+    "notFound": "It no longer exists. Reload the page.",
+    "forbidden": "You don't have permission to do this.",
+    "notInPlan": "Your school's plan doesn't include this.",
+    "planLimit": "Your school has reached its plan's limit.",
+    "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+    "network": "Couldn't reach the server. Check your connection.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "forms": {
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "working": "Working…",
+    "unsaved": {
+      "discardTitle": "Discard your changes?",
+      "discardDescription": "What you changed here hasn't been saved.",
+      "discard": "Discard",
+      "leaveTitle": "Leave without saving?",
+      "leaveDescription": "You have changes that haven't been saved. They'll be lost.",
+      "leave": "Leave",
+      "stay": "Stay"
+    }
   }
 }

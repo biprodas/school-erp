@@ -401,6 +401,15 @@ describe('Academic structure and staff (e2e)', () => {
       .expect(201);
   });
 
+  it('lists invalid fields by path in a validation error', async () => {
+    const res = await admin()
+      .post('/api/departments', { name: '', extra: 1 })
+      .expect(400);
+    expect(error(res)).toMatchObject({ code: 'VALIDATION_FAILED' });
+    const fields = (res.body as { fields: { path: string }[] }).fields;
+    expect(fields.map((f) => f.path).sort()).toEqual(['extra', 'name']);
+  });
+
   it('[tenant-isolation] searches staff by partial name, number and phone', async () => {
     const names = async (q: string, school = admin()) =>
       data<{ fullName: string }[]>(

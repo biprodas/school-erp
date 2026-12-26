@@ -56,3 +56,62 @@ test("departments page through, filter, and keep both in the URL", async ({
   await expect(page.getByText("1–25 of 25")).toBeVisible()
   await expect(page.getByLabel("Status")).toHaveValue("")
 })
+
+test("departments are added, edited and deleted through the sheet", async ({
+  page,
+}) => {
+  const school = await createSchool("deptcrud")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  await page.goto(school.url("/dashboard/staff/departments"))
+  await settle(page)
+
+  // Empty list: add from the empty state.
+  await page.getByRole("button", { name: "Add department" }).first().click()
+  const sheet = page.getByRole("dialog", { name: "Add a department" })
+  await sheet.getByLabel("Name").fill("Science")
+  await sheet.getByLabel("Code (optional)").fill("SCI")
+  await sheet.getByRole("button", { name: "Add department" }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByText("Department added")).toBeVisible()
+  await expect(page.getByText("1–1 of 1")).toBeVisible()
+
+  // The same name again: the backend's code becomes the form's message.
+  await page.getByRole("button", { name: "Add department" }).first().click()
+  await sheet.getByLabel("Name").fill("Science")
+  await sheet.getByRole("button", { name: "Add department" }).click()
+  await expect(
+    sheet.getByText("A department with this name already exists.")
+  ).toBeVisible()
+  await expectAccessible(page)
+  await sheet.getByRole("button", { name: "Cancel" }).click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Discard" })
+    .click()
+  await expect(sheet).toBeHidden()
+
+  // Edit from the row's menu.
+  await page.getByRole("button", { name: "Actions for Science" }).click()
+  await page.getByRole("menuitem", { name: "Edit" }).click()
+  const edit = page.getByRole("dialog", { name: "Edit department" })
+  await expect(edit.getByLabel("Name")).toHaveValue("Science")
+  await edit.getByLabel("Name").fill("Natural Science")
+  await edit.getByRole("button", { name: "Save changes" }).click()
+  await expect(edit).toBeHidden()
+  await expect(
+    page.getByText("Natural Science").locator("visible=true").first()
+  ).toBeVisible()
+
+  // Delete, after confirming.
+  await page
+    .getByRole("button", { name: "Actions for Natural Science" })
+    .click()
+  await page.getByRole("menuitem", { name: "Delete" }).click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Delete" })
+    .click()
+  await expect(page.getByText("Department deleted")).toBeVisible()
+  await expect(page.getByText("No departments yet")).toBeVisible()
+})

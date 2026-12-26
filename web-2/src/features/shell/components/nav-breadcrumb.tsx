@@ -14,6 +14,7 @@ import {
   BreadcrumbSeparator,
 } from "~/components/ui/breadcrumb"
 import { navTrail, type Crumb } from "~/features/shell/nav/nav"
+import { useLeaveGuard } from "~/components/forms/unsaved-changes"
 
 /**
  * Where the page sits: Dashboard › menu › page, from the nav labels. On
@@ -21,6 +22,7 @@ import { navTrail, type Crumb } from "~/features/shell/nav/nav"
  */
 export function NavBreadcrumb() {
   const t = useTranslations("nav.labels")
+  const guard = useLeaveGuard()
   const pathname = usePathname()
   const trail = navTrail(pathname)
   const crumbs: Crumb[] =
@@ -44,7 +46,14 @@ export function NavBreadcrumb() {
                     {t(crumb.id)}
                   </BreadcrumbPage>
                 ) : crumb.href ? (
-                  <BreadcrumbLink render={<Link href={crumb.href} />}>
+                  <BreadcrumbLink
+                    render={
+                      <Link
+                        href={crumb.href}
+                        onNavigate={(e) => guard(e, crumb.href ?? "/dashboard")}
+                      />
+                    }
+                  >
                     {t(crumb.id)}
                   </BreadcrumbLink>
                 ) : (

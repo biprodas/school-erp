@@ -36,6 +36,7 @@ import {
 import type { NavMenu } from "~/features/shell/nav/config"
 import { activeHref, searchNav, visibleNav } from "~/features/shell/nav/nav"
 import { toPermissions } from "~/features/access/permissions"
+import { useLeaveGuard } from "~/components/forms/unsaved-changes"
 
 /**
  * The staff sidebar: the menus this member's permission keys open, with
@@ -44,6 +45,7 @@ import { toPermissions } from "~/features/access/permissions"
  */
 export function AppSidebar({ fallbackName }: { fallbackName: string }) {
   const t = useTranslations("nav")
+  const guard = useLeaveGuard()
   const ts = useTranslations("shell")
   const locale = useLocale()
   const pathname = usePathname()
@@ -65,7 +67,12 @@ export function AppSidebar({ fallbackName }: { fallbackName: string }) {
             <SidebarMenuButton
               size="lg"
               tooltip={name}
-              render={<Link href="/dashboard" />}
+              render={
+                <Link
+                  href="/dashboard"
+                  onNavigate={(e) => guard(e, "/dashboard")}
+                />
+              }
             >
               <SchoolLogo
                 name={name}
@@ -148,6 +155,7 @@ function NavMenuItem({
   forceOpen: boolean
 }) {
   const t = useTranslations("nav.labels")
+  const guard = useLeaveGuard()
   const { state, isMobile, setOpen, setOpenMobile } = useSidebar()
   const label = t(menu.id)
   const Icon = menu.icon
@@ -171,6 +179,7 @@ function NavMenuItem({
               href={menu.href ?? "/dashboard"}
               aria-current={menu.href === active ? "page" : undefined}
               onClick={closeSheet}
+              onNavigate={(e) => guard(e, menu.href ?? "/dashboard")}
             />
           }
         >
@@ -220,6 +229,7 @@ function NavMenuItem({
                     href={item.href}
                     aria-current={item.href === active ? "page" : undefined}
                     onClick={closeSheet}
+                    onNavigate={(e) => guard(e, item.href)}
                   />
                 }
               >
