@@ -71,6 +71,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `CLASS_SUBJECT_EXISTS` | Subject is already offered to this class for the year |
 | `CLASS_SUBJECT_GROUP_EXISTS` | Subject group is already offered to this class for the year |
+| `CLASS_SUBJECT_HAS_TEACHERS` | Teachers have been assigned to this subject; their history is kept, so it cannot be removed |
 | `CLASS_SUBJECT_IN_EXAMS` | An exam includes this subject; it cannot be removed |
 | `COMPONENT_EXISTS` | The subject already has a ${dto.component} component |
 | `INVALID_MARKS` | Pass marks cannot exceed full marks |

@@ -265,7 +265,10 @@ export function CurriculumBoard() {
             ? isApiError(remove.error) &&
               remove.error.code === "CLASS_SUBJECT_IN_EXAMS"
               ? t("inExams")
-              : ta(apiErrorMessage(remove.error))
+              : isApiError(remove.error) &&
+                  remove.error.code === "CLASS_SUBJECT_HAS_TEACHERS"
+                ? t("hasTeachers")
+                : ta(apiErrorMessage(remove.error))
             : null
         }
         onConfirm={() => {

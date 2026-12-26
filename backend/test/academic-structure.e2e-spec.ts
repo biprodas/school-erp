@@ -473,6 +473,13 @@ describe('Academic structure and staff (e2e)', () => {
     expect(error(inUse)).toMatchObject({ code: 'SUBJECT_IN_USE' });
   });
 
+  it('keeps a class subject whose teachers are history', async () => {
+    const res = await admin()
+      .delete(`/api/class-subjects/${ids.physics}`)
+      .expect(409);
+    expect(error(res)).toMatchObject({ code: 'CLASS_SUBJECT_HAS_TEACHERS' });
+  });
+
   it('lists invalid fields by path in a validation error', async () => {
     const res = await admin()
       .post('/api/departments', { name: '', extra: 1 })

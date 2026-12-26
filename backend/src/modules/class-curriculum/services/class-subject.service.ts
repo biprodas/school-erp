@@ -160,13 +160,23 @@ export class ClassSubjectService {
     });
   }
 
-  /** Refused once an exam includes it: results point at it. */
+  /**
+   * Refused once an exam includes it (results point at it) or a teacher
+   * has been assigned to it (assignments are kept as history).
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
     if (await this.classSubjectRepo.isInExams(id)) {
       throw new ConflictException({
         message: 'An exam includes this subject; it cannot be removed',
         code: 'CLASS_SUBJECT_IN_EXAMS',
+      });
+    }
+    if (await this.classSubjectRepo.hasTeachers(id)) {
+      throw new ConflictException({
+        message:
+          'Teachers have been assigned to this subject; their history is kept, so it cannot be removed',
+        code: 'CLASS_SUBJECT_HAS_TEACHERS',
       });
     }
     await this.classSubjectRepo.deleteById(id);
