@@ -1,9 +1,9 @@
 import { MailerModule } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/adapters/handlebars.adapter';
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { join } from 'path';
 import type { MailerConfig } from '~/config';
+import { HandlebarsTemplateAdapter } from './handlebars-template.adapter';
 import { MailController } from './mail.controller';
 import { MailService } from './mail.service';
 
@@ -30,7 +30,7 @@ import { MailService } from './mail.service';
           defaults: { from: `"${cfg.fromName}" <${cfg.fromAddress}>` },
           template: {
             dir: join(__dirname, 'templates'),
-            adapter: new HandlebarsAdapter(),
+            adapter: new HandlebarsTemplateAdapter(),
             options: { strict: true },
           },
         };
