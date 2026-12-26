@@ -6,7 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CreateEmployeeDtoGender = typeof CreateEmployeeDtoGender[keyof typeof CreateEmployeeDtoGender];
+/**
+ * @nullable
+ */
+export type CreateEmployeeDtoGender = typeof CreateEmployeeDtoGender[keyof typeof CreateEmployeeDtoGender] | null;
 
 
 export const CreateEmployeeDtoGender = {

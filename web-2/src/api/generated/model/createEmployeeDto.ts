@@ -17,27 +17,47 @@ export interface CreateEmployeeDto {
   employeeNumber?: string;
   firstName: string;
   lastName: string;
-  /** @maxLength 160 */
-  nameBn?: string;
-  /** Used by `POST /employees/:id/invite`. */
-  email?: string;
-  /** Used by `POST /employees/:id/invite` when there is no email. */
-  phone?: string;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  nameBn?: string | null;
+  /**
+     * Used by `POST /employees/:id/invite`.
+     * @nullable
+     */
+  email?: string | null;
+  /**
+     * Used by `POST /employees/:id/invite` when there is no email.
+     * @nullable
+     */
+  phone?: string | null;
   /**
      * Bangladesh NID: 10, 13 or 17 digits. Stored encrypted.
+     * @nullable
      * @pattern ^(\d{10}|\d{13}|\d{17})$
      */
-  nid?: string;
+  nid?: string | null;
+  /** @nullable */
   gender?: CreateEmployeeDtoGender;
-  dob?: string;
-  address?: string;
-  joiningDate?: string;
-  /** @maxLength 255 */
-  qualification?: string;
+  /** @nullable */
+  dob?: string | null;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  joiningDate?: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  qualification?: string | null;
   status?: CreateEmployeeDtoStatus;
+  /** @nullable */
   employmentType?: CreateEmployeeDtoEmploymentType;
-  departmentId?: string;
-  designationId?: string;
+  /** @nullable */
+  departmentId?: string | null;
+  /** @nullable */
+  designationId?: string | null;
   /**
      * Link an existing member of the school as the employee's login. New
      * logins come from `POST /employees/:id/invite`.

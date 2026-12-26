@@ -23276,24 +23276,29 @@
           },
           "nameBn": {
             "type": "string",
+            "nullable": true,
             "maxLength": 160
           },
           "email": {
             "type": "string",
+            "nullable": true,
             "description": "Used by `POST /employees/:id/invite`.",
             "format": "email"
           },
           "phone": {
             "type": "string",
+            "nullable": true,
             "description": "Used by `POST /employees/:id/invite` when there is no email."
           },
           "nid": {
             "type": "string",
+            "nullable": true,
             "description": "Bangladesh NID: 10, 13 or 17 digits. Stored encrypted.",
             "pattern": "^(\\d{10}|\\d{13}|\\d{17})$"
           },
           "gender": {
             "type": "string",
+            "nullable": true,
             "enum": [
               "male",
               "female",
@@ -23301,16 +23306,20 @@
             ]
           },
           "dob": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "address": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "joiningDate": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "qualification": {
             "type": "string",
+            "nullable": true,
             "maxLength": 255
           },
           "status": {
@@ -23324,6 +23333,7 @@
           },
           "employmentType": {
             "type": "string",
+            "nullable": true,
             "enum": [
               "permanent",
               "contract",
@@ -23332,10 +23342,12 @@
           },
           "departmentId": {
             "type": "string",
+            "nullable": true,
             "format": "uuid"
           },
           "designationId": {
             "type": "string",
+            "nullable": true,
             "format": "uuid"
           },
           "userId": {
@@ -23541,23 +23553,28 @@
           },
           "nameBn": {
             "type": "string",
+            "nullable": true,
             "maxLength": 160
           },
           "email": {
             "type": "string",
+            "nullable": true,
             "description": "Used by `POST /employees/:id/invite`.",
             "format": "email"
           },
           "phone": {
             "type": "string",
+            "nullable": true,
             "description": "Used by `POST /employees/:id/invite` when there is no email."
           },
           "nid": {
             "type": "string",
+            "nullable": true,
             "description": "Bangladesh NID: 10, 13 or 17 digits. Stored encrypted.",
             "pattern": "^(\\d{10}|\\d{13}|\\d{17})$"
           },
           "gender": {
+            "nullable": true,
             "enum": [
               "male",
               "female",
@@ -23566,16 +23583,20 @@
             "type": "string"
           },
           "dob": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "address": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "joiningDate": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "qualification": {
             "type": "string",
+            "nullable": true,
             "maxLength": 255
           },
           "status": {
@@ -23588,6 +23609,7 @@
             "type": "string"
           },
           "employmentType": {
+            "nullable": true,
             "enum": [
               "permanent",
               "contract",
@@ -23597,10 +23619,12 @@
           },
           "departmentId": {
             "type": "string",
+            "nullable": true,
             "format": "uuid"
           },
           "designationId": {
             "type": "string",
+            "nullable": true,
             "format": "uuid"
           },
           "userId": {

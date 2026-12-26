@@ -13,6 +13,7 @@ import {
 } from "~/api/generated/tenant-class-subjects"
 import { useSubjectGroupFindAll } from "~/api/generated/tenant-subject-groups"
 import { ariaFor, FormField } from "~/components/forms/form-field"
+import { FormSelect } from "~/components/forms/form-select"
 import { FormSheet } from "~/components/forms/form-sheet"
 import { useMutationForm } from "~/components/forms/use-mutation-form"
 import { Button } from "~/components/ui/button"
@@ -178,14 +179,14 @@ export function ClassSubjectSheet({
           </NativeSelect>
         </FormField>
         <FormField id="cs-group" label={t("groupOptional")}>
-          <NativeSelect id="cs-group" {...register("subjectGroupId")}>
+          <FormSelect id="cs-group" control={control} name="subjectGroupId">
             <NativeSelectOption value="">{t("noGroup")}</NativeSelectOption>
             {(groups.data?.items ?? []).map((group) => (
               <NativeSelectOption key={group.id} value={group.id}>
                 {group.name}
               </NativeSelectOption>
             ))}
-          </NativeSelect>
+          </FormSelect>
         </FormField>
       </div>
       <p className="-mt-2 text-sm text-muted-foreground">

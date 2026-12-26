@@ -500,6 +500,30 @@ describe('Academic structure and staff (e2e)', () => {
     expect(error(res)).toMatchObject({ code: 'CLASS_SUBJECT_HAS_TEACHERS' });
   });
 
+  it('keeps a teacher on staff until their assignments end', async () => {
+    const { id } = data<Row>(
+      await admin()
+        .post('/api/employees', { firstName: 'Nasrin', lastName: 'Akter' })
+        .expect(201),
+    );
+    const assignment = data<Row>(
+      await admin()
+        .post('/api/class-teachers', {
+          sectionId: ids.sectionA,
+          employeeId: id,
+          isPrimary: false,
+        })
+        .expect(201),
+    );
+    const refused = await admin().delete(`/api/employees/${id}`).expect(409);
+    expect(error(refused).code).toBe('EMPLOYEE_HAS_ASSIGNMENTS');
+
+    await admin()
+      .post(`/api/class-teachers/${assignment.id}/end`, {})
+      .expect(201);
+    await admin().delete(`/api/employees/${id}`).expect(200);
+  });
+
   it('lists invalid fields by path in a validation error', async () => {
     const res = await admin()
       .post('/api/departments', { name: '', extra: 1 })

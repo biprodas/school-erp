@@ -21,6 +21,10 @@ export class DesignationRepository extends BaseTenantRepository<Designation> {
     where: FindOptionsWhere<Designation>,
     page: PaginationQueryDto,
   ): Promise<Paginated<Designation>> {
-    return this.findPage({ where, order: { createdAt: 'DESC' } }, page);
+    // The default role is shown in the list.
+    return this.findPage(
+      { where, relations: { defaultRole: true }, order: { createdAt: 'DESC' } },
+      page,
+    );
   }
 }

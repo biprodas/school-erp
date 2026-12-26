@@ -153,8 +153,19 @@ export class EmployeeService {
     return this.findById(id);
   }
 
+  /**
+   * Soft delete. Refused while they teach a section: the assignments
+   * would point at a deleted record; end them first.
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.employeeRepo.hasCurrentAssignments(id)) {
+      throw new ConflictException({
+        message:
+          'The employee is a current class or subject teacher; end those assignments first',
+        code: 'EMPLOYEE_HAS_ASSIGNMENTS',
+      });
+    }
     await this.employeeRepo.deleteById(id);
   }
 

@@ -37,7 +37,10 @@ export class DesignationService {
   async create(dto: CreateDesignationDto): Promise<Designation> {
     const existing = await this.designationRepo.findByTitle(dto.title);
     if (existing) {
-      throw new ConflictException('Designation title already in use');
+      throw new ConflictException({
+        message: 'Designation title already in use',
+        code: 'DESIGNATION_TITLE_TAKEN',
+      });
     }
 
     if (dto.defaultRoleId) await this.assertStaffRole(dto.defaultRoleId);
@@ -56,7 +59,10 @@ export class DesignationService {
     if (dto.title && dto.title !== designation.title) {
       const conflict = await this.designationRepo.findByTitle(dto.title);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Designation title already in use');
+        throw new ConflictException({
+          message: 'Designation title already in use',
+          code: 'DESIGNATION_TITLE_TAKEN',
+        });
       }
     }
 

@@ -6,7 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type UpdateEmployeeDtoEmploymentType = typeof UpdateEmployeeDtoEmploymentType[keyof typeof UpdateEmployeeDtoEmploymentType];
+/**
+ * @nullable
+ */
+export type UpdateEmployeeDtoEmploymentType = typeof UpdateEmployeeDtoEmploymentType[keyof typeof UpdateEmployeeDtoEmploymentType] | null;
 
 
 export const UpdateEmployeeDtoEmploymentType = {

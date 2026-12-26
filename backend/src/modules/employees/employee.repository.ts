@@ -14,7 +14,8 @@ import { containsPattern } from '~/shared/database/like';
 
 const RELATIONS: FindOptionsRelations<Employee> = {
   department: true,
-  designation: true,
+  // The default role is what an invite gives.
+  designation: { defaultRole: true },
   user: true,
 };
 
@@ -71,6 +72,19 @@ export class EmployeeRepository extends BaseTenantRepository<Employee> {
     return this.repo.findOne({ where: { userId } });
   }
 
+  /** Whether they are a class or subject teacher now (not ended). */
+  hasCurrentAssignments(id: string): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('e')
+      .where('e.id = :id', { id })
+      .andWhere('e.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        `(EXISTS (SELECT 1 FROM class_teachers ct WHERE ct.employee_id = e.id AND ct.effective_to IS NULL)
+          OR EXISTS (SELECT 1 FROM subject_teachers st WHERE st.employee_id = e.id AND st.effective_to IS NULL))`,
+      )
+      .getExists();
+  }
+
   /** Writes columns only (loaded relations would win over changed ids). */
   async updateFields(id: string, patch: EmployeePatch): Promise<void> {
     if (Object.values(patch).every((v) => v === undefined)) return;
@@ -95,6 +109,7 @@ export class EmployeeRepository extends BaseTenantRepository<Employee> {
       .createQueryBuilder('e')
       .leftJoinAndSelect('e.department', 'department')
       .leftJoinAndSelect('e.designation', 'designation')
+      .leftJoinAndSelect('designation.defaultRole', 'defaultRole')
       .leftJoinAndSelect('e.user', 'user')
       .where('e.org_id = :orgId', { orgId: this.orgId })
       .andWhere(matchesSearch(text));

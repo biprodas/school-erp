@@ -64,6 +64,7 @@ describe('EmployeeService', () => {
       ),
       updateFields: jest.fn(),
       deleteById: jest.fn(),
+      hasCurrentAssignments: jest.fn().mockResolvedValue(false),
     };
     userService = { findById: jest.fn() };
     departmentRepo = { findById: jest.fn() };
@@ -347,6 +348,16 @@ describe('EmployeeService', () => {
       await service.remove('emp-1');
 
       expect(employeeRepo.deleteById).toHaveBeenCalledWith('emp-1');
+    });
+
+    it('keeps someone who teaches a section now', async () => {
+      employeeRepo.findByIdWithRelations.mockResolvedValue(makeEmployee());
+      employeeRepo.hasCurrentAssignments.mockResolvedValue(true);
+
+      await expect(service.remove('emp-1')).rejects.toMatchObject({
+        response: { code: 'EMPLOYEE_HAS_ASSIGNMENTS' },
+      });
+      expect(employeeRepo.deleteById).not.toHaveBeenCalled();
     });
   });
 

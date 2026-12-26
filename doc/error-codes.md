@@ -113,6 +113,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `DESIGNATION_TITLE_TAKEN` | Designation title already in use |
 | `NOT_A_STAFF_ROLE` | A designation can only default to a staff role |
 
 ## employees
@@ -120,6 +121,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `EMPLOYEE_ALREADY_LINKED` | The employee already has a login in this school |
+| `EMPLOYEE_HAS_ASSIGNMENTS` | The employee is a current class or subject teacher; end those assignments first |
 | `EMPLOYEE_NUMBER_EXHAUSTED` | Could not generate a free employee number; enter one |
 | `EMPLOYEE_NUMBER_TAKEN` | Employee number already in use |
 | `FILE_REQUIRED` | Attach the image as the multipart field "file" |

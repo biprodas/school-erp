@@ -10,10 +10,11 @@ import { useRoomFindAll } from "~/api/generated/tenant-rooms"
 import { sectionUpdate } from "~/api/generated/tenant-sections"
 import { useShiftFindAll } from "~/api/generated/tenant-shifts"
 import { ariaFor, FormField } from "~/components/forms/form-field"
+import { FormSelect } from "~/components/forms/form-select"
 import { FormSheet } from "~/components/forms/form-sheet"
 import { useMutationForm } from "~/components/forms/use-mutation-form"
 import { Input } from "~/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select"
+import { NativeSelectOption } from "~/components/ui/native-select"
 import { Switch } from "~/components/ui/switch"
 import { toast } from "~/components/ui/toast"
 import { invalidateApi } from "~/lib/api/invalidate"
@@ -95,17 +96,17 @@ export function SectionSheet({
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="section-shift" label={t("shiftOptional")}>
-          <NativeSelect id="section-shift" {...register("shiftId")}>
+          <FormSelect id="section-shift" control={control} name="shiftId">
             <NativeSelectOption value="">{t("noneOption")}</NativeSelectOption>
             {(shifts.data?.items ?? []).map((shift) => (
               <NativeSelectOption key={shift.id} value={shift.id}>
                 {shift.name}
               </NativeSelectOption>
             ))}
-          </NativeSelect>
+          </FormSelect>
         </FormField>
         <FormField id="section-room" label={t("roomOptional")}>
-          <NativeSelect id="section-room" {...register("roomId")}>
+          <FormSelect id="section-room" control={control} name="roomId">
             <NativeSelectOption value="">{t("noneOption")}</NativeSelectOption>
             {(rooms.data?.items ?? [])
               // Rooms switched off aren't offered, but a section keeps its own.
@@ -115,7 +116,7 @@ export function SectionSheet({
                   {room.name}
                 </NativeSelectOption>
               ))}
-          </NativeSelect>
+          </FormSelect>
         </FormField>
       </div>
       <FormField
