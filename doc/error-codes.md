@@ -8,8 +8,10 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `ACADEMIC_YEAR_NAME_TAKEN` | Academic year name already in use |
 | `INVALID_DATE_RANGE` | A session must end after it starts |
 | `NO_CURRENT_SESSION` | No academic session is marked current |
+| `SESSION_IS_CURRENT` | Mark another session current before deleting this one |
 | `SESSION_OVERLAP` | The dates overlap session "${overlap.name}" |
 
 ## attendance

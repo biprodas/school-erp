@@ -98,7 +98,7 @@ PRD 6.4. Onboarding already links here, and every later milestone picks sessions
 | Staff directory | `/dashboard/staff` | `/employees` (photo, `invite`) |
 | Departments, designations | `/dashboard/staff/departments`, `/designations` | `/departments`, `/designations` (`default_role_id`) |
 
-- [ ] Sessions: required, non-overlapping dates (show the backend's overlap error at the field); "Set as current"; rollover from the previous session with a preview of what gets copied and a `JobProgress`.
+- [x] Sessions (`/dashboard/academics/sessions`): list with the current one marked; add and edit in a sheet (end after start checked in the browser; overlap and duplicate names explained); make current with a confirmation; delete (refused for the current session, `SESSION_IS_CURRENT`); copy another session's sections, curriculum and teachers into one as a job (merge when it isn't empty), followed by the shell. Playwright: `e2e/sessions.spec.ts`. Terms come with the session detail later in F1.
 - [ ] Classes page: classes in order, each with its sections for the selected session; add and rename sections inline; a section can't be deleted while it has enrollments (show the 409).
 - [ ] Curriculum: per class and session, the subject list with type (compulsory, optional, fourth, elective), group and CQ/MCQ/practical/written/oral components with full and pass marks; "copy from class".
 - [ ] Teacher assignments: per section, the class teacher and subject teachers in effect today, with a change action that ends the current row and starts a new one on a date; ended rows shown as read-only history.

@@ -401,6 +401,24 @@ describe('Academic structure and staff (e2e)', () => {
       .expect(201);
   });
 
+  it('refuses a duplicate session name and deleting the current session', async () => {
+    const duplicate = await admin()
+      .post('/api/academic-years', {
+        name: `${Y1}`,
+        startDate: '2099-01-01',
+        endDate: '2099-12-31',
+      })
+      .expect(409);
+    expect(error(duplicate)).toMatchObject({
+      code: 'ACADEMIC_YEAR_NAME_TAKEN',
+    });
+
+    const current = await admin()
+      .delete(`/api/academic-years/${ids.y1}`)
+      .expect(409);
+    expect(error(current)).toMatchObject({ code: 'SESSION_IS_CURRENT' });
+  });
+
   it('lists invalid fields by path in a validation error', async () => {
     const res = await admin()
       .post('/api/departments', { name: '', extra: 1 })

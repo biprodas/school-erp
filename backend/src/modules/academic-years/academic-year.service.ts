@@ -61,7 +61,10 @@ export class AcademicYearService {
     return this.ds.runInTransaction(async () => {
       const existing = await this.academicYearRepo.findByName(dto.name);
       if (existing) {
-        throw new ConflictException('Academic year name already in use');
+        throw new ConflictException({
+          message: 'Academic year name already in use',
+          code: 'ACADEMIC_YEAR_NAME_TAKEN',
+        });
       }
 
       await this.assertDates(dto.startDate, dto.endDate);
@@ -90,7 +93,10 @@ export class AcademicYearService {
       if (dto.name && dto.name !== academicYear.name) {
         const conflict = await this.academicYearRepo.findByName(dto.name);
         if (conflict && conflict.id !== id) {
-          throw new ConflictException('Academic year name already in use');
+          throw new ConflictException({
+            message: 'Academic year name already in use',
+            code: 'ACADEMIC_YEAR_NAME_TAKEN',
+          });
         }
       }
 
@@ -110,8 +116,15 @@ export class AcademicYearService {
     });
   }
 
+  /** Refused for the current session: mark another one current first. */
   async remove(id: string): Promise<void> {
-    await this.findById(id);
+    const year = await this.findById(id);
+    if (year.isCurrent) {
+      throw new ConflictException({
+        message: 'Mark another session current before deleting this one',
+        code: 'SESSION_IS_CURRENT',
+      });
+    }
     await this.academicYearRepo.deleteById(id);
   }
 
