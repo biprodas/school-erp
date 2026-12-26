@@ -26,6 +26,7 @@ import { FilterUserDto } from '../dto/filter-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../services/user.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Platform / Users')
 @ApiBearerAuth('platform-jwt')
@@ -80,6 +81,7 @@ export class PlatformUserController {
     return this.userService.update(ctx, targetId, updateUserDto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePlatformPermissions(PLATFORM_PERMISSIONS.PLATFORM_USERS_MANAGE)
   @ResponseMessage('User deleted')

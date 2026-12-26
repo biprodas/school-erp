@@ -20,6 +20,11 @@ import { FilterClassDto } from './dto/filter-class.dto';
 import { UpdateClassDto } from './dto/update-class.dto';
 import { ClassService } from './class.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Class } from './entities/class.entity';
 
 @ApiTags('Tenant / Classes')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class ClassController {
   constructor(private readonly classService: ClassService) {}
 
+  @ApiPaginatedResponse(Class)
   @Get()
   @RequirePermissions(PERMISSIONS.CLASSES_READ)
   @ResponseMessage('List of classes')
@@ -61,6 +67,7 @@ export class ClassController {
     return this.classService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.CLASSES_DELETE)
   @ResponseMessage('Class deleted')

@@ -22,6 +22,11 @@ import { FilterSectionDto } from './dto/filter-section.dto';
 import { UpdateSectionDto } from './dto/update-section.dto';
 import { SectionService } from './section.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Section } from './entities/section.entity';
 
 /**
  * Sections per class and session. Reads follow the scope rules: a teacher
@@ -43,6 +48,7 @@ export class SectionController {
   ) {}
 
   /** `?academicYearId=&classId=` narrow the list. */
+  @ApiPaginatedResponse(Section)
   @Get()
   @RequirePermissions(PERMISSIONS.SECTIONS_READ)
   @ResponseMessage('List of sections')
@@ -80,6 +86,7 @@ export class SectionController {
   }
 
   /** Refused (409) while students are enrolled in the section. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.SECTIONS_DELETE)
   @ResponseMessage('Section deleted')

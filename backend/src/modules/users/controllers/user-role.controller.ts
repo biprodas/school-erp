@@ -17,6 +17,7 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { RoleService } from '~/modules/rbac/services/role.service';
 import { OrgUserService } from '../services/org-user.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /**
  * Manages the role assignments of a specific tenant user. Lives in the users
@@ -44,6 +45,7 @@ export class UserRoleController {
     return this.roleService.getUserRoles(userId);
   }
 
+  @ApiEmptyResponse()
   @Post()
   @RequirePermissions(PERMISSIONS.ROLES_ASSIGN)
   @ResponseMessage('Role assigned')
@@ -54,6 +56,7 @@ export class UserRoleController {
     await this.orgUserService.assignRole(userId, dto.roleId);
   }
 
+  @ApiEmptyResponse()
   @Delete(':roleId')
   @RequirePermissions(PERMISSIONS.ROLES_ASSIGN)
   @ResponseMessage('Role unassigned')

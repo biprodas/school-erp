@@ -19,6 +19,7 @@ import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { CreateFeeHeadDto, UpdateFeeHeadDto } from '../dto/fee-setup.dto';
 import { FeeSetupService } from '../services/fee-setup.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Fee heads (tuition, admission, exam, …). */
 @ApiTags('Tenant / Fees')
@@ -59,6 +60,7 @@ export class FeeHeadController {
   }
 
   /** Refused (409) once used; deactivate it instead. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.FEES_SETUP)
   @ResponseMessage('Fee head deleted')

@@ -34,6 +34,7 @@ import {
 import { ResultDefinitionService } from '../services/result-definition.service';
 import { ResultDocumentService } from '../services/result-document.service';
 import { ResultService } from '../services/result.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Tabulation, publishing and result sheets per definition (PRD 6.9). */
 @ApiTags('Tenant / Results')
@@ -77,6 +78,7 @@ export class ResultDefinitionController {
     return this.definitions.findById(id);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.RESULTS_PUBLISH)
   @ResponseMessage('Result definition deleted')

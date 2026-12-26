@@ -17,6 +17,7 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { UpsertStudentMedicalRecordDto } from '../dto/upsert-student-medical-record.dto';
 import { StudentMedicalRecordService } from '../services/student-medical-record.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -59,6 +60,7 @@ export class StudentMedicalRecordController {
     return this.medicalService.upsert(studentId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete()
   @RequirePermissions(PERMISSIONS.STUDENT_MEDICAL_DELETE)
   @ResponseMessage('Medical record removed')

@@ -17,6 +17,7 @@ import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { CreateExamTypeDto, UpdateExamTypeDto } from '../dto/exam.dto';
 import { ExamTypeService } from '../services/exam-type.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Exams')
 @ApiBearerAuth('tenant-jwt')
@@ -54,6 +55,7 @@ export class ExamTypeController {
     return this.types.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.EXAMS_DELETE)
   @ResponseMessage('Exam type deleted')

@@ -19,6 +19,7 @@ import { AttachGuardianDto } from '../dto/attach-guardian.dto';
 import { UpdateLinkDto } from '../dto/update-link.dto';
 import { GuardianService } from '../services/guardian.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Guardians')
 @ApiBearerAuth('tenant-jwt')
@@ -66,6 +67,7 @@ export class StudentGuardianController {
     return this.guardianService.updateLink(studentId, linkId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':linkId')
   @RequirePermissions(PERMISSIONS.GUARDIANS_DELETE)
   @ResponseMessage('Guardian link removed')

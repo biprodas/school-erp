@@ -20,6 +20,7 @@ import {
 } from '../dto/class-subject-component.dto';
 import { ClassSubjectService } from '../services/class-subject.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** CQ / MCQ / practical / written / oral parts of a class subject. */
 @ApiTags('Tenant / Class Subjects')
@@ -66,6 +67,7 @@ export class ClassSubjectComponentController {
     );
   }
 
+  @ApiEmptyResponse()
   @Delete(':componentId')
   @RequirePermissions(PERMISSIONS.CLASS_SUBJECTS_UPDATE)
   @ResponseMessage('Subject component removed')

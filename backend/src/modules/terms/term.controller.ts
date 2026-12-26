@@ -20,6 +20,11 @@ import { FilterTermDto } from './dto/filter-term.dto';
 import { UpdateTermDto } from './dto/update-term.dto';
 import { TermService } from './term.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Term } from './entities/term.entity';
 
 @ApiTags('Tenant / Terms')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class TermController {
   constructor(private readonly termService: TermService) {}
 
+  @ApiPaginatedResponse(Term)
   @Get()
   @RequirePermissions(PERMISSIONS.TERMS_READ)
   @ResponseMessage('List of terms')
@@ -61,6 +67,7 @@ export class TermController {
     return this.termService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.TERMS_DELETE)
   @ResponseMessage('Term deleted')

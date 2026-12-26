@@ -29,6 +29,8 @@ import { EmployeeRepository } from './employee.repository';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { Paginated } from '~/common/dto/paginated.dto';
+import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
+import { EmployeeDetailDto } from './dto/employee-detail.dto';
 
 /** Counter key in `numbering_sequences` for generated employee numbers. */
 export const EMPLOYEE_NUMBER_KEY = 'employee';
@@ -77,9 +79,7 @@ export class EmployeeService {
   }
 
   /** `GET /employees/:id`: the record plus a signed photo URL. */
-  async findOneView(
-    id: string,
-  ): Promise<Employee & { photoUrl: string | null }> {
+  async findOneView(id: string): Promise<EmployeeDetailDto> {
     const employee = await this.findById(id);
     const photoUrl = employee.photoFileId
       ? await this.files.getDownloadUrl(employee.photoFileId)
@@ -162,7 +162,7 @@ export class EmployeeService {
   async setPhoto(
     id: string,
     file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  ): Promise<StoredFileWithUrlDto> {
     const employee = await this.findById(id);
     const stored = await this.files.upload(file, 'employee_photo');
     try {

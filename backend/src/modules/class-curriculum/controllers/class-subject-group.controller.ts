@@ -20,6 +20,11 @@ import { FilterClassSubjectGroupDto } from '../dto/filter-class-subject-group.dt
 import { UpdateClassSubjectGroupDto } from '../dto/update-class-subject-group.dto';
 import { ClassSubjectGroupService } from '../services/class-subject-group.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { ClassSubjectGroup } from '../entities/class-subject-group.entity';
 
 @ApiTags('Tenant / Class Subject Groups')
 @ApiBearerAuth('tenant-jwt')
@@ -35,6 +40,7 @@ export class ClassSubjectGroupController {
     private readonly classSubjectGroupService: ClassSubjectGroupService,
   ) {}
 
+  @ApiPaginatedResponse(ClassSubjectGroup)
   @Get()
   @RequirePermissions(PERMISSIONS.CLASS_SUBJECT_GROUPS_READ)
   @ResponseMessage('List of class subject groups')
@@ -66,6 +72,7 @@ export class ClassSubjectGroupController {
     return this.classSubjectGroupService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.CLASS_SUBJECT_GROUPS_DELETE)
   @ResponseMessage('Class subject group deleted')

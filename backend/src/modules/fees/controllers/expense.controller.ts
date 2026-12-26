@@ -35,6 +35,8 @@ import {
 } from '../dto/report.dto';
 import { ExpenseService } from '../services/expense.service';
 import { LedgerService } from '../services/ledger.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { Expense } from '../entities/ledger.entity';
 
 /** Expense vouchers and their categories (PRD 6.10 ledger). */
 @ApiTags('Tenant / Fees')
@@ -64,6 +66,7 @@ export class ExpenseController {
     return this.expenses.createCategory(dto);
   }
 
+  @ApiPaginatedResponse(Expense)
   @Get()
   @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Expenses')

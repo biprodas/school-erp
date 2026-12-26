@@ -25,6 +25,12 @@ import {
   SaveTemplateDto,
 } from '../dto/notification.dto';
 import { NotificationService } from '../services/notification.service';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Notification } from '../entities/notification.entity';
+import { DeliveryLog } from '../entities/notification.entity';
 
 /** The signed-in user's in-app notifications (staff and portal alike). */
 @ApiTags('Tenant / Notifications')
@@ -39,6 +45,7 @@ import { NotificationService } from '../services/notification.service';
 export class NotificationController {
   constructor(private readonly notifications: NotificationService) {}
 
+  @ApiPaginatedResponse(Notification)
   @Get()
   @ResponseMessage('Notifications')
   findAll(
@@ -61,6 +68,7 @@ export class NotificationController {
     return this.notifications.markAllRead(user.userId);
   }
 
+  @ApiEmptyResponse()
   @Post(':id/read')
   @HttpCode(200)
   @ResponseMessage('Read')
@@ -101,6 +109,7 @@ export class CommunicationController {
   }
 
   /** Back to the default text. */
+  @ApiEmptyResponse()
   @Delete('notification-templates/:id')
   @RequirePermissions(PERMISSIONS.COMMUNICATION_MANAGE)
   @ResponseMessage('Template reset')
@@ -109,6 +118,7 @@ export class CommunicationController {
   }
 
   /** What was sent to whom, when, on which channel, and its status. */
+  @ApiPaginatedResponse(DeliveryLog)
   @Get('communication-log')
   @RequirePermissions(PERMISSIONS.COMMUNICATION_READ)
   @ResponseMessage('Communication log')

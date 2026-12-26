@@ -41,6 +41,8 @@ import {
 } from '../dto/import.dto';
 import { ImportType } from '../enums/import.enum';
 import { ImportService } from '../services/import.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { ImportBatch } from '../entities/import.entity';
 
 /**
  * Excel imports (PRD 6.2). Each type needs its own key (`students:import`,
@@ -76,6 +78,7 @@ export class ImportController {
     );
   }
 
+  @ApiPaginatedResponse(ImportBatch)
   @Get()
   @ResponseMessage('Imports')
   findAll(@Query() filter: FilterImportDto) {

@@ -18,6 +18,7 @@ import { AttachGroupSubjectDto } from '../dto/attach-group-subject.dto';
 import { UpdateGroupSubjectDto } from '../dto/update-group-subject.dto';
 import { SubjectGroupService } from '../services/subject-group.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Subject Groups')
 @ApiBearerAuth('tenant-jwt')
@@ -59,6 +60,7 @@ export class SubjectGroupSubjectController {
     return this.subjectGroupService.updateSubject(groupId, linkId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':linkId')
   @RequirePermissions(PERMISSIONS.SUBJECT_GROUPS_UPDATE)
   @ResponseMessage('Subject removed from group')

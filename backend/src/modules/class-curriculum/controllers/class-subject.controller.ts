@@ -20,6 +20,11 @@ import { FilterClassSubjectDto } from '../dto/filter-class-subject.dto';
 import { UpdateClassSubjectDto } from '../dto/update-class-subject.dto';
 import { ClassSubjectService } from '../services/class-subject.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { ClassSubject } from '../entities/class-subject.entity';
 
 @ApiTags('Tenant / Class Subjects')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class ClassSubjectController {
   constructor(private readonly classSubjectService: ClassSubjectService) {}
 
+  @ApiPaginatedResponse(ClassSubject)
   @Get()
   @RequirePermissions(PERMISSIONS.CLASS_SUBJECTS_READ)
   @ResponseMessage('List of class subjects')
@@ -64,6 +70,7 @@ export class ClassSubjectController {
     return this.classSubjectService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.CLASS_SUBJECTS_DELETE)
   @ResponseMessage('Class subject deleted')

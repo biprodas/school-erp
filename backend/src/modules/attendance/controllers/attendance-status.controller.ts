@@ -20,6 +20,7 @@ import {
   UpdateAttendanceStatusDto,
 } from '../dto/attendance-status.dto';
 import { AttendanceStatusService } from '../services/attendance-status.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Attendance statuses: the five system ones and the school's own. */
 @ApiTags('Tenant / Attendance')
@@ -60,6 +61,7 @@ export class AttendanceStatusController {
   }
 
   /** Only while unused (`STATUS_IN_USE`); deactivate it otherwise. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_STATUSES_DELETE)
   @ResponseMessage('Attendance status deleted')

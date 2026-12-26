@@ -20,6 +20,7 @@ import {
   SetClassGradingDto,
 } from '../dto/grading-system.dto';
 import { GradingService } from '../services/grading.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Which grading system a class uses in a session (else the default). */
 @ApiTags('Tenant / Grading')
@@ -49,6 +50,7 @@ export class ClassGradingController {
     return this.grading.setClassGrading(dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.GRADING_SYSTEMS_UPDATE)
   @ResponseMessage('Class grading removed')

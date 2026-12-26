@@ -19,6 +19,7 @@ import { CreateStudentEmergencyContactDto } from '../dto/create-student-emergenc
 import { UpdateStudentEmergencyContactDto } from '../dto/update-student-emergency-contact.dto';
 import { StudentEmergencyContactService } from '../services/student-emergency-contact.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -66,6 +67,7 @@ export class StudentEmergencyContactController {
     return this.contactService.update(studentId, contactId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':contactId')
   @RequirePermissions(PERMISSIONS.STUDENTS_DELETE)
   @ResponseMessage('Emergency contact removed')

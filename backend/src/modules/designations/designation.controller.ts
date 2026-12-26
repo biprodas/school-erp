@@ -20,6 +20,11 @@ import { FilterDesignationDto } from './dto/filter-designation.dto';
 import { UpdateDesignationDto } from './dto/update-designation.dto';
 import { DesignationService } from './designation.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Designation } from './entities/designation.entity';
 
 @ApiTags('Tenant / Designations')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class DesignationController {
   constructor(private readonly designationService: DesignationService) {}
 
+  @ApiPaginatedResponse(Designation)
   @Get()
   @RequirePermissions(PERMISSIONS.DESIGNATIONS_READ)
   @ResponseMessage('List of designations')
@@ -64,6 +70,7 @@ export class DesignationController {
     return this.designationService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.DESIGNATIONS_DELETE)
   @ResponseMessage('Designation deleted')

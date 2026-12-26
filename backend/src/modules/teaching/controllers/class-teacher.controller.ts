@@ -25,6 +25,11 @@ import { CreateClassTeacherDto } from '../dto/create-class-teacher.dto';
 import { FilterClassTeacherDto } from '../dto/filter-class-teacher.dto';
 import { ClassTeacherService } from '../services/class-teacher.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { ClassTeacher } from '../entities/class-teacher.entity';
 
 /**
  * Class teachers per section (PRD 6.4), effective-dated.
@@ -46,6 +51,7 @@ export class ClassTeacherController {
     private readonly scope: AccessScope,
   ) {}
 
+  @ApiPaginatedResponse(ClassTeacher)
   @Get()
   @RequirePermissions(PERMISSIONS.CLASS_TEACHERS_READ)
   @ResponseMessage('List of class teachers')
@@ -97,6 +103,7 @@ export class ClassTeacherController {
   }
 
   /** Only a current row created in error; ended rows are history (409). */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.CLASS_TEACHERS_DELETE)
   @ResponseMessage('Class teacher removed')

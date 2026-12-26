@@ -19,6 +19,7 @@ import { CreateStudentAddressDto } from '../dto/create-student-address.dto';
 import { UpdateStudentAddressDto } from '../dto/update-student-address.dto';
 import { StudentAddressService } from '../services/student-address.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -66,6 +67,7 @@ export class StudentAddressController {
     return this.addressService.update(studentId, addressId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':addressId')
   @RequirePermissions(PERMISSIONS.STUDENTS_DELETE)
   @ResponseMessage('Address removed')

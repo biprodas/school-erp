@@ -21,6 +21,11 @@ import { FilterGuardianDto } from '../dto/filter-guardian.dto';
 import { UpdateGuardianDto } from '../dto/update-guardian.dto';
 import { GuardianService } from '../services/guardian.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Guardian } from '../entities/guardian.entity';
 
 @ApiTags('Tenant / Guardians')
 @ApiBearerAuth('tenant-jwt')
@@ -38,6 +43,7 @@ export class GuardianController {
   ) {}
 
   /** A teacher with assigned scope sees the guardians of their students. */
+  @ApiPaginatedResponse(Guardian)
   @Get()
   @RequirePermissions(PERMISSIONS.GUARDIANS_READ)
   @ResponseMessage('List of guardians')
@@ -80,6 +86,7 @@ export class GuardianController {
     return this.guardianService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.GUARDIANS_DELETE)
   @ResponseMessage('Guardian deleted')

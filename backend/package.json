@@ -33,6 +33,9 @@
     "db:rollback": "npm run typeorm -- migration:revert",
     "db:seed:core": "ts-node src/database/seeds/run-seed.ts core",
     "docs:error-codes": "ts-node -r tsconfig-paths/register scripts/error-codes.ts",
+    "openapi:build": "nest build -p tsconfig.openapi.json",
+    "openapi": "npm run openapi:build && cross-env NODE_OPTIONS=--experimental-vm-modules ts-node --transpile-only scripts/openapi.ts",
+    "openapi:check": "npm run openapi:build && cross-env NODE_OPTIONS=--experimental-vm-modules ts-node --transpile-only scripts/openapi.ts --check",
     "perf:seed": "ts-node --transpile-only -r tsconfig-paths/register scripts/perf-seed.ts"
   },
   "dependencies": {

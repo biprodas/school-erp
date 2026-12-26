@@ -25,6 +25,7 @@ import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { SetPermissionsDto } from '../dto/set-permissions.dto';
 import { CloneRoleDto } from '../dto/clone-role.dto';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Roles')
 @ApiBearerAuth('tenant-jwt')
@@ -79,6 +80,7 @@ export class RoleController {
     return this.roleService.setPermissions(id, dto.permissions);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.ROLES_MANAGE)
   @HttpCode(HttpStatus.NO_CONTENT)

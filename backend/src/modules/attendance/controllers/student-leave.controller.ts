@@ -36,6 +36,8 @@ import {
   FilterStudentLeaveDto,
 } from '../dto/student-leave.dto';
 import { StudentLeaveService } from '../services/student-leave.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { StudentLeaveRequest } from '../entities/student-leave-request.entity';
 
 /**
  * Student leave requests (PRD 6.7) on the staff side. Reading follows the
@@ -57,6 +59,7 @@ export class StudentLeaveController {
     private readonly scope: AccessScope,
   ) {}
 
+  @ApiPaginatedResponse(StudentLeaveRequest)
   @Get()
   @RequirePermissions(PERMISSIONS.STUDENT_LEAVES_READ)
   @ResponseMessage('Leave requests')
