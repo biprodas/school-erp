@@ -1,4 +1,5 @@
 import {
+  IsDefined,
   IsBoolean,
   IsNotEmpty,
   IsOptional,
@@ -7,6 +8,7 @@ import {
 } from 'class-validator';
 
 export class CreateSubjectGroupDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

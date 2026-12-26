@@ -58,9 +58,10 @@ export class ClassSubjectGroupService {
       dto.academicYearId,
     );
     if (existing) {
-      throw new ConflictException(
-        'Subject group is already offered to this class for the year',
-      );
+      throw new ConflictException({
+        message: 'Subject group is already offered to this class for the year',
+        code: 'CLASS_SUBJECT_GROUP_EXISTS',
+      });
     }
 
     const created = await this.classSubjectGroupRepo.saveNew({
@@ -95,9 +96,10 @@ export class ClassSubjectGroupService {
       next.academicYearId,
     );
     if (existing && existing.id !== id) {
-      throw new ConflictException(
-        'Subject group is already offered to this class for the year',
-      );
+      throw new ConflictException({
+        message: 'Subject group is already offered to this class for the year',
+        code: 'CLASS_SUBJECT_GROUP_EXISTS',
+      });
     }
 
     await this.classSubjectGroupRepo.updateLink(id, next);

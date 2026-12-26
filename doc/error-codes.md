@@ -69,6 +69,9 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `CLASS_SUBJECT_EXISTS` | Subject is already offered to this class for the year |
+| `CLASS_SUBJECT_GROUP_EXISTS` | Subject group is already offered to this class for the year |
+| `CLASS_SUBJECT_IN_EXAMS` | An exam includes this subject; it cannot be removed |
 | `COMPONENT_EXISTS` | The subject already has a ${dto.component} component |
 | `INVALID_MARKS` | Pass marks cannot exceed full marks |
 | `ROLLOVER_TARGET_NOT_EMPTY` | The target session already offers subject groups |
@@ -386,6 +389,12 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SENSITIVE_NOTE_FORBIDDEN` | ${type} notes need the sensitive-notes permission |
 | `STUDENT_ID_EXHAUSTED` | Could not generate a free student ID; enter one |
 | `STUDENT_ID_TAKEN` | Student ID already in use |
+
+## subject-groups
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `SUBJECT_GROUP_NAME_TAKEN` | Subject group name already in use |
 
 ## subjects
 

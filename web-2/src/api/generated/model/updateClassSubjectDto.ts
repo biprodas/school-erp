@@ -5,6 +5,7 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateClassSubjectComponentDto } from './createClassSubjectComponentDto';
 import type { UpdateClassSubjectDtoSubjectType } from './updateClassSubjectDtoSubjectType';
 
 export interface UpdateClassSubjectDto {
@@ -21,4 +22,6 @@ export interface UpdateClassSubjectDto {
   passMarks?: number;
   /** @minimum 0 */
   fullMarks?: number;
+  /** Components created with the subject (one per kind). */
+  components?: CreateClassSubjectComponentDto[];
 }

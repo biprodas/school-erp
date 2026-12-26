@@ -18,6 +18,10 @@ export class ClassSubjectComponentRepository extends BaseTenantRepository<ClassS
     });
   }
 
+  async deleteByClassSubject(classSubjectId: string): Promise<void> {
+    await this.repo.delete({ classSubjectId });
+  }
+
   findByComponent(
     classSubjectId: string,
     component: SubjectComponent,

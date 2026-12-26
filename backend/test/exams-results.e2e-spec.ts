@@ -95,6 +95,7 @@ describe('Exams and results (e2e)', () => {
       post: (url: string, body: object = {}) => req('post', url).send(body),
       patch: (url: string, body: object) => req('patch', url).send(body),
       put: (url: string, body: object) => req('put', url).send(body),
+      delete: (url: string) => req('delete', url),
       upload: (url: string) => req('post', url),
     };
   };
@@ -390,6 +391,13 @@ describe('Exams and results (e2e)', () => {
       await admin().post(`/api/exams/${ids[key]}/open`).expect(200);
       expect(await loadSheets(key)).toHaveLength(6);
     }
+  });
+
+  it('keeps a class subject an exam includes', async () => {
+    const res = await admin()
+      .delete(`/api/class-subjects/${ids.Physics}`)
+      .expect(409);
+    expect(error(res)).toMatchObject({ code: 'CLASS_SUBJECT_IN_EXAMS' });
   });
 
   it('keeps a subject teacher to the subjects they teach', async () => {

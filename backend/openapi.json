@@ -22991,6 +22991,13 @@
           "fullMarks": {
             "type": "number",
             "minimum": 0
+          },
+          "components": {
+            "description": "Components created with the subject (one per kind).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateClassSubjectComponentDto"
+            }
           }
         }
       },

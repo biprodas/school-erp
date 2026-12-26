@@ -64,6 +64,18 @@ export class ClassSubjectRepository extends BaseTenantRepository<ClassSubject> {
   }
 
   /** Writes columns only (loaded relations would win over changed ids). */
+  /** Whether an exam includes the class subject. */
+  isInExams(id: string): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('cs')
+      .where('cs.id = :id', { id })
+      .andWhere('cs.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        'EXISTS (SELECT 1 FROM exam_subjects es WHERE es.class_subject_id = cs.id)',
+      )
+      .getExists();
+  }
+
   async updateFields(
     id: string,
     patch: Partial<

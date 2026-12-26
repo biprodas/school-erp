@@ -50,7 +50,10 @@ export class SubjectGroupService {
   async create(dto: CreateSubjectGroupDto): Promise<SubjectGroup> {
     const existing = await this.subjectGroupRepo.findByName(dto.name);
     if (existing) {
-      throw new ConflictException('Subject group name already in use');
+      throw new ConflictException({
+        message: 'Subject group name already in use',
+        code: 'SUBJECT_GROUP_NAME_TAKEN',
+      });
     }
 
     const group = await this.subjectGroupRepo.saveNew({
@@ -68,7 +71,10 @@ export class SubjectGroupService {
     if (dto.name && dto.name !== group.name) {
       const conflict = await this.subjectGroupRepo.findByName(dto.name);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Subject group name already in use');
+        throw new ConflictException({
+          message: 'Subject group name already in use',
+          code: 'SUBJECT_GROUP_NAME_TAKEN',
+        });
       }
     }
 

@@ -20,6 +20,7 @@ interface SectionRow extends Row {
   shift: { name: string } | null;
 }
 interface ClassSubjectRow extends Row {
+  subjectId: string;
   subjectType: string;
   subject: { name: string };
   subjectGroup: { name: string } | null;
@@ -310,6 +311,41 @@ describe('Academic structure and staff (e2e)', () => {
         passMarks: 120,
       })
       .expect(400);
+
+    // The parts can be replaced as a whole; the total follows them.
+    const replaced = data<{
+      fullMarks: number;
+      components: { component: string; fullMarks: number }[];
+    }>(
+      await admin()
+        .patch(`/api/class-subjects/${english.id}`, {
+          components: [
+            { component: 'cq', fullMarks: 70, passMarks: 23 },
+            { component: 'mcq', fullMarks: 30, passMarks: 10 },
+          ],
+        })
+        .expect(200),
+    );
+    expect(replaced.fullMarks).toBe(100);
+    expect(replaced.components.map((c) => c.component)).toEqual(['cq', 'mcq']);
+    const repeated = await admin()
+      .patch(`/api/class-subjects/${english.id}`, {
+        components: [
+          { component: 'cq', fullMarks: 50 },
+          { component: 'cq', fullMarks: 50 },
+        ],
+      })
+      .expect(409);
+    expect(error(repeated)).toMatchObject({ code: 'COMPONENT_EXISTS' });
+
+    const twice = await admin()
+      .post('/api/class-subjects', {
+        classId: ids.class9,
+        subjectId: english.subjectId,
+        academicYearId: ids.y1,
+      })
+      .expect(409);
+    expect(error(twice)).toMatchObject({ code: 'CLASS_SUBJECT_EXISTS' });
   });
 
   it('keeps teacher history and answers who taught a subject on a past day', async () => {
