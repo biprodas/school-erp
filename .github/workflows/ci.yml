@@ -178,6 +178,8 @@ jobs:
       - name: Unit tests
         run: npm test
       - run: npm run build
+      - name: No high or critical advisories in production dependencies
+        run: npm audit --omit=dev --audit-level=high
       # Turbopack's analyzer, then the compressed first-load JS per route
       # (in the job summary); fails when a sign-in or portal route is over
       # budget (scripts/bundle-report.mjs).
