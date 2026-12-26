@@ -222,6 +222,29 @@ describe('Academic structure and staff (e2e)', () => {
         endDate: `${Y2}-02-01`,
       })
       .expect(400);
+    const termOverlap = await admin()
+      .post('/api/terms', {
+        academicYearId: ids.y1,
+        name: 'Mid-year',
+        startDate: `${Y1}-06-01`,
+        endDate: `${Y1}-07-31`,
+      })
+      .expect(409);
+    expect(error(termOverlap).code).toBe('TERM_OVERLAP');
+    const sameName = await admin()
+      .post('/api/terms', {
+        academicYearId: ids.y1,
+        name: 'Annual',
+        startDate: `${Y1}-01-01`,
+        endDate: `${Y1}-01-31`,
+      })
+      .expect(409);
+    expect(error(sameName).code).toBe('TERM_NAME_TAKEN');
+    // Narrowing the session would leave the Annual term outside it.
+    const stranded = await admin()
+      .patch(`/api/academic-years/${ids.y1}`, { endDate: `${Y1}-10-31` })
+      .expect(409);
+    expect(error(stranded).code).toBe('SESSION_TERMS_OUTSIDE');
     ids.room = data<Row>(
       await admin()
         .post('/api/rooms', { name: '101', building: 'Main', capacity: 40 })

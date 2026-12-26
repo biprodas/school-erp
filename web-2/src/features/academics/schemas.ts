@@ -301,3 +301,29 @@ export type PeriodForm = z.input<typeof periodSchema>
 /** `08:00:00` from the API → `08:00` for a time input. */
 export const hhmm = (time: string | null | undefined) =>
   time ? time.slice(0, 5) : ""
+
+/**
+ * A term of a session (`CreateTermDto`): a name of at most 80 characters
+ * and its days, start to end inclusive (one day is fine).
+ */
+export const termSchema = z
+  .object({
+    name: z
+      .string()
+      .check(
+        z.trim(),
+        z.minLength(1, message("required")),
+        z.maxLength(80, message("tooLong"))
+      ),
+    startDate: date,
+    endDate: date,
+    sortOrder: wholeNumber,
+  })
+  .check(
+    z.refine((s) => !s.startDate || !s.endDate || s.endDate >= s.startDate, {
+      ...message("endBeforeStart"),
+      path: ["endDate"],
+    })
+  )
+
+export type TermForm = z.input<typeof termSchema>

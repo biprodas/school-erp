@@ -111,6 +111,19 @@ export class AcademicYearService {
           academicYear.endDate,
           id,
         );
+        // Terms stay inside their session: move them first.
+        if (
+          await this.academicYearRepo.hasTermsOutside(
+            id,
+            academicYear.startDate!,
+            academicYear.endDate!,
+          )
+        ) {
+          throw new ConflictException({
+            message: 'A term of this session falls outside the new dates',
+            code: 'SESSION_TERMS_OUTSIDE',
+          });
+        }
       }
       return this.academicYearRepo.save(academicYear);
     });

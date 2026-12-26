@@ -400,6 +400,26 @@ describe('Exams and results (e2e)', () => {
     expect(error(res)).toMatchObject({ code: 'CLASS_SUBJECT_IN_EXAMS' });
   });
 
+  it('keeps a term that exams belong to', async () => {
+    const term = await created(
+      admin().post('/api/terms', {
+        academicYearId: ids.year,
+        name: 'First term',
+        startDate: `${Y}-01-01`,
+        endDate: `${Y}-04-30`,
+      }),
+    );
+    await created(
+      admin().post('/api/exams', {
+        academicYearId: ids.year,
+        name: 'Class test 1',
+        termId: term,
+      }),
+    );
+    const res = await admin().delete(`/api/terms/${term}`).expect(409);
+    expect(error(res)).toMatchObject({ code: 'TERM_IN_USE' });
+  });
+
   it('keeps a subject teacher to the subjects they teach', async () => {
     const physicsA = sheets['annual:Physics:A'];
     await teacher().get(`/api/mark-sheets/${physicsA}/marks`).expect(200);

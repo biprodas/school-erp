@@ -18,6 +18,24 @@ export class AcademicYearRepository extends BaseTenantRepository<AcademicYear> {
     super(ds, AcademicYear, 'AcademicYear');
   }
 
+  /** Whether a term of the session falls outside start..end. */
+  hasTermsOutside(
+    id: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('y')
+      .where('y.id = :id', { id })
+      .andWhere('y.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        `EXISTS (SELECT 1 FROM terms t WHERE t.academic_year_id = y.id
+           AND (t.start_date < :startDate OR t.end_date > :endDate))`,
+        { startDate, endDate },
+      )
+      .getExists();
+  }
+
   findByName(name: string): Promise<AcademicYear | null> {
     return this.repo.findOne({ where: { name } });
   }

@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import { MoreHorizontalIcon, PlusIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
@@ -159,7 +160,12 @@ export function SessionsList() {
       enableHiding: false,
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{row.original.name}</span>
+          <Link
+            href={`/dashboard/academics/sessions/${row.original.id}`}
+            className="font-medium hover:underline"
+          >
+            {row.original.name}
+          </Link>
           {row.original.isCurrent && <Badge>{t("current")}</Badge>}
         </span>
       ),

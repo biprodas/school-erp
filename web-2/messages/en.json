@@ -1580,7 +1580,8 @@
       "deleteDescription": "It disappears from lists. Its sections and records are kept.",
       "deleteCurrent": "Make another session current before deleting this one.",
       "emptyTitle": "No sessions yet",
-      "emptyDescription": "Add the current school year to start setting up classes and sections."
+      "emptyDescription": "Add the current school year to start setting up classes and sections.",
+      "termsOutside": "A term of this session falls outside these dates. Move the term first."
     },
     "rollover": {
       "title": "Copy into {name}",
@@ -1924,6 +1925,44 @@
       "periodPlaceholder": "1st period",
       "periodActiveHint": "Switch off a period the school no longer uses; what was recorded with it stays.",
       "periodNameTaken": "There is already a period with this name."
+    },
+    "terms": {
+      "metaTitle": "Session",
+      "loading": "Loading",
+      "retry": "Try again",
+      "notFoundTitle": "Session not found",
+      "notFoundDescription": "It may have been deleted, or the link is wrong.",
+      "backToSessions": "Back to sessions",
+      "editSession": "Edit session",
+      "inThisSession": "In this session",
+      "sections": "Sections",
+      "curriculum": "Curriculum",
+      "teachers": "Teachers",
+      "title": "Terms",
+      "hint": "The parts of the session exams and reports are grouped by, such as Half-yearly and Annual.",
+      "add": "Add term",
+      "none": "No terms. A session without terms works too.",
+      "actionsFor": "Actions for {name}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "addTitle": "Add a term to {session}",
+      "editTitle": "Edit {name}",
+      "formDescription": "The term's days must fall inside the session and not overlap another term.",
+      "name": "Name",
+      "namePlaceholder": "Half-yearly",
+      "starts": "Starts",
+      "ends": "Ends",
+      "orderOptional": "Order (optional)",
+      "save": "Save changes",
+      "added": "Term added",
+      "saved": "Term saved",
+      "deleted": "Term deleted",
+      "nameTaken": "This session already has a term with this name.",
+      "overlap": "These dates overlap another term of the session.",
+      "outsideSession": "The term's dates must fall inside the session.",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "The term is removed from the session.",
+      "inUse": "Exams belong to this term, so it can't be deleted."
     }
   }
 }

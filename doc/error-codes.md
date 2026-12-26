@@ -13,6 +13,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `NO_CURRENT_SESSION` | No academic session is marked current |
 | `SESSION_IS_CURRENT` | Mark another session current before deleting this one |
 | `SESSION_OVERLAP` | The dates overlap session "${overlap.name}" |
+| `SESSION_TERMS_OUTSIDE` | A term of this session falls outside the new dates |
 
 ## attendance
 
@@ -430,6 +431,14 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `TENANT_MOVED` | Tenant "${oldSlug}" has moved to "${slug}" |
+
+## terms
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `TERM_IN_USE` | Exams belong to this term; it cannot be deleted |
+| `TERM_NAME_TAKEN` | Term name already in use in this session |
+| `TERM_OVERLAP` | The dates overlap the term "${other.name}" |
 
 ## timetable
 

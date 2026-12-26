@@ -73,6 +73,7 @@ export function SessionSheet({
       ACADEMIC_YEAR_NAME_TAKEN: t("nameTaken"),
       SESSION_OVERLAP: t("overlap"),
       INVALID_DATE_RANGE: t("endBeforeStart"),
+      SESSION_TERMS_OUTSIDE: t("termsOutside"),
     },
     onSuccess: async () => {
       await invalidateApi(queryClient, "/api/academic-years")
