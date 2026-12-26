@@ -14,6 +14,7 @@ import {
   BreadcrumbSeparator,
 } from "~/components/ui/breadcrumb"
 import { navTrail, type Crumb } from "~/features/shell/nav/nav"
+import { useRecordLabel } from "~/features/shell/record-crumb"
 import { useLeaveGuard } from "~/components/forms/unsaved-changes"
 
 /**
@@ -25,10 +26,21 @@ export function NavBreadcrumb() {
   const guard = useLeaveGuard()
   const pathname = usePathname()
   const trail = navTrail(pathname)
-  const crumbs: Crumb[] =
+  const navCrumbs: Crumb[] =
     trail[0]?.id === "dashboard"
       ? trail
       : [{ id: "dashboard", href: "/dashboard" }, ...trail]
+  // A detail page below a nav page adds its record: Students › Rafiq Ahmed.
+  const record = useRecordLabel(pathname)
+  const below = record && navCrumbs.at(-1)?.href !== pathname
+  const crumbs: { key: string; label: string; href: string | null }[] = [
+    ...navCrumbs.map((crumb) => ({
+      key: crumb.id,
+      label: t(crumb.id),
+      href: crumb.href,
+    })),
+    ...(below ? [{ key: "record", label: record, href: null }] : []),
+  ]
 
   return (
     <Breadcrumb className="min-w-0">
@@ -36,14 +48,14 @@ export function NavBreadcrumb() {
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1
           return (
-            <Fragment key={`${crumb.id}-${index}`}>
+            <Fragment key={`${crumb.key}-${index}`}>
               {index > 0 && <BreadcrumbSeparator className="hidden md:block" />}
               <BreadcrumbItem
                 className={last ? "min-w-0" : "hidden md:inline-flex"}
               >
                 {last ? (
                   <BreadcrumbPage className="truncate">
-                    {t(crumb.id)}
+                    {crumb.label}
                   </BreadcrumbPage>
                 ) : crumb.href ? (
                   <BreadcrumbLink
@@ -54,10 +66,10 @@ export function NavBreadcrumb() {
                       />
                     }
                   >
-                    {t(crumb.id)}
+                    {crumb.label}
                   </BreadcrumbLink>
                 ) : (
-                  <span>{t(crumb.id)}</span>
+                  <span>{crumb.label}</span>
                 )}
               </BreadcrumbItem>
             </Fragment>

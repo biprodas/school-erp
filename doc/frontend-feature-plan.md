@@ -63,20 +63,20 @@ API layer:
 Components (`src/components/`):
 
 - [x] `DataTable` (`components/data-table/`) on TanStack Table v9: server pages from the `meta` envelope (20/50/100 rows), page and filters in the URL through `useListParams` (nuqs; a filter change goes back to page 1, defaults stay out of the URL), column visibility, a card per row below `md`, skeleton, retry on failure, a "no access" state on 403, and separate empty and "no matches" states. Sorting waits for backend support (list endpoints take no sort parameter yet).
-- [ ] Filter bar pieces: search box (debounced, replaces history) and select filter done (`data-table-filters.tsx`); date range and the session/class/section pickers come with the entity pickers.
+- [ ] Filter bar pieces: search box and select filter done (`data-table-filters.tsx`), session/class/section pickers done (entity pickers). A date range comes with the first list that filters by date (attendance, F3).
 - [x] Entity pickers: `EntityPicker` (`components/entity-picker.tsx`, Base UI combobox) and `SessionPicker`, `ClassPicker`, `SectionPicker` (of a session, optionally a class), `SubjectPicker`, `EmployeePicker`, `StudentPicker`, `GuardianPicker` (`features/pickers`), taking and giving the record id. Sessions, classes, sections and subjects load once (up to 100) and filter locally; staff, students and guardians search the server (`?q=`, which the backend gained for staff and guardians) and load the chosen record by id when it isn't among the matches.
 - [x] Form patterns: `useMutationForm` (react-hook-form + `zod/mini` + a TanStack mutation through the generated client) and `FormSheet` (create and edit in a side panel; asks before discarding changes); `useUnsavedChanges` warns on reload and holds the shell's links back (`<Link onNavigate>`, `UnsavedChangesDialog`). Departments are the reference: add, edit, delete, with a Playwright spec. Large records get a page form with the same hook when F2 needs one.
 - [x] `ConfirmDialog` (`components/confirm-dialog.tsx`), with an optional required reason and an error line.
-- [ ] `JobProgress`: starts from a job id, polls `GET /jobs/:id` with backoff, shows progress, error and the `downloadUrl` when there is a file; survives navigation (job ids in a small store) and shows finished jobs in a toast.
-- [ ] `FileDrop` for uploads (size and type hints from `file-purposes.ts`), and a download helper for signed URLs and PDF endpoints.
-- [ ] `StatusBadge` with one colour mapping for workflow states (draft, submitted, approved, published, cancelled, …).
-- [ ] `ModuleGate` (plan module missing → upgrade note) and a shared `NoAccess` state for 403.
-- [ ] `PageHeader` actions slot and breadcrumbs for detail pages (`pageLabel` covers sidebar pages; detail pages pass their record name).
+- [x] Jobs (`features/jobs`): `useJob` polls `GET /jobs/:id` (now typed, `JobDetailDto`) from 1 s up to 5 s until it succeeds or fails; `JobProgress` shows the bar, then the download or the failure; `trackJob` + `JobWatcher` (in the shell) follow a job after its page is left and toast when it is done, with a Download action.
+- [x] `FileDrop` (`components/file-drop.tsx`): choose or drop a file, refused before sending when its type or size is wrong for the purpose (`lib/files/file-purposes.ts`, tested against the backend's `FILE_PURPOSES`); the feature uploads it through its generated endpoint. Downloads open the signed URL.
+- [x] `StatusBadge` (`components/status-badge.tsx`): one look and one label per workflow state.
+- [x] `ModuleGate` and `useHasModule` (`features/access`, plan modules tested against the backend's catalog), `NoAccess` (permission or plan; the table uses it on 403, by `MODULE_NOT_IN_PLAN`), and an "Upgrade" badge on sidebar items whose module the plan lacks (report cards, custom roles, custom domains).
+- [x] Detail pages: `PageHeader` takes actions as children; `useRecordCrumb(name)` ends the breadcrumb with the record after a link to its list (Departments › Science).
 
 Tests:
 
-- [ ] Vitest: `DataTable` URL binding and pagination, form error mapping, `JobProgress` polling (fake timers), pickers' search debounce.
-- [ ] Playwright support: a fixture that signs up a school and seeds it through the API (session, classes, sections, a few students), reused by every milestone's spec.
+- [x] Vitest: `DataTable` URL binding and pagination, search debounce, form error mapping, `useMutationForm` with the department sheet, the leave guard, `JobProgress` polling, pickers' server search, upload checks.
+- [x] Playwright support: `createSchool`, `openSchool` and `seedSchool` (`e2e/support/school.ts`) sign a school up and seed it through the API; `e2e/departments.spec.ts` is the first feature spec on them.
 
 **Done when:** a sample list page (departments, F1) uses `DataTable`, filters survive a reload and the back button, and a job started on one page shows its result after navigating away.
 

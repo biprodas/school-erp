@@ -29,7 +29,6 @@
   "GET /api/invoices",
   "GET /api/invoices/statement/{studentId}",
   "GET /api/invoices/{id}",
-  "GET /api/jobs/{id}",
   "GET /api/ledger/book",
   "GET /api/mark-sheets/{id}/marks",
   "GET /api/notices/feed",

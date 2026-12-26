@@ -18,6 +18,7 @@ import {
 
 import type messages from "../../../../messages/en.json"
 import type { Requirement } from "~/features/access/permissions"
+import type { PlanModule } from "~/features/access/plan-modules"
 
 /** A label under `nav.labels` in the message catalogs. */
 export type NavLabel = keyof (typeof messages)["nav"]["labels"]
@@ -28,6 +29,8 @@ export interface NavItem extends Requirement {
   href: string
   /** Active only on this exact path, not below it. */
   exact?: boolean
+  /** The plan module behind the screen: badged when the plan lacks it. */
+  module?: PlanModule
 }
 
 /** A sidebar entry: a link of its own (`href`) or a group of `items`. */
@@ -152,6 +155,7 @@ export const NAV: NavCategory[] = [
             id: "reportCards",
             href: "/dashboard/exams/report-cards",
             permission: "report_cards:print",
+            module: "report_cards",
           },
           {
             id: "grading",
@@ -321,6 +325,7 @@ export const NAV: NavCategory[] = [
             id: "roles",
             href: "/dashboard/admin/roles",
             permission: "roles:read",
+            module: "custom_roles",
           },
           {
             id: "auditLog",
@@ -347,6 +352,7 @@ export const NAV: NavCategory[] = [
             id: "domains",
             href: "/dashboard/settings/domains",
             permission: "domains:read",
+            module: "custom_domain",
           },
           {
             // `POST /settings/export` is for school admins only.

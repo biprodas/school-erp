@@ -8941,7 +8941,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobDetailDto"
                 }
               }
             }
@@ -26225,6 +26225,98 @@
             "type": "string"
           }
         }
+      },
+      "JobDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "What the job does, e.g. `students.import`."
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "progress": {
+            "type": "number",
+            "description": "0–100."
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "User who started it; only they (or a school admin) can read it."
+          },
+          "fileId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Output file, e.g. an export or a PDF bundle (see `files`)."
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "progress",
+          "result",
+          "error",
+          "attempts",
+          "createdBy",
+          "fileId",
+          "startedAt",
+          "finishedAt",
+          "createdAt",
+          "updatedAt",
+          "orgId",
+          "downloadUrl"
+        ]
       },
       "CreateGuardianDto": {
         "type": "object",

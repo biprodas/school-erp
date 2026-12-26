@@ -1246,8 +1246,6 @@
     "loadFailed": "তালিকা লোড হয়নি",
     "loadFailedHint": "সংযোগ দেখে আবার চেষ্টা করুন।",
     "retry": "আবার চেষ্টা করুন",
-    "noAccess": "এই তালিকা দেখার অনুমতি নেই",
-    "noAccessHint": "প্রয়োজন হলে স্কুল অ্যাডমিনের কাছে অনুমতি চান।",
     "pagination": "তালিকার পাতা",
     "range": "{total}টির মধ্যে {from}–{to}",
     "rowsPerPage": "সারি",
@@ -1339,5 +1337,44 @@
       "leave": "চলে যান",
       "stay": "থাকুন"
     }
+  },
+  "jobs": {
+    "queued": "{label} (শুরুর অপেক্ষায়)",
+    "done": "{label}: সম্পন্ন",
+    "failed": "{label}: ব্যর্থ। আবার চেষ্টা করুন।",
+    "download": "ডাউনলোড",
+    "percent": "{value}%"
+  },
+  "files": {
+    "hint": "{types}, সর্বোচ্চ {size} MB",
+    "wrongType": "{types} ফাইল বাছুন।",
+    "tooLarge": "সর্বোচ্চ {size} MB-এর ফাইল বাছুন।",
+    "uploading": "আপলোড হচ্ছে…"
+  },
+  "status": {
+    "draft": "খসড়া",
+    "queued": "অপেক্ষায়",
+    "pending": "বিবেচনাধীন",
+    "inactive": "নিষ্ক্রিয়",
+    "submitted": "জমা দেওয়া",
+    "verified": "যাচাইকৃত",
+    "running": "চলছে",
+    "partial": "আংশিক পরিশোধিত",
+    "approved": "অনুমোদিত",
+    "published": "প্রকাশিত",
+    "active": "সক্রিয়",
+    "succeeded": "সম্পন্ন",
+    "paid": "পরিশোধিত",
+    "cancelled": "বাতিল",
+    "rejected": "প্রত্যাখ্যাত",
+    "failed": "ব্যর্থ",
+    "overdue": "মেয়াদোত্তীর্ণ"
+  },
+  "access": {
+    "noPermission": "এটি দেখার অনুমতি নেই",
+    "noPermissionHint": "প্রয়োজন হলে স্কুল অ্যাডমিনের কাছে অনুমতি চান।",
+    "notInPlan": "আপনার স্কুলের প্ল্যানে নেই",
+    "notInPlanHint": "আপনার স্কুলের প্ল্যানে এটি নেই। আপগ্রেডের বিষয়ে স্কুল অ্যাডমিনকে জিজ্ঞেস করুন।",
+    "upgrade": "আপগ্রেড"
   }
 }

@@ -37,6 +37,7 @@ import type { NavMenu } from "~/features/shell/nav/config"
 import { activeHref, searchNav, visibleNav } from "~/features/shell/nav/nav"
 import { toPermissions } from "~/features/access/permissions"
 import { useLeaveGuard } from "~/components/forms/unsaved-changes"
+import { Badge } from "~/components/ui/badge"
 
 /**
  * The staff sidebar: the menus this member's permission keys open, with
@@ -155,7 +156,12 @@ function NavMenuItem({
   forceOpen: boolean
 }) {
   const t = useTranslations("nav.labels")
+  const tAccess = useTranslations("access")
   const guard = useLeaveGuard()
+  const { data: modules } = useQuery({
+    ...meQuery(),
+    select: (me) => me.plan.modules,
+  })
   const { state, isMobile, setOpen, setOpenMobile } = useSidebar()
   const label = t(menu.id)
   const Icon = menu.icon
@@ -234,6 +240,11 @@ function NavMenuItem({
                 }
               >
                 <span>{t(item.id)}</span>
+                {item.module && modules && !modules.includes(item.module) && (
+                  <Badge variant="outline" className="ml-auto">
+                    {tAccess("upgrade")}
+                  </Badge>
+                )}
               </SidebarMenuSubButton>
             </SidebarMenuSubItem>
           ))}

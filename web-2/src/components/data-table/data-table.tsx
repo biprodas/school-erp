@@ -16,11 +16,11 @@ import {
   Columns3Icon,
   FilterXIcon,
   InboxIcon,
-  LockIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState, type ReactNode } from "react"
 
+import { NoAccess } from "~/components/no-access"
 import { Button } from "~/components/ui/button"
 import {
   DropdownMenu,
@@ -341,10 +341,8 @@ function ErrorState({
   const t = useTranslations("dataTable")
   if (isApiError(error) && error.status === 403) {
     return (
-      <StateBox
-        icon={<LockIcon />}
-        title={t("noAccess")}
-        description={t("noAccessHint")}
+      <NoAccess
+        reason={error.code === "MODULE_NOT_IN_PLAN" ? "plan" : "permission"}
       />
     )
   }

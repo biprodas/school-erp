@@ -19,6 +19,7 @@ import { NavBreadcrumb } from "./nav-breadcrumb"
 import { NotificationBell } from "./notification-bell"
 import { UserMenu } from "./user-menu"
 import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes"
+import { JobWatcher } from "~/features/jobs/jobs"
 
 /**
  * The staff app around every `/dashboard` page: sidebar, header
@@ -64,6 +65,7 @@ export function DashboardShell({
         <div className="flex flex-1 flex-col p-4 sm:p-6">{children}</div>
       </SidebarInset>
       <UnsavedChangesDialog />
+      <JobWatcher />
     </SidebarProvider>
   )
 }

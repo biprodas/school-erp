@@ -1246,8 +1246,6 @@
     "loadFailed": "The list didn't load",
     "loadFailedHint": "Check your connection and try again.",
     "retry": "Try again",
-    "noAccess": "You can't see this list",
-    "noAccessHint": "Ask a school admin for access if you need it.",
     "pagination": "List pages",
     "range": "{from}–{to} of {total}",
     "rowsPerPage": "Rows",
@@ -1339,5 +1337,44 @@
       "leave": "Leave",
       "stay": "Stay"
     }
+  },
+  "jobs": {
+    "queued": "{label} (waiting to start)",
+    "done": "{label}: done",
+    "failed": "{label}: failed. Try again.",
+    "download": "Download",
+    "percent": "{value}%"
+  },
+  "files": {
+    "hint": "{types}, up to {size} MB",
+    "wrongType": "Choose a {types} file.",
+    "tooLarge": "Choose a file of at most {size} MB.",
+    "uploading": "Uploading…"
+  },
+  "status": {
+    "draft": "Draft",
+    "queued": "Queued",
+    "pending": "Pending",
+    "inactive": "Inactive",
+    "submitted": "Submitted",
+    "verified": "Verified",
+    "running": "Running",
+    "partial": "Partly paid",
+    "approved": "Approved",
+    "published": "Published",
+    "active": "Active",
+    "succeeded": "Done",
+    "paid": "Paid",
+    "cancelled": "Cancelled",
+    "rejected": "Rejected",
+    "failed": "Failed",
+    "overdue": "Overdue"
+  },
+  "access": {
+    "noPermission": "You can't see this",
+    "noPermissionHint": "Ask a school admin for access if you need it.",
+    "notInPlan": "Not in your school's plan",
+    "notInPlanHint": "Your school's plan doesn't include this. Ask your school admin about upgrading.",
+    "upgrade": "Upgrade"
   }
 }

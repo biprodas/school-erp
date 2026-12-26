@@ -153,7 +153,7 @@ describe("DataTable", () => {
     renderList({
       error: new ApiError({ status: 403, code: "FORBIDDEN", messages: [] }),
     })
-    expect(screen.getByText("You can't see this list")).toBeInTheDocument()
+    expect(screen.getByText("You can't see this")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull()
   })
 })

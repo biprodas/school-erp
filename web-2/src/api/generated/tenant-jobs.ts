@@ -21,7 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  JobFindOne200
+  JobDetailDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -61,9 +61,9 @@ export const getJobFindOneUrl = (id: string,) => {
 admin, can read it; anyone else gets 404. A job that produced a file
 (export, PDFs) carries a short-lived `downloadUrl`.
  */
-export const jobFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<JobFindOne200> => {
+export const jobFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<JobDetailDto> => {
 
-  return orvalFetch<JobFindOne200>(getJobFindOneUrl(id),
+  return orvalFetch<JobDetailDto>(getJobFindOneUrl(id),
   {
     ...options,
     method: 'GET'

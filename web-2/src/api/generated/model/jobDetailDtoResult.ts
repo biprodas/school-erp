@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type JobFindOne200 = { [key: string]: unknown };
+/**
+ * @nullable
+ */
+export type JobDetailDtoResult = { [key: string]: unknown } | null;
