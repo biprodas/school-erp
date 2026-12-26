@@ -82,10 +82,15 @@ export interface PlanSeed {
 
 const M = PLAN_MODULES;
 
-const FREE_MODULES: PlanModule[] = [M.SIS, M.ATTENDANCE, M.NOTICES, M.RESULTS];
+const FREE_MODULES: PlanModule[] = [
+  M.SIS,
+  M.ATTENDANCE,
+  M.NOTICES,
+  M.RESULTS,
+  M.FEES,
+];
 const BASIC_MODULES: PlanModule[] = [
   ...FREE_MODULES,
-  M.FEES,
   M.REPORT_CARDS,
   M.PORTAL,
   M.SMS,

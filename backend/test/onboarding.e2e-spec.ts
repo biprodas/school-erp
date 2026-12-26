@@ -11,6 +11,7 @@ import { MembershipRole } from '~/modules/memberships/enums/membership-role.enum
 import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 import { UserStatus } from '~/modules/users/enums/user-status.enum';
 import { SessionService } from '~/modules/auth/services/session.service';
+import { EntitlementService } from '~/modules/plans/services/entitlement.service';
 import { AuditLog } from '~/modules/audit/entities/audit-log.entity';
 import { TENANT_POOL_DATASOURCE } from '~/tenancy/tenancy.constants';
 import type { DataSource } from 'typeorm';
@@ -371,5 +372,22 @@ describe('Onboarding (e2e)', () => {
     expect(link.hostname).toBe(`${org.slug}.lvh.me`);
     expect(link.pathname).toBe('/login');
     expect(link.searchParams.get('identifier')).toBe(owner.email);
+  });
+
+  it('keeps the fees step on the Free plan', async () => {
+    // The trial ended and no plan is assigned: the school is on Free.
+    await e.rootDs
+      .getRepository(Organization)
+      .update(org.id, { trialEndsAt: new Date(Date.now() - 86_400_000) });
+    e.app.get(EntitlementService).invalidate(org.id);
+
+    const list = await checklist();
+    expect(list.steps.filter((s) => !s.available)).toEqual([]);
+
+    await school()
+      .post('/api/onboarding/templates/fee-heads/apply')
+      .expect(200);
+    await school().get('/api/fee-heads').expect(200);
+    expect(done(await checklist())).toContain('fees');
   });
 });

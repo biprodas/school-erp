@@ -13,6 +13,8 @@ import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
+import { RequireModule } from '~/modules/plans/decorators/require-module.decorator';
+import { PLAN_MODULES } from '~/modules/plans/plans.catalog';
 import { FeeSetupService } from '~/modules/fees/services/fee-setup.service';
 import { GradingService } from '~/modules/grading/services/grading.service';
 import { HolidayService } from '~/modules/holidays/holiday.service';
@@ -101,6 +103,7 @@ export class OnboardingController {
   @Post('templates/fee-heads/apply')
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.ONBOARDING_MANAGE)
+  @RequireModule(PLAN_MODULES.FEES)
   @ResponseMessage('Template applied')
   applyFeeHeads() {
     return this.fees.applyDefaultHeads();

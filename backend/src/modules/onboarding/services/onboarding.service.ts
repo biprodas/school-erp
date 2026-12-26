@@ -14,6 +14,8 @@ import { ClassSubjectService } from '~/modules/class-curriculum/services/class-s
 import { EmployeeService } from '~/modules/employees/employee.service';
 import { OrgUserService } from '~/modules/users/services/org-user.service';
 import { OrganizationService } from '~/modules/organizations/services/organization.service';
+import { EntitlementService } from '~/modules/plans/services/entitlement.service';
+import { PLAN_MODULES, type PlanModule } from '~/modules/plans/plans.catalog';
 
 export type OnboardingStepKey =
   | 'profile'
@@ -31,7 +33,7 @@ export interface OnboardingStep {
   link: string;
   /** Needed before `POST /onboarding/complete`. */
   required: boolean;
-  /** False until the feature behind the step exists. */
+  /** False when the feature behind the step isn't in the school's plan. */
   available: boolean;
   done: boolean;
 }
@@ -52,7 +54,10 @@ export interface OnboardingChecklist {
   completedAt: Date | null;
 }
 
-type StepDefinition = Omit<OnboardingStep, 'done'>;
+type StepDefinition = Omit<OnboardingStep, 'done' | 'available'> & {
+  /** Plan module the step's endpoints are gated on, if any. */
+  module?: PlanModule;
+};
 
 /** The wizard of PRD 6.2, in order. */
 const STEPS: StepDefinition[] = [
@@ -61,14 +66,12 @@ const STEPS: StepDefinition[] = [
     title: 'School profile',
     link: '/settings/profile',
     required: true,
-    available: true,
   },
   {
     key: 'session',
     title: 'Academic session',
     link: '/academic/sessions',
     required: true,
-    available: true,
   },
   // The curriculum template comes first: it adds the classes (with their
   // subjects) that the next step gives sections.
@@ -77,35 +80,31 @@ const STEPS: StepDefinition[] = [
     title: 'Classes and subjects',
     link: '/academic/class-subjects',
     required: true,
-    available: true,
   },
   {
     key: 'classes',
     title: 'Sections',
     link: '/academic/classes',
     required: true,
-    available: true,
   },
   {
     key: 'grading',
     title: 'Grading system',
     link: '/exams/grading',
     required: false,
-    available: true,
   },
   {
     key: 'fees',
     title: 'Fee heads',
     link: '/fees/heads',
     required: false,
-    available: true,
+    module: PLAN_MODULES.FEES,
   },
   {
     key: 'staff',
     title: 'Add and invite staff',
     link: '/hr/employees',
     required: false,
-    available: true,
   },
 ];
 
@@ -133,23 +132,29 @@ export class OnboardingService {
     private readonly organizations: OrganizationService,
     private readonly grading: GradingService,
     private readonly fees: FeeSetupService,
+    private readonly entitlements: EntitlementService,
     private readonly audit: AuditService,
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
   async checklist(): Promise<OnboardingChecklist> {
-    const done = await this.doneSteps();
-    const steps = STEPS.map((s) => ({ ...s, done: done.has(s.key) }));
-    const available = steps.filter((s) => s.available);
+    const { modules } = await this.entitlements.get(this.ds.orgId);
+    const available = new Set(
+      STEPS.filter((s) => !s.module || modules.has(s.module)).map((s) => s.key),
+    );
+    const done = await this.doneSteps(available);
+    const steps = STEPS.map(({ module: _module, ...s }) => ({
+      ...s,
+      available: available.has(s.key),
+      done: done.has(s.key),
+    }));
     const completedAt = await this.organizations.getOnboardingCompletedAt(
       this.ds.orgId,
     );
     return {
       steps,
-      percentage: Math.round(
-        (available.filter((s) => s.done).length / available.length) * 100,
-      ),
-      canComplete: steps.every((s) => !s.required || s.done),
+      percentage: Math.round((done.size / available.size) * 100),
+      canComplete: steps.every((s) => !s.available || !s.required || s.done),
       completedAt,
     };
   }
@@ -174,7 +179,7 @@ export class OnboardingService {
   async complete(): Promise<OnboardingChecklist> {
     const checklist = await this.checklist();
     const missing = checklist.steps
-      .filter((s) => s.required && !s.done)
+      .filter((s) => s.available && s.required && !s.done)
       .map((s) => s.key);
     if (missing.length) {
       throw new ConflictException({
@@ -218,7 +223,10 @@ export class OnboardingService {
     });
   }
 
-  private async doneSteps(): Promise<Set<OnboardingStepKey>> {
+  /** Done steps among `available` (unavailable ones are never counted). */
+  private async doneSteps(
+    available: Set<OnboardingStepKey>,
+  ): Promise<Set<OnboardingStepKey>> {
     const done = new Set<OnboardingStepKey>();
     const profile = await this.settings.getSection('profile');
     if (
@@ -255,7 +263,9 @@ export class OnboardingService {
     if (employeeCount > 0 || memberCount > 1) done.add('staff');
 
     if ((await this.grading.findAll()).length > 0) done.add('grading');
-    if ((await this.fees.listHeads()).length > 0) done.add('fees');
+    if (available.has('fees') && (await this.fees.listHeads()).length > 0) {
+      done.add('fees');
+    }
     return done;
   }
 }

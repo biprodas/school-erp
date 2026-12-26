@@ -59,6 +59,9 @@ describe('EntitlementService', () => {
     expect(e.limits.students).toBe(100);
     await expect(
       service.assertModule('org-1', PLAN_MODULES.FEES),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.assertModule('org-1', PLAN_MODULES.REPORT_CARDS),
     ).rejects.toThrow(ForbiddenException);
   });
 

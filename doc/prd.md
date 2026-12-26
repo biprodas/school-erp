@@ -129,8 +129,8 @@ The existing software is mostly desktop-bound, hard to configure, English-only, 
 
 | Plan     | Target                       | Includes                                                                                           |
 | -------- | ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| Free     | ≤ 100 students, trial / tiny | SIS, attendance, notices, basic results; platform branding; 1 admin                                 |
-| Basic    | Small schools                | Free plan + fees & online payment, report cards, guardian portal, SMS (pay-per-use)                 |
+| Free     | ≤ 100 students, trial / tiny | SIS, attendance, notices, basic results, fees; platform branding; 1 admin                           |
+| Basic    | Small schools                | Free plan + online payment, report cards, guardian portal, SMS (pay-per-use)                        |
 | Standard | Mid-size schools             | Basic + HR & payroll, timetable, LMS/homework, library, custom roles, custom domain                 |
 | Premium  | Large schools & groups       | Standard + transport, hostel, inventory, multi-branch, analytics, API access, priority support, AI   |
 
