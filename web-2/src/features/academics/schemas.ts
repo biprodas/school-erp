@@ -63,3 +63,52 @@ export const rolloverSchema = z
   )
 
 export type RolloverForm = z.input<typeof rolloverSchema>
+
+/** Digits only, or empty for none (`<input inputMode="numeric">`). */
+const wholeNumber = z
+  .string()
+  .check(z.trim(), z.regex(/^\d*$/, message("invalidNumber")))
+
+/**
+ * A class (`CreateClassDto`): a name of at most 120 characters, a code of
+ * at most 40, and an optional level that orders the classes.
+ */
+export const classSchema = z.object({
+  name: z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, message("required")),
+      z.maxLength(120, message("tooLong"))
+    ),
+  code: z.string().check(z.trim(), z.maxLength(40, message("tooLong"))),
+  level: wholeNumber,
+  description: z.string().check(z.trim()),
+  isActive: z.boolean(),
+})
+
+export type ClassForm = z.input<typeof classSchema>
+
+/**
+ * A section of a class in one session (`CreateSectionDto`): a name of at
+ * most 60 characters, optional shift, room and capacity.
+ */
+export const sectionSchema = z.object({
+  name: z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, message("required")),
+      z.maxLength(60, message("tooLong"))
+    ),
+  shiftId: z.string(),
+  roomId: z.string(),
+  capacity: wholeNumber,
+  isActive: z.boolean(),
+})
+
+export type SectionForm = z.input<typeof sectionSchema>
+
+/** `""` → undefined, `"12"` → 12: optional numbers typed into text fields. */
+export const optionalNumber = (value: string) =>
+  value === "" ? undefined : Number(value)

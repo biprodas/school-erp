@@ -79,6 +79,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `CLASS_HAS_STUDENTS` | Students are enrolled in this class; it cannot be removed |
+| `CLASS_NAME_TAKEN` | Class name already in use |
 
 ## common
 
@@ -336,6 +337,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `SECTION_HAS_STUDENTS` | Students are enrolled in this section; it cannot be removed |
 | `SECTION_NAME_TAKEN` | This class already has a section with that name in the session |
 
 ## settings

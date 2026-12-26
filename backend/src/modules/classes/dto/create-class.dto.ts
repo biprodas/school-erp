@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsDefined,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -9,6 +10,7 @@ import {
 } from 'class-validator';
 
 export class CreateClassDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useId, type ReactNode } from "react"
 
 import {
@@ -70,6 +71,7 @@ export function EntityPicker<T>({
   error,
   className,
 }: EntityPickerProps<T>) {
+  const t = useTranslations("ui")
   const id = useId()
   const errorId = `${id}-error`
 
@@ -100,6 +102,8 @@ export function EntityPicker<T>({
           className="w-full"
           placeholder={placeholder}
           showClear={clearable && value !== null}
+          triggerLabel={t("showOptions", { label })}
+          clearLabel={t("clearChoice", { label })}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}

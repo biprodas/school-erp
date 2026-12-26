@@ -401,7 +401,7 @@ describe('Academic structure and staff (e2e)', () => {
       .expect(201);
   });
 
-  it('refuses a duplicate session name and deleting the current session', async () => {
+  it('refuses duplicate session and class names, and deleting the current session', async () => {
     const duplicate = await admin()
       .post('/api/academic-years', {
         name: `${Y1}`,
@@ -417,6 +417,11 @@ describe('Academic structure and staff (e2e)', () => {
       .delete(`/api/academic-years/${ids.y1}`)
       .expect(409);
     expect(error(current)).toMatchObject({ code: 'SESSION_IS_CURRENT' });
+
+    const sameClass = await admin()
+      .post('/api/classes', { name: 'Class 9' })
+      .expect(409);
+    expect(error(sameClass)).toMatchObject({ code: 'CLASS_NAME_TAKEN' });
   });
 
   it('lists invalid fields by path in a validation error', async () => {

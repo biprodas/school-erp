@@ -118,8 +118,15 @@ export class SectionService {
   }
 
   /** Refused (409) while students are enrolled in it. */
+  /** Refused while students are (or were) enrolled in it. */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.sectionRepo.hasEnrollments(id)) {
+      throw new ConflictException({
+        message: 'Students are enrolled in this section; it cannot be removed',
+        code: 'SECTION_HAS_STUDENTS',
+      });
+    }
     await this.sectionRepo.deleteById(id);
   }
 

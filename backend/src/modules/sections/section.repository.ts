@@ -39,6 +39,18 @@ export class SectionRepository extends BaseTenantRepository<Section> {
     });
   }
 
+  /** Whether any enrollment (current or past) uses the section. */
+  hasEnrollments(id: string): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('s')
+      .where('s.id = :id', { id })
+      .andWhere('s.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        'EXISTS (SELECT 1 FROM student_enrollments e WHERE e.section_id = s.id)',
+      )
+      .getExists();
+  }
+
   countInYear(academicYearId: string): Promise<number> {
     return this.repo.count({ where: { academicYearId } });
   }

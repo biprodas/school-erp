@@ -85,6 +85,7 @@ describe('Student information system (e2e)', () => {
       post: (url: string, body: object = {}) => req('post', url).send(body),
       patch: (url: string, body: object) => req('patch', url).send(body),
       put: (url: string, body: object) => req('put', url).send(body),
+      delete: (url: string) => req('delete', url),
       upload: (url: string) => req('post', url),
     };
   };
@@ -400,6 +401,11 @@ describe('Student information system (e2e)', () => {
       await admin().get(`/api/imports/${second.import.id}`).expect(200),
     );
     expect(smallDone.totals).toMatchObject({ committed: 5, skipped: 0 });
+  });
+
+  it('refuses to delete a section that has students', async () => {
+    const res = await admin().delete(`/api/sections/${ids['9A']}`).expect(409);
+    expect(error(res)).toMatchObject({ code: 'SECTION_HAS_STUDENTS' });
   });
 
   it('searches by name, ID and guardian phone', async () => {

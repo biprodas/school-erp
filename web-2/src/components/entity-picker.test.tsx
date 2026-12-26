@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { NextIntlClientProvider } from "next-intl"
 import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import en from "../../messages/en.json"
 import { EntityPicker } from "./entity-picker"
 
 interface Room {
@@ -20,19 +22,21 @@ const ROOMS: Room[] = [
 function Rooms({ onChange }: { onChange: (room: Room | null) => void }) {
   const [value, setValue] = useState<Room | null>(null)
   return (
-    <EntityPicker
-      label="Room"
-      value={value}
-      onValueChange={(room) => {
-        setValue(room)
-        onChange(room)
-      }}
-      items={ROOMS}
-      getId={(room) => room.id}
-      getLabel={(room) => room.name}
-      getDescription={(room) => room.floor}
-      emptyText="No rooms"
-    />
+    <NextIntlClientProvider locale="en" messages={en}>
+      <EntityPicker
+        label="Room"
+        value={value}
+        onValueChange={(room) => {
+          setValue(room)
+          onChange(room)
+        }}
+        items={ROOMS}
+        getId={(room) => room.id}
+        getLabel={(room) => room.name}
+        getDescription={(room) => room.floor}
+        emptyText="No rooms"
+      />
+    </NextIntlClientProvider>
   )
 }
 
