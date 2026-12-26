@@ -1226,5 +1226,41 @@
         }
       }
     }
+  },
+  "dataTable": {
+    "loading": "তালিকা লোড হচ্ছে",
+    "columns": "কলাম",
+    "showColumns": "কলাম দেখান",
+    "noMatches": "এই ফিল্টারে কিছু মেলেনি",
+    "noMatchesHint": "আরও দেখতে ফিল্টার বদলান বা মুছে দিন।",
+    "clearFilters": "ফিল্টার মুছুন",
+    "loadFailed": "তালিকা লোড হয়নি",
+    "loadFailedHint": "সংযোগ দেখে আবার চেষ্টা করুন।",
+    "retry": "আবার চেষ্টা করুন",
+    "noAccess": "এই তালিকা দেখার অনুমতি নেই",
+    "noAccessHint": "প্রয়োজন হলে স্কুল অ্যাডমিনের কাছে অনুমতি চান।",
+    "pagination": "তালিকার পাতা",
+    "range": "{total}টির মধ্যে {from}–{to}",
+    "rowsPerPage": "সারি",
+    "pageOf": "পাতা {page}/{pages}",
+    "previousPage": "আগের পাতা",
+    "nextPage": "পরের পাতা",
+    "all": "সব",
+    "search": "খুঁজুন"
+  },
+  "staff": {
+    "departments": {
+      "title": "বিভাগ",
+      "description": "কর্মীরা যে বিভাগে আছেন, যেমন বিজ্ঞান বা প্রশাসন।",
+      "caption": "বিভাগসমূহ",
+      "name": "নাম",
+      "code": "কোড",
+      "details": "বিবরণ",
+      "status": "অবস্থা",
+      "active": "সক্রিয়",
+      "inactive": "নিষ্ক্রিয়",
+      "emptyTitle": "এখনও কোনো বিভাগ নেই",
+      "emptyDescription": "বিভাগ দিয়ে কর্মীদের ভাগ করা হয়। যোগ করলে এখানে দেখা যাবে।"
+    }
   }
 }

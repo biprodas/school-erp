@@ -1226,5 +1226,41 @@
         }
       }
     }
+  },
+  "dataTable": {
+    "loading": "सूची लोड हो रही है",
+    "columns": "कॉलम",
+    "showColumns": "कॉलम दिखाएँ",
+    "noMatches": "इन फ़िल्टर से कुछ नहीं मिला",
+    "noMatchesHint": "और देखने के लिए फ़िल्टर बदलें या हटाएँ।",
+    "clearFilters": "फ़िल्टर हटाएँ",
+    "loadFailed": "सूची लोड नहीं हुई",
+    "loadFailedHint": "कनेक्शन जाँचें और फिर से कोशिश करें।",
+    "retry": "फिर से कोशिश करें",
+    "noAccess": "आप यह सूची नहीं देख सकते",
+    "noAccessHint": "ज़रूरत हो तो स्कूल एडमिन से अनुमति माँगें।",
+    "pagination": "सूची के पेज",
+    "range": "{total} में से {from}–{to}",
+    "rowsPerPage": "पंक्तियाँ",
+    "pageOf": "पेज {page}/{pages}",
+    "previousPage": "पिछला पेज",
+    "nextPage": "अगला पेज",
+    "all": "सभी",
+    "search": "खोजें"
+  },
+  "staff": {
+    "departments": {
+      "title": "विभाग",
+      "description": "कर्मचारी जिन विभागों में हैं, जैसे विज्ञान या प्रशासन।",
+      "caption": "विभाग सूची",
+      "name": "नाम",
+      "code": "कोड",
+      "details": "विवरण",
+      "status": "स्थिति",
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "emptyTitle": "अभी कोई विभाग नहीं",
+      "emptyDescription": "विभाग कर्मचारियों को समूहों में बाँटते हैं। जोड़ने पर यहाँ दिखेंगे।"
+    }
   }
 }

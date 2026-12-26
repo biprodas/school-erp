@@ -1226,5 +1226,41 @@
         }
       }
     }
+  },
+  "dataTable": {
+    "loading": "Loading the list",
+    "columns": "Columns",
+    "showColumns": "Show columns",
+    "noMatches": "Nothing matches these filters",
+    "noMatchesHint": "Change or clear the filters to see more.",
+    "clearFilters": "Clear filters",
+    "loadFailed": "The list didn't load",
+    "loadFailedHint": "Check your connection and try again.",
+    "retry": "Try again",
+    "noAccess": "You can't see this list",
+    "noAccessHint": "Ask a school admin for access if you need it.",
+    "pagination": "List pages",
+    "range": "{from}–{to} of {total}",
+    "rowsPerPage": "Rows",
+    "pageOf": "Page {page} of {pages}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "all": "All",
+    "search": "Search"
+  },
+  "staff": {
+    "departments": {
+      "title": "Departments",
+      "description": "The departments staff belong to, such as Science or Administration.",
+      "caption": "Departments",
+      "name": "Name",
+      "code": "Code",
+      "details": "Description",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "emptyTitle": "No departments yet",
+      "emptyDescription": "Departments group your staff. They appear here once added."
+    }
   }
 }

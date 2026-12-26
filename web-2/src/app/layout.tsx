@@ -8,6 +8,7 @@ import {
   Noto_Sans_Bengali,
 } from "next/font/google"
 import { NextIntlClientProvider } from "next-intl"
+import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { getLocale } from "next-intl/server"
 
 import "./globals.css"
@@ -110,9 +111,11 @@ export default async function RootLayout({
       <body>
         <NextIntlClientProvider>
           <QueryProvider>
-            <ThemeProvider nonce={nonce}>
-              <Toaster>{children}</Toaster>
-            </ThemeProvider>
+            <NuqsAdapter>
+              <ThemeProvider nonce={nonce}>
+                <Toaster>{children}</Toaster>
+              </ThemeProvider>
+            </NuqsAdapter>
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

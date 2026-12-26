@@ -1,5 +1,20 @@
 import { E2E } from "./env"
 
+/**
+ * HTML entities in a mail body: Handlebars escapes `=`, `/` and quotes in
+ * the links it renders (`?token&#x3D;…`), which mail clients decode.
+ */
+const decodeEntities = (html: string) =>
+  html
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) =>
+      String.fromCodePoint(parseInt(hex, 16))
+    )
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replaceAll("&quot;", '"')
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&")
+
 interface MailSummary {
   ID: string
   Created: string
@@ -25,8 +40,10 @@ export async function linkFromMail(
       const message = (await (
         await fetch(`${E2E.mailpit}/message/${summary.ID}`)
       ).json()) as { HTML?: string; Text?: string }
-      const match = pattern.exec(message.HTML ?? message.Text ?? "")
-      if (match?.[1]) return match[1].replaceAll("&amp;", "&")
+      const match = pattern.exec(
+        decodeEntities(message.HTML || message.Text || "")
+      )
+      if (match?.[1]) return match[1]
     }
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
