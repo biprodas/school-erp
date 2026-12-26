@@ -136,6 +136,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "blob-report/**",
+    // Generated API client (npm run api:generate).
+    "src/api/generated/**",
   ]),
 ])
 

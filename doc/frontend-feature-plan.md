@@ -54,7 +54,9 @@ Built once, before the first feature screen, so every list, form and job looks a
 
 API layer:
 
-- [ ] Decide the client (`frontend-implementation-plan.md` 8 deferred it to now): generate from `/api/docs` with orval and with hey-api, compare output size, TanStack Query hooks and how each handles the envelope, `meta` and `bigint` money strings. Adopt one, commit the generated code under `src/api/generated/` with an `npm run api:generate` script, and move the hand-written `features/*/api.ts` calls over as they are touched. If neither fits, keep writing by hand and record why.
+- [x] Decide the client: **orval** (2026-12-26). Compared with hey-api 0.99 on the full spec: orval calls our own `apiFetch` through a mutator (one place for the envelope, `ApiError`, session and password-change redirects, the CSRF header), adds 0.8 KB gzipped against hey-api's 4.4 KB client runtime, and splits output per Swagger tag. hey-api needed its own fetch wrapper to unwrap the envelope. Money is a JSON number (`MoneyColumn`), not a string.
+- [x] Backend prerequisite: a usable OpenAPI document. Only 18 of 473 operations had a usable response type (entity schemas were empty, `Paginated<T>`, `void`, interfaces and object literals undocumented). Now entities are documented, paginated and empty responses have decorators, operation ids are short (`studentFindAll`), `x-tenant-id` is a security scheme, and `npm run openapi` writes `backend/openapi.json` without a database; CI fails on a stale document or a new undocumented response (`CLAUDE.md`, OpenAPI responses). 160 operations remain in `backend/openapi.untyped.json`; each milestone types the ones its screens call before generating against them (F1 needs none).
+- [x] `npm run api:generate` in web-2 (`orval.config.ts`): orval over `../backend/openapi.json` into `src/api/generated/` (committed; ESLint and Prettier skip it; CI fails when it is stale), one file per Swagger tag, `client: 'react-query'`, `httpClient: 'fetch'` with `includeHttpResponseReturnType: false`. Its mutator `lib/api/orval-fetch.ts` drops the `/api` prefix and calls `apiRequest`, which returns `{ items, meta }` when the envelope has `meta`; hook errors are typed `ApiError`. Move the hand-written `features/*/api.ts` calls over as they are touched.
 - [ ] Query key convention per resource (list with filters, detail by id) and invalidation helpers, so a mutation refreshes the lists that show it.
 - [ ] `ApiError.code` → message map grows per milestone (`features/*/errors.ts`), with the generic fallback; codes come from `doc/error-codes.md`.
 
@@ -290,7 +292,6 @@ Phase 1b and later: online fee payment (SSLCommerz, bKash), SMS and its wallet, 
 
 ## 15. Open questions
 
-- Generated client: orval or hey-api? Decided at the start of F0; record the choice in `frontend-architecture.md` 3.7.
 - Does a pilot school need fees before exams? If yes, swap F4 and F5.
 - Marks grid: build on TanStack Table, or take AG Grid Community for that one screen if keyboard editing and copy-paste cost too much (`frontend-architecture.md` 3.6)? Decide after a one-day spike in F5.
 - Receipt printing at the counter: does the pilot use 80 mm thermal printers, and does the browser print dialog work well enough with them?

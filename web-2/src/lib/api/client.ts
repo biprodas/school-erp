@@ -127,6 +127,21 @@ export async function apiFetch<T>(
   return unwrap<T>(status, body)
 }
 
+/**
+ * For the generated client (`src/api/generated`), which can't tell lists
+ * from other responses: `{ items, meta }` when the envelope has `meta`
+ * (`@ApiPaginatedResponse` in the OpenAPI document), else `data`.
+ */
+export async function apiRequest<T>(
+  path: string,
+  init: ApiRequest = {}
+): Promise<T> {
+  const { status, body } = await send(path, init)
+  const paged =
+    !!body && typeof body === "object" && "meta" in body && !!body.meta
+  return (paged ? unwrapPage(status, body) : unwrap(status, body)) as T
+}
+
 /** Like `apiFetch`, for paginated lists: `{ items, meta }`. */
 export async function apiFetchPage<T>(
   path: string,

@@ -93,11 +93,11 @@ Almost all state is server state and lives in TanStack Query. What remains is sm
 
 ### 3.7 Generated API client
 
-The backend serves OpenAPI at `/api/docs`. Generate the client from it:
+The backend writes its OpenAPI document to `backend/openapi.json` (`npm run openapi`, checked in CI; also served at `/api/docs`). Generate the client from it:
 
-- **orval** (or **hey-api**) generates typed request functions and TanStack Query hooks per tag into `src/api/generated/`.
-- A custom fetcher (section 5.3) unwraps the `{ success, statusCode, message, data, meta }` envelope and normalizes errors to `ApiError` (carrying the backend `code`).
-- `npm run api:generate` runs against a local backend; the generated output is committed so builds don't need the backend.
+- **orval** (chosen over hey-api in F0, `frontend-feature-plan.md` 3) generates typed request functions and TanStack Query hooks per tag into `src/api/generated/`.
+- Its mutator is `apiFetch` (section 5.3), which unwraps the `{ success, statusCode, message, data, meta }` envelope, returns `{ items, meta }` for paginated lists and normalizes errors to `ApiError` (carrying the backend `code`).
+- `npm run api:generate` reads the committed `backend/openapi.json`, so neither generation nor builds need a running backend; the generated output is committed.
 - Optionally generate zod schemas from the same spec for form validation, extending them where the UI needs stricter rules.
 
 This removes the hand-written `apis/` layer and makes DTO drift a type error.

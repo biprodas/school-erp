@@ -52,6 +52,13 @@ jobs:
       - run: npm run build
       - name: Build output is where start:prod looks
         run: test -f dist/main.js
+      - name: OpenAPI document is current and every response is documented
+        run: |
+          npm run openapi:check
+          git diff --exit-code -- openapi.json || {
+            echo "::error::openapi.json is stale: run npm run openapi and commit it"
+            exit 1
+          }
       - name: No high or critical advisories in production dependencies
         run: npm audit --omit=dev --audit-level=high
 
@@ -158,6 +165,13 @@ jobs:
           cache-dependency-path: web-2/package-lock.json
 
       - run: npm ci
+      - name: Generated API client matches backend/openapi.json
+        run: |
+          npm run api:generate
+          git diff --exit-code -- src/api/generated || {
+            echo "::error::src/api/generated is stale: run npm run api:generate and commit it"
+            exit 1
+          }
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
