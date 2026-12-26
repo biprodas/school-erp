@@ -67,7 +67,7 @@ export class EmployeeService {
     if (filter.designationId) where.designationId = filter.designationId;
     if (filter.status) where.status = filter.status;
     if (filter.userId) where.userId = filter.userId;
-    return this.employeeRepo.findFiltered(where, filter);
+    return this.employeeRepo.findFiltered(where, filter, filter.q);
   }
 
   async findById(id: string): Promise<Employee> {

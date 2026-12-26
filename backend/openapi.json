@@ -4541,6 +4541,16 @@
         "operationId": "employeeFindAll",
         "parameters": [
           {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Name (English or Bangla, partial), employee number, or phone.",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
             "name": "id",
             "required": false,
             "in": "query",
@@ -8953,6 +8963,16 @@
       "get": {
         "operationId": "guardianFindAll",
         "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Name (English or Bangla, partial) or phone.",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": false,

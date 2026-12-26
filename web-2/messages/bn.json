@@ -1262,5 +1262,28 @@
       "emptyTitle": "এখনও কোনো বিভাগ নেই",
       "emptyDescription": "বিভাগ দিয়ে কর্মীদের ভাগ করা হয়। যোগ করলে এখানে দেখা যাবে।"
     }
+  },
+  "pickers": {
+    "session": "সেশন",
+    "class": "শ্রেণি",
+    "section": "শাখা",
+    "subject": "বিষয়",
+    "employee": "কর্মী",
+    "student": "শিক্ষার্থী",
+    "guardian": "অভিভাবক",
+    "currentSession": "চলতি সেশন",
+    "dates": "{from} – {to}",
+    "sectionOfClass": "{className} – {section}",
+    "chooseSessionFirst": "আগে সেশন বাছুন",
+    "searchStaff": "নাম, কর্মী আইডি বা ফোন",
+    "searchStudents": "নাম, শিক্ষার্থী আইডি বা ফোন",
+    "searchGuardians": "নাম বা ফোন",
+    "loading": "লোড হচ্ছে…",
+    "searching": "খোঁজা হচ্ছে…",
+    "noMatches": "কিছু মেলেনি",
+    "noSessions": "এখনও কোনো সেশন নেই",
+    "noClasses": "এখনও কোনো শ্রেণি নেই",
+    "noSections": "এই সেশনে কোনো শাখা নেই",
+    "noSubjects": "এখনও কোনো বিষয় নেই"
   }
 }

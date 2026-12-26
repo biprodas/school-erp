@@ -401,6 +401,30 @@ describe('Academic structure and staff (e2e)', () => {
       .expect(201);
   });
 
+  it('[tenant-isolation] searches staff by partial name, number and phone', async () => {
+    const names = async (q: string, school = admin()) =>
+      data<{ fullName: string }[]>(
+        await school
+          .get(`/api/employees?q=${encodeURIComponent(q)}`)
+          .expect(200),
+      ).map((row) => row.fullName);
+
+    expect(await names('rahm')).toEqual(['Rahman Teacher']);
+    expect(await names('RAHMAN TEA')).toEqual(['Rahman Teacher']);
+    expect(await names(phone)).toEqual(['Rahman Teacher']);
+    const { employeeNumber } = data<{ employeeNumber: string }>(
+      await admin().get(`/api/employees/${ids.karim}`).expect(200),
+    );
+    expect(await names(employeeNumber.toLowerCase())).toEqual([
+      'Karim Teacher',
+    ]);
+    // `%` is a literal, not a wildcard.
+    expect(await names('%')).toEqual([]);
+    expect(await names('rahman', as(schools.b.token, schools.b.org))).toEqual(
+      [],
+    );
+  });
+
   it('rolls a session over, never moving students, and refuses to overwrite', async () => {
     const student = data<Row>(
       await admin()

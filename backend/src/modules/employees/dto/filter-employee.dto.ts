@@ -9,6 +9,12 @@ import { EmployeeStatus } from '../enums/employee-status.enum';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 
 export class FilterEmployeeDto extends PaginationQueryDto {
+  /** Name (English or Bangla, partial), employee number, or phone. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  q?: string;
+
   @IsOptional()
   @IsUUID('4')
   id?: string;

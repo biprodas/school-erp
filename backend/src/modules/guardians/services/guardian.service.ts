@@ -85,7 +85,7 @@ export class GuardianService {
       where.phone = normalizePhone(filter.phone) ?? filter.phone;
     if (filter.email) where.email = filter.email;
     if (filter.userId) where.userId = filter.userId;
-    return this.guardianRepo.findFiltered(where, filter);
+    return this.guardianRepo.findFiltered(where, filter, filter.q);
   }
 
   async findById(id: string): Promise<Guardian> {

@@ -8,6 +8,11 @@
 import type { EmployeeFindAllStatus } from './employeeFindAllStatus';
 
 export type EmployeeFindAllParams = {
+  /**
+   * Name (English or Bangla, partial), employee number, or phone.
+   * @maxLength 120
+   */
+  q?: string;
   id?: string;
   /** @maxLength 60 */
   employeeNumber?: string;

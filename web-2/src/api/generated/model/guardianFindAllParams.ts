@@ -7,6 +7,11 @@
  */
 
 export type GuardianFindAllParams = {
+  /**
+   * Name (English or Bangla, partial) or phone.
+   * @maxLength 120
+   */
+  q?: string;
   id?: string;
   name?: string;
   /**

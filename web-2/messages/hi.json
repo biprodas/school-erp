@@ -1262,5 +1262,28 @@
       "emptyTitle": "अभी कोई विभाग नहीं",
       "emptyDescription": "विभाग कर्मचारियों को समूहों में बाँटते हैं। जोड़ने पर यहाँ दिखेंगे।"
     }
+  },
+  "pickers": {
+    "session": "सत्र",
+    "class": "कक्षा",
+    "section": "सेक्शन",
+    "subject": "विषय",
+    "employee": "कर्मचारी",
+    "student": "छात्र",
+    "guardian": "अभिभावक",
+    "currentSession": "वर्तमान सत्र",
+    "dates": "{from} – {to}",
+    "sectionOfClass": "{className} – {section}",
+    "chooseSessionFirst": "पहले सत्र चुनें",
+    "searchStaff": "नाम, कर्मचारी आईडी या फ़ोन",
+    "searchStudents": "नाम, छात्र आईडी या फ़ोन",
+    "searchGuardians": "नाम या फ़ोन",
+    "loading": "लोड हो रहा है…",
+    "searching": "खोज रहे हैं…",
+    "noMatches": "कुछ नहीं मिला",
+    "noSessions": "अभी कोई सत्र नहीं",
+    "noClasses": "अभी कोई कक्षा नहीं",
+    "noSections": "इस सत्र में कोई सेक्शन नहीं",
+    "noSubjects": "अभी कोई विषय नहीं"
   }
 }

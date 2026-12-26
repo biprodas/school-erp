@@ -1,17 +1,44 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { FindOptionsRelations, FindOptionsWhere } from 'typeorm';
+import { Brackets, FindOptionsRelations, FindOptionsWhere } from 'typeorm';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { BaseTenantRepository } from '~/tenancy/base-tenant.repository';
 import { Employee } from './entities/employee.entity';
-import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
+import {
+  DEFAULT_PAGE_SIZE,
+  PaginationQueryDto,
+} from '~/common/dto/pagination-query.dto';
 import { Paginated } from '~/common/dto/paginated.dto';
+import { normalizePhone } from '~/common/identity/identifier';
+import { containsPattern } from '~/shared/database/like';
 
 const RELATIONS: FindOptionsRelations<Employee> = {
   department: true,
   designation: true,
   user: true,
 };
+
+/** `q` on staff: name (English or Bangla, partial), number or phone. */
+function matchesSearch(q: string) {
+  const phone = normalizePhone(q);
+  return new Brackets((or) => {
+    or.where(`lower(e.first_name || ' ' || e.last_name) LIKE :like`, {
+      like: containsPattern(q),
+    })
+      .orWhere(`coalesce(e.name_bn, '') LIKE :likeBn`, {
+        likeBn: containsPattern(q),
+      })
+      .orWhere('lower(e.employee_number) = lower(:number)', { number: q });
+    // Staff phones are stored as typed (`01712…`, `+880 1712…`): compare
+    // the last ten digits, the number without its country code.
+    if (phone) {
+      or.orWhere(
+        `right(regexp_replace(coalesce(e.phone, ''), '[^0-9]', '', 'g'), 10) = :phoneTail`,
+        { phoneTail: phone.replace(/\D/g, '').slice(-10) },
+      );
+    }
+  });
+}
 
 /** Writable columns (relations and the virtual name excluded). */
 export type EmployeePatch = Partial<
@@ -50,17 +77,34 @@ export class EmployeeRepository extends BaseTenantRepository<Employee> {
     await this.repo.update({ id }, patch);
   }
 
-  findFiltered(
+  /** One page of staff; `q` searches name, number and phone. */
+  async findFiltered(
     where: FindOptionsWhere<Employee>,
     page: PaginationQueryDto,
+    q?: string,
   ): Promise<Paginated<Employee>> {
-    return this.findPage(
-      {
-        where,
-        relations: RELATIONS,
-        order: { createdAt: 'DESC' },
-      },
-      page,
-    );
+    const text = q?.trim();
+    if (!text) {
+      return this.findPage(
+        { where, relations: RELATIONS, order: { createdAt: 'DESC' } },
+        page,
+      );
+    }
+    const { page: number = 1, limit = DEFAULT_PAGE_SIZE } = page;
+    const qb = this.repo
+      .createQueryBuilder('e')
+      .leftJoinAndSelect('e.department', 'department')
+      .leftJoinAndSelect('e.designation', 'designation')
+      .leftJoinAndSelect('e.user', 'user')
+      .where('e.org_id = :orgId', { orgId: this.orgId })
+      .andWhere(matchesSearch(text));
+    if (Object.keys(where).length) qb.andWhere(where);
+    const [items, total] = await qb
+      .orderBy('e.created_at', 'DESC')
+      .addOrderBy('e.id', 'ASC')
+      .skip((number - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+    return new Paginated(items, total, { page: number, limit });
   }
 }

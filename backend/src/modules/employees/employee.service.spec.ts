@@ -351,11 +351,12 @@ describe('EmployeeService', () => {
   });
 
   describe('findFiltered', () => {
-    it('passes only provided filters, plus the page, to the repository', async () => {
+    it('passes only provided filters, plus the page and search, to the repository', async () => {
       employeeRepo.findFiltered.mockResolvedValue([]);
       const filter = {
         status: EmployeeStatus.ACTIVE,
         departmentId: 'dept-1',
+        q: 'rahm',
         page: 2,
         limit: 10,
       };
@@ -368,6 +369,7 @@ describe('EmployeeService', () => {
           departmentId: 'dept-1',
         },
         filter,
+        'rahm',
       );
     });
   });

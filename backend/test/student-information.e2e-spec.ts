@@ -425,6 +425,32 @@ describe('Student information system (e2e)', () => {
     expect(byId.map((s) => s.id)).toEqual([one.id]);
   });
 
+  it('[tenant-isolation] searches guardians by partial name and phone', async () => {
+    const guardians = async (q: string, school = admin()) =>
+      (
+        await school
+          .get(`/api/guardians?q=${encodeURIComponent(q)}`)
+          .expect(200)
+      ).body as { data: { name: string }[]; meta: { total: number } };
+
+    expect((await guardians(phone(8))).data.map((g) => g.name)).toEqual([
+      'Father 8',
+    ]);
+
+    // Fathers of the import: every number below 500 not ending in 9.
+    const fathers = Array.from({ length: 500 }, (_, i) => `Father ${i}`)
+      .filter((_, i) => i % 10 !== 9)
+      .filter((name) => name.toLowerCase().includes('ather 3'));
+    const partial = await guardians('ATHER 3');
+    expect(partial.meta.total).toBe(fathers.length);
+    expect(partial.data.every((g) => fathers.includes(g.name))).toBe(true);
+
+    expect(
+      (await guardians('father', as(schools.b.token, schools.b.org))).meta
+        .total,
+    ).toBe(0);
+  });
+
   it('transfers between sections with history, and runs the status lifecycle', async () => {
     const [enrollment] = data<Row[]>(
       await admin()

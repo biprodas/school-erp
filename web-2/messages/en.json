@@ -1262,5 +1262,28 @@
       "emptyTitle": "No departments yet",
       "emptyDescription": "Departments group your staff. They appear here once added."
     }
+  },
+  "pickers": {
+    "session": "Session",
+    "class": "Class",
+    "section": "Section",
+    "subject": "Subject",
+    "employee": "Staff member",
+    "student": "Student",
+    "guardian": "Guardian",
+    "currentSession": "Current session",
+    "dates": "{from} – {to}",
+    "sectionOfClass": "{className} – {section}",
+    "chooseSessionFirst": "Choose a session first",
+    "searchStaff": "Name, staff ID or phone",
+    "searchStudents": "Name, student ID or phone",
+    "searchGuardians": "Name or phone",
+    "loading": "Loading…",
+    "searching": "Searching…",
+    "noMatches": "No matches",
+    "noSessions": "No sessions yet",
+    "noClasses": "No classes yet",
+    "noSections": "No sections in this session",
+    "noSubjects": "No subjects yet"
   }
 }
