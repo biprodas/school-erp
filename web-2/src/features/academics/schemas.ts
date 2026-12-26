@@ -112,3 +112,26 @@ export type SectionForm = z.input<typeof sectionSchema>
 /** `""` → undefined, `"12"` → 12: optional numbers typed into text fields. */
 export const optionalNumber = (value: string) =>
   value === "" ? undefined : Number(value)
+
+export const SUBJECT_TYPES = ["theory", "practical", "lab", "activity"] as const
+
+/**
+ * A subject (`CreateSubjectDto`): a name of at most 120 characters, a
+ * code of at most 40, its kind, and optional credits.
+ */
+export const subjectSchema = z.object({
+  name: z
+    .string()
+    .check(
+      z.trim(),
+      z.minLength(1, message("required")),
+      z.maxLength(120, message("tooLong"))
+    ),
+  code: z.string().check(z.trim(), z.maxLength(40, message("tooLong"))),
+  type: z.enum(SUBJECT_TYPES),
+  credit: wholeNumber,
+  description: z.string().check(z.trim()),
+  isActive: z.boolean(),
+})
+
+export type SubjectForm = z.input<typeof subjectSchema>

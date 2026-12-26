@@ -30,12 +30,18 @@ export class SubjectService {
   async create(dto: CreateSubjectDto): Promise<Subject> {
     const existingByName = await this.subjectRepo.findByName(dto.name);
     if (existingByName) {
-      throw new ConflictException('Subject name already in use');
+      throw new ConflictException({
+        message: 'Subject name already in use',
+        code: 'SUBJECT_NAME_TAKEN',
+      });
     }
     if (dto.code) {
       const existingByCode = await this.subjectRepo.findByCode(dto.code);
       if (existingByCode) {
-        throw new ConflictException('Subject code already in use');
+        throw new ConflictException({
+          message: 'Subject code already in use',
+          code: 'SUBJECT_CODE_TAKEN',
+        });
       }
     }
 
@@ -55,13 +61,19 @@ export class SubjectService {
     if (dto.name && dto.name !== subject.name) {
       const conflict = await this.subjectRepo.findByName(dto.name);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Subject name already in use');
+        throw new ConflictException({
+          message: 'Subject name already in use',
+          code: 'SUBJECT_NAME_TAKEN',
+        });
       }
     }
     if (dto.code && dto.code !== subject.code) {
       const conflict = await this.subjectRepo.findByCode(dto.code);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Subject code already in use');
+        throw new ConflictException({
+          message: 'Subject code already in use',
+          code: 'SUBJECT_CODE_TAKEN',
+        });
       }
     }
 
@@ -69,8 +81,20 @@ export class SubjectService {
     return this.subjectRepo.save(subject);
   }
 
+  /**
+   * Refused while a class curriculum uses it: deleting would also drop it
+   * from those curricula and from students' chosen subjects. Mark it
+   * inactive instead.
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.subjectRepo.isInCurriculum(id)) {
+      throw new ConflictException({
+        message:
+          'A class curriculum uses this subject; mark it inactive instead',
+        code: 'SUBJECT_IN_USE',
+      });
+    }
     await this.subjectRepo.deleteById(id);
   }
 }

@@ -13,6 +13,18 @@ export class SubjectRepository extends BaseTenantRepository<Subject> {
     super(ds, Subject, 'Subject');
   }
 
+  /** Whether any class curriculum (any session) teaches the subject. */
+  isInCurriculum(id: string): Promise<boolean> {
+    return this.repo
+      .createQueryBuilder('s')
+      .where('s.id = :id', { id })
+      .andWhere('s.orgId = :orgId', { orgId: this.orgId })
+      .andWhere(
+        'EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.subject_id = s.id)',
+      )
+      .getExists();
+  }
+
   findByName(name: string): Promise<Subject | null> {
     return this.repo.findOne({ where: { name } });
   }

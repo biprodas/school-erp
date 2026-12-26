@@ -422,6 +422,19 @@ describe('Academic structure and staff (e2e)', () => {
       .post('/api/classes', { name: 'Class 9' })
       .expect(409);
     expect(error(sameClass)).toMatchObject({ code: 'CLASS_NAME_TAKEN' });
+
+    // Physics is in the NCTB curriculum applied above.
+    const [physics] = data<Row[]>(
+      await admin().get('/api/subjects?name=Physics').expect(200),
+    );
+    const sameSubject = await admin()
+      .post('/api/subjects', { name: 'Physics' })
+      .expect(409);
+    expect(error(sameSubject)).toMatchObject({ code: 'SUBJECT_NAME_TAKEN' });
+    const inUse = await admin()
+      .delete(`/api/subjects/${physics.id}`)
+      .expect(409);
+    expect(error(inUse)).toMatchObject({ code: 'SUBJECT_IN_USE' });
   });
 
   it('lists invalid fields by path in a validation error', async () => {

@@ -387,6 +387,14 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `STUDENT_ID_EXHAUSTED` | Could not generate a free student ID; enter one |
 | `STUDENT_ID_TAKEN` | Student ID already in use |
 
+## subjects
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `SUBJECT_CODE_TAKEN` | Subject code already in use |
+| `SUBJECT_IN_USE` | A class curriculum uses this subject; mark it inactive instead |
+| `SUBJECT_NAME_TAKEN` | Subject name already in use |
+
 ## teaching
 
 | Code | Message (English) |
