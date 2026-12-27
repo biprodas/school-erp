@@ -6,4 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GeoUpazilas200Item = { [key: string]: unknown };
+export interface GeoUnitDto {
+  id: number;
+  name: string;
+  nameBn: string;
+}

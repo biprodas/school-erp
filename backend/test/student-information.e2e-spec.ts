@@ -749,11 +749,13 @@ describe('Student information system (e2e)', () => {
     expect(overview.notes.count).toBe(1);
 
     // The admin sees everything.
+    // The overview only says a medical record exists; reading it is a
+    // separate, audited request.
     const all = data<{
-      medical: { allergies: string };
+      medical: { recorded: boolean; allergies?: string };
       notes: { count: number };
     }>(await admin().get(`/api/students/${student}/overview`).expect(200));
-    expect(all.medical.allergies).toBe('Peanuts');
+    expect(all.medical).toEqual({ recorded: true });
     expect(all.notes.count).toBe(2);
 
     // The teacher reaches only students of the sections they teach.

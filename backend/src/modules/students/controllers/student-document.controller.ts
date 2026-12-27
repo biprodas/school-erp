@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiHeader,
   ApiTags,
@@ -29,11 +30,15 @@ import {
 } from '~/modules/files/file-upload.interceptor';
 import { VerifyStudentDocumentDto } from '../dto/verify-student-document.dto';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
-import { CreateStudentDocumentDto } from '../dto/create-student-document.dto';
+import {
+  CreateStudentDocumentBodyDto,
+  CreateStudentDocumentDto,
+} from '../dto/create-student-document.dto';
 import { UpdateStudentDocumentDto } from '../dto/update-student-document.dto';
 import { StudentDocumentService } from '../services/student-document.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
 import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
+import { DownloadLinkDto } from '~/common/dto/download-link.dto';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -64,6 +69,7 @@ export class StudentDocumentController {
   @Throttle(UPLOAD_THROTTLE)
   @UseInterceptors(FileUpload('student_document'))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateStudentDocumentBodyDto })
   @ResponseMessage('Document added')
   async create(
     @Param('studentId', ParseUUIDPipe) studentId: string,
@@ -80,7 +86,7 @@ export class StudentDocumentController {
   async download(
     @Param('studentId', ParseUUIDPipe) studentId: string,
     @Param('documentId', ParseUUIDPipe) documentId: string,
-  ) {
+  ): Promise<DownloadLinkDto> {
     await this.scope.assert(PERMISSIONS.STUDENT_DOCUMENTS_READ, studentId);
     return this.documentService.downloadUrl(studentId, documentId);
   }

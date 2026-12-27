@@ -8257,7 +8257,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CreateStudentDocumentDto"
+                "$ref": "#/components/schemas/CreateStudentDocumentBodyDto"
               }
             }
           }
@@ -8309,7 +8309,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8483,11 +8490,16 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "The record, or null when there is none.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/StudentMedicalRecord"
+                    }
+                  ]
                 }
               }
             }
@@ -8499,6 +8511,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Null until a record is saved. The read is audited.",
         "tags": [
           "Tenant / Students"
         ]
@@ -10778,7 +10791,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -10811,7 +10824,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -10844,7 +10857,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -11206,7 +11219,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentOverviewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -26422,9 +26442,13 @@
           }
         }
       },
-      "CreateStudentDocumentDto": {
+      "CreateStudentDocumentBodyDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
           "documentType": {
             "type": "string",
             "enum": [
@@ -26449,7 +26473,19 @@
           }
         },
         "required": [
+          "file",
           "documentType"
+        ]
+      },
+      "DownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
         ]
       },
       "VerifyStudentDocumentDto": {
@@ -27244,6 +27280,25 @@
           "include"
         ]
       },
+      "GeoUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameBn"
+        ]
+      },
       "Certificate": {
         "type": "object",
         "properties": {
@@ -27377,6 +27432,216 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "OverviewMedicalDto": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recorded"
+        ]
+      },
+      "OverviewCountDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "OverviewAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First and last day counted (`YYYY-MM-DD`)."
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null before the first register."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "OverviewResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "resultDefinitionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "positionClass": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionSection": {
+            "type": "number",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "resultDefinitionId",
+          "name",
+          "gpa",
+          "grade",
+          "passed",
+          "positionClass",
+          "positionSection",
+          "publishedAt"
+        ]
+      },
+      "StudentOverviewDto": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/StudentDetailDto"
+          },
+          "currentEnrollment": {
+            "nullable": true,
+            "description": "The current session's enrollment, else the active one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentEnrollment"
+              }
+            ]
+          },
+          "enrollments": {
+            "description": "Newest session first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentEnrollment"
+            }
+          },
+          "statusHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentStatusHistory"
+            }
+          },
+          "guardians": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentGuardian"
+            }
+          },
+          "medical": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewMedicalDto"
+              }
+            ]
+          },
+          "documents": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewCountDto"
+              }
+            ]
+          },
+          "notes": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewCountDto"
+              }
+            ]
+          },
+          "attendance": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewAttendanceDto"
+              }
+            ]
+          },
+          "results": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewResultDto"
+            }
+          }
+        },
+        "required": [
+          "profile",
+          "currentEnrollment",
+          "enrollments",
+          "statusHistory",
+          "guardians",
+          "medical",
+          "documents",
+          "notes",
+          "attendance",
+          "results"
         ]
       },
       "AttendanceEntryDto": {

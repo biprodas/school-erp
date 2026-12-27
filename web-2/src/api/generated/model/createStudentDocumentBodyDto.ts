@@ -5,10 +5,11 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { CreateStudentDocumentDtoDocumentType } from './createStudentDocumentDtoDocumentType';
+import type { CreateStudentDocumentBodyDtoDocumentType } from './createStudentDocumentBodyDtoDocumentType';
 
-export interface CreateStudentDocumentDto {
-  documentType: CreateStudentDocumentDtoDocumentType;
+export interface CreateStudentDocumentBodyDto {
+  file: Blob | File;
+  documentType: CreateStudentDocumentBodyDtoDocumentType;
   /** @maxLength 160 */
   title?: string;
   issueDate?: string;

@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { IsDateOnly } from '~/common/decorators/is-date-only.decorator';
 import { DocumentType } from '../enums/document-type.enum';
@@ -19,4 +20,14 @@ export class CreateStudentDocumentDto {
   @IsOptional()
   @IsDateOnly()
   expiryDate?: string;
+}
+
+/**
+ * The multipart body as documented (the DTO plus `file`), so the generated
+ * client sends the file. Multer takes `file` out of the body before
+ * validation, so it isn't part of `CreateStudentDocumentDto`.
+ */
+export class CreateStudentDocumentBodyDto extends CreateStudentDocumentDto {
+  @ApiProperty({ type: 'string', format: 'binary' })
+  file: unknown;
 }

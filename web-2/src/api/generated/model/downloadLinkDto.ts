@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type GeoDistricts200Item = { [key: string]: unknown };
+export interface DownloadLinkDto {
+  url: string;
+}

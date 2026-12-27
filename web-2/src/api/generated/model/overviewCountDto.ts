@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type StudentMedicalRecordGet200 = { [key: string]: unknown };
+export interface OverviewCountDto {
+  count: number;
+}

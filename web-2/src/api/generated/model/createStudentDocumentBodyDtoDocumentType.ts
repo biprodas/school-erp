@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CreateStudentDocumentDtoDocumentType = typeof CreateStudentDocumentDtoDocumentType[keyof typeof CreateStudentDocumentDtoDocumentType];
+export type CreateStudentDocumentBodyDtoDocumentType = typeof CreateStudentDocumentBodyDtoDocumentType[keyof typeof CreateStudentDocumentBodyDtoDocumentType];
 
 
-export const CreateStudentDocumentDtoDocumentType = {
+export const CreateStudentDocumentBodyDtoDocumentType = {
   birth_certificate: 'birth_certificate',
   passport: 'passport',
   national_id: 'national_id',

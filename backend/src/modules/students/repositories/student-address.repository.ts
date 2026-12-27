@@ -14,6 +14,8 @@ export class StudentAddressRepository extends BaseTenantRepository<StudentAddres
   findByStudent(studentId: string): Promise<StudentAddress[]> {
     return this.repo.find({
       where: { studentId },
+      // The units' names, for showing the address.
+      relations: { division: true, geoDistrict: true, upazila: true },
       order: { addressType: 'ASC' },
     });
   }

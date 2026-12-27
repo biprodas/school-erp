@@ -13,4 +13,8 @@ export class StudentMedicalRecordRepository extends BaseTenantRepository<Student
   findByStudent(studentId: string): Promise<StudentMedicalRecord | null> {
     return this.repo.findOne({ where: { studentId } });
   }
+
+  existsForStudent(studentId: string): Promise<boolean> {
+    return this.repo.exists({ where: { studentId } });
+  }
 }
