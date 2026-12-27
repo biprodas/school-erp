@@ -7700,7 +7700,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Student"
+                        "$ref": "#/components/schemas/StudentListItemDto"
                       }
                     },
                     "meta": {
@@ -25367,6 +25367,320 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "StudentPlacementDto": {
+        "type": "object",
+        "properties": {
+          "academicYearId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "The enrollment's status (`active`, `completed`, …)."
+          }
+        },
+        "required": [
+          "academicYearId",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "rollNo",
+          "status"
+        ]
+      },
+      "StudentGuardianSummaryDto": {
+        "type": "object",
+        "properties": {
+          "guardianId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guardianId",
+          "name",
+          "phone",
+          "relation"
+        ]
+      },
+      "StudentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true,
+            "description": "Full name in Bangla."
+          },
+          "birthRegNo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Birth registration number (17 digits)."
+          },
+          "bloodGroup": {
+            "nullable": true,
+            "enum": [
+              "A+",
+              "A-",
+              "B+",
+              "B-",
+              "AB+",
+              "AB-",
+              "O+",
+              "O-"
+            ],
+            "type": "string"
+          },
+          "previousSchool": {
+            "type": "string",
+            "nullable": true
+          },
+          "rfidCardNo": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID card RFID tag bound to the student."
+          },
+          "dob": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "type": "string"
+          },
+          "religion": {
+            "type": "string",
+            "nullable": true
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Normalized (`+8801…`); search matches it exactly."
+          },
+          "photoFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "photoFile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredFile"
+              }
+            ]
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionType": {
+            "nullable": true,
+            "enum": [
+              "new",
+              "transfer",
+              "readmission"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended",
+              "transferred",
+              "left",
+              "graduated",
+              "dropped_out"
+            ],
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The portal login, created when the student's class qualifies."
+          },
+          "user": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
+          },
+          "guardians": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentGuardian"
+            }
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAddress"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentDocument"
+            }
+          },
+          "emergencyContacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentEmergencyContact"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentNote"
+            }
+          },
+          "medicalRecord": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentMedicalRecord"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "placement": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlacementDto"
+              }
+            ]
+          },
+          "primaryGuardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentGuardianSummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "admissionNumber",
+          "firstName",
+          "middleName",
+          "lastName",
+          "fullName",
+          "nameBn",
+          "birthRegNo",
+          "bloodGroup",
+          "previousSchool",
+          "rfidCardNo",
+          "dob",
+          "gender",
+          "religion",
+          "nationality",
+          "email",
+          "phone",
+          "photoFileId",
+          "address",
+          "admissionDate",
+          "admissionType",
+          "status",
+          "userId",
+          "guardians",
+          "addresses",
+          "documents",
+          "emergencyContacts",
+          "notes",
+          "medicalRecord",
+          "createdAt",
+          "updatedAt",
+          "orgId",
+          "placement",
+          "primaryGuardian"
         ]
       },
       "CreateStudentDto": {

@@ -45,6 +45,7 @@ import {
   type StudentSearch,
 } from '../repositories/student.repository';
 import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
+import { StudentListItemDto } from '../dto/student-list-item.dto';
 
 /** Counter key in `numbering_sequences` for generated student IDs. */
 export const STUDENT_ID_KEY = 'student';
@@ -100,14 +101,33 @@ export class StudentService {
    * caller's `AccessScope.sections(...)`; class/section filters apply to
    * the given session, else the current one.
    */
+  /**
+   * `GET /students`: each row with its placement in the filtered session
+   * (else the current one) and its primary guardian.
+   */
   async findFiltered(
     filter: FilterStudentDto,
     allowedSectionIds: string[] | null = null,
-  ): Promise<Paginated<Student>> {
-    return this.studentRepo.search(
+  ): Promise<Paginated<StudentListItemDto>> {
+    const page = await this.studentRepo.search(
       await this.criteria(filter, allowedSectionIds),
       filter,
     );
+    const yearId =
+      filter.academicYearId ??
+      (await this.academicYears.findCurrent())?.id ??
+      null;
+    const { placements, guardians } = await this.studentRepo.listDetails(
+      page.items.map((s) => s.id),
+      yearId,
+    );
+    const items = page.items.map((student) =>
+      Object.assign(student, {
+        placement: placements.get(student.id) ?? null,
+        primaryGuardian: guardians.get(student.id) ?? null,
+      }),
+    );
+    return Object.assign(page, { items });
   }
 
   /** Every match, page by page (exports). */

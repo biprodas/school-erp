@@ -126,7 +126,7 @@ PRD 6.6. The largest milestone; everything after it starts from a student.
 | Certificates | `/app/students/certificates` | `/certificates`, `POST /students/:id/certificates`, revoke, PDF |
 | Guardians | `/app/guardians` | `/guardians`, `portal-slip` |
 
-- [ ] Directory: session, class, section, status, gender and search filters; columns for student ID, roll, class/section and primary guardian phone; export as a job.
+- [x] Directory: session, class, section, status, gender and search filters; columns for student ID, roll, class/section and primary guardian phone; export as a job. `GET /students` rows now carry `placement` (class, section, roll in the filtered session, else the current one) and `primaryGuardian`. Playwright: `e2e/students.spec.ts`.
 - [ ] Admit form in steps (student, enrollment, guardians, optional details), a duplicate check on guardian phone (link the existing guardian), the student ID generated unless the school allows manual IDs (`numbering.allowManualStudentId`).
 - [ ] Profile tabs: overview, guardians, addresses (geo pickers from `/public/geo`), emergency contacts, documents (upload, verify, download), medical record and notes (sensitive tabs only with `student_notes:read_sensitive`; opening them is audited, so load on demand), subjects (optional and fourth subjects for the enrollment), enrollment and transfers, status history.
 - [ ] Status change dialog driven by the allowed transitions; it closes the current enrollment, so it asks for a date and reason.

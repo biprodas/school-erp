@@ -1964,5 +1964,51 @@
       "deleteDescription": "The term is removed from the session.",
       "inUse": "Exams belong to this term, so it can't be deleted."
     }
+  },
+  "students": {
+    "directory": {
+      "title": "Students",
+      "description": "Every student, where they sit this session, and who to call.",
+      "caption": "Students",
+      "name": "Name",
+      "studentId": "Student ID",
+      "classSection": "Class",
+      "classSectionValue": "{className} – {section}",
+      "roll": "Roll",
+      "guardian": "Primary guardian",
+      "status": "Status",
+      "gender": "Gender",
+      "session": "Session",
+      "class": "Class",
+      "section": "Section",
+      "search": "Search students",
+      "searchPlaceholder": "Name, student ID or guardian phone",
+      "emptyTitle": "No students yet",
+      "emptyDescription": "Admit students one by one, or import them from a spreadsheet.",
+      "admit": "Admit student",
+      "export": "Export",
+      "exportAs": {
+        "xlsx": "Excel",
+        "pdf": "PDF"
+      },
+      "exportLabel": {
+        "xlsx": "Student list (Excel)",
+        "pdf": "Student list (PDF)"
+      },
+      "exportStarted": "Export started. It will be ready to download shortly."
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "transferred": "Transferred",
+      "left": "Left",
+      "graduated": "Graduated",
+      "dropped_out": "Dropped out"
+    },
+    "genders": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    }
   }
 }

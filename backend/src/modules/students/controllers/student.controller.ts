@@ -44,8 +44,8 @@ import {
   ApiEmptyResponse,
   ApiPaginatedResponse,
 } from '~/common/decorators/api-response.decorators';
-import { Student } from '../entities/student.entity';
 import { StudentDetailDto } from '../dto/student-detail.dto';
+import { StudentListItemDto } from '../dto/student-list-item.dto';
 
 /**
  * Students (PRD 6.6). Reads follow the scope rules: a teacher with
@@ -70,7 +70,7 @@ export class StudentController {
   ) {}
 
   /** Search by name, ID or phone; filter by class, section, status, … */
-  @ApiPaginatedResponse(Student)
+  @ApiPaginatedResponse(StudentListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.STUDENTS_READ)
   @ResponseMessage('List of students')

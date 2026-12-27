@@ -1964,5 +1964,51 @@
       "deleteDescription": "टर्म सत्र से हटा दिया जाएगा।",
       "inUse": "इस टर्म में परीक्षाएँ हैं, इसलिए इसे हटाया नहीं जा सकता।"
     }
+  },
+  "students": {
+    "directory": {
+      "title": "छात्र",
+      "description": "सभी छात्र, इस सत्र में कौन कहाँ है, और किसे फ़ोन करें।",
+      "caption": "छात्र",
+      "name": "नाम",
+      "studentId": "छात्र आईडी",
+      "classSection": "कक्षा",
+      "classSectionValue": "{className} – {section}",
+      "roll": "रोल",
+      "guardian": "मुख्य अभिभावक",
+      "status": "स्थिति",
+      "gender": "लिंग",
+      "session": "सत्र",
+      "class": "कक्षा",
+      "section": "सेक्शन",
+      "search": "छात्र खोजें",
+      "searchPlaceholder": "नाम, छात्र आईडी या अभिभावक का फ़ोन",
+      "emptyTitle": "अभी कोई छात्र नहीं",
+      "emptyDescription": "छात्रों को एक-एक करके प्रवेश दें, या स्प्रेडशीट से आयात करें।",
+      "admit": "छात्र प्रवेश",
+      "export": "निर्यात",
+      "exportAs": {
+        "xlsx": "एक्सेल",
+        "pdf": "पीडीएफ़"
+      },
+      "exportLabel": {
+        "xlsx": "छात्र सूची (एक्सेल)",
+        "pdf": "छात्र सूची (पीडीएफ़)"
+      },
+      "exportStarted": "निर्यात शुरू हुआ। जल्द ही डाउनलोड के लिए तैयार होगा।"
+    },
+    "statuses": {
+      "active": "सक्रिय",
+      "suspended": "निलंबित",
+      "transferred": "स्थानांतरित",
+      "left": "छोड़ दिया",
+      "graduated": "उत्तीर्ण",
+      "dropped_out": "पढ़ाई छोड़ी"
+    },
+    "genders": {
+      "male": "पुरुष",
+      "female": "महिला",
+      "other": "अन्य"
+    }
   }
 }

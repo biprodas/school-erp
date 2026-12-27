@@ -414,6 +414,16 @@ describe('Student information system (e2e)', () => {
       await admin().get(`/api/students?q=student12 import${runId}`).expect(200),
     );
     expect(byName.map((s) => s.fullName)).toEqual([`Student12 Import${runId}`]);
+    // Each row carries its class, section and roll in the session, and the
+    // primary guardian to call.
+    expect(byName[0]).toMatchObject({
+      placement: {
+        className: expect.any(String) as string,
+        sectionName: expect.any(String) as string,
+        status: 'active',
+      },
+      primaryGuardian: { phone: expect.any(String) as string },
+    });
 
     const byPhone = data<StudentRow[]>(
       await admin()

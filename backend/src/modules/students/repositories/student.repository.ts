@@ -16,6 +16,10 @@ import {
   likeEscape,
 } from '../student-search';
 import type { StudentStatus } from '../enums/student-status.enum';
+import type {
+  StudentGuardianSummaryDto,
+  StudentPlacementDto,
+} from '../dto/student-list-item.dto';
 
 export interface StudentSearch {
   q?: string;
@@ -55,7 +59,9 @@ export type StudentPatch = Partial<
  */
 @Injectable()
 export class StudentRepository extends BaseTenantRepository<Student> {
-  constructor(@Inject(TENANT_DATASOURCE) ds: TenantDataSourceProxy) {
+  constructor(
+    @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
+  ) {
     super(ds, Student, 'Student');
   }
 
@@ -190,5 +196,56 @@ export class StudentRepository extends BaseTenantRepository<Student> {
       .take(limit)
       .getManyAndCount();
     return new Paginated(items, total, { page: pageNo, limit });
+  }
+
+  /**
+   * For a page of students: their enrollment in `academicYearId` with class
+   * and section names, and their primary guardian. Two queries per page.
+   */
+  async listDetails(
+    studentIds: string[],
+    academicYearId: string | null,
+  ): Promise<{
+    placements: Map<string, StudentPlacementDto>;
+    guardians: Map<string, StudentGuardianSummaryDto>;
+  }> {
+    const placements = new Map<string, StudentPlacementDto>();
+    const guardians = new Map<string, StudentGuardianSummaryDto>();
+    if (!studentIds.length) return { placements, guardians };
+    const manager = this.ds.getManager();
+    if (academicYearId) {
+      const rows = await manager.query<
+        (StudentPlacementDto & { studentId: string })[]
+      >(
+        `SELECT e.student_id AS "studentId", e.academic_year_id AS "academicYearId",
+                e.class_id AS "classId", c.name AS "className",
+                e.section_id AS "sectionId", sec.name AS "sectionName",
+                e.roll_no AS "rollNo", e.status AS "status"
+           FROM student_enrollments e
+           JOIN classes c ON c.id = e.class_id
+           JOIN sections sec ON sec.id = e.section_id
+          WHERE e.org_id = $1 AND e.academic_year_id = $2
+            AND e.student_id = ANY($3::uuid[])`,
+        [this.orgId, academicYearId, studentIds],
+      );
+      for (const { studentId, ...placement } of rows) {
+        placements.set(studentId, placement);
+      }
+    }
+    const links = await manager.query<
+      (StudentGuardianSummaryDto & { studentId: string })[]
+    >(
+      `SELECT sg.student_id AS "studentId", g.id AS "guardianId", g.name AS "name",
+              g.phone AS "phone", sg.relation AS "relation"
+         FROM student_guardians sg
+         JOIN guardians g ON g.id = sg.guardian_id AND g.deleted_at IS NULL
+        WHERE sg.org_id = $1 AND sg.is_primary
+          AND sg.student_id = ANY($2::uuid[])`,
+      [this.orgId, studentIds],
+    );
+    for (const { studentId, ...guardian } of links) {
+      guardians.set(studentId, guardian);
+    }
+    return { placements, guardians };
   }
 }
