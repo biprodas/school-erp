@@ -2794,6 +2794,64 @@
       "errors": {
         "duplicate": "A holiday with this name already starts on that day."
       }
+    },
+    "registers": {
+      "title": "Registers",
+      "description": "Attendance by day, a section's monthly register, and students who need attention. Download any table as CSV.",
+      "tabsLabel": "Reports",
+      "tabs": {
+        "daily": "Today",
+        "monthly": "Monthly register",
+        "defaulters": "Low attendance",
+        "lateComers": "Often late"
+      },
+      "day": "Day",
+      "month": "Month",
+      "export": "Download CSV",
+      "noSections": "No sections to report on this session.",
+      "weekend": "Weekend: no attendance on this day.",
+      "schoolLine": "Whole school: {percent} attended · {submitted} of {sections} sections taken",
+      "dailyCaption": "Attendance on {date} by class and section",
+      "class": "Class",
+      "section": "Section",
+      "sectionName": "{className} – {section}",
+      "enrolled": "Students",
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "leave": "Leave",
+      "percent": "Attended",
+      "register": "Register",
+      "sectionsTaken": "{submitted} of {sections} taken",
+      "taken": "Taken",
+      "notTaken": "Not taken",
+      "pickSection": "Choose a section to see its register.",
+      "paper": "Paper",
+      "papers": {
+        "A4-landscape": "A4, landscape",
+        "Legal-landscape": "Legal, landscape"
+      },
+      "pdf": "Make PDF",
+      "makingPdf": "Making the register PDF",
+      "noStudents": "No students in this section for this month.",
+      "monthlyCaption": "Register of {section} for {month}",
+      "student": "Student",
+      "studentId": "Student ID",
+      "roll": "Roll",
+      "rollNo": "Roll {roll}",
+      "short": {
+        "present": "P",
+        "absent": "A",
+        "late": "L",
+        "leave": "LV"
+      },
+      "days": "Days",
+      "fromOptional": "From (optional)",
+      "toOptional": "To (optional)",
+      "threshold": "Below (%)",
+      "minLate": "Late at least (days)",
+      "defaultersLine": "{count, plural, =0 {No students} one {# student} other {# students}} below the threshold, {from} to {to}.",
+      "lateLine": "{count, plural, =0 {No students} one {# student} other {# students}} late that often, {from} to {to}."
     }
   }
 }

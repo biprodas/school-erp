@@ -23,7 +23,14 @@ import {
   MonthlyRegisterPdfDto,
   MonthlyRegisterQueryDto,
 } from '../dto/attendance-report.dto';
+import {
+  DailySummaryDto,
+  DefaultersDto,
+  LateComersDto,
+  MonthlyRegisterDto,
+} from '../dto/attendance-report-view.dto';
 import { AttendanceReportService } from '../services/attendance-report.service';
+import { Job } from '~/modules/jobs/entities/job.entity';
 
 /** Attendance reports (PRD 6.7), limited to the caller's sections. */
 @ApiTags('Tenant / Attendance')
@@ -45,7 +52,7 @@ export class AttendanceReportController {
   @Get('daily')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Daily attendance summary')
-  async daily(@Query() query: DailySummaryQueryDto) {
+  async daily(@Query() query: DailySummaryQueryDto): Promise<DailySummaryDto> {
     return this.reports.daily(query, await this.allowed());
   }
 
@@ -53,7 +60,9 @@ export class AttendanceReportController {
   @Get('monthly-register')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Monthly register')
-  async monthly(@Query() query: MonthlyRegisterQueryDto) {
+  async monthly(
+    @Query() query: MonthlyRegisterQueryDto,
+  ): Promise<MonthlyRegisterDto> {
     await this.assertSection(query.sectionId);
     return this.reports.monthly(query.sectionId, query.month);
   }
@@ -63,7 +72,7 @@ export class AttendanceReportController {
   @HttpCode(HttpStatus.ACCEPTED)
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Monthly register started')
-  async monthlyPdf(@Body() dto: MonthlyRegisterPdfDto) {
+  async monthlyPdf(@Body() dto: MonthlyRegisterPdfDto): Promise<Job> {
     await this.assertSection(dto.sectionId);
     return this.reports.startMonthlyPdf(dto);
   }
@@ -72,14 +81,14 @@ export class AttendanceReportController {
   @Get('defaulters')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Attendance defaulters')
-  async defaulters(@Query() query: DefaultersQueryDto) {
+  async defaulters(@Query() query: DefaultersQueryDto): Promise<DefaultersDto> {
     return this.reports.defaulters(query, await this.allowed());
   }
 
   @Get('late-comers')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Late-comers')
-  async lateComers(@Query() query: LateComersQueryDto) {
+  async lateComers(@Query() query: LateComersQueryDto): Promise<LateComersDto> {
     return this.reports.lateComers(query, await this.allowed());
   }
 

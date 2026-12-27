@@ -2794,6 +2794,64 @@
       "errors": {
         "duplicate": "इस नाम की एक छुट्टी उसी दिन से शुरू होती है।"
       }
+    },
+    "registers": {
+      "title": "रजिस्टर",
+      "description": "दिन की उपस्थिति, सेक्शन का मासिक रजिस्टर, और जिन छात्रों पर ध्यान देना है। कोई भी तालिका CSV के रूप में डाउनलोड करें।",
+      "tabsLabel": "रिपोर्ट",
+      "tabs": {
+        "daily": "आज",
+        "monthly": "मासिक रजिस्टर",
+        "defaulters": "कम उपस्थिति",
+        "lateComers": "अक्सर देर से"
+      },
+      "day": "दिन",
+      "month": "महीना",
+      "export": "CSV डाउनलोड करें",
+      "noSections": "इस सत्र में रिपोर्ट के लिए कोई सेक्शन नहीं है।",
+      "weekend": "साप्ताहिक छुट्टी: इस दिन उपस्थिति नहीं।",
+      "schoolLine": "पूरा स्कूल: {percent} उपस्थित · {sections} में से {submitted} सेक्शन की उपस्थिति ली गई",
+      "dailyCaption": "{date} की उपस्थिति, कक्षा और सेक्शन के अनुसार",
+      "class": "कक्षा",
+      "section": "सेक्शन",
+      "sectionName": "{className} – {section}",
+      "enrolled": "छात्र",
+      "present": "उपस्थित",
+      "absent": "अनुपस्थित",
+      "late": "देर से",
+      "leave": "छुट्टी",
+      "percent": "उपस्थिति",
+      "register": "रजिस्टर",
+      "sectionsTaken": "{sections} में से {submitted} ली गई",
+      "taken": "ली गई",
+      "notTaken": "नहीं ली गई",
+      "pickSection": "रजिस्टर देखने के लिए एक सेक्शन चुनें।",
+      "paper": "कागज़",
+      "papers": {
+        "A4-landscape": "A4, आड़ा",
+        "Legal-landscape": "लीगल, आड़ा"
+      },
+      "pdf": "PDF बनाएँ",
+      "makingPdf": "रजिस्टर का PDF बन रहा है",
+      "noStudents": "इस महीने इस सेक्शन में कोई छात्र नहीं है।",
+      "monthlyCaption": "{month} के लिए {section} का रजिस्टर",
+      "student": "छात्र",
+      "studentId": "छात्र आईडी",
+      "roll": "रोल",
+      "rollNo": "रोल {roll}",
+      "short": {
+        "present": "P",
+        "absent": "A",
+        "late": "L",
+        "leave": "LV"
+      },
+      "days": "दिन",
+      "fromOptional": "से (वैकल्पिक)",
+      "toOptional": "तक (वैकल्पिक)",
+      "threshold": "इससे कम (%)",
+      "minLate": "कम से कम इतने दिन देर",
+      "defaultersLine": "{from} से {to}: {count, plural, =0 {कोई छात्र सीमा से नीचे नहीं} one {# छात्र सीमा से नीचे} other {# छात्र सीमा से नीचे}}।",
+      "lateLine": "{from} से {to}: {count, plural, =0 {कोई छात्र इतनी बार देर से नहीं आया} one {# छात्र इतनी बार देर से आया} other {# छात्र इतनी बार देर से आए}}।"
     }
   }
 }

@@ -6,4 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceReportMonthly200 = { [key: string]: unknown };
+export interface MonthlySectionDto {
+  id: string;
+  name: string;
+  className: string;
+  session: string;
+}

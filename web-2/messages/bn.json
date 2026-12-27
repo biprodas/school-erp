@@ -2794,6 +2794,64 @@
       "errors": {
         "duplicate": "এই নামের একটি ছুটি সেই দিন থেকেই শুরু হয়।"
       }
+    },
+    "registers": {
+      "title": "হাজিরা খাতা",
+      "description": "দিনের হাজিরা, শাখার মাসিক হাজিরা খাতা, এবং যেসব শিক্ষার্থীর দিকে নজর দেওয়া দরকার। যেকোনো টেবিল CSV হিসেবে নামান।",
+      "tabsLabel": "প্রতিবেদন",
+      "tabs": {
+        "daily": "আজ",
+        "monthly": "মাসিক হাজিরা খাতা",
+        "defaulters": "কম হাজিরা",
+        "lateComers": "প্রায়ই দেরি"
+      },
+      "day": "দিন",
+      "month": "মাস",
+      "export": "CSV নামান",
+      "noSections": "এই সেশনে প্রতিবেদনের মতো কোনো শাখা নেই।",
+      "weekend": "সাপ্তাহিক ছুটি: এই দিনে হাজিরা নেই।",
+      "schoolLine": "পুরো স্কুল: {percent} উপস্থিত · {sections}টি শাখার মধ্যে {submitted}টির হাজিরা নেওয়া হয়েছে",
+      "dailyCaption": "{date} তারিখের হাজিরা, শ্রেণি ও শাখা অনুযায়ী",
+      "class": "শ্রেণি",
+      "section": "শাখা",
+      "sectionName": "{className} – {section}",
+      "enrolled": "শিক্ষার্থী",
+      "present": "উপস্থিত",
+      "absent": "অনুপস্থিত",
+      "late": "বিলম্ব",
+      "leave": "ছুটি",
+      "percent": "উপস্থিতি",
+      "register": "হাজিরা খাতা",
+      "sectionsTaken": "{sections}টির মধ্যে {submitted}টি নেওয়া হয়েছে",
+      "taken": "নেওয়া হয়েছে",
+      "notTaken": "নেওয়া হয়নি",
+      "pickSection": "হাজিরা খাতা দেখতে একটি শাখা বেছে নিন।",
+      "paper": "কাগজ",
+      "papers": {
+        "A4-landscape": "A4, আড়াআড়ি",
+        "Legal-landscape": "লিগ্যাল, আড়াআড়ি"
+      },
+      "pdf": "PDF তৈরি করুন",
+      "makingPdf": "হাজিরা খাতার PDF তৈরি হচ্ছে",
+      "noStudents": "এই মাসে এই শাখায় কোনো শিক্ষার্থী নেই।",
+      "monthlyCaption": "{month} মাসের {section}-এর হাজিরা খাতা",
+      "student": "শিক্ষার্থী",
+      "studentId": "শিক্ষার্থী আইডি",
+      "roll": "রোল",
+      "rollNo": "রোল {roll}",
+      "short": {
+        "present": "উ",
+        "absent": "অ",
+        "late": "বি",
+        "leave": "ছু"
+      },
+      "days": "দিন",
+      "fromOptional": "থেকে (ঐচ্ছিক)",
+      "toOptional": "পর্যন্ত (ঐচ্ছিক)",
+      "threshold": "এর নিচে (%)",
+      "minLate": "অন্তত যত দিন দেরি",
+      "defaultersLine": "{from} থেকে {to}: {count, plural, =0 {কোনো শিক্ষার্থী সীমার নিচে নেই} other {#জন শিক্ষার্থী সীমার নিচে}}।",
+      "lateLine": "{from} থেকে {to}: {count, plural, =0 {এত দিন কেউ দেরি করেনি} other {#জন শিক্ষার্থী এত দিন দেরি করেছে}}।"
     }
   }
 }

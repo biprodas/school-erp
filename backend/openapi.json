@@ -11704,7 +11704,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailySummaryDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11748,7 +11755,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MonthlyRegisterDto"
                 }
               }
             }
@@ -11866,7 +11873,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultersDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11944,7 +11958,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LateComersDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -28531,6 +28552,407 @@
           }
         }
       },
+      "DailySectionRowDto": {
+        "type": "object",
+        "properties": {
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "enrolled": {
+            "type": "number",
+            "description": "Active enrollments now."
+          },
+          "submitted": {
+            "type": "boolean"
+          },
+          "holiday": {
+            "type": "string",
+            "nullable": true
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "sectionId",
+          "sectionName",
+          "enrolled",
+          "submitted",
+          "holiday",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailyClassRowDto": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "enrolled": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "Sections whose register is in."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailySectionRowDto"
+            }
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "enrolled",
+          "submitted",
+          "sections",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailySchoolDto": {
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "type": "number"
+          },
+          "sections": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "Sections whose register is in."
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrolled",
+          "sections",
+          "submitted",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailySummaryDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "weekend": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyClassRowDto"
+            }
+          },
+          "school": {
+            "$ref": "#/components/schemas/DailySchoolDto"
+          }
+        },
+        "required": [
+          "date",
+          "academicYearId",
+          "weekend",
+          "classes",
+          "school"
+        ]
+      },
+      "MonthlySectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "className",
+          "session"
+        ]
+      },
+      "MonthlyDayDto": {
+        "type": "object",
+        "properties": {
+          "off": {
+            "nullable": true,
+            "description": "No school that day.",
+            "enum": [
+              "holiday",
+              "weekend"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "day": {
+            "type": "number"
+          },
+          "weekday": {
+            "type": "string"
+          },
+          "offName": {
+            "type": "string",
+            "nullable": true
+          },
+          "taken": {
+            "type": "boolean"
+          },
+          "attended": {
+            "type": "number",
+            "description": "Students attending that day (present, late, half-day)."
+          }
+        },
+        "required": [
+          "off",
+          "date",
+          "day",
+          "weekday",
+          "offName",
+          "taken",
+          "attended"
+        ]
+      },
+      "MonthlyStudentDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "cells": {
+            "description": "One symbol per day (`''` = no record).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "rollNo",
+          "name",
+          "nameBn",
+          "admissionNumber",
+          "cells",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "RegisterLegendDto": {
+        "type": "object",
+        "properties": {
+          "countsAs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountsAs"
+              }
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countsAs",
+          "symbol",
+          "label",
+          "labelBn"
+        ]
+      },
+      "MonthlyRegisterDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/MonthlySectionDto"
+          },
+          "month": {
+            "type": "string",
+            "description": "`YYYY-MM`."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyDayDto"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyStudentDto"
+            }
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegisterLegendDto"
+            }
+          }
+        },
+        "required": [
+          "section",
+          "month",
+          "days",
+          "students",
+          "legend"
+        ]
+      },
       "MonthlyRegisterPdfDto": {
         "type": "object",
         "properties": {
@@ -28553,6 +28975,146 @@
         "required": [
           "sectionId",
           "month"
+        ]
+      },
+      "StudentAttendanceRowDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DefaultersDto": {
+        "type": "object",
+        "properties": {
+          "threshold": {
+            "type": "number"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttendanceRowDto"
+            }
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threshold",
+          "rows",
+          "academicYearId",
+          "from",
+          "to"
+        ]
+      },
+      "LateComersDto": {
+        "type": "object",
+        "properties": {
+          "minLate": {
+            "type": "number"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttendanceRowDto"
+            }
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "minLate",
+          "rows",
+          "academicYearId",
+          "from",
+          "to"
         ]
       },
       "StudentLeaveRequest": {

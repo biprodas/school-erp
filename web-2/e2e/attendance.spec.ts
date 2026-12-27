@@ -182,3 +182,54 @@ test("approved leave shows in a taken register, and holidays close days", async 
     page.getByText("Holiday: Victory Day. No attendance is taken.")
   ).toBeVisible()
 })
+
+test("the registers show the day, the month and its PDF", async ({ page }) => {
+  const school = await createSchool("registers")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  const seeded = await seedSchool(page, [
+    [
+      "Class 6",
+      6,
+      [
+        ["Rafi", "Ahmed"],
+        ["Nusrat", "Jahan"],
+      ],
+    ],
+  ])
+  const sectionId = seeded.sections["Class 6"]
+  const day = schoolDay()
+  await bff(page, `/attendance/sections/${sectionId}?date=${day}`, {
+    method: "PUT",
+    body: { records: [] },
+  })
+
+  // The day: the section is taken, everyone attended.
+  await page.goto(school.url(`/app/attendance/registers?date=${day}`))
+  await settle(page)
+  const row = page.getByRole("row", { name: /Class 6 – A/ })
+  await expect(row).toContainText("Taken")
+  await expect(row).toContainText("100%")
+  await expectAccessible(page)
+
+  // The month: a row per student, then the paper register as a PDF.
+  await page.goto(
+    school.url(
+      `/app/attendance/registers?tab=monthly&section=${sectionId}&month=${day.slice(0, 7)}`
+    )
+  )
+  await settle(page)
+  const grid = page.getByRole("table", { name: /^Register of Class 6 – A/ })
+  await expect(grid.getByRole("row", { name: /Nusrat Jahan/ })).toContainText(
+    "100%"
+  )
+  await expectAccessible(page)
+  await page.getByRole("button", { name: "Make PDF" }).click()
+  await expect(page.getByRole("button", { name: "Download" })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  // Nobody is below 75%.
+  await page.getByRole("tab", { name: "Low attendance" }).click()
+  await expect(page.getByText(/^No students below the threshold/)).toBeVisible()
+})
