@@ -30,6 +30,7 @@ export interface ApiCall {
   method: string
   path: string
   query: URLSearchParams
+  headers: Headers
   body: unknown
 }
 
@@ -46,7 +47,8 @@ export function mockApi(answer: (call: ApiCall) => Response | undefined) {
     const method = init?.method ?? "GET"
     let body: unknown = init?.body
     if (typeof body === "string") body = JSON.parse(body)
-    const call = { method, path: pathname, query: searchParams, body }
+    const headers = new Headers(init?.headers)
+    const call = { method, path: pathname, query: searchParams, headers, body }
     calls.push(call)
     const answered = answer(call)
     if (answered) return Promise.resolve(answered)

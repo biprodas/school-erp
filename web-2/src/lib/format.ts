@@ -191,3 +191,12 @@ export const formatTimeOfDay = (
   value: string,
   { numerals = "en" }: { numerals?: Numerals } = {}
 ) => digits(value.slice(0, 5), numerals)
+
+/** Today's `YYYY-MM-DD` in a time zone (the school's business day). */
+export const todayIn = (timeZone = DEFAULT_TIME_ZONE, now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)

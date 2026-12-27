@@ -156,13 +156,13 @@ PRD 6.7, workflow 7.2. The screen teachers use every morning, mostly on phones.
 | Holidays | `/app/attendance/holidays` | `/holidays`, `POST /onboarding/templates/holidays/bd/apply` |
 | Statuses | settings | `/attendance/statuses` |
 
-- [ ] Take attendance: the teacher's sections for today (from the scope the API returns), a one-tap list defaulting to Present, quick "mark all", the period picker when `attendance.mode` is `period`, and a sticky submit with counts. Holidays and weekends show why the day is closed.
-- [ ] Changing a recorded status, or saving past the lock window (`attendance:edit_locked`), asks for a reason; the correction history is shown on the register.
-- [ ] Submission status for admins: which sections have and haven't submitted today.
+- [x] Take attendance (`/app/attendance/take`; day, period and section in the URL): the sections the user may take (their scope from `GET /attendance/submission-status`), then a register with one tap per status, everyone Present (or Leave on approved leave) until saved, "Mark everyone", the period picker in period mode, and a sticky bar with the counts and Save. Only changes are sent, with an `Idempotency-Key`. Holidays and weekends say why the day is closed. Backend: the roster, submit, corrections, submission status and status endpoints are typed (`attendance-view.dto.ts`); the submission status now says the mode and lists the active periods (teachers can't read `/periods`), and in period mode works without a period (any period's register counts). Vitest: `take-attendance.test.tsx`. Playwright: `e2e/attendance.spec.ts`.
+- [x] Changing a saved status (or an approved leave) asks for a reason before saving; a locked day is read-only without `attendance:edit_locked`; the register lists its corrections (student, old → new, reason, when; not yet who, since the API gives only a user id).
+- [x] Submission status: the take-attendance board shows every section in the user's scope (all of them for school-wide roles) as taken (when) or not, with "n of m sections taken".
 - [ ] Monthly register as a PDF job; daily summary, defaulters below a threshold, and late comers as tables with export.
 - [ ] Leave requests: list by status, the class teacher approves or rejects, attachment download.
 - [ ] Holidays calendar with the Bangladesh template.
-- [ ] Keyboard: arrows move between students, `P`/`A`/`L` set the status (PRD 8.5).
+- [x] Keyboard: ↑/↓ move between students, ←/→ change the status, and each one-letter symbol (`P`, `A`, `L`, `H`) sets it and moves on (PRD 8.5).
 
 **Done when:** a teacher on a 360 px phone takes a section's attendance in under a minute, a correction needs a reason, and the monthly register PDF downloads.
 

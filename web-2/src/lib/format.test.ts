@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  todayIn,
   formatTimeOfDay,
   dateOptionsFor,
   formatDate,
@@ -149,5 +150,14 @@ describe("formatTimeOfDay", () => {
   it("drops the seconds and follows the numerals", () => {
     expect(formatTimeOfDay("07:30:00")).toBe("07:30")
     expect(formatTimeOfDay("13:05", { numerals: "bn" })).toBe("১৩:০৫")
+  })
+})
+
+describe("todayIn", () => {
+  it("is the day in the school's time zone, not the browser's", () => {
+    // 20:00 UTC on 31 Dec is already 1 Jan in Dhaka (UTC+6).
+    const now = new Date("2026-12-31T20:00:00Z")
+    expect(todayIn("Asia/Dhaka", now)).toBe("2027-01-01")
+    expect(todayIn("UTC", now)).toBe("2026-12-31")
   })
 })

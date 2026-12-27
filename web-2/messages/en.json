@@ -2631,5 +2631,69 @@
       "phoneTaken": "Another guardian has this phone. Link that guardian to the student instead.",
       "phoneInvalid": "Enter a valid Bangladesh phone number."
     }
+  },
+  "attendance": {
+    "take": {
+      "title": "Take attendance",
+      "description": "Pick a section, mark who is absent or late, and save. Everyone else is Present.",
+      "day": "Day",
+      "period": "Period",
+      "choosePeriod": "Choose a period",
+      "pickPeriod": "Choose a period to open this section's register.",
+      "allSections": "All sections",
+      "loadFailed": "Couldn't load the sections. Try again.",
+      "noSession": "There is no current session, so there are no sections to take attendance in.",
+      "noSections": "You have no sections to take attendance in this session.",
+      "weekend": "Weekend: no attendance today.",
+      "progress": "{submitted} of {open} sections taken",
+      "anyPeriod": "in any period",
+      "sectionName": "{className} – {section}",
+      "takenAt": "Taken {time}",
+      "notTaken": "Not taken yet",
+      "closed": "Closed",
+      "take": "Take"
+    },
+    "register": {
+      "title": "{className} – {section}",
+      "back": "Back to sections",
+      "takenAt": "Saved {time}",
+      "notTaken": "Not saved yet",
+      "defaultHint": "Everyone is Present until you save. Mark only who is absent, late or on leave.",
+      "weekend": "This is a weekend day: no attendance is taken.",
+      "holiday": "Holiday: {name}. No attendance is taken.",
+      "locked": "This day is locked. Ask someone who may edit locked days to change it.",
+      "lockedCanEdit": "This day is locked. You may still change it; changes need a reason.",
+      "noStudents": "No students in this section.",
+      "onLeave": "On leave",
+      "leftSection": "Left the section",
+      "statusOf": "Status of {name}",
+      "markAll": "Mark everyone",
+      "keysHint": "Keys: ↑ ↓ move between students, ← → change the status,",
+      "counts": {
+        "present": "Present",
+        "absent": "Absent",
+        "late": "Late",
+        "leave": "Leave",
+        "half_day": "Half-day"
+      },
+      "save": "Save attendance",
+      "saveChanges": "Save changes",
+      "saved": "Attendance saved for {count, plural, one {# student} other {# students}}",
+      "reasonTitle": "Why are you changing it?",
+      "reasonDescription": "{count, plural, one {# student's saved status changes.} other {# students' saved statuses change.}} The reason is kept with the register.",
+      "reason": "Reason",
+      "corrections": "Changes to this register",
+      "changed": "{from} → {to}",
+      "byLeave": "Leave approved",
+      "errors": {
+        "ATTENDANCE_HOLIDAY": "No attendance is taken on this day.",
+        "ATTENDANCE_FUTURE_DATE": "Attendance can't be taken for a day that hasn't come yet.",
+        "ATTENDANCE_LOCKED": "This day is locked. Ask someone who may edit locked days.",
+        "DATE_OUTSIDE_SESSION": "This day is outside the section's session.",
+        "NOT_IN_ROSTER": "Some students are no longer in this section. Reload and try again.",
+        "PERIOD_REQUIRED": "Choose a period first."
+      },
+      "countsLabel": "Count so far"
+    }
   }
 }

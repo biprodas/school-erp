@@ -6,4 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceSubmissionStatus200 = { [key: string]: unknown };
+export interface AttendancePeriodDto {
+  id: string;
+  name: string;
+  /** @nullable */
+  startTime: string | null;
+  /** @nullable */
+  endTime: string | null;
+}

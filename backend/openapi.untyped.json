@@ -7,9 +7,6 @@
   "GET /api/attendance/reports/defaulters",
   "GET /api/attendance/reports/late-comers",
   "GET /api/attendance/reports/monthly-register",
-  "GET /api/attendance/sections/{sectionId}",
-  "GET /api/attendance/sections/{sectionId}/corrections",
-  "GET /api/attendance/submission-status",
   "GET /api/auth/activate",
   "GET /api/auth/me",
   "GET /api/auth/reset-password",
@@ -72,7 +69,6 @@
   "GET /api/settings/display",
   "GET /api/student-leaves/{id}/attachment",
   "GET /api/users/{id}",
-  "PATCH /api/attendance/statuses/{id}",
   "PATCH /api/settings/attendance",
   "PATCH /api/settings/fees",
   "PATCH /api/settings/locale",
@@ -85,7 +81,6 @@
   "PATCH /api/settings/security",
   "PATCH /api/settings/slug",
   "PATCH /api/users/{id}",
-  "POST /api/attendance/statuses",
   "POST /api/auth/activate",
   "POST /api/auth/change-password",
   "POST /api/auth/forgot-password",
@@ -146,7 +141,6 @@
   "POST /api/users",
   "POST /api/users/{id}/grant-admin",
   "POST /api/users/{id}/revoke-admin",
-  "PUT /api/attendance/sections/{sectionId}",
   "PUT /api/mark-sheets/{id}/marks",
   "PUT /api/results/{id}/remarks"
 ]

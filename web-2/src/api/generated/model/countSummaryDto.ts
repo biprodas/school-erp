@@ -6,4 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceStatusCreate201 = { [key: string]: unknown };
+export interface CountSummaryDto {
+  present: number;
+  absent: number;
+  late: number;
+  leave: number;
+  half_day: number;
+  total: number;
+}

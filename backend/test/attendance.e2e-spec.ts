@@ -616,6 +616,38 @@ describe('Attendance and student leave (e2e)', () => {
       await admin()
         .put(`${register('A', d0)}&periodId=${period.id}`, { records: [] })
         .expect(200);
+
+      // Without a period, the status lists the periods and counts every
+      // register of the day (the day-mode one taken earlier, and this one);
+      // with the period, only its own.
+      type Status = {
+        mode: string;
+        periods: { id: string; name: string }[];
+        rows: { sectionId: string; status: string; registers: number }[];
+      };
+      const status = data<Status>(
+        await admin()
+          .get(`/api/attendance/submission-status?date=${d0}`)
+          .expect(200),
+      );
+      expect(status.mode).toBe('period');
+      expect(status.periods.map((p) => p.id)).toContain(period.id);
+      expect(status.rows.find((r) => r.sectionId === ids.A)).toMatchObject({
+        status: 'submitted',
+        registers: 2,
+      });
+      const inPeriod = data<Status>(
+        await admin()
+          .get(
+            `/api/attendance/submission-status?date=${d0}&periodId=${period.id}`,
+          )
+          .expect(200),
+      );
+      expect(inPeriod.rows.find((r) => r.sectionId === ids.A)).toMatchObject({
+        status: 'submitted',
+        registers: 1,
+      });
+
       const res = await admin().delete(`/api/periods/${period.id}`).expect(409);
       expect(error(res).code).toBe('PERIOD_IN_USE');
       await admin()

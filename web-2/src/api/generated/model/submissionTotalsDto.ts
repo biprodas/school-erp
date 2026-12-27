@@ -6,4 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceRoster200 = { [key: string]: unknown };
+export interface SubmissionTotalsDto {
+  sections: number;
+  submitted: number;
+  pending: number;
+  holiday: number;
+}

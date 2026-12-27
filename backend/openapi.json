@@ -11334,7 +11334,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/SubmissionStatusDto"
                 }
               }
             }
@@ -11389,7 +11389,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/RosterViewDto"
                 }
               }
             }
@@ -11461,7 +11461,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/RosterViewDto"
                 }
               }
             }
@@ -11512,7 +11512,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttendanceCorrectionDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11539,7 +11549,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/AttendanceStatusDto"
                   }
                 }
               }
@@ -11575,7 +11585,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AttendanceStatusDto"
                 }
               }
             }
@@ -11621,7 +11631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AttendanceStatusDto"
                 }
               }
             }
@@ -27848,6 +27858,367 @@
           "results"
         ]
       },
+      "AttendancePeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "endTime": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "SubmissionStatusRowDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "submitted",
+              "pending",
+              "holiday"
+            ],
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "holiday": {
+            "type": "string",
+            "nullable": true
+          },
+          "registers": {
+            "type": "number"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "takenBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "sectionId",
+          "sectionName",
+          "classId",
+          "className",
+          "holiday",
+          "registers",
+          "submittedAt",
+          "takenBy"
+        ]
+      },
+      "SubmissionTotalsDto": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number"
+          },
+          "holiday": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sections",
+          "submitted",
+          "pending",
+          "holiday"
+        ]
+      },
+      "SubmissionStatusDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "`day` or `period` (then registers are per period).",
+            "enum": [
+              "day",
+              "period"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string",
+            "nullable": true
+          },
+          "periods": {
+            "description": "The active periods, in order (empty in day mode).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendancePeriodDto"
+            }
+          },
+          "weekend": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionStatusRowDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SubmissionTotalsDto"
+          }
+        },
+        "required": [
+          "mode",
+          "date",
+          "academicYearId",
+          "periods",
+          "weekend",
+          "rows",
+          "totals"
+        ]
+      },
+      "RosterSectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "classId",
+          "className"
+        ]
+      },
+      "DayOffDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "holiday",
+              "weekend"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "name"
+        ]
+      },
+      "RosterRegisterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "takenBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "takenBy",
+          "submittedAt",
+          "updatedAt"
+        ]
+      },
+      "RosterEntryDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string",
+            "nullable": true
+          },
+          "onLeave": {
+            "type": "boolean",
+            "description": "On approved leave that day."
+          },
+          "recorded": {
+            "type": "boolean",
+            "description": "Has a saved record (false: the default is shown)."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Still enrolled in the section (false: left after the register)."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "status",
+          "remark",
+          "onLeave",
+          "recorded",
+          "active"
+        ]
+      },
+      "CountSummaryDto": {
+        "type": "object",
+        "properties": {
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "half_day": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "half_day",
+          "total"
+        ]
+      },
+      "RosterViewDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/RosterSectionDto"
+          },
+          "date": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dayOff": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayOffDto"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Past the lock window: saving needs `attendance:edit_locked`."
+          },
+          "register": {
+            "nullable": true,
+            "description": "Not taken yet (null) or when it was.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RosterRegisterDto"
+              }
+            ]
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RosterEntryDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CountSummaryDto"
+          }
+        },
+        "required": [
+          "section",
+          "date",
+          "periodId",
+          "dayOff",
+          "locked",
+          "register",
+          "students",
+          "summary"
+        ]
+      },
       "AttendanceEntryDto": {
         "type": "object",
         "properties": {
@@ -27894,6 +28265,123 @@
         },
         "required": [
           "records"
+        ]
+      },
+      "CorrectionSource": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "sync_overwrite",
+          "leave_approval"
+        ]
+      },
+      "AttendanceCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionSource"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldStatus": {
+            "type": "string"
+          },
+          "newStatus": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "enrollmentId",
+          "studentName",
+          "oldStatus",
+          "newStatus",
+          "reason",
+          "changedBy",
+          "changedAt"
+        ]
+      },
+      "CountsAs": {
+        "type": "string",
+        "enum": [
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "half_day"
+        ]
+      },
+      "AttendanceStatusDto": {
+        "type": "object",
+        "properties": {
+          "countsAs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountsAs"
+              }
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Shown in the monthly register grid, e.g. `P`."
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "description": "Set on custom statuses only."
+          }
+        },
+        "required": [
+          "countsAs",
+          "code",
+          "labelEn",
+          "labelBn",
+          "symbol",
+          "sortOrder",
+          "isSystem",
+          "isActive"
         ]
       },
       "CreateAttendanceStatusDto": {

@@ -5,5 +5,9 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { DayOffDtoReason } from './dayOffDtoReason';
 
-export type AttendanceStatusFindAll200Item = { [key: string]: unknown };
+export interface DayOffDto {
+  reason: DayOffDtoReason;
+  name: string;
+}

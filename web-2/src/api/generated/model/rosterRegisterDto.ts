@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceSubmit200 = { [key: string]: unknown };
+export interface RosterRegisterDto {
+  id: string;
+  /** @nullable */
+  takenBy: string | null;
+  submittedAt: string;
+  updatedAt: string;
+}

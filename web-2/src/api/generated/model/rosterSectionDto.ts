@@ -6,4 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AttendanceStatusUpdate200 = { [key: string]: unknown };
+export interface RosterSectionDto {
+  id: string;
+  name: string;
+  classId: string;
+  className: string;
+}
