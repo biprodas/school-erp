@@ -172,7 +172,7 @@ export async function openSchool(page: Page, school: School) {
   await bff(page, "/onboarding/skip", { method: "POST", body: {} })
   await bff(page, "/session/logout", { method: "POST", body: {} })
   await signIn(page, school.origin, school.owner.email, school.owner.password)
-  await expect(page).toHaveURL(/\/dashboard/)
+  await expect(page).toHaveURL(/\/app/)
 }
 
 export interface Seeded {

@@ -28,6 +28,8 @@ import {
 } from '../dto/portal.dto';
 import { PortalAccessService } from '../services/portal-access.service';
 import { PortalService } from '../services/portal.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { StudentLeaveRequest } from '~/modules/attendance/entities/student-leave-request.entity';
 
 /**
  * The guardian and student portal (PRD 6.14). Every route needs
@@ -122,6 +124,7 @@ export class PortalController {
     return this.portal.fees(id);
   }
 
+  @ApiPaginatedResponse(StudentLeaveRequest)
   @Get('children/:id/leave')
   @ResponseMessage('Leave requests')
   leaves(@Param('id', ParseUUIDPipe) id: string) {

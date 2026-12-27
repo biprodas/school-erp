@@ -30,6 +30,7 @@ import type {
 } from '../settings.types';
 import { UpdateOrganizationSettingsDto } from '../dto/update-organization-settings.dto';
 import { localDate } from '~/shared/dates/local-date';
+import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
 
 /** The school's own fields on `organizations`, as settings show them. */
 export interface OrganizationSettingsView {
@@ -220,7 +221,7 @@ export class SettingsService {
   }
 
   /** Stores a new logo and points the school at it; the old file goes. */
-  async setLogo(file: IncomingFile): Promise<{ fileId: string; url: string }> {
+  async setLogo(file: IncomingFile): Promise<StoredFileWithUrlDto> {
     const stored = await this.files.upload(file, 'org_logo');
     let previous: string | null;
     try {
@@ -241,9 +242,7 @@ export class SettingsService {
   }
 
   /** Stores the principal's signature (used on report cards, certificates). */
-  setPrincipalSignature(
-    file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  setPrincipalSignature(file: IncomingFile): Promise<StoredFileWithUrlDto> {
     return this.setSignature('principal', file);
   }
 
@@ -251,7 +250,7 @@ export class SettingsService {
   async setSignature(
     role: SignerRole,
     file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  ): Promise<StoredFileWithUrlDto> {
     const field = SIGNATURE_FIELD[role];
     const stored = await this.files.upload(file, 'signature');
     let previous: string | null;
@@ -275,7 +274,7 @@ export class SettingsService {
   async setHomeImage(
     image: HomeImage,
     file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  ): Promise<StoredFileWithUrlDto> {
     const field = HOME_IMAGE_FIELD[image];
     const stored = await this.files.upload(file, 'home_image');
     let previous: string | null;

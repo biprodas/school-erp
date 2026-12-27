@@ -93,7 +93,7 @@ test("a guardian picks between children and moves to another school signed in", 
   await expect(page).toHaveURL(new RegExp(`/student/fees\\?child=${rafi}$`))
   await expect(page.getByText(/on its way/)).toBeVisible()
   await expectAccessible(page)
-  await page.goto(a.url("/dashboard"))
+  await page.goto(a.url("/app"))
   await expect(page).toHaveURL(/\/student$/)
   await settle(page)
 

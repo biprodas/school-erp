@@ -18,9 +18,11 @@ import { AppSidebar } from "./app-sidebar"
 import { NavBreadcrumb } from "./nav-breadcrumb"
 import { NotificationBell } from "./notification-bell"
 import { UserMenu } from "./user-menu"
+import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes"
+import { JobWatcher } from "~/features/jobs/jobs"
 
 /**
- * The staff app around every `/dashboard` page: sidebar, header
+ * The staff app around every `/app` page: sidebar, header
  * (breadcrumb, bell, language, theme, account) and the school's primary
  * color as CSS variables.
  */
@@ -62,6 +64,8 @@ export function DashboardShell({
         </header>
         <div className="flex flex-1 flex-col p-4 sm:p-6">{children}</div>
       </SidebarInset>
+      <UnsavedChangesDialog />
+      <JobWatcher />
     </SidebarProvider>
   )
 }

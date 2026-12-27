@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsDefined,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -10,15 +11,18 @@ import {
 } from 'class-validator';
 
 export class CreateSectionDto {
+  @IsDefined()
   @IsUUID('4')
   @IsNotEmpty()
   academicYearId: string;
 
+  @IsDefined()
   @IsUUID('4')
   @IsNotEmpty()
   classId: string;
 
   /** Unique within the class and session. */
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(60)

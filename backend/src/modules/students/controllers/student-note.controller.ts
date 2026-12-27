@@ -19,6 +19,7 @@ import { CreateStudentNoteDto } from '../dto/create-student-note.dto';
 import { UpdateStudentNoteDto } from '../dto/update-student-note.dto';
 import { StudentNoteService } from '../services/student-note.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -71,6 +72,7 @@ export class StudentNoteController {
     );
   }
 
+  @ApiEmptyResponse()
   @Delete(':noteId')
   @RequirePermissions(PERMISSIONS.STUDENT_NOTES_DELETE)
   @ResponseMessage('Note removed')

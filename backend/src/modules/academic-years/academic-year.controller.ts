@@ -20,6 +20,11 @@ import { FilterAcademicYearDto } from './dto/filter-academic-year.dto';
 import { UpdateAcademicYearDto } from './dto/update-academic-year.dto';
 import { AcademicYearService } from './academic-year.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { AcademicYear } from './entities/academic-year.entity';
 
 @ApiTags('Tenant / Academic Years')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class AcademicYearController {
   constructor(private readonly academicYearService: AcademicYearService) {}
 
+  @ApiPaginatedResponse(AcademicYear)
   @Get()
   @RequirePermissions(PERMISSIONS.ACADEMIC_YEARS_READ)
   @ResponseMessage('List of academic years')
@@ -72,6 +78,7 @@ export class AcademicYearController {
     return this.academicYearService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.ACADEMIC_YEARS_DELETE)
   @ResponseMessage('Academic year deleted')

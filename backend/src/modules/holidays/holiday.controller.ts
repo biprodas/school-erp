@@ -20,6 +20,11 @@ import { CreateHolidayDto } from './dto/create-holiday.dto';
 import { FilterHolidayDto } from './dto/filter-holiday.dto';
 import { UpdateHolidayDto } from './dto/update-holiday.dto';
 import { HolidayService } from './holiday.service';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Holiday } from './entities/holiday.entity';
 
 /** The school's holiday calendar (PRD 6.7). */
 @ApiTags('Tenant / Holidays')
@@ -34,6 +39,7 @@ import { HolidayService } from './holiday.service';
 export class HolidayController {
   constructor(private readonly holidays: HolidayService) {}
 
+  @ApiPaginatedResponse(Holiday)
   @Get()
   @RequirePermissions(PERMISSIONS.HOLIDAYS_READ)
   @ResponseMessage('Holidays')
@@ -66,6 +72,7 @@ export class HolidayController {
   }
 
   /** Registers already taken on its days stay as they are. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.HOLIDAYS_DELETE)
   @ResponseMessage('Holiday deleted')

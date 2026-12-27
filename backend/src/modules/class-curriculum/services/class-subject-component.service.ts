@@ -73,6 +73,35 @@ export class ClassSubjectComponentService {
     return this.componentRepo.save(component);
   }
 
+  /**
+   * Replaces the parts of a subject with `components`, in order. Call
+   * inside the caller's transaction.
+   */
+  async replaceAll(
+    classSubjectId: string,
+    components: CreateClassSubjectComponentDto[],
+  ): Promise<void> {
+    const kinds = components.map((c) => c.component);
+    const repeated = kinds.find((kind, i) => kinds.indexOf(kind) !== i);
+    if (repeated) {
+      throw new ConflictException({
+        message: `The subject already has a ${repeated} component`,
+        code: 'COMPONENT_EXISTS',
+      });
+    }
+    for (const c of components) assertMarks(c.fullMarks, c.passMarks ?? null);
+    await this.componentRepo.deleteByClassSubject(classSubjectId);
+    for (const [order, component] of components.entries()) {
+      await this.componentRepo.saveNew({
+        classSubjectId,
+        component: component.component,
+        fullMarks: component.fullMarks,
+        passMarks: component.passMarks ?? null,
+        sortOrder: component.sortOrder ?? order,
+      });
+    }
+  }
+
   async remove(classSubjectId: string, id: string): Promise<void> {
     await this.getOrFail(classSubjectId, id);
     await this.componentRepo.deleteById(id);

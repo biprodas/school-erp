@@ -54,7 +54,10 @@ export class RoomService {
   private async assertNameFree(name: string, exceptId?: string) {
     const existing = await this.roomRepo.findByName(name);
     if (existing && existing.id !== exceptId) {
-      throw new ConflictException('Room name already in use');
+      throw new ConflictException({
+        message: 'Room name already in use',
+        code: 'ROOM_NAME_TAKEN',
+      });
     }
   }
 }

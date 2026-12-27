@@ -23,7 +23,7 @@
       {
         "name": "@nestjs/swagger",
         "options": {
-          "dtoFileNameSuffix": [".dto.ts"],
+          "dtoFileNameSuffix": [".dto.ts", ".entity.ts"],
           "controllerFileNameSuffix": [".controller.ts"],
           "classValidatorShim": true,
           "introspectComments": true

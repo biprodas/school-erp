@@ -40,6 +40,11 @@ import {
   UpdateNoticeDto,
 } from '../dto/notice.dto';
 import { NoticeService } from '../services/notice.service';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Notice } from '../entities/notice.entity';
 
 /**
  * The notice board (PRD 6.13). The feed is for every member (staff and
@@ -67,6 +72,7 @@ export class NoticeController {
     return this.notices.feed(user.userId, page);
   }
 
+  @ApiPaginatedResponse(Notice)
   @Get()
   @RequirePermissions(PERMISSIONS.NOTICES_READ, PERMISSIONS.NOTICES_MANAGE)
   @ResponseMessage('Notices')
@@ -102,6 +108,7 @@ export class NoticeController {
     return this.notices.findForViewer(id, user.userId);
   }
 
+  @ApiEmptyResponse()
   @Post(':id/read')
   @HttpCode(200)
   @ResponseMessage('Read')
@@ -140,6 +147,7 @@ export class NoticeController {
     return this.notices.update(id, dto, await this.allowed());
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.NOTICES_MANAGE)
   @ResponseMessage('Notice deleted')

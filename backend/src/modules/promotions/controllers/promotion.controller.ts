@@ -22,6 +22,11 @@ import { CreatePromotionBatchDto } from '../dto/create-promotion-batch.dto';
 import { FilterPromotionBatchDto } from '../dto/filter-promotion-batch.dto';
 import { UpdatePromotionItemDto } from '../dto/update-promotion-item.dto';
 import { PromotionService } from '../services/promotion.service';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { PromotionBatch } from '../entities/promotion-batch.entity';
 
 /** Bulk promotion by class (PRD 6.6): draft, preview, commit, rollback. */
 @ApiTags('Tenant / Promotions')
@@ -36,6 +41,7 @@ import { PromotionService } from '../services/promotion.service';
 export class PromotionController {
   constructor(private readonly promotions: PromotionService) {}
 
+  @ApiPaginatedResponse(PromotionBatch)
   @Get()
   @RequirePermissions(PERMISSIONS.PROMOTIONS_READ)
   @ResponseMessage('Promotion batches')
@@ -87,6 +93,7 @@ export class PromotionController {
   }
 
   /** Discards a draft. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.PROMOTIONS_DELETE)
   @ResponseMessage('Promotion draft discarded')

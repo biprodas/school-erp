@@ -29,6 +29,11 @@ import {
 import { FilterMarkSheetDto } from '../dto/mark-sheet.dto';
 import { ExamService } from '../services/exam.service';
 import { MarkSheetService } from '../services/mark-sheet.service';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Exam } from '../entities/exam.entity';
 
 /** Exam setup (PRD 6.9, workflow 7.4 step 1). */
 @ApiTags('Tenant / Exams')
@@ -47,6 +52,7 @@ export class ExamController {
     private readonly scope: AccessScope,
   ) {}
 
+  @ApiPaginatedResponse(Exam)
   @Get()
   @RequirePermissions(PERMISSIONS.EXAMS_READ)
   @ResponseMessage('Exams')
@@ -76,6 +82,7 @@ export class ExamController {
   }
 
   /** Only while no marks are entered. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.EXAMS_DELETE)
   @ResponseMessage('Exam deleted')
@@ -117,6 +124,7 @@ export class ExamController {
     return this.exams.updateSubject(id, examSubjectId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id/subjects/:examSubjectId')
   @RequirePermissions(PERMISSIONS.EXAMS_UPDATE)
   @ResponseMessage('Exam subject removed')

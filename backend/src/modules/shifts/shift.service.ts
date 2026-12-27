@@ -57,16 +57,28 @@ export class ShiftService {
     return this.shiftRepo.save(shift);
   }
 
-  /** Sections in the shift keep running, without one (`shift_id` → null). */
+  /**
+   * Sections in the shift keep running, without one (`shift_id` → null).
+   * Refused while fee structures are set for it: they would go with it.
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.shiftRepo.hasFeeStructures(id)) {
+      throw new ConflictException({
+        message: 'Fee structures are set for this shift; it cannot be deleted',
+        code: 'SHIFT_IN_USE',
+      });
+    }
     await this.shiftRepo.deleteById(id);
   }
 
   private async assertNameFree(name: string, exceptId?: string) {
     const existing = await this.shiftRepo.findByName(name);
     if (existing && existing.id !== exceptId) {
-      throw new ConflictException('Shift name already in use');
+      throw new ConflictException({
+        message: 'Shift name already in use',
+        code: 'SHIFT_NAME_TAKEN',
+      });
     }
   }
 }

@@ -50,7 +50,7 @@ function AlreadyOpen({ className }: { className?: string }) {
         {t("alreadyOpen")}
       </p>
       <Link
-        href="/dashboard"
+        href="/app"
         className={cn(buttonVariants(), "self-start max-sm:w-full")}
       >
         {t("toDashboard")}
@@ -261,7 +261,7 @@ function StepList({
  * (a way back to any not done), then opening the school: what follows and
  * "Finish setup" once the required steps are done, or "Skip for now"
  * while they aren't. Both are server actions: they open the
- * school, update the session and go to \`/dashboard\`.
+ * school, update the session and go to \`/app\`.
  */
 export function FinishPanel({
   checklist,

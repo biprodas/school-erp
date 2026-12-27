@@ -22,6 +22,7 @@ import {
   UpdateLateFineRuleDto,
 } from '../dto/fee-setup.dto';
 import { FeeSetupService } from '../services/fee-setup.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Late fines: fixed or per day after a grace period. */
 @ApiTags('Tenant / Fees')
@@ -62,6 +63,7 @@ export class LateFineRuleController {
   }
 
   /** Fines already added stay on their invoices. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.FEES_SETUP)
   @ResponseMessage('Late fine rule deleted')

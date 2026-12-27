@@ -4,10 +4,10 @@ import { safeNext } from "./safe-next"
 
 describe("safeNext", () => {
   it.each([
-    ["/dashboard", "/dashboard"],
-    ["/dashboard/students?page=2#top", "/dashboard/students?page=2#top"],
+    ["/app", "/app"],
+    ["/app/students?page=2#top", "/app/students?page=2#top"],
     ["/student", "/student"],
-    ["/dashboard/../student", "/student"],
+    ["/app/../student", "/student"],
     ["/authors", "/authors"],
     ["/apix", "/apix"],
   ])("allows the same-host path %s", (input, expected) => {

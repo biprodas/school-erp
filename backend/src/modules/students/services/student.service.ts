@@ -44,6 +44,7 @@ import {
   StudentRepository,
   type StudentSearch,
 } from '../repositories/student.repository';
+import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
 
 /** Counter key in `numbering_sequences` for generated student IDs. */
 export const STUDENT_ID_KEY = 'student';
@@ -303,7 +304,7 @@ export class StudentService {
   async setPhoto(
     id: string,
     file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  ): Promise<StoredFileWithUrlDto> {
     const student = await this.findById(id);
     const stored = await this.files.upload(file, 'student_photo');
     try {

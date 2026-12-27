@@ -36,6 +36,7 @@ describe('AcademicYearService', () => {
       findByIdOrFail: jest.fn(),
       clearCurrent: jest.fn(),
       findOverlapping: jest.fn().mockResolvedValue(null),
+      hasTermsOutside: jest.fn().mockResolvedValue(false),
       findCurrent: jest.fn(),
       saveNew: jest.fn((data: Partial<AcademicYear>) =>
         Promise.resolve(makeYear({ id: 'new-ay', ...data })),
@@ -121,6 +122,20 @@ describe('AcademicYearService', () => {
         '2025-01-01',
         '2026-03-31',
         'ay-1',
+      );
+    });
+
+    it('refuses new dates that leave a term outside the session', async () => {
+      repo.findByIdOrFail.mockResolvedValue(makeYear({ id: 'ay-1' }));
+      repo.hasTermsOutside.mockResolvedValue(true);
+
+      await expect(
+        service.update('ay-1', { endDate: '2025-06-30' }),
+      ).rejects.toMatchObject({ response: { code: 'SESSION_TERMS_OUTSIDE' } });
+      expect(repo.hasTermsOutside).toHaveBeenCalledWith(
+        'ay-1',
+        '2025-01-01',
+        '2025-06-30',
       );
     });
 

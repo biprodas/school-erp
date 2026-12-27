@@ -110,9 +110,10 @@ export class ClassSubjectService {
         dto.academicYearId,
       );
       if (existing) {
-        throw new ConflictException(
-          'Subject is already offered to this class for the year',
-        );
+        throw new ConflictException({
+          message: 'Subject is already offered to this class for the year',
+          code: 'CLASS_SUBJECT_EXISTS',
+        });
       }
 
       const components = dto.components ?? [];
@@ -140,17 +141,44 @@ export class ClassSubjectService {
     });
   }
 
-  async update(id: string, dto: UpdateClassSubjectDto): Promise<ClassSubject> {
-    const entity = await this.findById(id);
-    if (dto.subjectGroupId) {
-      await this.subjectGroupService.findById(dto.subjectGroupId);
-    }
-    await this.classSubjectRepo.updateFields(entity.id, dto);
-    return this.findById(id);
+  /** `components`, when given, replaces the parts and sets the total. */
+  update(id: string, dto: UpdateClassSubjectDto): Promise<ClassSubject> {
+    return this.ds.runInTransaction(async () => {
+      const entity = await this.findById(id);
+      if (dto.subjectGroupId) {
+        await this.subjectGroupService.findById(dto.subjectGroupId);
+      }
+      const { components, ...fields } = dto;
+      if (components) {
+        await this.components.replaceAll(entity.id, components);
+        if (components.length) {
+          fields.fullMarks = components.reduce((n, c) => n + c.fullMarks, 0);
+        }
+      }
+      await this.classSubjectRepo.updateFields(entity.id, fields);
+      return this.findById(id);
+    });
   }
 
+  /**
+   * Refused once an exam includes it (results point at it) or a teacher
+   * has been assigned to it (assignments are kept as history).
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.classSubjectRepo.isInExams(id)) {
+      throw new ConflictException({
+        message: 'An exam includes this subject; it cannot be removed',
+        code: 'CLASS_SUBJECT_IN_EXAMS',
+      });
+    }
+    if (await this.classSubjectRepo.hasTeachers(id)) {
+      throw new ConflictException({
+        message:
+          'Teachers have been assigned to this subject; their history is kept, so it cannot be removed',
+        code: 'CLASS_SUBJECT_HAS_TEACHERS',
+      });
+    }
     await this.classSubjectRepo.deleteById(id);
   }
 

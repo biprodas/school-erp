@@ -1,45 +1,18 @@
-import { MailerModule } from '@nestjs-modules/mailer';
 import { Global, Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { join } from 'path';
-import type { MailerConfig } from '~/config';
-import { HandlebarsTemplateAdapter } from './handlebars-template.adapter';
 import { MailController } from './mail.controller';
 import { MailService } from './mail.service';
+import { MailTransport } from './mail-transport';
 
 /**
- * Email infrastructure. Wraps `@nestjs-modules/mailer` (Nodemailer + Handlebars)
- * and exposes the domain-level {@link MailService}. Global so any platform or
- * tenanted module can inject `MailService` without re-importing.
+ * Email infrastructure: {@link MailTransport} (Nodemailer + Handlebars
+ * templates) and the domain-level {@link MailService}. Global so any platform
+ * or tenanted module can inject `MailService` without re-importing.
  */
 @Global()
 @Module({
-  imports: [
-    MailerModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        const cfg = config.get<MailerConfig>('mailer')!;
-        return {
-          transport: {
-            host: cfg.host,
-            port: cfg.port,
-            secure: cfg.secure,
-            // Omit auth entirely when no user is set (Mailpit/local dev).
-            ...(cfg.user ? { auth: { user: cfg.user, pass: cfg.pass } } : {}),
-          },
-          defaults: { from: `"${cfg.fromName}" <${cfg.fromAddress}>` },
-          template: {
-            dir: join(__dirname, 'templates'),
-            adapter: new HandlebarsTemplateAdapter(),
-            options: { strict: true },
-          },
-        };
-      },
-    }),
-  ],
   // The dev/mail endpoints are unauthenticated, so they only exist outside production.
   controllers: process.env.NODE_ENV === 'production' ? [] : [MailController],
-  providers: [MailService],
+  providers: [MailTransport, MailService],
   exports: [MailService],
 })
 export class MailModule {}

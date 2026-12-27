@@ -40,10 +40,10 @@ import { isApiError } from "~/lib/api/errors"
 
 import { describeUserAgent } from "../user-agent"
 
-export const ACCOUNT_PATH = "/dashboard/account"
+export const ACCOUNT_PATH = "/app/account"
 
 /**
- * `/dashboard/account`: who the member is, their password, where they are
+ * `/app/account`: who the member is, their password, where they are
  * signed in, and Google sign-in.
  */
 export function AccountView({

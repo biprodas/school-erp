@@ -21,6 +21,7 @@ import { FilterOrgUserDto } from '../dto/filter-org-user.dto';
 import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
 import { OrgUserService } from '../services/org-user.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Users')
 @ApiBearerAuth('tenant-jwt')
@@ -65,6 +66,7 @@ export class OrgUserController {
     return this.userService.update(id, updateUserDto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.USERS_DELETE)
   @ResponseMessage('User deleted')

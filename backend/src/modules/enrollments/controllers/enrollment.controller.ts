@@ -26,6 +26,11 @@ import { FilterEnrollmentDto } from '../dto/filter-enrollment.dto';
 import { UpdateEnrollmentDto } from '../dto/update-enrollment.dto';
 import { EnrollmentService } from '../services/enrollment.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { StudentEnrollment } from '../entities/student-enrollment.entity';
 
 @ApiTags('Tenant / Enrollments')
 @ApiBearerAuth('tenant-jwt')
@@ -43,6 +48,7 @@ export class EnrollmentController {
   ) {}
 
   /** A teacher with assigned scope sees their sections' enrollments. */
+  @ApiPaginatedResponse(StudentEnrollment)
   @Get()
   @RequirePermissions(PERMISSIONS.ENROLLMENTS_READ)
   @ResponseMessage('List of enrollments')
@@ -107,6 +113,7 @@ export class EnrollmentController {
     return this.enrollmentService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.ENROLLMENTS_DELETE)
   @ResponseMessage('Enrollment deleted')

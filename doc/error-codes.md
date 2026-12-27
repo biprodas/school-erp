@@ -8,9 +8,12 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `ACADEMIC_YEAR_NAME_TAKEN` | Academic year name already in use |
 | `INVALID_DATE_RANGE` | A session must end after it starts |
 | `NO_CURRENT_SESSION` | No academic session is marked current |
+| `SESSION_IS_CURRENT` | Mark another session current before deleting this one |
 | `SESSION_OVERLAP` | The dates overlap session "${overlap.name}" |
+| `SESSION_TERMS_OUTSIDE` | A term of this session falls outside the new dates |
 
 ## attendance
 
@@ -67,6 +70,10 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `CLASS_SUBJECT_EXISTS` | Subject is already offered to this class for the year |
+| `CLASS_SUBJECT_GROUP_EXISTS` | Subject group is already offered to this class for the year |
+| `CLASS_SUBJECT_HAS_TEACHERS` | Teachers have been assigned to this subject; their history is kept, so it cannot be removed |
+| `CLASS_SUBJECT_IN_EXAMS` | An exam includes this subject; it cannot be removed |
 | `COMPONENT_EXISTS` | The subject already has a ${dto.component} component |
 | `INVALID_MARKS` | Pass marks cannot exceed full marks |
 | `ROLLOVER_TARGET_NOT_EMPTY` | The target session already offers subject groups |
@@ -77,6 +84,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `CLASS_HAS_STUDENTS` | Students are enrolled in this class; it cannot be removed |
+| `CLASS_NAME_TAKEN` | Class name already in use |
 
 ## common
 
@@ -88,6 +96,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SLUG_TAKEN` | — |
 | `SOME_CODE` | — |
 | `UNIQUE_VIOLATION` | — |
+| `VALIDATION_FAILED` | — |
 
 ## data-export
 
@@ -95,10 +104,17 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `SCHOOL_ADMIN_ONLY` | Only the owner or a school admin can export all data |
 
+## departments
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `DEPARTMENT_NAME_TAKEN` | Department name already in use |
+
 ## designations
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `DESIGNATION_TITLE_TAKEN` | Designation title already in use |
 | `NOT_A_STAFF_ROLE` | A designation can only default to a staff role |
 
 ## employees
@@ -106,6 +122,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `EMPLOYEE_ALREADY_LINKED` | The employee already has a login in this school |
+| `EMPLOYEE_HAS_ASSIGNMENTS` | The employee is a current class or subject teacher; end those assignments first |
+| `EMPLOYEE_NID_FORBIDDEN` | Setting a staff member's NID needs employees:read_sensitive |
 | `EMPLOYEE_NUMBER_EXHAUSTED` | Could not generate a free employee number; enter one |
 | `EMPLOYEE_NUMBER_TAKEN` | Employee number already in use |
 | `FILE_REQUIRED` | Attach the image as the multipart field "file" |
@@ -212,6 +230,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `GUARDIAN_ALREADY_LINKED` | Guardian is already linked to this student |
+| `GUARDIAN_NID_FORBIDDEN` | Setting a guardian's NID needs guardians:read_sensitive |
 | `GUARDIAN_PHONE_TAKEN` | A guardian with this phone already exists; link them instead |
 | `INVALID_PHONE` | Invalid phone number |
 | `NO_PORTAL_ACCOUNT` | The guardian has no portal login |
@@ -323,10 +342,17 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ROLLOVER_NOTHING_TO_COPY` | Choose at least one of sections, curriculum or teachers |
 | `ROLLOVER_SAME_SESSION` | Pick a different session to copy from |
 
+## rooms
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `ROOM_NAME_TAKEN` | Room name already in use |
+
 ## sections
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `SECTION_HAS_STUDENTS` | Students are enrolled in this section; it cannot be removed |
 | `SECTION_NAME_TAKEN` | This class already has a section with that name in the session |
 
 ## settings
@@ -352,6 +378,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `INVALID_TIME_RANGE` | A shift must end after it starts |
+| `SHIFT_IN_USE` | Fee structures are set for this shift; it cannot be deleted |
+| `SHIFT_NAME_TAKEN` | Shift name already in use |
 
 ## signup
 
@@ -376,6 +404,20 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `STUDENT_ID_EXHAUSTED` | Could not generate a free student ID; enter one |
 | `STUDENT_ID_TAKEN` | Student ID already in use |
 
+## subject-groups
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `SUBJECT_GROUP_NAME_TAKEN` | Subject group name already in use |
+
+## subjects
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `SUBJECT_CODE_TAKEN` | Subject code already in use |
+| `SUBJECT_IN_USE` | A class curriculum uses this subject; mark it inactive instead |
+| `SUBJECT_NAME_TAKEN` | Subject name already in use |
+
 ## teaching
 
 | Code | Message (English) |
@@ -391,6 +433,21 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `TENANT_MOVED` | Tenant "${oldSlug}" has moved to "${slug}" |
+
+## terms
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `TERM_IN_USE` | Exams belong to this term; it cannot be deleted |
+| `TERM_NAME_TAKEN` | Term name already in use in this session |
+| `TERM_OVERLAP` | The dates overlap the term "${other.name}" |
+
+## timetable
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `PERIOD_IN_USE` | Attendance was taken by this period; switch it off instead of deleting it |
+| `PERIOD_NAME_TAKEN` | Period name already in use |
 
 ## users
 

@@ -20,6 +20,8 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { DecisionDto } from '../dto/fee-setup.dto';
 import { FilterAdjustmentDto, RequestAdjustmentDto } from '../dto/payment.dto';
 import { AdjustmentService } from '../services/adjustment.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { Adjustment } from '../entities/adjustment.entity';
 
 /** Refunds, waivers and corrections; they apply once approved. */
 @ApiTags('Tenant / Fees')
@@ -35,6 +37,7 @@ import { AdjustmentService } from '../services/adjustment.service';
 export class AdjustmentController {
   constructor(private readonly adjustments: AdjustmentService) {}
 
+  @ApiPaginatedResponse(Adjustment)
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Adjustments')

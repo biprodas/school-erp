@@ -146,14 +146,14 @@ describe("an ended session", () => {
     )
 
   it("sends the user to sign in and back to this page", async () => {
-    onPage("/dashboard/students", "?page=2")
+    onPage("/app/students", "?page=2")
     mockFetch(expired())
 
     await expect(apiFetch("/students")).rejects.toMatchObject({
       code: "SESSION_EXPIRED",
     })
     expect(assign).toHaveBeenCalledWith(
-      "/login?next=%2Fdashboard%2Fstudents%3Fpage%3D2"
+      "/login?next=%2Fapp%2Fstudents%3Fpage%3D2"
     )
   })
 
@@ -163,7 +163,7 @@ describe("an ended session", () => {
     await expect(apiFetch("/auth/me")).rejects.toThrow()
     expect(assign).not.toHaveBeenCalled()
 
-    onPage("/dashboard")
+    onPage("/app")
     mockFetch(
       json({ success: false, statusCode: 401, code: "UNAUTHORIZED" }, 401)
     )

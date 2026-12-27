@@ -23,6 +23,7 @@ import {
   UpdateGradingSystemDto,
 } from '../dto/grading-system.dto';
 import { GradingService } from '../services/grading.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Grade scales and grading rules (PRD 6.9). */
 @ApiTags('Tenant / Grading')
@@ -99,6 +100,7 @@ export class GradingSystemController {
   }
 
   /** Refused (409) while a class uses it. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.GRADING_SYSTEMS_DELETE)
   @ResponseMessage('Grading system deleted')

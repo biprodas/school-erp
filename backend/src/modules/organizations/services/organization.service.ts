@@ -63,6 +63,7 @@ import {
 } from '~/common/auth/platform-permissions';
 import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
 import { AUDIT_ACTIONS, type AuditAction } from '~/modules/audit/audit-actions';
+import { likeEscape } from '~/shared/database/like';
 
 /** What the platform audit log keeps of an organization. */
 function organizationSnapshot(org: Organization) {
@@ -496,7 +497,7 @@ export class OrganizationService {
       );
     if (filter.q) {
       qb.andWhere('(o.name ILIKE :q OR o.slug ILIKE :q)', {
-        q: `%${escapeLike(filter.q)}%`,
+        q: `%${likeEscape(filter.q)}%`,
       });
     }
     if (filter.plan) {
@@ -515,7 +516,7 @@ export class OrganizationService {
     if (filter.district) {
       qb.andWhere(
         `settings.profile -> 'address' ->> 'district' ILIKE :district`,
-        { district: escapeLike(filter.district) },
+        { district: likeEscape(filter.district) },
       );
     }
     if (filter.createdFrom) {
@@ -955,9 +956,4 @@ export class OrganizationService {
 /** `ERP.Acme-Scl.com.:443` → `erp.acme-scl.com`. */
 export function normalizeHostname(host: string): string {
   return host.trim().split(':')[0].toLowerCase().replace(/\.$/, '');
-}
-
-/** Escapes `%`, `_` and `\\` for a LIKE pattern. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }

@@ -12,7 +12,7 @@ test("the owner fills in the home page and visitors see it", async ({
   await ownerPage(page, school)
   await openSchool(page, school)
 
-  await page.goto(school.url("/dashboard/settings/home-page"))
+  await page.goto(school.url("/app/settings/home-page"))
   await settle(page)
   await expect(
     page.getByRole("heading", { name: "Home page", level: 1 })

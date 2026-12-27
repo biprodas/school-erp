@@ -1,4 +1,5 @@
 import {
+  IsDefined,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -11,6 +12,7 @@ import {
 import { SubjectType } from '../enums/subject-type.enum';
 
 export class CreateSubjectDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

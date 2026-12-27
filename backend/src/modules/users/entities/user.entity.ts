@@ -1,4 +1,5 @@
 import { Exclude } from 'class-transformer';
+import { ApiHideProperty } from '@nestjs/swagger';
 import {
   Check,
   Column,
@@ -37,6 +38,7 @@ export class User {
    * explicitly. Also stripped from API responses in case such an entity is
    * ever returned (ClassSerializerInterceptor honours @Exclude).
    */
+  @ApiHideProperty()
   @Exclude({ toPlainOnly: true })
   @Column({ select: false })
   password: string;
@@ -88,11 +90,13 @@ export class User {
   passwordSet: boolean;
 
   /** Consecutive failed sign-ins; reset on success or when a lock starts. */
+  @ApiHideProperty()
   @Exclude({ toPlainOnly: true })
   @Column({ name: 'failed_login_count', type: 'int', default: 0 })
   failedLoginCount: number;
 
   /** Sign-in is refused until then (5 failures → 15 minutes). */
+  @ApiHideProperty()
   @Exclude({ toPlainOnly: true })
   @Column({ name: 'locked_until', type: 'timestamptz', nullable: true })
   lockedUntil: Date | null;

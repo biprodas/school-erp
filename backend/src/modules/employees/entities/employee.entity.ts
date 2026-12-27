@@ -57,9 +57,18 @@ export class Employee extends OrgScopedEntity {
   @Column({ name: 'name_bn', type: 'varchar', length: 160, nullable: true })
   nameBn: string | null;
 
-  /** National ID, encrypted at rest: never filter or sort on it. */
-  @Column({ type: 'text', nullable: true, transformer: EncryptedColumn })
-  nid: string | null;
+  /**
+   * National ID, encrypted at rest: never filter or sort on it. Not
+   * loaded with the record; `GET /employees/:id` adds it for holders of
+   * `employees:read_sensitive`.
+   */
+  @Column({
+    type: 'text',
+    nullable: true,
+    transformer: EncryptedColumn,
+    select: false,
+  })
+  nid?: string | null;
 
   @Column({ name: 'photo_file_id', type: 'uuid', nullable: true })
   photoFileId: string | null;

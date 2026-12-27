@@ -1,5 +1,5 @@
 import { Controller, Get, Query, Res } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiFoundResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { PUBLIC_LOOKUP_THROTTLE } from '~/common/throttling/throttle.constants';
@@ -17,6 +17,7 @@ export class GoogleOAuthController {
 
   /** 302 to Google; 400 for a host we don't serve, 404 when disabled. */
   @Get('start')
+  @ApiFoundResponse({ description: 'Redirects to Google.' })
   @Throttle(PUBLIC_LOOKUP_THROTTLE)
   async start(@Query() query: GoogleStartQueryDto, @Res() res: Response) {
     const url = await this.google.start({
@@ -32,6 +33,7 @@ export class GoogleOAuthController {
    * Google adds parameters of its own (`scope`, `authuser`, `iss`, …).
    */
   @Get('callback')
+  @ApiFoundResponse({ description: 'Redirects back to the starting host.' })
   @Throttle(PUBLIC_LOOKUP_THROTTLE)
   async callback(
     @Query('state') state: string | undefined,

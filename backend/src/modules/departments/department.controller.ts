@@ -20,6 +20,11 @@ import { FilterDepartmentDto } from './dto/filter-department.dto';
 import { UpdateDepartmentDto } from './dto/update-department.dto';
 import { DepartmentService } from './department.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Department } from './entities/department.entity';
 
 @ApiTags('Tenant / Departments')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class DepartmentController {
   constructor(private readonly departmentService: DepartmentService) {}
 
+  @ApiPaginatedResponse(Department)
   @Get()
   @RequirePermissions(PERMISSIONS.DEPARTMENTS_READ)
   @ResponseMessage('List of departments')
@@ -64,6 +70,7 @@ export class DepartmentController {
     return this.departmentService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.DEPARTMENTS_DELETE)
   @ResponseMessage('Department deleted')

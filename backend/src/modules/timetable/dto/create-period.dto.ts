@@ -1,4 +1,5 @@
 import {
+  IsDefined,
   IsBoolean,
   IsInt,
   IsNotEmpty,
@@ -12,6 +13,7 @@ import {
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 export class CreatePeriodDto {
+  @IsDefined()
   @IsString()
   @IsNotEmpty()
   @MaxLength(80)

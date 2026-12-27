@@ -19,5 +19,4 @@ export const STUDENT_SEARCH_DDL = [
   `CREATE INDEX IF NOT EXISTS "idx_students_name_bn_trgm" ON "students" USING gin ((${STUDENT_NAME_BN_EXPR()}) gin_trgm_ops)`,
 ];
 
-/** Escapes `%`, `_` and `\\` for a LIKE pattern. */
-export const likeEscape = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+export { likeEscape } from '~/shared/database/like';

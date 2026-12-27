@@ -7,7 +7,7 @@ const PORTAL_ROLES = new Set(["guardian", "student"])
 
 /** Paths that need a session; everything else on a school host is public. */
 const PROTECTED_PATHS = [
-  "/dashboard",
+  "/app",
   "/student",
   "/onboarding",
   "/change-password",
@@ -15,7 +15,7 @@ const PROTECTED_PATHS = [
 ]
 
 /** Staff-only paths, closed to portal users and while onboarding is open. */
-const STAFF_PATHS = ["/dashboard"]
+const STAFF_PATHS = ["/app"]
 
 const under = (path: string, prefixes: string[]) =>
   prefixes.some((p) => path === p || path.startsWith(`${p}/`))
@@ -36,7 +36,7 @@ export function homeFor(session: Session): string {
   if (!session.onboardingCompletedAt) {
     return session.user.isAdmin ? "/onboarding" : "/setting-up"
   }
-  return "/dashboard"
+  return "/app"
 }
 
 /**

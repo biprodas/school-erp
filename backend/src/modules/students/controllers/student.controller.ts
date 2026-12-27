@@ -40,6 +40,12 @@ import { StudentService } from '../services/student.service';
 import { StudentExportService } from '../services/student-export.service';
 import { StudentScope } from '../services/student-scope.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Student } from '../entities/student.entity';
+import { StudentDetailDto } from '../dto/student-detail.dto';
 
 /**
  * Students (PRD 6.6). Reads follow the scope rules: a teacher with
@@ -64,6 +70,7 @@ export class StudentController {
   ) {}
 
   /** Search by name, ID or phone; filter by class, section, status, … */
+  @ApiPaginatedResponse(Student)
   @Get()
   @RequirePermissions(PERMISSIONS.STUDENTS_READ)
   @ResponseMessage('List of students')
@@ -91,7 +98,9 @@ export class StudentController {
   @Get(':id')
   @RequirePermissions(PERMISSIONS.STUDENTS_READ)
   @ResponseMessage('Student found')
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StudentDetailDto> {
     await this.scope.assert(PERMISSIONS.STUDENTS_READ, id);
     const student = await this.studentService.findById(id);
     return Object.assign(student, {
@@ -110,6 +119,7 @@ export class StudentController {
     return this.studentService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.STUDENTS_DELETE)
   @ResponseMessage('Student deleted')

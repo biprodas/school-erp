@@ -268,6 +268,8 @@ function StudentCombobox() {
           id="ds-student-search"
           placeholder="Search students…"
           showClear
+          triggerLabel="Show students"
+          clearLabel="Clear student"
           className="w-full"
         />
         <ComboboxContent>

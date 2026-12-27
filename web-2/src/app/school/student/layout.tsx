@@ -64,7 +64,7 @@ export default async function PortalLayout({
     childrenError.status === 403 &&
     !isPortalUser(session.user)
   ) {
-    redirect("/dashboard")
+    redirect("/app")
   }
 
   const locale = await getLocale()

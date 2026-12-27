@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -19,6 +20,9 @@ import { SettingsService } from '~/modules/settings/services/settings.service';
 import { OrgUserService } from '~/modules/users/services/org-user.service';
 import { DepartmentService } from '~/modules/departments/department.service';
 import { DesignationService } from '~/modules/designations/designation.service';
+import { PermissionResolverService } from '~/modules/rbac/services/permission-resolver.service';
+import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
+import { RequestContext } from '~/shared/request-context/request-context.service';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { FilterEmployeeDto } from './dto/filter-employee.dto';
 import { InviteEmployeeDto } from './dto/invite-employee.dto';
@@ -29,6 +33,8 @@ import { EmployeeRepository } from './employee.repository';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { Paginated } from '~/common/dto/paginated.dto';
+import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
+import { EmployeeDetailDto } from './dto/employee-detail.dto';
 
 /** Counter key in `numbering_sequences` for generated employee numbers. */
 export const EMPLOYEE_NUMBER_KEY = 'employee';
@@ -54,6 +60,8 @@ export class EmployeeService {
     private readonly files: FileService,
     private readonly invites: InviteService,
     private readonly audit: AuditService,
+    private readonly permissions: PermissionResolverService,
+    private readonly context: RequestContext,
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
@@ -65,7 +73,7 @@ export class EmployeeService {
     if (filter.designationId) where.designationId = filter.designationId;
     if (filter.status) where.status = filter.status;
     if (filter.userId) where.userId = filter.userId;
-    return this.employeeRepo.findFiltered(where, filter);
+    return this.employeeRepo.findFiltered(where, filter, filter.q);
   }
 
   async findById(id: string): Promise<Employee> {
@@ -76,15 +84,38 @@ export class EmployeeService {
     return employee;
   }
 
-  /** `GET /employees/:id`: the record plus a signed photo URL. */
-  async findOneView(
-    id: string,
-  ): Promise<Employee & { photoUrl: string | null }> {
+  /**
+   * `GET /employees/:id`: the record plus a signed photo URL, and the NID
+   * for holders of `employees:read_sensitive` (absent otherwise).
+   */
+  async findOneView(id: string): Promise<EmployeeDetailDto> {
     const employee = await this.findById(id);
     const photoUrl = employee.photoFileId
       ? await this.files.getDownloadUrl(employee.photoFileId)
       : null;
+    if (await this.canReadSensitive()) {
+      employee.nid = await this.employeeRepo.findNid(id);
+    }
     return Object.assign(employee, { photoUrl });
+  }
+
+  /** School admins, and roles granting `employees:read_sensitive`. */
+  async canReadSensitive(): Promise<boolean> {
+    const { userId, isAdmin } = this.context.current();
+    if (isAdmin) return true;
+    if (!userId) return false;
+    const held = await this.permissions.getEffectivePermissions(userId);
+    return held.has(PERMISSIONS.EMPLOYEES_READ_SENSITIVE);
+  }
+
+  /** Writing the NID needs the key that reads it. */
+  private async assertMayWriteNid(dto: { nid?: string | null }) {
+    if (dto.nid !== undefined && !(await this.canReadSensitive())) {
+      throw new ForbiddenException({
+        message: "Setting a staff member's NID needs employees:read_sensitive",
+        code: 'EMPLOYEE_NID_FORBIDDEN',
+      });
+    }
   }
 
   findByEmployeeNumber(employeeNumber: string): Promise<Employee | null> {
@@ -96,7 +127,8 @@ export class EmployeeService {
     return this.employeeRepo.findByUserId(userId);
   }
 
-  create(dto: CreateEmployeeDto): Promise<Employee> {
+  async create(dto: CreateEmployeeDto): Promise<Employee> {
+    await this.assertMayWriteNid(dto);
     return this.ds.runInTransaction(async () => {
       if (dto.employeeNumber) {
         await this.assertNumberFree(dto.employeeNumber);
@@ -107,7 +139,6 @@ export class EmployeeService {
       if (dto.designationId) {
         await this.designationService.findById(dto.designationId);
       }
-      if (dto.userId) await this.assertLinkable(dto.userId);
 
       const employee = await this.employeeRepo.saveNew({
         employeeNumber: dto.employeeNumber ?? (await this.nextNumber()),
@@ -126,7 +157,7 @@ export class EmployeeService {
         employmentType: dto.employmentType ?? null,
         departmentId: dto.departmentId ?? null,
         designationId: dto.designationId ?? null,
-        userId: dto.userId ?? null,
+        userId: null,
       });
 
       return this.findById(employee.id);
@@ -135,6 +166,7 @@ export class EmployeeService {
 
   async update(id: string, dto: UpdateEmployeeDto): Promise<Employee> {
     const employee = await this.findById(id);
+    await this.assertMayWriteNid(dto);
 
     if (dto.employeeNumber && dto.employeeNumber !== employee.employeeNumber) {
       await this.assertNumberFree(dto.employeeNumber, id);
@@ -145,16 +177,24 @@ export class EmployeeService {
     if (dto.designationId && dto.designationId !== employee.designationId) {
       await this.designationService.findById(dto.designationId);
     }
-    if (dto.userId && dto.userId !== employee.userId) {
-      await this.assertLinkable(dto.userId, id);
-    }
 
     await this.employeeRepo.updateFields(id, dto);
     return this.findById(id);
   }
 
+  /**
+   * Soft delete. Refused while they teach a section: the assignments
+   * would point at a deleted record; end them first.
+   */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.employeeRepo.hasCurrentAssignments(id)) {
+      throw new ConflictException({
+        message:
+          'The employee is a current class or subject teacher; end those assignments first',
+        code: 'EMPLOYEE_HAS_ASSIGNMENTS',
+      });
+    }
     await this.employeeRepo.deleteById(id);
   }
 
@@ -162,7 +202,7 @@ export class EmployeeService {
   async setPhoto(
     id: string,
     file: IncomingFile,
-  ): Promise<{ fileId: string; url: string }> {
+  ): Promise<StoredFileWithUrlDto> {
     const employee = await this.findById(id);
     const stored = await this.files.upload(file, 'employee_photo');
     try {

@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsDefined,
   IsArray,
   IsEnum,
   IsInt,
@@ -13,14 +14,17 @@ import { ClassSubjectType } from '../enums/class-subject-type.enum';
 import { CreateClassSubjectComponentDto } from './class-subject-component.dto';
 
 export class CreateClassSubjectDto {
+  @IsDefined()
   @IsUUID('4')
   @IsNotEmpty()
   classId: string;
 
+  @IsDefined()
   @IsUUID('4')
   @IsNotEmpty()
   subjectId: string;
 
+  @IsDefined()
   @IsUUID('4')
   @IsNotEmpty()
   academicYearId: string;

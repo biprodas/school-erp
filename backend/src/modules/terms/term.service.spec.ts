@@ -15,6 +15,9 @@ describe('TermService', () => {
       findByIdOrFail: jest.fn(),
       saveNew: jest.fn((data: Partial<Term>) => Promise.resolve(data)),
       save: jest.fn((e) => Promise.resolve(e)),
+      findOverlapping: jest.fn().mockResolvedValue(null),
+      isUsedByExams: jest.fn().mockResolvedValue(false),
+      deleteById: jest.fn(),
     };
     years = {
       findById: jest
@@ -54,5 +57,43 @@ describe('TermService', () => {
 
     await expect(service.create(half)).rejects.toThrow(ConflictException);
     expect(repo.findByName).toHaveBeenCalledWith('ay-1', 'Half-yearly');
+  });
+
+  it('rejects dates another term of the session already covers', async () => {
+    repo.findOverlapping.mockResolvedValue({ id: 'annual', name: 'Annual' });
+
+    await expect(service.create(half)).rejects.toMatchObject({
+      response: { code: 'TERM_OVERLAP' },
+    });
+    expect(repo.findOverlapping).toHaveBeenCalledWith(
+      'ay-1',
+      '2026-01-01',
+      '2026-06-30',
+      undefined,
+    );
+    expect(repo.saveNew).not.toHaveBeenCalled();
+  });
+
+  it('checks a moved term against the others, not itself', async () => {
+    repo.findByIdOrFail.mockResolvedValue({ id: 't1', ...half });
+
+    await service.update('t1', { endDate: '2026-05-31' });
+
+    expect(repo.findOverlapping).toHaveBeenCalledWith(
+      'ay-1',
+      '2026-01-01',
+      '2026-05-31',
+      't1',
+    );
+  });
+
+  it('keeps a term that exams belong to', async () => {
+    repo.findByIdOrFail.mockResolvedValue({ id: 't1', ...half });
+    repo.isUsedByExams.mockResolvedValue(true);
+
+    await expect(service.remove('t1')).rejects.toMatchObject({
+      response: { code: 'TERM_IN_USE' },
+    });
+    expect(repo.deleteById).not.toHaveBeenCalled();
   });
 });

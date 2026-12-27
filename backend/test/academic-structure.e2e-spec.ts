@@ -20,6 +20,7 @@ interface SectionRow extends Row {
   shift: { name: string } | null;
 }
 interface ClassSubjectRow extends Row {
+  subjectId: string;
   subjectType: string;
   subject: { name: string };
   subjectGroup: { name: string } | null;
@@ -221,11 +222,54 @@ describe('Academic structure and staff (e2e)', () => {
         endDate: `${Y2}-02-01`,
       })
       .expect(400);
+    const termOverlap = await admin()
+      .post('/api/terms', {
+        academicYearId: ids.y1,
+        name: 'Mid-year',
+        startDate: `${Y1}-06-01`,
+        endDate: `${Y1}-07-31`,
+      })
+      .expect(409);
+    expect(error(termOverlap).code).toBe('TERM_OVERLAP');
+    const sameName = await admin()
+      .post('/api/terms', {
+        academicYearId: ids.y1,
+        name: 'Annual',
+        startDate: `${Y1}-01-01`,
+        endDate: `${Y1}-01-31`,
+      })
+      .expect(409);
+    expect(error(sameName).code).toBe('TERM_NAME_TAKEN');
+    // Narrowing the session would leave the Annual term outside it.
+    const stranded = await admin()
+      .patch(`/api/academic-years/${ids.y1}`, { endDate: `${Y1}-10-31` })
+      .expect(409);
+    expect(error(stranded).code).toBe('SESSION_TERMS_OUTSIDE');
     ids.room = data<Row>(
       await admin()
         .post('/api/rooms', { name: '101', building: 'Main', capacity: 40 })
         .expect(201),
     ).id;
+    const takenShift = await admin()
+      .post('/api/shifts', {
+        name: 'Day',
+        startTime: '13:00',
+        endTime: '17:00',
+      })
+      .expect(409);
+    expect(error(takenShift).code).toBe('SHIFT_NAME_TAKEN');
+    const takenRoom = await admin()
+      .post('/api/rooms', { name: '101' })
+      .expect(409);
+    expect(error(takenRoom).code).toBe('ROOM_NAME_TAKEN');
+    const backwards = await admin()
+      .post('/api/periods', {
+        name: 'First',
+        startTime: '09:00',
+        endTime: '08:00',
+      })
+      .expect(400);
+    expect(error(backwards).code).toBe('INVALID_TIME_RANGE');
 
     const applied = data<{ created: Record<string, number> }>(
       await admin()
@@ -310,6 +354,41 @@ describe('Academic structure and staff (e2e)', () => {
         passMarks: 120,
       })
       .expect(400);
+
+    // The parts can be replaced as a whole; the total follows them.
+    const replaced = data<{
+      fullMarks: number;
+      components: { component: string; fullMarks: number }[];
+    }>(
+      await admin()
+        .patch(`/api/class-subjects/${english.id}`, {
+          components: [
+            { component: 'cq', fullMarks: 70, passMarks: 23 },
+            { component: 'mcq', fullMarks: 30, passMarks: 10 },
+          ],
+        })
+        .expect(200),
+    );
+    expect(replaced.fullMarks).toBe(100);
+    expect(replaced.components.map((c) => c.component)).toEqual(['cq', 'mcq']);
+    const repeated = await admin()
+      .patch(`/api/class-subjects/${english.id}`, {
+        components: [
+          { component: 'cq', fullMarks: 50 },
+          { component: 'cq', fullMarks: 50 },
+        ],
+      })
+      .expect(409);
+    expect(error(repeated)).toMatchObject({ code: 'COMPONENT_EXISTS' });
+
+    const twice = await admin()
+      .post('/api/class-subjects', {
+        classId: ids.class9,
+        subjectId: english.subjectId,
+        academicYearId: ids.y1,
+      })
+      .expect(409);
+    expect(error(twice)).toMatchObject({ code: 'CLASS_SUBJECT_EXISTS' });
   });
 
   it('keeps teacher history and answers who taught a subject on a past day', async () => {
@@ -399,6 +478,106 @@ describe('Academic structure and staff (e2e)', () => {
         isPrimary: true,
       })
       .expect(201);
+  });
+
+  it('refuses duplicate session and class names, and deleting the current session', async () => {
+    const duplicate = await admin()
+      .post('/api/academic-years', {
+        name: `${Y1}`,
+        startDate: '2099-01-01',
+        endDate: '2099-12-31',
+      })
+      .expect(409);
+    expect(error(duplicate)).toMatchObject({
+      code: 'ACADEMIC_YEAR_NAME_TAKEN',
+    });
+
+    const current = await admin()
+      .delete(`/api/academic-years/${ids.y1}`)
+      .expect(409);
+    expect(error(current)).toMatchObject({ code: 'SESSION_IS_CURRENT' });
+
+    const sameClass = await admin()
+      .post('/api/classes', { name: 'Class 9' })
+      .expect(409);
+    expect(error(sameClass)).toMatchObject({ code: 'CLASS_NAME_TAKEN' });
+
+    // Physics is in the NCTB curriculum applied above.
+    const [physics] = data<Row[]>(
+      await admin().get('/api/subjects?name=Physics').expect(200),
+    );
+    const sameSubject = await admin()
+      .post('/api/subjects', { name: 'Physics' })
+      .expect(409);
+    expect(error(sameSubject)).toMatchObject({ code: 'SUBJECT_NAME_TAKEN' });
+    const inUse = await admin()
+      .delete(`/api/subjects/${physics.id}`)
+      .expect(409);
+    expect(error(inUse)).toMatchObject({ code: 'SUBJECT_IN_USE' });
+  });
+
+  it('keeps a class subject whose teachers are history', async () => {
+    const res = await admin()
+      .delete(`/api/class-subjects/${ids.physics}`)
+      .expect(409);
+    expect(error(res)).toMatchObject({ code: 'CLASS_SUBJECT_HAS_TEACHERS' });
+  });
+
+  it('keeps a teacher on staff until their assignments end', async () => {
+    const { id } = data<Row>(
+      await admin()
+        .post('/api/employees', { firstName: 'Nasrin', lastName: 'Akter' })
+        .expect(201),
+    );
+    const assignment = data<Row>(
+      await admin()
+        .post('/api/class-teachers', {
+          sectionId: ids.sectionA,
+          employeeId: id,
+          isPrimary: false,
+        })
+        .expect(201),
+    );
+    const refused = await admin().delete(`/api/employees/${id}`).expect(409);
+    expect(error(refused).code).toBe('EMPLOYEE_HAS_ASSIGNMENTS');
+
+    await admin()
+      .post(`/api/class-teachers/${assignment.id}/end`, {})
+      .expect(201);
+    await admin().delete(`/api/employees/${id}`).expect(200);
+  });
+
+  it('lists invalid fields by path in a validation error', async () => {
+    const res = await admin()
+      .post('/api/departments', { name: '', extra: 1 })
+      .expect(400);
+    expect(error(res)).toMatchObject({ code: 'VALIDATION_FAILED' });
+    const fields = (res.body as { fields: { path: string }[] }).fields;
+    expect(fields.map((f) => f.path).sort()).toEqual(['extra', 'name']);
+  });
+
+  it('[tenant-isolation] searches staff by partial name, number and phone', async () => {
+    const names = async (q: string, school = admin()) =>
+      data<{ fullName: string }[]>(
+        await school
+          .get(`/api/employees?q=${encodeURIComponent(q)}`)
+          .expect(200),
+      ).map((row) => row.fullName);
+
+    expect(await names('rahm')).toEqual(['Rahman Teacher']);
+    expect(await names('RAHMAN TEA')).toEqual(['Rahman Teacher']);
+    expect(await names(phone)).toEqual(['Rahman Teacher']);
+    const { employeeNumber } = data<{ employeeNumber: string }>(
+      await admin().get(`/api/employees/${ids.karim}`).expect(200),
+    );
+    expect(await names(employeeNumber.toLowerCase())).toEqual([
+      'Karim Teacher',
+    ]);
+    // `%` is a literal, not a wildcard.
+    expect(await names('%')).toEqual([]);
+    expect(await names('rahman', as(schools.b.token, schools.b.org))).toEqual(
+      [],
+    );
   });
 
   it('rolls a session over, never moving students, and refuses to overwrite', async () => {
@@ -543,6 +722,7 @@ describe('Academic structure and staff (e2e)', () => {
       await admin().get(`/api/employees/${ids.rahman}`).expect(200),
     );
     expect(linked.userId).toBe(invite.userId);
+    ids.rahmanUser = invite.userId;
     const member = data<{ roles: { name: string }[] }>(
       await admin().get(`/api/users/${invite.userId}`).expect(200),
     );
@@ -607,5 +787,55 @@ describe('Academic structure and staff (e2e)', () => {
         employeeId: ids.karim,
       })
       .expect(404);
+  });
+
+  it('shows a staff NID only to holders of employees:read_sensitive', async () => {
+    const { id } = data<Row>(
+      await admin()
+        .post('/api/employees', {
+          firstName: 'Salma',
+          lastName: 'Begum',
+          nid: '1234567890',
+        })
+        .expect(201),
+    );
+    const listed = data<Record<string, unknown>[]>(
+      await admin().get('/api/employees?q=Salma').expect(200),
+    );
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).not.toHaveProperty('nid');
+    const forAdmin = data<{ nid?: string }>(
+      await admin().get(`/api/employees/${id}`).expect(200),
+    );
+    expect(forAdmin.nid).toBe('1234567890');
+
+    // A clerk who reads and edits staff, but not their NIDs.
+    const role = data<Row>(
+      await admin()
+        .post('/api/roles', {
+          name: 'staff_clerk',
+          permissions: ['employees:read', 'employees:update'],
+        })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/users/${ids.rahmanUser}/roles`, { roleId: role.id })
+      .expect(201);
+    const forClerk = data<Record<string, unknown>>(
+      await teacher().get(`/api/employees/${id}`).expect(200),
+    );
+    expect(forClerk).not.toHaveProperty('nid');
+    const refused = await teacher()
+      .patch(`/api/employees/${id}`, { nid: '0987654321' })
+      .expect(403);
+    expect(error(refused).code).toBe('EMPLOYEE_NID_FORBIDDEN');
+    await teacher()
+      .patch(`/api/employees/${id}`, { qualification: 'MSc' })
+      .expect(200);
+
+    // Accounts are linked only by inviting, which checks the roles given.
+    await teacher()
+      .patch(`/api/employees/${id}`, { userId: ids.rahmanUser })
+      .expect(400);
   });
 });

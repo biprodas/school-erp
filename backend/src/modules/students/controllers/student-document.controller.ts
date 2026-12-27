@@ -33,6 +33,7 @@ import { CreateStudentDocumentDto } from '../dto/create-student-document.dto';
 import { UpdateStudentDocumentDto } from '../dto/update-student-document.dto';
 import { StudentDocumentService } from '../services/student-document.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -109,6 +110,7 @@ export class StudentDocumentController {
     return this.documentService.update(studentId, documentId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':documentId')
   @RequirePermissions(PERMISSIONS.STUDENT_DOCUMENTS_DELETE)
   @ResponseMessage('Document removed')

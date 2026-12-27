@@ -33,6 +33,7 @@ export class TermService {
   async create(dto: CreateTermDto): Promise<Term> {
     await this.assertNameFree(dto.academicYearId, dto.name);
     await this.assertDates(dto.academicYearId, dto.startDate, dto.endDate);
+    await this.assertNoOverlap(dto.academicYearId, dto.startDate, dto.endDate);
     return this.termRepo.saveNew({
       academicYearId: dto.academicYearId,
       name: dto.name,
@@ -49,11 +50,24 @@ export class TermService {
     }
     Object.assign(term, dto);
     await this.assertDates(term.academicYearId, term.startDate, term.endDate);
+    await this.assertNoOverlap(
+      term.academicYearId,
+      term.startDate,
+      term.endDate,
+      id,
+    );
     return this.termRepo.save(term);
   }
 
+  /** Refused while exams belong to it: they would lose their term. */
   async remove(id: string): Promise<void> {
     await this.findById(id);
+    if (await this.termRepo.isUsedByExams(id)) {
+      throw new ConflictException({
+        message: 'Exams belong to this term; it cannot be deleted',
+        code: 'TERM_IN_USE',
+      });
+    }
     await this.termRepo.deleteById(id);
   }
 
@@ -64,7 +78,31 @@ export class TermService {
   ) {
     const existing = await this.termRepo.findByName(academicYearId, name);
     if (existing && existing.id !== exceptId) {
-      throw new ConflictException('Term name already in use in this session');
+      throw new ConflictException({
+        message: 'Term name already in use in this session',
+        code: 'TERM_NAME_TAKEN',
+      });
+    }
+  }
+
+  /** Terms divide a session: no day belongs to two of them. */
+  private async assertNoOverlap(
+    academicYearId: string,
+    startDate: string,
+    endDate: string,
+    exceptId?: string,
+  ) {
+    const other = await this.termRepo.findOverlapping(
+      academicYearId,
+      startDate,
+      endDate,
+      exceptId,
+    );
+    if (other) {
+      throw new ConflictException({
+        message: `The dates overlap the term "${other.name}"`,
+        code: 'TERM_OVERLAP',
+      });
     }
   }
 

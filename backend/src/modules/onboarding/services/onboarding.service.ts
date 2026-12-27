@@ -64,13 +64,13 @@ const STEPS: StepDefinition[] = [
   {
     key: 'profile',
     title: 'School profile',
-    link: '/settings/profile',
+    link: '/app/settings',
     required: true,
   },
   {
     key: 'session',
     title: 'Academic session',
-    link: '/academic/sessions',
+    link: '/app/academics/sessions',
     required: true,
   },
   // The curriculum template comes first: it adds the classes (with their
@@ -78,32 +78,32 @@ const STEPS: StepDefinition[] = [
   {
     key: 'curriculum',
     title: 'Classes and subjects',
-    link: '/academic/class-subjects',
+    link: '/app/academics/curriculum',
     required: true,
   },
   {
     key: 'classes',
     title: 'Sections',
-    link: '/academic/classes',
+    link: '/app/academics/classes',
     required: true,
   },
   {
     key: 'grading',
     title: 'Grading system',
-    link: '/exams/grading',
+    link: '/app/exams/grading',
     required: false,
   },
   {
     key: 'fees',
     title: 'Fee heads',
-    link: '/fees/heads',
+    link: '/app/fees/setup',
     required: false,
     module: PLAN_MODULES.FEES,
   },
   {
     key: 'staff',
     title: 'Add and invite staff',
-    link: '/hr/employees',
+    link: '/app/staff',
     required: false,
   },
 ];

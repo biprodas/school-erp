@@ -12,6 +12,8 @@ import { EMPLOYEE_NUMBER_KEY, EmployeeService } from './employee.service';
 import { Employee } from './entities/employee.entity';
 import { EmployeeStatus } from './enums/employee-status.enum';
 import { fakeTenantDataSource } from '~/tenancy/tenant-datasource.testing';
+import { PermissionResolverService } from '~/modules/rbac/services/permission-resolver.service';
+import { RequestContext } from '~/shared/request-context/request-context.service';
 
 const makeEmployee = (overrides: Partial<Employee> = {}): Employee => ({
   id: 'emp-1',
@@ -52,6 +54,10 @@ describe('EmployeeService', () => {
   let files: Record<string, jest.Mock>;
   let invites: Record<string, jest.Mock>;
   let audit: Record<string, jest.Mock>;
+  let permissions: Record<string, jest.Mock>;
+  let context: Record<string, jest.Mock>;
+  let held: Set<string>;
+  let viewer: { userId: string | null; isAdmin: boolean };
 
   beforeEach(() => {
     employeeRepo = {
@@ -64,6 +70,8 @@ describe('EmployeeService', () => {
       ),
       updateFields: jest.fn(),
       deleteById: jest.fn(),
+      hasCurrentAssignments: jest.fn().mockResolvedValue(false),
+      findNid: jest.fn(),
     };
     userService = { findById: jest.fn() };
     departmentRepo = { findById: jest.fn() };
@@ -79,6 +87,12 @@ describe('EmployeeService', () => {
     };
     invites = { invite: jest.fn() };
     audit = { record: jest.fn() };
+    held = new Set();
+    permissions = {
+      getEffectivePermissions: jest.fn(() => Promise.resolve(held)),
+    };
+    viewer = { userId: 'viewer-1', isAdmin: false };
+    context = { current: jest.fn(() => viewer) };
 
     service = new EmployeeService(
       employeeRepo as unknown as EmployeeRepository,
@@ -90,6 +104,8 @@ describe('EmployeeService', () => {
       files as unknown as FileService,
       invites as unknown as InviteService,
       audit as unknown as AuditService,
+      permissions as unknown as PermissionResolverService,
+      context as unknown as RequestContext,
       fakeTenantDataSource(),
     );
   });
@@ -199,21 +215,50 @@ describe('EmployeeService', () => {
       expect(employeeRepo.saveNew).not.toHaveBeenCalled();
     });
 
-    it('rejects when the user is already linked to another employee', async () => {
-      employeeRepo.findByEmployeeNumber.mockResolvedValue(null);
-      userService.findById.mockResolvedValue({ id: 'user-7' });
-      employeeRepo.findByUserId.mockResolvedValue(
-        makeEmployee({ id: 'other-emp' }),
-      );
-
+    it('refuses an NID from someone who may not read NIDs', async () => {
       await expect(
-        service.create({
-          employeeNumber: 'EMP-005',
-          firstName: 'X',
-          lastName: 'Y',
-          userId: 'user-7',
-        }),
-      ).rejects.toThrow(ConflictException);
+        service.create({ firstName: 'X', lastName: 'Y', nid: '1234567890' }),
+      ).rejects.toMatchObject({ response: { code: 'EMPLOYEE_NID_FORBIDDEN' } });
+      expect(employeeRepo.saveNew).not.toHaveBeenCalled();
+    });
+
+    it('takes an NID from a holder of employees:read_sensitive', async () => {
+      held.add('employees:read_sensitive');
+      employeeRepo.findByIdWithRelations.mockResolvedValue(makeEmployee());
+
+      await service.create({
+        firstName: 'X',
+        lastName: 'Y',
+        nid: '1234567890',
+      });
+
+      expect(employeeRepo.saveNew).toHaveBeenCalledWith(
+        expect.objectContaining({ nid: '1234567890', userId: null }),
+      );
+    });
+  });
+
+  describe('findOneView', () => {
+    beforeEach(() => {
+      employeeRepo.findByIdWithRelations.mockResolvedValue(
+        makeEmployee({ nid: undefined }),
+      );
+      employeeRepo.findNid.mockResolvedValue('1234567890');
+    });
+
+    it('leaves the NID out for someone who may not read it', async () => {
+      const view = await service.findOneView('emp-1');
+
+      expect(view.nid).toBeUndefined();
+      expect(employeeRepo.findNid).not.toHaveBeenCalled();
+    });
+
+    it('adds the NID for a school admin', async () => {
+      viewer.isAdmin = true;
+
+      const view = await service.findOneView('emp-1');
+
+      expect(view.nid).toBe('1234567890');
     });
   });
 
@@ -348,14 +393,25 @@ describe('EmployeeService', () => {
 
       expect(employeeRepo.deleteById).toHaveBeenCalledWith('emp-1');
     });
+
+    it('keeps someone who teaches a section now', async () => {
+      employeeRepo.findByIdWithRelations.mockResolvedValue(makeEmployee());
+      employeeRepo.hasCurrentAssignments.mockResolvedValue(true);
+
+      await expect(service.remove('emp-1')).rejects.toMatchObject({
+        response: { code: 'EMPLOYEE_HAS_ASSIGNMENTS' },
+      });
+      expect(employeeRepo.deleteById).not.toHaveBeenCalled();
+    });
   });
 
   describe('findFiltered', () => {
-    it('passes only provided filters, plus the page, to the repository', async () => {
+    it('passes only provided filters, plus the page and search, to the repository', async () => {
       employeeRepo.findFiltered.mockResolvedValue([]);
       const filter = {
         status: EmployeeStatus.ACTIVE,
         departmentId: 'dept-1',
+        q: 'rahm',
         page: 2,
         limit: 10,
       };
@@ -368,6 +424,7 @@ describe('EmployeeService', () => {
           departmentId: 'dept-1',
         },
         filter,
+        'rahm',
       );
     });
   });

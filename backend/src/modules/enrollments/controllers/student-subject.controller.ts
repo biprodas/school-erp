@@ -16,6 +16,7 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { SelectSubjectDto } from '../dto/select-subject.dto';
 import { EnrollmentService } from '../services/enrollment.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Enrollments')
 @ApiBearerAuth('tenant-jwt')
@@ -46,6 +47,7 @@ export class StudentSubjectController {
     return this.enrollmentService.selectSubject(enrollmentId, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':linkId')
   @RequirePermissions(PERMISSIONS.STUDENT_SUBJECTS_DELETE)
   @ResponseMessage('Subject selection removed')

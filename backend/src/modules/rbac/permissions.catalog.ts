@@ -66,6 +66,8 @@ export const PERMISSIONS = {
   EMPLOYEES_CREATE: 'employees:create',
   EMPLOYEES_UPDATE: 'employees:update',
   EMPLOYEES_DELETE: 'employees:delete',
+  /** A staff member's NID: read on the profile and set or changed. */
+  EMPLOYEES_READ_SENSITIVE: 'employees:read_sensitive',
   /** Staff Excel import. */
   EMPLOYEES_IMPORT: 'employees:import',
 
@@ -74,6 +76,8 @@ export const PERMISSIONS = {
   GUARDIANS_CREATE: 'guardians:create',
   GUARDIANS_UPDATE: 'guardians:update',
   GUARDIANS_DELETE: 'guardians:delete',
+  /** A guardian's NID: read on the guardian and set or changed. */
+  GUARDIANS_READ_SENSITIVE: 'guardians:read_sensitive',
 
   // Academic years
   ACADEMIC_YEARS_READ: 'academic_years:read',

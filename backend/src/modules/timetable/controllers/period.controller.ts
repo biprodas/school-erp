@@ -18,6 +18,7 @@ import { CreatePeriodDto } from '../dto/create-period.dto';
 import { UpdatePeriodDto } from '../dto/update-period.dto';
 import { PeriodService } from '../services/period.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Periods')
 @ApiBearerAuth('tenant-jwt')
@@ -59,6 +60,7 @@ export class PeriodController {
     return this.periodService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.PERIODS_DELETE)
   @ResponseMessage('Period deleted')

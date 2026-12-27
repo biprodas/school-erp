@@ -329,6 +329,31 @@ describe('Fees (e2e)', () => {
       .expect(200);
   });
 
+  it('keeps a shift that fee structures are set for', async () => {
+    const shift = await created(
+      admin().post('/api/shifts', {
+        name: 'Evening',
+        startTime: '14:00',
+        endTime: '18:00',
+      }),
+    );
+    const structure = await created(
+      admin().post('/api/fee-structures', {
+        name: 'Class 6 evening',
+        academicYearId: ids.year,
+        classId: ids.class6,
+        shiftId: shift,
+        items: [{ feeHeadId: ids.tuition, amount: 120_000 }],
+      }),
+    );
+    const res = await admin().delete(`/api/shifts/${shift}`).expect(409);
+    expect(error(res).code).toBe('SHIFT_IN_USE');
+
+    // Without the structure the shift goes (and later billing is unchanged).
+    await admin().delete(`/api/fee-structures/${structure}`).expect(200);
+    await admin().delete(`/api/shifts/${shift}`).expect(200);
+  });
+
   it('generates the month’s invoices once, with the discount', async () => {
     const run = data<Row>(
       await admin().post('/api/invoices/generate', { period }).expect(202),

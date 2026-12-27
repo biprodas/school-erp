@@ -1,9 +1,9 @@
-import { MailerService } from '@nestjs-modules/mailer';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { MailerConfig } from '~/config';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '~/shared/locale/locales';
+import { MailTransport } from './mail-transport';
 
 type AccountEmail =
   | 'activation'
@@ -39,7 +39,7 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
 
   constructor(
-    private readonly mailer: MailerService,
+    private readonly mailer: MailTransport,
     private readonly config: ConfigService,
     private readonly i18n: I18nService,
   ) {}
@@ -141,7 +141,7 @@ export class MailService {
     options: { link?: string | null; schoolName: string; locale?: Locale },
   ): Promise<string | null> {
     const locale = this.localeFor(options.locale);
-    const info = (await this.mailer.sendMail({
+    const info = await this.mailer.sendMail({
       to,
       subject,
       template: 'notification',
@@ -153,8 +153,8 @@ export class MailService {
         openLabel: this.i18n.t('mail.common.open', { lang: locale }),
         schoolName: options.schoolName,
       },
-    })) as { messageId?: string } | undefined;
-    return info?.messageId ?? null;
+    });
+    return info.messageId ?? null;
   }
 
   /** The caller's choice, else the request's language, else English. */

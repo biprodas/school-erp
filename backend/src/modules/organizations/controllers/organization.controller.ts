@@ -29,6 +29,7 @@ import {
 } from '../dto/platform-organization.dto';
 import { OrganizationService } from '../services/organization.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Platform / Organizations')
 @ApiBearerAuth('platform-jwt')
@@ -145,6 +146,7 @@ export class OrganizationController {
     return this.organizationService.reissueOwnerActivation(ctx, id);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePlatformPermissions(PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE)
   @ResponseMessage('Organization deleted successfully')

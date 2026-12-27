@@ -20,6 +20,11 @@ import { FilterShiftDto } from './dto/filter-shift.dto';
 import { UpdateShiftDto } from './dto/update-shift.dto';
 import { ShiftService } from './shift.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Shift } from './entities/shift.entity';
 
 @ApiTags('Tenant / Shifts')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class ShiftController {
   constructor(private readonly shiftService: ShiftService) {}
 
+  @ApiPaginatedResponse(Shift)
   @Get()
   @RequirePermissions(PERMISSIONS.SHIFTS_READ)
   @ResponseMessage('List of shifts')
@@ -61,6 +67,7 @@ export class ShiftController {
     return this.shiftService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.SHIFTS_DELETE)
   @ResponseMessage('Shift deleted')

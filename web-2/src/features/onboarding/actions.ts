@@ -13,7 +13,7 @@ import { getSession, updateSession } from "~/lib/auth"
  * "Finish setup" (`POST /onboarding/complete`, every required step done)
  * or "Skip for now" (`POST /onboarding/skip`). Either way the school is
  * open: the session snapshot the proxy gates on is updated, and the admin
- * goes to `/dashboard`. Other staff see it the next time they sign in or
+ * goes to `/app`. Other staff see it the next time they sign in or
  * when `/setting-up` checks again.
  */
 async function finish(mode: "complete" | "skip"): Promise<FormState> {
@@ -35,7 +35,7 @@ async function finish(mode: "complete" | "skip"): Promise<FormState> {
     return errorState(error)
   }
   await updateSession({ onboardingCompletedAt: completedAt })
-  redirect("/dashboard")
+  redirect("/app")
 }
 
 export async function completeOnboarding(): Promise<FormState> {

@@ -67,7 +67,7 @@ export default async function OnboardingLayout({
   // Setup is for those who run it (school admins); the rest wait.
   const me = queryClient.getQueryData<Me>(authKeys.me)
   if (me && !me.isAdmin && !me.permissions.includes("onboarding:manage")) {
-    redirect(session.onboardingCompletedAt ? "/dashboard" : "/setting-up")
+    redirect(session.onboardingCompletedAt ? "/app" : "/setting-up")
   }
 
   const locale = await getLocale()

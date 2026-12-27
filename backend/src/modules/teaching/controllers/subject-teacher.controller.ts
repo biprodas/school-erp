@@ -25,6 +25,11 @@ import { CreateSubjectTeacherDto } from '../dto/create-subject-teacher.dto';
 import { FilterSubjectTeacherDto } from '../dto/filter-subject-teacher.dto';
 import { SubjectTeacherService } from '../services/subject-teacher.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { SubjectTeacher } from '../entities/subject-teacher.entity';
 
 /**
  * Subject teachers per section and class subject, effective-dated.
@@ -46,6 +51,7 @@ export class SubjectTeacherController {
     private readonly scope: AccessScope,
   ) {}
 
+  @ApiPaginatedResponse(SubjectTeacher)
   @Get()
   @RequirePermissions(PERMISSIONS.SUBJECT_TEACHERS_READ)
   @ResponseMessage('List of subject teachers')
@@ -99,6 +105,7 @@ export class SubjectTeacherController {
   }
 
   /** Only a current row created in error; ended rows are history (409). */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.SUBJECT_TEACHERS_DELETE)
   @ResponseMessage('Subject teacher removed')

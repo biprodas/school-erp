@@ -209,7 +209,7 @@ describe("portal helpers", () => {
     expect(activePortalItem("/student")?.id).toBe("home")
     expect(activePortalItem("/student/fees")?.id).toBe("fees")
     expect(activePortalItem("/student/fees/2026")?.id).toBe("fees")
-    expect(activePortalItem("/dashboard")).toBeNull()
+    expect(activePortalItem("/app")).toBeNull()
   })
 
   it("withChild keeps the selection on links", () => {
@@ -275,7 +275,7 @@ describe("PortalShell and ChildHome", () => {
       await screen.findByRole("heading", { name: "No students linked yet" })
     ).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalledWith(
-      expect.stringContaining("/dashboard"),
+      expect.stringContaining("/app"),
       expect.anything()
     )
   })

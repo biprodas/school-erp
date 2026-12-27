@@ -8,6 +8,7 @@ import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { Job } from '../entities/job.entity';
 import { JobStatus } from '../enums/job-status.enum';
 import { JobRepository } from '../repositories/job.repository';
+import { JobDetailDto } from '../dto/job-detail.dto';
 
 export interface StartJobInput<T> {
   /** Shown to the user and used in logs, e.g. `students.import`. */
@@ -67,9 +68,7 @@ export class JobService {
   }
 
   /** `GET /jobs/:id`: the job plus a signed URL for its file, if any. */
-  async viewForCurrentUser(
-    id: string,
-  ): Promise<Job & { downloadUrl: string | null }> {
+  async viewForCurrentUser(id: string): Promise<JobDetailDto> {
     const job = await this.findForCurrentUser(id);
     const downloadUrl = job.fileId
       ? await this.files.getDownloadUrl(job.fileId)

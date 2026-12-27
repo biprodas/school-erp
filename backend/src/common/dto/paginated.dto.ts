@@ -1,7 +1,7 @@
 import type { FindManyOptions, ObjectLiteral, Repository } from 'typeorm';
 import { DEFAULT_PAGE_SIZE, PaginationQueryDto } from './pagination-query.dto';
 
-export interface PaginationMeta {
+export class PaginationMeta {
   page: number;
   limit: number;
   total: number;

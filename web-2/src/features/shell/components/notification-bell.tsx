@@ -63,7 +63,7 @@ export function NotificationBell() {
   function choose(notification: Notification) {
     if (!notification.readAt) readOne.mutate(notification.id)
     const link = safeNext(notification.link, "")
-    if (link === "/dashboard" || link.startsWith("/dashboard/")) {
+    if (link === "/app" || link.startsWith("/app/")) {
       router.push(link)
     }
   }

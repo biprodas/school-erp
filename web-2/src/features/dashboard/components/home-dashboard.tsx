@@ -29,7 +29,7 @@ export function homeGroups(permissions: Permissions) {
 }
 
 /**
- * `/dashboard`: a greeting, then every dashboard group the member's keys
+ * `/app`: a greeting, then every dashboard group the member's keys
  * open, each loading and failing on its own. A principal who is also an
  * accountant sees both. Members with none of the keys get their menus.
  */

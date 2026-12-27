@@ -27,6 +27,7 @@ import {
   ExpenseRepository,
 } from '../repositories/fee.repositories';
 import { LedgerService } from './ledger.service';
+import { StoredFileDto } from '~/common/dto/stored-file.dto';
 
 /**
  * Expenses (PRD 6.10 "income and expense ledger"): categories and paid
@@ -83,7 +84,7 @@ export class ExpenseService {
   }
 
   /** Stores a receipt or bill to attach to a voucher. */
-  async uploadAttachment(file: IncomingFile): Promise<{ fileId: string }> {
+  async uploadAttachment(file: IncomingFile): Promise<StoredFileDto> {
     return { fileId: (await this.files.upload(file, 'attachment')).id };
   }
 

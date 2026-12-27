@@ -26,6 +26,8 @@ import {
 } from '../dto/certificate.dto';
 import { CertificateService } from '../services/certificate.service';
 import { IdCardService } from '../services/id-card.service';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { Certificate } from '../entities/certificate.entity';
 
 @ApiTags('Tenant / Certificates')
 @ApiBearerAuth('tenant-jwt')
@@ -44,6 +46,7 @@ export class CertificateController {
     private readonly scope: AccessScope,
   ) {}
 
+  @ApiPaginatedResponse(Certificate)
   @Get('certificates')
   @RequirePermissions(PERMISSIONS.CERTIFICATES_READ)
   @ResponseMessage('Certificates')

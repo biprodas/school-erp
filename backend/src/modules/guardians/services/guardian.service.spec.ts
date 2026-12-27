@@ -51,6 +51,7 @@ describe('GuardianService', () => {
 
   beforeEach(() => {
     guardianRepo = {
+      findNid: jest.fn().mockResolvedValue('1234567890'),
       findByIdWithUser: jest.fn((id: string) =>
         Promise.resolve(makeGuardian({ id })),
       ),
@@ -193,6 +194,38 @@ describe('GuardianService', () => {
       await expect(
         service.attach('stu-1', { relation: GuardianRelation.OTHER }),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('NID', () => {
+    it('adds the NID only when the caller may read it', async () => {
+      // As loaded: the column isn't selected with the record.
+      guardianRepo.findByIdWithUser.mockImplementation((id: string) =>
+        Promise.resolve(makeGuardian({ id, nid: undefined })),
+      );
+      const hidden = await service.findOneView('g-1', false);
+      expect(hidden.nid).toBeUndefined();
+      expect(guardianRepo.findNid).not.toHaveBeenCalled();
+
+      const shown = await service.findOneView('g-1', true);
+      expect(shown.nid).toBe('1234567890');
+    });
+
+    it('refuses an NID from someone who may not read it', () => {
+      let refused: unknown;
+      try {
+        service.assertMayWriteNid({ nid: '1234567890' }, false);
+      } catch (err) {
+        refused = err;
+      }
+      expect(refused).toMatchObject({
+        response: { code: 'GUARDIAN_NID_FORBIDDEN' },
+      });
+      expect(() =>
+        service.assertMayWriteNid({ nid: '1234567890' }, true),
+      ).not.toThrow();
+      expect(() => service.assertMayWriteNid({}, false)).not.toThrow();
+      expect(() => service.assertMayWriteNid(undefined, false)).not.toThrow();
     });
   });
 

@@ -111,6 +111,10 @@ export async function proxy(request: NextRequest) {
       )
     }
     case "school": {
+      // The staff app moved from /dashboard to /app: old links and
+      // bookmarks follow it.
+      const moved = movedStaffPath(request)
+      if (moved) return NextResponse.redirect(new URL(moved, origin), 308)
       // Where a school's subdomain will redirect to its primary custom
       // domain (doc/domains-and-routing.md 7.5), once Settings → Domain ships.
       const scope = { realm: "tenant", slug: host.slug } as const
@@ -139,6 +143,15 @@ export const config = {
     // (anything with a dot: icons, images, `robots.txt`, …).
     "/((?!api/|_next/|apple-icon|.*\\..*).*)",
   ],
+}
+
+/** `/dashboard/…` → `/app/…` (query kept), or null for any other path. */
+function movedStaffPath(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  if (pathname !== "/dashboard" && !pathname.startsWith("/dashboard/")) {
+    return null
+  }
+  return `/app${pathname.slice("/dashboard".length)}${search}`
 }
 
 /** `/` stays empty so `/site` + `/` is the tree's own index page. */

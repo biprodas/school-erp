@@ -26,6 +26,7 @@ import {
   NoticeRepository,
 } from '../repositories/notice.repositories';
 import { AudienceService } from './audience.service';
+import { StoredFileDto } from '~/common/dto/stored-file.dto';
 
 const NEEDS_IDS = new Set(['role', 'class', 'section', 'group', 'users']);
 
@@ -208,7 +209,7 @@ export class NoticeService {
     };
   }
 
-  async uploadAttachment(file: IncomingFile): Promise<{ fileId: string }> {
+  async uploadAttachment(file: IncomingFile): Promise<StoredFileDto> {
     return { fileId: (await this.files.upload(file, 'attachment')).id };
   }
 

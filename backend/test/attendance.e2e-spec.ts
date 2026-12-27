@@ -598,4 +598,33 @@ describe('Attendance and student leave (e2e)', () => {
     expect(saved.summary.total).toBe(50);
     expect(elapsed).toBeLessThan(1000);
   });
+
+  it('keeps a period that attendance was taken by', async () => {
+    await admin()
+      .patch('/api/settings/attendance', { mode: 'period' })
+      .expect(200);
+    try {
+      const period = data<Row>(
+        await admin()
+          .post('/api/periods', {
+            name: 'First',
+            startTime: '08:00',
+            endTime: '08:45',
+          })
+          .expect(201),
+      );
+      await admin()
+        .put(`${register('A', d0)}&periodId=${period.id}`, { records: [] })
+        .expect(200);
+      const res = await admin().delete(`/api/periods/${period.id}`).expect(409);
+      expect(error(res).code).toBe('PERIOD_IN_USE');
+      await admin()
+        .patch(`/api/periods/${period.id}`, { isActive: false })
+        .expect(200);
+    } finally {
+      await admin()
+        .patch('/api/settings/attendance', { mode: 'day' })
+        .expect(200);
+    }
+  });
 });

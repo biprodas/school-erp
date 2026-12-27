@@ -20,6 +20,11 @@ import { FilterTimetableDto } from '../dto/filter-timetable.dto';
 import { UpdateTimetableDto } from '../dto/update-timetable.dto';
 import { ClassTimetableService } from '../services/class-timetable.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { ClassTimetable } from '../entities/class-timetable.entity';
 
 @ApiTags('Tenant / Timetables')
 @ApiBearerAuth('tenant-jwt')
@@ -33,6 +38,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class ClassTimetableController {
   constructor(private readonly timetableService: ClassTimetableService) {}
 
+  @ApiPaginatedResponse(ClassTimetable)
   @Get()
   @RequirePermissions(PERMISSIONS.TIMETABLES_READ)
   @ResponseMessage('List of timetable entries')
@@ -64,6 +70,7 @@ export class ClassTimetableController {
     return this.timetableService.update(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.TIMETABLES_DELETE)
   @ResponseMessage('Timetable entry deleted')

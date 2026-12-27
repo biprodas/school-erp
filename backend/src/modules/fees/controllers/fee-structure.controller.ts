@@ -24,6 +24,7 @@ import {
   UpdateFeeStructureDto,
 } from '../dto/fee-setup.dto';
 import { FeeSetupService } from '../services/fee-setup.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Fee structures: what a class (group, shift) pays in a session. */
 @ApiTags('Tenant / Fees')
@@ -72,6 +73,7 @@ export class FeeStructureController {
   }
 
   /** Invoices already made keep their lines. */
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.FEES_SETUP)
   @ResponseMessage('Fee structure deleted')

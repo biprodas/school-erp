@@ -20,6 +20,7 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { ResponseMessage } from '~/common/decorators/response.decorators';
 import { AddDomainDto } from '../dto/add-domain.dto';
 import { OrganizationDomainService } from '../services/organization-domain.service';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** The school's custom domains (Settings → Domain). */
 @ApiTags('Tenant / Domains')
@@ -69,6 +70,7 @@ export class OrganizationDomainController {
     return this.domainService.setPrimary(id);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.DOMAINS_MANAGE)
   @ResponseMessage('Domain removed')

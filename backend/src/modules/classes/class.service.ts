@@ -37,7 +37,10 @@ export class ClassService {
   async create(dto: CreateClassDto): Promise<Class> {
     const existing = await this.classRepo.findByName(dto.name);
     if (existing) {
-      throw new ConflictException('Class name already in use');
+      throw new ConflictException({
+        message: 'Class name already in use',
+        code: 'CLASS_NAME_TAKEN',
+      });
     }
 
     return this.classRepo.saveNew({
@@ -55,7 +58,10 @@ export class ClassService {
     if (dto.name && dto.name !== cls.name) {
       const conflict = await this.classRepo.findByName(dto.name);
       if (conflict && conflict.id !== id) {
-        throw new ConflictException('Class name already in use');
+        throw new ConflictException({
+          message: 'Class name already in use',
+          code: 'CLASS_NAME_TAKEN',
+        });
       }
     }
 

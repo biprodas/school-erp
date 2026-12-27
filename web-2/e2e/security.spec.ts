@@ -82,7 +82,7 @@ test("no token reaches the browser: not in HTML, storage, cookies or scripts", a
   })
   await ownerPage(page, school)
   await openSchool(page, school)
-  await page.goto(school.url("/dashboard/account"))
+  await page.goto(school.url("/app/account"))
   await settle(page)
 
   const html = await page.content()

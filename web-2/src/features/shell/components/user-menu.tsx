@@ -102,12 +102,12 @@ export function UserMenu({ fallbackUser }: { fallbackUser: SessionUser }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link href="/dashboard/account" />}>
+          <DropdownMenuItem render={<Link href="/app/account" />}>
             <UserIcon />
             {t("account")}
           </DropdownMenuItem>
           <DropdownMenuItem
-            render={<Link href="/change-password?next=/dashboard/account" />}
+            render={<Link href="/change-password?next=/app/account" />}
           >
             <KeyRoundIcon />
             {t("changePassword")}

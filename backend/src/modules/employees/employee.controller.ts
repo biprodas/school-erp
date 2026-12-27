@@ -19,6 +19,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiCreatedResponse,
   ApiHeader,
   ApiTags,
 } from '@nestjs/swagger';
@@ -33,6 +34,12 @@ import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { InviteEmployeeDto } from './dto/invite-employee.dto';
 import { EmployeeService } from './employee.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { Employee } from './entities/employee.entity';
+import { InviteResultDto } from '~/modules/auth/dto/invite-result.dto';
 
 @ApiTags('Tenant / Employees')
 @ApiBearerAuth('tenant-jwt')
@@ -46,6 +53,7 @@ import { ResponseMessage } from '~/common/decorators/response.decorators';
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
+  @ApiPaginatedResponse(Employee)
   @Get()
   @RequirePermissions(PERMISSIONS.EMPLOYEES_READ)
   @ResponseMessage('List of employees')
@@ -112,6 +120,7 @@ export class EmployeeController {
    * designation's.
    */
   @Post(':id/invite')
+  @ApiCreatedResponse({ type: InviteResultDto })
   @RequirePermissions(PERMISSIONS.USERS_CREATE)
   @ResponseMessage('Employee invited')
   invite(
@@ -121,6 +130,7 @@ export class EmployeeController {
     return this.employeeService.invite(id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @RequirePermissions(PERMISSIONS.EMPLOYEES_DELETE)
   @ResponseMessage('Employee deleted')

@@ -20,8 +20,10 @@ export function createNonce(): string {
  * own scripts; `strict-dynamic` lets those load the route's chunks), so an
  * injected `<script>` never runs. Styles allow inline attributes: the UI
  * library positions popovers and the brand color is set with `style=`.
- * Images may come from the file store (signed HTTPS URLs; plain HTTP to
- * the local MinIO in development). The browser only talks to this origin
+ * Images may come from the file store: signed HTTPS URLs, or plain HTTP
+ * when this deployment is itself plain HTTP (`next dev`, and the e2e
+ * suite's `next start` on lvh.me, both with the local RustFS). The browser
+ * only talks to this origin
  * (the BFF); Google sign-in is a navigation, not a request.
  */
 export function contentSecurityPolicy(
@@ -44,7 +46,7 @@ export function contentSecurityPolicy(
       "data:",
       "blob:",
       "https:",
-      ...(development ? ["http:"] : []),
+      ...(httpsOnly ? [] : ["http:"]),
     ],
     ["font-src", "'self'", "data:"],
     ["connect-src", "'self'", ...(development ? ["ws:"] : [])],

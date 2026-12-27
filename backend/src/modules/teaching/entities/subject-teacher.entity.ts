@@ -40,7 +40,8 @@ export class SubjectTeacher extends OrgScopedEntity {
   @Column({ name: 'class_subject_id', type: 'uuid' })
   classSubjectId: string;
 
-  @ManyToOne(() => ClassSubject, { onDelete: 'CASCADE' })
+  // History: removing the class subject is refused while rows exist.
+  @ManyToOne(() => ClassSubject, { onDelete: 'NO ACTION' })
   @JoinColumn({ name: 'class_subject_id' })
   classSubject?: ClassSubject;
 

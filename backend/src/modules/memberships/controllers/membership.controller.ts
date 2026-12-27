@@ -18,6 +18,7 @@ import { UpdateMembershipRoleDto } from '../dto/update-membership-role.dto';
 import { MembershipService } from '../services/membership.service';
 import { FilterMembershipDto } from '../dto/filter-membership.dto';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Platform / Memberships')
 @ApiBearerAuth('platform-jwt')
@@ -88,6 +89,7 @@ export class MembershipController {
     return this.membershipService.updateRole(ctx, id, dto);
   }
 
+  @ApiEmptyResponse()
   @Delete(':id')
   @ResponseMessage('Membership removed successfully')
   async remove(@ReqContext() ctx: RequestContextDto, @Param('id') id: string) {
