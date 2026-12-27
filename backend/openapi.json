@@ -24143,7 +24143,7 @@
           "nid": {
             "type": "string",
             "nullable": true,
-            "description": "National ID, encrypted at rest."
+            "description": "National ID, encrypted at rest. Not loaded with the record (lists,\nstudents' guardians); `GET /guardians/:id` adds it for holders of\n`guardians:read_sensitive`."
           },
           "userId": {
             "type": "string",
@@ -24193,7 +24193,6 @@
           "address",
           "occupation",
           "income",
-          "nid",
           "userId",
           "links",
           "createdAt",

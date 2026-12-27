@@ -33,6 +33,15 @@ export class GuardianRepository extends BaseTenantRepository<Guardian> {
     super(ds, Guardian, 'Guardian');
   }
 
+  /** The NID alone (the column isn't loaded with the record). */
+  async findNid(id: string): Promise<string | null> {
+    const row = await this.repo.findOne({
+      where: { id },
+      select: { id: true, nid: true },
+    });
+    return row?.nid ?? null;
+  }
+
   findByIdWithUser(id: string): Promise<Guardian | null> {
     return this.repo.findOne({ where: { id }, relations: { user: true } });
   }

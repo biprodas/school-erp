@@ -31,10 +31,12 @@ export interface Guardian {
      */
   income: number | null;
   /**
-     * National ID, encrypted at rest.
+     * National ID, encrypted at rest. Not loaded with the record (lists,
+     * students' guardians); `GET /guardians/:id` adds it for holders of
+     * `guardians:read_sensitive`.
      * @nullable
      */
-  nid: string | null;
+  nid?: string | null;
   /**
      * The portal login (guardian role), made with the guardian.
      * @nullable

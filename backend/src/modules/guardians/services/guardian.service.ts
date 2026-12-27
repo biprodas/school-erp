@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   ConflictException,
   Inject,
   Injectable,
@@ -94,6 +95,29 @@ export class GuardianService {
       throw new NotFoundException(`Guardian with id "${id}" not found`);
     }
     return guardian;
+  }
+
+  /**
+   * `GET /guardians/:id`: the guardian, with the NID when the caller holds
+   * `guardians:read_sensitive` (absent otherwise).
+   */
+  async findOneView(id: string, withNid: boolean): Promise<Guardian> {
+    const guardian = await this.findById(id);
+    if (withNid) guardian.nid = await this.guardianRepo.findNid(id);
+    return guardian;
+  }
+
+  /** Writing an NID needs the key that reads it. */
+  assertMayWriteNid(
+    dto: { nid?: string | null } | undefined,
+    allowed: boolean,
+  ) {
+    if (dto?.nid !== undefined && !allowed) {
+      throw new ForbiddenException({
+        message: "Setting a guardian's NID needs guardians:read_sensitive",
+        code: 'GUARDIAN_NID_FORBIDDEN',
+      });
+    }
   }
 
   /** 404 unless the scope reaches a student of the guardian. */

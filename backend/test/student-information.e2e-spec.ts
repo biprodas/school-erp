@@ -68,6 +68,7 @@ describe('Student information system (e2e)', () => {
   const schools: Record<'a' | 'b', { org: Organization; token: string }> =
     {} as never;
   let teacherToken: string;
+  let teacherUserId: string;
   const ids: Record<string, string> = {};
 
   const as = (token: string, org: Organization) => {
@@ -711,6 +712,7 @@ describe('Student information system (e2e)', () => {
     const { sessionId } = await e.app
       .get(SessionService)
       .start(invite.userId, schools.a.org.id);
+    teacherUserId = invite.userId;
     teacherToken = e.jwt.sign({
       sub: invite.userId,
       orgId: schools.a.org.id,
@@ -1035,5 +1037,68 @@ describe('Student information system (e2e)', () => {
     expect(
       staff.filter((s) => ['Ayesha', 'Kamal'].includes(s.firstName as string)),
     ).toHaveLength(2);
+  });
+
+  it('shows a guardian NID only to holders of guardians:read_sensitive', async () => {
+    const [anyStudent] = data<Row[]>(
+      await admin().get('/api/students?limit=1').expect(200),
+    );
+    const { guardianId } = data<{ guardianId: string }>(
+      await admin()
+        .post(`/api/students/${anyStudent.id}/guardians`, {
+          createGuardian: {
+            name: `Nid Holder${runId}`,
+            phone: phone(980),
+            nid: '1234567890',
+          },
+          relation: 'mother',
+        })
+        .expect(201),
+    );
+    const listed = data<Record<string, unknown>[]>(
+      await admin().get(`/api/guardians?q=Nid Holder${runId}`).expect(200),
+    );
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).not.toHaveProperty('nid');
+    const links = data<{ guardian: Record<string, unknown> }[]>(
+      await admin().get(`/api/students/${anyStudent.id}/guardians`).expect(200),
+    );
+    for (const link of links) expect(link.guardian).not.toHaveProperty('nid');
+    const forAdmin = data<{ nid?: string }>(
+      await admin().get(`/api/guardians/${guardianId}`).expect(200),
+    );
+    expect(forAdmin.nid).toBe('1234567890');
+
+    // A front desk that manages guardians, but not their NIDs.
+    const role = data<Row>(
+      await admin()
+        .post('/api/roles', {
+          name: `guardian_desk_${runId}`,
+          permissions: [
+            'guardians:read',
+            'guardians:create',
+            'guardians:update',
+          ],
+        })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/users/${teacherUserId}/roles`, { roleId: role.id })
+      .expect(201);
+    const forDesk = data<Record<string, unknown>>(
+      await teacher().get(`/api/guardians/${guardianId}`).expect(200),
+    );
+    expect(forDesk).not.toHaveProperty('nid');
+    const refused = await teacher()
+      .patch(`/api/guardians/${guardianId}`, { nid: '0987654321' })
+      .expect(403);
+    expect(error(refused).code).toBe('GUARDIAN_NID_FORBIDDEN');
+    const inline = await teacher()
+      .post('/api/guardians', { name: 'Another', nid: '0987654321' })
+      .expect(403);
+    expect(error(inline).code).toBe('GUARDIAN_NID_FORBIDDEN');
+    await teacher()
+      .patch(`/api/guardians/${guardianId}`, { occupation: 'Teacher' })
+      .expect(200);
   });
 });

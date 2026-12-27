@@ -230,6 +230,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | Code | Message (English) |
 | ---- | ----------------- |
 | `GUARDIAN_ALREADY_LINKED` | Guardian is already linked to this student |
+| `GUARDIAN_NID_FORBIDDEN` | Setting a guardian's NID needs guardians:read_sensitive |
 | `GUARDIAN_PHONE_TAKEN` | A guardian with this phone already exists; link them instead |
 | `INVALID_PHONE` | Invalid phone number |
 | `NO_PORTAL_ACCOUNT` | The guardian has no portal login |

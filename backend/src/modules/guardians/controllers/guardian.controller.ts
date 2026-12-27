@@ -55,7 +55,8 @@ export class GuardianController {
   @Post()
   @RequirePermissions(PERMISSIONS.GUARDIANS_CREATE)
   @ResponseMessage('Guardian created')
-  create(@Body() dto: CreateGuardianDto) {
+  async create(@Body() dto: CreateGuardianDto) {
+    this.guardianService.assertMayWriteNid(dto, await this.sensitive());
     return this.guardianService.create(dto);
   }
 
@@ -65,7 +66,7 @@ export class GuardianController {
   async findOne(@Param('id', ParseUUIDPipe) id: string) {
     const allowed = await this.scope.sections(PERMISSIONS.GUARDIANS_READ);
     await this.guardianService.assertReachable(id, allowed);
-    return this.guardianService.findById(id);
+    return this.guardianService.findOneView(id, await this.sensitive());
   }
 
   /** A one-time password for the guardian's portal login (printed slip). */
@@ -79,10 +80,11 @@ export class GuardianController {
   @Patch(':id')
   @RequirePermissions(PERMISSIONS.GUARDIANS_UPDATE)
   @ResponseMessage('Guardian updated')
-  update(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateGuardianDto,
   ) {
+    this.guardianService.assertMayWriteNid(dto, await this.sensitive());
     return this.guardianService.update(id, dto);
   }
 
@@ -92,5 +94,10 @@ export class GuardianController {
   @ResponseMessage('Guardian deleted')
   async remove(@Param('id', ParseUUIDPipe) id: string) {
     await this.guardianService.remove(id);
+  }
+
+  /** Whether the caller reaches guardians' NIDs. */
+  private sensitive(): Promise<boolean> {
+    return this.scope.can(PERMISSIONS.GUARDIANS_READ_SENSITIVE);
   }
 }

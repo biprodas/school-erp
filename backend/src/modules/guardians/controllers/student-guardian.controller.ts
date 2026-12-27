@@ -52,6 +52,10 @@ export class StudentGuardianController {
     @Body() dto: AttachGuardianDto,
   ) {
     await this.scope.assert(PERMISSIONS.GUARDIANS_CREATE, studentId);
+    this.guardianService.assertMayWriteNid(
+      dto.createGuardian,
+      await this.scope.can(PERMISSIONS.GUARDIANS_READ_SENSITIVE),
+    );
     return this.guardianService.attach(studentId, dto);
   }
 

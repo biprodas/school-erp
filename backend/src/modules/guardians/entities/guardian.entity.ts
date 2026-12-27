@@ -58,9 +58,18 @@ export class Guardian extends OrgScopedEntity {
   @Column({ type: 'bigint', nullable: true, transformer: money })
   income: number | null;
 
-  /** National ID, encrypted at rest. */
-  @Column({ type: 'text', nullable: true, transformer: EncryptedColumn })
-  nid: string | null;
+  /**
+   * National ID, encrypted at rest. Not loaded with the record (lists,
+   * students' guardians); `GET /guardians/:id` adds it for holders of
+   * `guardians:read_sensitive`.
+   */
+  @Column({
+    type: 'text',
+    nullable: true,
+    transformer: EncryptedColumn,
+    select: false,
+  })
+  nid?: string | null;
 
   /** The portal login (guardian role), made with the guardian. */
   @Column({ name: 'user_id', type: 'uuid', nullable: true })

@@ -76,6 +76,8 @@ export const PERMISSIONS = {
   GUARDIANS_CREATE: 'guardians:create',
   GUARDIANS_UPDATE: 'guardians:update',
   GUARDIANS_DELETE: 'guardians:delete',
+  /** A guardian's NID: read on the guardian and set or changed. */
+  GUARDIANS_READ_SENSITIVE: 'guardians:read_sensitive',
 
   // Academic years
   ACADEMIC_YEARS_READ: 'academic_years:read',
