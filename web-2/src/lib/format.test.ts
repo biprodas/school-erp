@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  formatMonth,
   todayIn,
   formatTimeOfDay,
   dateOptionsFor,
@@ -159,5 +160,14 @@ describe("todayIn", () => {
     const now = new Date("2026-12-31T20:00:00Z")
     expect(todayIn("Asia/Dhaka", now)).toBe("2027-01-01")
     expect(todayIn("UTC", now)).toBe("2026-12-31")
+  })
+})
+
+describe("formatMonth", () => {
+  it("names the month in the page's language", () => {
+    expect(formatMonth("2026-12")).toBe("December 2026")
+    expect(formatMonth("2026-12", { language: "bn", numerals: "bn" })).toBe(
+      "ডিসেম্বর ২০২৬"
+    )
   })
 })

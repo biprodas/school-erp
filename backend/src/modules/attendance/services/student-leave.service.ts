@@ -1,3 +1,5 @@
+import { DownloadLinkDto } from '~/common/dto/download-link.dto';
+import { ApprovedLeaveDto } from '../dto/student-leave-result.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -169,7 +171,7 @@ export class StudentLeaveService {
   async attachmentUrl(
     id: string,
     allowed: string[] | null,
-  ): Promise<{ url: string }> {
+  ): Promise<DownloadLinkDto> {
     const leave = await this.findById(id, allowed);
     if (!leave.attachmentFileId) {
       throw new NotFoundException({
@@ -185,7 +187,7 @@ export class StudentLeaveService {
     id: string,
     dto: DecideStudentLeaveDto,
     allowed: string[] | null,
-  ): Promise<StudentLeaveRequest & { registersUpdated: number }> {
+  ): Promise<ApprovedLeaveDto> {
     return this.ds.runInTransaction(async () => {
       const leave = await this.decide(
         id,

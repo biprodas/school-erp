@@ -200,3 +200,13 @@ export const todayIn = (timeZone = DEFAULT_TIME_ZONE, now = new Date()) =>
     month: "2-digit",
     day: "2-digit",
   }).format(now)
+
+/** A month (`2026-12`) as `December 2026`, in the page's language. */
+export function formatMonth(
+  value: string,
+  options: Pick<DateOptions, "numerals" | "language"> = {}
+): string {
+  const [y, m] = value.split("-").map(Number)
+  if (!y || !m) return ""
+  return render(new Date(y, m - 1, 1), "MMMM yyyy", options)
+}

@@ -1,3 +1,4 @@
+import { HolidayTemplateResultDto } from './dto/holiday-template-result.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -11,11 +12,7 @@ import {
   Raw,
 } from 'typeorm';
 import { Paginated } from '~/common/dto/paginated.dto';
-import {
-  BD_FIXED_HOLIDAYS,
-  BD_MOVABLE_HOLIDAYS,
-  type MovableHolidayTemplate,
-} from '~/shared/templates';
+import { BD_FIXED_HOLIDAYS, BD_MOVABLE_HOLIDAYS } from '~/shared/templates';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
@@ -29,13 +26,7 @@ import { Holiday } from './entities/holiday.entity';
 import { HolidayType } from './enums/holiday-type.enum';
 import { HolidayRepository } from './holiday.repository';
 
-export interface HolidayTemplateResult {
-  year: number;
-  created: number;
-  skipped: number;
-  /** Moon-dependent holidays the school adds once their dates are set. */
-  toConfirm: MovableHolidayTemplate[];
-}
+export type HolidayTemplateResult = HolidayTemplateResultDto;
 
 /** Whether a holiday covers `classId` (school-wide ones cover every class). */
 export const appliesToClass = (holiday: Holiday, classId: string) =>
@@ -162,7 +153,15 @@ export class HolidayService {
         entityId: 'bd-holidays',
         after: { template: 'bd', year: y, created, skipped },
       });
-      return { year: y, created, skipped, toConfirm: BD_MOVABLE_HOLIDAYS };
+      return {
+        year: y,
+        created,
+        skipped,
+        toConfirm: BD_MOVABLE_HOLIDAYS.map((h) => ({
+          ...h,
+          type: h.type as HolidayType,
+        })),
+      };
     });
   }
 

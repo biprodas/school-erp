@@ -12159,6 +12159,25 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -12196,7 +12215,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12239,7 +12265,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ApprovedLeaveDto"
                 }
               }
             }
@@ -12477,6 +12503,44 @@
             "x-tenant-id": []
           }
         ],
+        "tags": [
+          "Tenant / Holidays"
+        ]
+      }
+    },
+    "/api/holidays/templates/bd/apply": {
+      "post": {
+        "operationId": "holidayApplyBdTemplate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyHolidayTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayTemplateResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Adds Bangladesh's fixed-date government holidays for a year\n(idempotent) and lists the moon-dependent ones to add by hand. The\nsame as the onboarding template, for whoever manages holidays.",
         "tags": [
           "Tenant / Holidays"
         ]
@@ -19947,7 +20011,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/HolidayTemplateResultDto"
                 }
               }
             }
@@ -28617,6 +28681,103 @@
           }
         }
       },
+      "ApprovedLeaveDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/StudentEnrollment"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "fromDate": {
+            "type": "string"
+          },
+          "toDate": {
+            "type": "string",
+            "description": "Inclusive."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "attachmentFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "appliedByUserId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The guardian (portal) or staff member who entered it."
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "registersUpdated": {
+            "type": "number",
+            "description": "Records set to Leave in registers already taken for those days."
+          }
+        },
+        "required": [
+          "id",
+          "enrollmentId",
+          "studentId",
+          "fromDate",
+          "toDate",
+          "reason",
+          "attachmentFileId",
+          "status",
+          "appliedByUserId",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId",
+          "registersUpdated"
+        ]
+      },
       "Holiday": {
         "type": "object",
         "properties": {
@@ -28721,6 +28882,77 @@
           "name",
           "type",
           "dateFrom"
+        ]
+      },
+      "ApplyHolidayTemplateDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "description": "Calendar year; defaults to the current one in the school's zone.",
+            "minimum": 2000,
+            "maximum": 2100
+          }
+        }
+      },
+      "HolidayType": {
+        "type": "string",
+        "enum": [
+          "public",
+          "school",
+          "religious"
+        ]
+      },
+      "HolidayTemplateItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HolidayType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "nameBn"
+        ]
+      },
+      "HolidayTemplateResultDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number"
+          },
+          "created": {
+            "type": "number",
+            "description": "Holidays added."
+          },
+          "skipped": {
+            "type": "number",
+            "description": "Already on the calendar, left as they were."
+          },
+          "toConfirm": {
+            "description": "Moon-dependent holidays the school adds once their dates are set.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidayTemplateItemDto"
+            }
+          }
+        },
+        "required": [
+          "year",
+          "created",
+          "skipped",
+          "toConfirm"
         ]
       },
       "UpdateHolidayDto": {
@@ -33572,17 +33804,6 @@
             "type": "string",
             "description": "Session to add the class curriculum to; defaults to the current one.",
             "format": "uuid"
-          }
-        }
-      },
-      "ApplyHolidayTemplateDto": {
-        "type": "object",
-        "properties": {
-          "year": {
-            "type": "number",
-            "description": "Calendar year; defaults to the current one in the school's zone.",
-            "minimum": 2000,
-            "maximum": 2100
           }
         }
       },

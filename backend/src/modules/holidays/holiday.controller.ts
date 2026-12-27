@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -16,7 +17,9 @@ import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
+import { ApplyHolidayTemplateDto } from './dto/apply-holiday-template.dto';
 import { CreateHolidayDto } from './dto/create-holiday.dto';
+import { HolidayTemplateResultDto } from './dto/holiday-template-result.dto';
 import { FilterHolidayDto } from './dto/filter-holiday.dto';
 import { UpdateHolidayDto } from './dto/update-holiday.dto';
 import { HolidayService } from './holiday.service';
@@ -52,6 +55,21 @@ export class HolidayController {
   @ResponseMessage('Holiday created')
   create(@Body() dto: CreateHolidayDto) {
     return this.holidays.create(dto);
+  }
+
+  /**
+   * Adds Bangladesh's fixed-date government holidays for a year
+   * (idempotent) and lists the moon-dependent ones to add by hand. The
+   * same as the onboarding template, for whoever manages holidays.
+   */
+  @Post('templates/bd/apply')
+  @HttpCode(200)
+  @RequirePermissions(PERMISSIONS.HOLIDAYS_CREATE)
+  @ResponseMessage('Template applied')
+  applyBdTemplate(
+    @Body() dto: ApplyHolidayTemplateDto,
+  ): Promise<HolidayTemplateResultDto> {
+    return this.holidays.applyBdTemplate(dto.year);
   }
 
   @Get(':id')

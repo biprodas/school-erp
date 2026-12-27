@@ -1,3 +1,5 @@
+import { DownloadLinkDto } from '~/common/dto/download-link.dto';
+import { ApprovedLeaveDto } from '../dto/student-leave-result.dto';
 import { Throttle } from '@nestjs/throttler';
 import { UPLOAD_THROTTLE } from '~/common/throttling/throttle.constants';
 import {
@@ -16,6 +18,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiHeader,
   ApiTags,
@@ -26,6 +29,7 @@ import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
 import {
   FileUpload,
   requireFile,
+  UPLOAD_BODY,
 } from '~/modules/files/file-upload.interceptor';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
@@ -92,6 +96,7 @@ export class StudentLeaveController {
   @Throttle(UPLOAD_THROTTLE)
   @UseInterceptors(FileUpload('attachment'))
   @ApiConsumes('multipart/form-data')
+  @ApiBody(UPLOAD_BODY)
   @ResponseMessage('Attachment added')
   async attach(
     @Param('id', ParseUUIDPipe) id: string,
@@ -107,7 +112,9 @@ export class StudentLeaveController {
   @Get(':id/attachment')
   @RequirePermissions(PERMISSIONS.STUDENT_LEAVES_READ)
   @ResponseMessage('Download link')
-  async attachment(@Param('id', ParseUUIDPipe) id: string) {
+  async attachment(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DownloadLinkDto> {
     return this.leaves.attachmentUrl(id, await this.readable());
   }
 
@@ -119,7 +126,7 @@ export class StudentLeaveController {
   async approve(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecideStudentLeaveDto,
-  ) {
+  ): Promise<ApprovedLeaveDto> {
     return this.leaves.approve(id, dto, await this.decidable(id));
   }
 

@@ -25,10 +25,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApplyHolidayTemplateDto,
   CreateHolidayDto,
   Holiday,
   HolidayFindAll200,
   HolidayFindAllParams,
+  HolidayTemplateResultDto,
   UpdateHolidayDto
 } from './model';
 
@@ -243,6 +245,83 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getHolidayCreateMutationOptions(options), queryClient);
+    }
+    export const getHolidayApplyBdTemplateUrl = () => {
+
+
+
+
+  return `/api/holidays/templates/bd/apply`
+}
+
+/**
+ * @summary Adds Bangladesh's fixed-date government holidays for a year
+(idempotent) and lists the moon-dependent ones to add by hand. The
+same as the onboarding template, for whoever manages holidays.
+ */
+export const holidayApplyBdTemplate = async (applyHolidayTemplateDto: ApplyHolidayTemplateDto, options?: Parameters<typeof orvalFetch>[1]): Promise<HolidayTemplateResultDto> => {
+
+  return orvalFetch<HolidayTemplateResultDto>(getHolidayApplyBdTemplateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(applyHolidayTemplateDto)
+  }
+);}
+
+
+
+
+
+export const getHolidayApplyBdTemplateMutationKey = () => ['holidayApplyBdTemplate'] as const;
+
+export const getHolidayApplyBdTemplateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof holidayApplyBdTemplate>>, TError,HolidayApplyBdTemplateMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof holidayApplyBdTemplate>>, TError,HolidayApplyBdTemplateMutationVariables, TContext> => {
+
+const mutationKey = getHolidayApplyBdTemplateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof holidayApplyBdTemplate>>, HolidayApplyBdTemplateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  holidayApplyBdTemplate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type HolidayApplyBdTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof holidayApplyBdTemplate>>>
+    export type HolidayApplyBdTemplateMutationBody = ApplyHolidayTemplateDto
+    export type HolidayApplyBdTemplateMutationError = ErrorType<unknown>
+    export type HolidayApplyBdTemplateMutationVariables = {data: ApplyHolidayTemplateDto}
+
+    /**
+ * @summary Adds Bangladesh's fixed-date government holidays for a year
+(idempotent) and lists the moon-dependent ones to add by hand. The
+same as the onboarding template, for whoever manages holidays.
+ */
+export const useHolidayApplyBdTemplate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof holidayApplyBdTemplate>>, TError,HolidayApplyBdTemplateMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof holidayApplyBdTemplate>>,
+        TError,
+        HolidayApplyBdTemplateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getHolidayApplyBdTemplateMutationOptions(options), queryClient);
     }
     export const getHolidayFindOneUrl = (id: string,) => {
 

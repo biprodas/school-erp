@@ -396,12 +396,16 @@ describe('Attendance and student leave (e2e)', () => {
     );
     expect(template.created).toBe(6);
     expect(template.toConfirm.length).toBeGreaterThan(0);
+    // The holidays page applies the same template; again, nothing new.
     const again = data<{ created: number; skipped: number }>(
       await admin()
-        .post('/api/onboarding/templates/holidays/bd/apply', { year: Y + 1 })
+        .post('/api/holidays/templates/bd/apply', { year: Y + 1 })
         .expect(200),
     );
     expect(again).toMatchObject({ created: 0, skipped: 6 });
+    await teacher()
+      .post('/api/holidays/templates/bd/apply', { year: Y + 1 })
+      .expect(403);
   });
 
   it('locks old days to holders of attendance:edit_locked', async () => {

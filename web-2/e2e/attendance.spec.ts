@@ -1,5 +1,6 @@
 import { today } from "./support/env"
 import {
+  bff,
   createSchool,
   openSchool,
   ownerPage,
@@ -80,4 +81,104 @@ test("a section's attendance is taken, then corrected with a reason", async ({
   // The board shows the section as taken.
   await page.getByRole("button", { name: "All sections" }).click()
   await expect(page.getByText("1 of 1 sections taken")).toBeVisible()
+})
+
+test("approved leave shows in a taken register, and holidays close days", async ({
+  page,
+}) => {
+  const school = await createSchool("leave")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  const seeded = await seedSchool(page, [
+    [
+      "Class 6",
+      6,
+      [
+        ["Rafi", "Ahmed"],
+        ["Nusrat", "Jahan"],
+      ],
+    ],
+  ])
+  const sectionId = seeded.sections["Class 6"]
+  const day = schoolDay()
+  // The register is taken first: everyone Present.
+  await bff(page, `/attendance/sections/${sectionId}?date=${day}`, {
+    method: "PUT",
+    body: { records: [] },
+  })
+
+  // Nusrat's guardian phoned in: the request is entered, then approved.
+  await page.goto(school.url("/app/attendance/leaves"))
+  await settle(page)
+  await page.getByRole("button", { name: "New request" }).first().click()
+  const sheet = page.getByRole("dialog", { name: "New request" })
+  await sheet.getByRole("combobox", { name: "Student" }).fill("Nusrat")
+  await page.getByRole("option", { name: /Nusrat Jahan/ }).click()
+  await expect(sheet.getByText("Class 6 – A")).toBeVisible()
+  await sheet.getByLabel("First day").fill(day)
+  await sheet.getByLabel("Reason").fill("Fever")
+  await sheet.getByRole("button", { name: "Add request" }).click()
+  await expect(page.getByText("Leave request added")).toBeVisible()
+  await expectAccessible(page)
+
+  await page
+    .getByRole("button", { name: "Approve leave for Nusrat Jahan" })
+    .first()
+    .click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Approve" })
+    .click()
+  await expect(
+    page.getByText("1 taken register now shows Leave.")
+  ).toBeVisible()
+
+  // The register now has her on Leave, with the change listed.
+  const query = day === today() ? "" : `&date=${day}`
+  await page.goto(
+    school.url(`/app/attendance/take?section=${sectionId}${query}`)
+  )
+  await settle(page)
+  await expect(
+    page
+      .getByRole("radiogroup", { name: "Status of Nusrat Jahan" })
+      .getByRole("radio", { name: "Leave" })
+  ).toHaveAttribute("aria-checked", "true")
+  await expect(
+    page.getByRole("region", { name: "Changes to this register" })
+  ).toContainText("Present → Leave")
+
+  // Holidays: the Bangladesh template, and one of the school's own.
+  const year = day.slice(0, 4)
+  await page.goto(school.url(`/app/attendance/holidays?year=${year}`))
+  await settle(page)
+  await page.getByRole("button", { name: "Add Bangladesh holidays" }).click()
+  const result = page.getByRole("dialog", { name: "Bangladesh holidays" })
+  await expect(result).toContainText("holidays added")
+  await result.getByRole("button", { name: "Done" }).click()
+  await expect(
+    page.getByRole("region", { name: `December ${year}` })
+  ).toContainText("Victory Day")
+
+  await page.getByRole("button", { name: "Add holiday" }).click()
+  const add = page.getByRole("dialog", { name: "Add holiday" })
+  await add.getByLabel("Name", { exact: true }).fill("Sports day")
+  await add.getByLabel("First day").fill(`${year}-11-12`)
+  await add.getByRole("button", { name: "Add holiday" }).click()
+  await expect(
+    page.getByRole("region", { name: `November ${year}` })
+  ).toContainText("Sports day")
+  // Checked once the "Holiday added" toast has gone (a leaving toast is
+  // hidden from screen readers while its close button still takes focus).
+  await expect(page.getByText("Holiday added")).toBeHidden({ timeout: 10_000 })
+  await expectAccessible(page)
+
+  // No attendance on a holiday.
+  await page.goto(
+    school.url(`/app/attendance/take?section=${sectionId}&date=${year}-12-16`)
+  )
+  await settle(page)
+  await expect(
+    page.getByText("Holiday: Victory Day. No attendance is taken.")
+  ).toBeVisible()
 })

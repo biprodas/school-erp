@@ -5,5 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { HolidayType } from './holidayType';
 
-export type OnboardingApplyHolidays200 = { [key: string]: unknown };
+export interface HolidayTemplateItemDto {
+  type: HolidayType;
+  name: string;
+  nameBn: string;
+}
