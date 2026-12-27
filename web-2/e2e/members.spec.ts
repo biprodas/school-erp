@@ -34,7 +34,8 @@ test("an invited teacher activates from the email and lands on the dashboard", a
 
   const link = await linkFromMail(
     email,
-    /href="([^"]*\/activate\?token=[^"]+)"/
+    // The template quotes attributes with ' (either quote is fine here).
+    /href=["']([^"']*\/activate\?token=[^"']+)["']/
   )
   const context = await browser.newContext()
   const teacher = await context.newPage()
@@ -134,7 +135,7 @@ test("a teacher sees only their menus and My day; the admin sees everything", as
     invite.phone,
     invite.temporaryPassword
   )
-  await expect(teacher).toHaveURL(/\/dashboard$/)
+  await expect(teacher).toHaveURL(/\/app$/)
   await expect(teacher.getByRole("region", { name: "My day" })).toBeVisible()
   await expect(
     teacher.getByRole("region", { name: "School overview" })

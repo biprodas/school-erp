@@ -32,13 +32,13 @@ test("the owner signs in with email, then with phone", async ({ page }) => {
   await signOut(page)
 
   await signIn(page, school.origin, school.owner.email, school.owner.password)
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page).toHaveURL(/\/app$/)
   await signOut(page)
 
   // The local form of the number works as well as +880.
   const local = `0${school.owner.phone.slice(4)}`
   await signIn(page, school.origin, local, school.owner.password)
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page).toHaveURL(/\/app$/)
 })
 
 test("five wrong passwords lock the account and say until when", async ({
@@ -109,12 +109,12 @@ test("sign out ends this device; sign out everywhere ends the others", async ({
   const second = await browser.newContext()
   const other = await second.newPage()
   await signIn(other, school.origin, school.owner.email, school.owner.password)
-  await expect(other).toHaveURL(/\/dashboard$/)
+  await expect(other).toHaveURL(/\/app$/)
 
   // Plain sign-out leaves the other device signed in.
   await signOut(page)
   await other.reload()
-  await expect(other).toHaveURL(/\/dashboard$/)
+  await expect(other).toHaveURL(/\/app$/)
 
   await signIn(page, school.origin, school.owner.email, school.owner.password)
   await menu(page).click()

@@ -19,6 +19,17 @@ describe("contentSecurityPolicy", () => {
     expect(csp).toContain("frame-ancestors 'none'")
     expect(csp).toContain("connect-src 'self'")
     expect(csp).toContain("upgrade-insecure-requests")
+    // A real HTTPS deployment never loads plain-HTTP images.
+    expect(csp).toContain("img-src 'self' data: blob: https:;")
+  })
+
+  it("allows plain-HTTP images on a plain-HTTP production build (e2e)", () => {
+    const csp = contentSecurityPolicy("abc", {
+      httpsOnly: false,
+      development: false,
+    })
+    expect(csp).toContain("img-src 'self' data: blob: https: http:")
+    expect(csp).not.toContain("'unsafe-eval'")
   })
 
   it("allows what next dev needs, and plain HTTP when not HTTPS-only", () => {
