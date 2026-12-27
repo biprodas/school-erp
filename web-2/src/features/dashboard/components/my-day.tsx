@@ -25,9 +25,9 @@ import { GroupSkeleton, WidgetCard, WidgetGroup } from "./widget-group"
 
 /** Where "Take attendance" and "Enter marks" go (screens to come). */
 export const takeAttendanceHref = (sectionId: string) =>
-  `/dashboard/attendance/take?section=${encodeURIComponent(sectionId)}`
+  `/app/attendance/take?section=${encodeURIComponent(sectionId)}`
 export const enterMarksHref = (sheetId: string) =>
-  `/dashboard/exams/marks?sheet=${encodeURIComponent(sheetId)}`
+  `/app/exams/marks?sheet=${encodeURIComponent(sheetId)}`
 
 /** `dashboard_teacher:read`: the teacher's sections and marks today. */
 export function MyDay() {

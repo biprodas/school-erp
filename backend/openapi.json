@@ -19833,7 +19833,7 @@
             "name": "next",
             "required": false,
             "in": "query",
-            "description": "Same-host path to land on (`/dashboard`).",
+            "description": "Same-host path to land on (`/app`).",
             "schema": {
               "maxLength": 512,
               "type": "string"

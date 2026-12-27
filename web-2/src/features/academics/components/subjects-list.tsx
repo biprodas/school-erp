@@ -46,7 +46,7 @@ const STATUSES = ["active", "inactive"] as const
 
 const col = columnHelper<Subject>()
 
-/** `/dashboard/academics/subjects`: the school's subjects (PRD 6.4). */
+/** `/app/academics/subjects`: the school's subjects (PRD 6.4). */
 export function SubjectsList() {
   const t = useTranslations("academics.subjects")
   const tTable = useTranslations("dataTable")

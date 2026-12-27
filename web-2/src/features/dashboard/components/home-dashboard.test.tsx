@@ -330,14 +330,12 @@ describe("HomeDashboard", () => {
     const take = await within(day).findByRole("link", {
       name: "Take attendance",
     })
-    expect(take.getAttribute("href")).toBe(
-      "/dashboard/attendance/take?section=s1"
-    )
+    expect(take.getAttribute("href")).toBe("/app/attendance/take?section=s1")
     expect(
       within(day)
         .getByRole("link", { name: "Enter marks" })
         .getAttribute("href")
-    ).toBe("/dashboard/exams/marks?sheet=m1")
+    ).toBe("/app/exams/marks?sheet=m1")
     // Only the pending section offers the action.
     expect(
       within(day).getAllByRole("link", { name: "Take attendance" })

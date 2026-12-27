@@ -57,10 +57,10 @@ test("staff app pages and the wait for setup", async ({ page, browser }) => {
 
   await openSchool(page, school)
   for (const path of [
-    "/dashboard",
-    "/dashboard/account",
-    "/dashboard/students",
-    "/dashboard/no-such-page",
+    "/app",
+    "/app/account",
+    "/app/students",
+    "/app/no-such-page",
   ]) {
     await page.goto(school.url(path))
     await settle(page)

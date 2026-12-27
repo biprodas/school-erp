@@ -22,7 +22,7 @@ test("a school adds next year's session, copies this year into it and moves on",
   const year = Number(today().slice(0, 4))
   const next = String(year + 1)
 
-  await page.goto(school.url("/dashboard/academics/sessions"))
+  await page.goto(school.url("/app/academics/sessions"))
   await settle(page)
   const current = page.getByRole("button", { name: `Actions for ${year}` })
   await expect(current).toBeVisible()

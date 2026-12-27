@@ -2,7 +2,7 @@ import { safeNext } from './google-auth.service';
 
 describe('safeNext (open-redirect guard)', () => {
   it.each([
-    ['/dashboard', '/dashboard'],
+    ['/app', '/app'],
     ['/students?class=5#top', '/students?class=5#top'],
     ['/a/../b', '/b'],
   ])('keeps same-host path %s', (next, expected) => {

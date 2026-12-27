@@ -47,7 +47,7 @@ test("an invited teacher activates from the email and lands on the dashboard", a
   await teacher.locator("#password").fill(MEMBER_PASSWORD)
   await teacher.locator("#confirmPassword").fill(MEMBER_PASSWORD)
   await teacher.getByRole("button", { name: "Activate and sign in" }).click()
-  await teacher.waitForURL("**/dashboard")
+  await teacher.waitForURL("**/app")
   await expect(teacher.getByRole("heading", { level: 1 })).toBeVisible()
 
   // The link works once.
@@ -83,14 +83,14 @@ test("a member with a temporary password must change it first", async ({
   await expectAccessible(member)
 
   // Nothing else opens until it is changed.
-  await member.goto(school.url("/dashboard"))
+  await member.goto(school.url("/app"))
   await expect(member).toHaveURL(/\/change-password/)
 
   await member.locator("#currentPassword").fill(invite.temporaryPassword)
   await member.locator("#password").fill(MEMBER_PASSWORD)
   await member.locator("#confirmPassword").fill(MEMBER_PASSWORD)
   await member.getByRole("button", { name: "Change password" }).click()
-  await member.waitForURL("**/dashboard")
+  await member.waitForURL("**/app")
   await expect(member.getByRole("region", { name: "Finance" })).toBeVisible()
   await context.close()
 })

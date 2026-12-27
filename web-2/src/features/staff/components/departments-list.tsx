@@ -44,7 +44,7 @@ const STATUSES = ["active", "inactive"] as const
 
 const col = columnHelper<Department>()
 
-/** `/dashboard/staff/departments`: the school's departments (PRD 6.4). */
+/** `/app/staff/departments`: the school's departments (PRD 6.4). */
 export function DepartmentsList() {
   const t = useTranslations("staff.departments")
   const tTable = useTranslations("dataTable")

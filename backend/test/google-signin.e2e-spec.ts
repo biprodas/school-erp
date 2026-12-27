@@ -144,7 +144,7 @@ describe('Google sign-in (e2e)', () => {
       { sub: `g-member-${runId}`, email: email('member') },
     );
     expect(back.hostname).toBe(customHost);
-    expect(back.searchParams.get('next')).toBe('/dashboard');
+    expect(back.searchParams.get('next')).toBe('/app');
     await redeem(org.slug, back.searchParams.get('code')!).expect(200);
   });
 
@@ -211,7 +211,7 @@ describe('Google sign-in (e2e)', () => {
       { sub: `g-member-${runId}`, email: email('member') },
     );
     expect(back.hostname).toBe(schoolHost());
-    expect(back.searchParams.get('next')).toBe('/dashboard');
+    expect(back.searchParams.get('next')).toBe('/app');
   });
 
   it('signs in to the platform from the admin host', async () => {

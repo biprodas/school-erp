@@ -18,7 +18,7 @@ test("subjects are added, filtered, and kept while a curriculum uses them", asyn
   await openSchool(page, school)
   const seeded = await seedSchool(page, [["Class 6", 6, []]])
 
-  await page.goto(school.url("/dashboard/academics/subjects"))
+  await page.goto(school.url("/app/academics/subjects"))
   await settle(page)
   await expect(page.getByText("No subjects yet")).toBeVisible()
 

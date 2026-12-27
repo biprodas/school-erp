@@ -59,7 +59,7 @@ const TYPE_ORDER = new Map<string, number>(
 )
 
 /**
- * `/dashboard/academics/curriculum`: what a class is taught in a session
+ * `/app/academics/curriculum`: what a class is taught in a session
  * (PRD 6.4): subjects with how they're taken, their group and marks, and
  * the subject groups the class offers. Session and class are in the URL.
  */
@@ -149,10 +149,7 @@ export function CurriculumBoard() {
           <EmptyDescription>{t("noSessionDescription")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Link
-            href="/dashboard/academics/sessions"
-            className={buttonVariants()}
-          >
+          <Link href="/app/academics/sessions" className={buttonVariants()}>
             {t("goToSessions")}
           </Link>
         </EmptyContent>
@@ -166,10 +163,7 @@ export function CurriculumBoard() {
           <EmptyDescription>{t("noClassesDescription")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Link
-            href="/dashboard/academics/classes"
-            className={buttonVariants()}
-          >
+          <Link href="/app/academics/classes" className={buttonVariants()}>
             {t("goToClasses")}
           </Link>
         </EmptyContent>

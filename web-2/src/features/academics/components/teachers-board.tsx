@@ -55,7 +55,7 @@ const current = <T extends { effectiveTo: string | null }>(rows: T[]) =>
   rows.filter((row) => row.effectiveTo === null)
 
 /**
- * `/dashboard/academics/teachers`: who teaches a section, as class
+ * `/app/academics/teachers`: who teaches a section, as class
  * teacher and per subject (PRD 6.4). Assignments are effective-dated:
  * handing over ends one row and opens another, and ended rows are kept
  * as history. Session, class and section are in the URL.

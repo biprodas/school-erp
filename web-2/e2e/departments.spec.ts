@@ -27,7 +27,7 @@ test("departments page through, filter, and keep both in the URL", async ({
     })
   }
 
-  await page.goto(school.url("/dashboard/staff/departments"))
+  await page.goto(school.url("/app/staff/departments"))
   await settle(page)
   await expect(
     page.getByRole("heading", { level: 1, name: "Departments" })
@@ -63,7 +63,7 @@ test("departments are added, edited and deleted through the sheet", async ({
   const school = await createSchool("deptcrud")
   await ownerPage(page, school)
   await openSchool(page, school)
-  await page.goto(school.url("/dashboard/staff/departments"))
+  await page.goto(school.url("/app/staff/departments"))
   await settle(page)
 
   // Empty list: add from the empty state.

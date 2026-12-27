@@ -8,7 +8,7 @@ export class GoogleStartQueryDto {
   @MaxLength(255)
   return?: string;
 
-  /** Same-host path to land on (`/dashboard`). */
+  /** Same-host path to land on (`/app`). */
   @IsOptional()
   @IsString()
   @MaxLength(512)

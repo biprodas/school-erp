@@ -19,7 +19,7 @@ const useRecordCrumbs = create<{
 }))
 
 /**
- * Names the record a detail page shows (`/dashboard/students/<id>`), so
+ * Names the record a detail page shows (`/app/students/<id>`), so
  * the breadcrumb ends with it after a link to the list: Students ›
  * Rafiq Ahmed. Pass undefined while it loads.
  */

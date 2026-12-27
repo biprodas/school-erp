@@ -82,8 +82,8 @@ test("[tenant-isolation] school A's session cookie is no session on school B", a
     { name: cookie!.name, value: cookie!.value, url: b.origin },
   ])
   const intruder = await other.newPage()
-  await intruder.goto(b.url("/dashboard"))
-  await expect(intruder).toHaveURL(/\/login\?next=%2Fdashboard/)
+  await intruder.goto(b.url("/app"))
+  await expect(intruder).toHaveURL(/\/login\?next=%2Fapp/)
   await other.close()
 })
 
@@ -121,7 +121,7 @@ test("sign out ends this device; sign out everywhere ends the others", async ({
   await page.getByRole("menuitem", { name: "Sign out everywhere" }).click()
   await page.waitForURL("**/login")
 
-  await other.goto(school.url("/dashboard/account"))
+  await other.goto(school.url("/app/account"))
   await expect(other).toHaveURL(/\/login/)
   await second.close()
 })
@@ -152,7 +152,7 @@ test("keyboard only: sign in and move through the menus", async ({
   expect(await focused()).toBe("password")
   await page.keyboard.type(school.owner.password)
   await page.keyboard.press("Enter")
-  await page.waitForURL("**/dashboard")
+  await page.waitForURL("**/app")
   await settle(page)
 
   if (testInfo.project.name === "mobile") {

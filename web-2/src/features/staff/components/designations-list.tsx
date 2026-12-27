@@ -44,7 +44,7 @@ const STATUSES = ["active", "inactive"] as const
 
 const col = columnHelper<Designation>()
 
-/** `/dashboard/staff/designations`: the school's designations and the role each gives
+/** `/app/staff/designations`: the school's designations and the role each gives
  * staff when they're invited (PRD 6.3). */
 export function DesignationsList() {
   const t = useTranslations("staff.designations")

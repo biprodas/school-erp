@@ -19,7 +19,7 @@ test("classes and sections are set up on one board", async ({ page }) => {
     ["Class 7", 7, []],
   ])
 
-  await page.goto(school.url("/dashboard/academics/classes"))
+  await page.goto(school.url("/app/academics/classes"))
   await settle(page)
   const class6 = page.getByRole("list", { name: "Sections of Class 6" })
   await expect(class6.getByRole("listitem")).toHaveCount(1)

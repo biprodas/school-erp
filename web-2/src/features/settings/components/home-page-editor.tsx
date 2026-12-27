@@ -59,7 +59,7 @@ import {
 import { HomePagePreview } from "./home-page-preview"
 
 /**
- * `/dashboard/settings/home-page`: whether the school has a public home
+ * `/app/settings/home-page`: whether the school has a public home
  * page (`/` on its host; off, it goes to sign-in) and what it shows. The
  * form sits beside a live miniature of the page, whose parts lead to their
  * fields. Text is written one language at a time. Text and switches save

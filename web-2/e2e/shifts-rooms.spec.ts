@@ -19,7 +19,7 @@ test("shifts, rooms and periods are set up and kept when in use", async ({
   await openSchool(page, school)
   const seeded = await seedSchool(page, [["Class 6", 6, []]])
 
-  await page.goto(school.url("/dashboard/academics/shifts-rooms"))
+  await page.goto(school.url("/app/academics/shifts-rooms"))
   await settle(page)
 
   // Toasts are dialogs too: find each sheet by its title.

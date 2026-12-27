@@ -36,7 +36,7 @@ import { InviteSheet } from "./invite-sheet"
 import { EmployeeStatusBadge, StaffAvatar } from "./staff-bits"
 
 /**
- * `/dashboard/staff/<id>`: one staff member's profile with their photo,
+ * `/app/staff/<id>`: one staff member's profile with their photo,
  * details and sign-in, and the actions on them: edit, invite to sign in,
  * delete.
  */
@@ -70,7 +70,7 @@ export function StaffProfile({ id }: { id: string }) {
     onSuccess: async () => {
       await invalidateApi(queryClient, "/api/employees")
       toast.add({ title: t("deleted"), type: "success", timeout: 4000 })
-      router.push("/dashboard/staff")
+      router.push("/app/staff")
     },
   })
 
@@ -89,7 +89,7 @@ export function StaffProfile({ id }: { id: string }) {
           <EmptyDescription>{t("notFoundDescription")}</EmptyDescription>
         </EmptyHeader>
         <Link
-          href="/dashboard/staff"
+          href="/app/staff"
           className={buttonVariants({ variant: "outline" })}
         >
           {t("backToStaff")}

@@ -1522,7 +1522,7 @@ describe("OnboardingWizard", () => {
       within(finish)
         .getByRole("link", { name: "Go to dashboard" })
         .getAttribute("href")
-    ).toBe("/dashboard")
+    ).toBe("/app")
     expect(within(finish).queryByRole("button")).toBeNull()
   })
 })

@@ -29,7 +29,7 @@ export function NavBreadcrumb() {
   const navCrumbs: Crumb[] =
     trail[0]?.id === "dashboard"
       ? trail
-      : [{ id: "dashboard", href: "/dashboard" }, ...trail]
+      : [{ id: "dashboard", href: "/app" }, ...trail]
   // A detail page below a nav page adds its record: Students › Rafiq Ahmed.
   const record = useRecordLabel(pathname)
   const below = record && navCrumbs.at(-1)?.href !== pathname
@@ -62,7 +62,7 @@ export function NavBreadcrumb() {
                     render={
                       <Link
                         href={crumb.href}
-                        onNavigate={(e) => guard(e, crumb.href ?? "/dashboard")}
+                        onNavigate={(e) => guard(e, crumb.href ?? "/app")}
                       />
                     }
                   >

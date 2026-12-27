@@ -32,7 +32,7 @@ import { EmployeeStatusBadge, StaffAvatar } from "./staff-bits"
 const col = columnHelper<Employee>()
 
 /**
- * `/dashboard/staff`: the staff directory (PRD 6.5), searchable by name,
+ * `/app/staff`: the staff directory (PRD 6.5), searchable by name,
  * number or phone and filtered by designation, department and status in
  * the URL. A row opens the profile.
  */
@@ -70,7 +70,7 @@ export function StaffList() {
       enableHiding: false,
       cell: ({ row }) => (
         <Link
-          href={`/dashboard/staff/${row.original.id}`}
+          href={`/app/staff/${row.original.id}`}
           className="flex items-center gap-3 font-medium hover:underline"
         >
           <StaffAvatar employee={row.original} />
@@ -197,7 +197,7 @@ export function StaffList() {
         open={adding}
         onOpenChange={setAdding}
         employee={null}
-        onCreated={(employee) => router.push(`/dashboard/staff/${employee.id}`)}
+        onCreated={(employee) => router.push(`/app/staff/${employee.id}`)}
       />
     </>
   )

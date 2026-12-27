@@ -26,7 +26,7 @@ function Page({ dirty }: { dirty: boolean }) {
         onClick={() => {
           const event = { prevented: false, preventDefault() {} }
           event.preventDefault = () => (event.prevented = true)
-          guard(event, "/dashboard/staff")
+          guard(event, "/app/staff")
           if (!event.prevented) navigate()
           document.body.dataset.navigated = String(!event.prevented)
         }}
@@ -61,7 +61,7 @@ describe("unsaved changes", () => {
     )
 
     await userEvent.click(screen.getByRole("button", { name: "Leave" }))
-    expect(push).toHaveBeenCalledWith("/dashboard/staff")
+    expect(push).toHaveBeenCalledWith("/app/staff")
   })
 
   it("stays on request", async () => {

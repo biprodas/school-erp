@@ -22,7 +22,7 @@ import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes"
 import { JobWatcher } from "~/features/jobs/jobs"
 
 /**
- * The staff app around every `/dashboard` page: sidebar, header
+ * The staff app around every `/app` page: sidebar, header
  * (breadcrumb, bell, language, theme, account) and the school's primary
  * color as CSS variables.
  */

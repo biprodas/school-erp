@@ -59,7 +59,7 @@ Route groups don't change URLs, so two groups can't both own `/login`. Each host
 | ---------- | ----------- | ------------- | ------------ |
 | `lvh.me:3000`, `localhost:3000` | `mydomain.com` | `app/site/` | `/`, `/signup`, `/signup/verify`, `/find-school`, `/design-system` |
 | `admin.lvh.me:3000` | `admin.mydomain.com` | `app/admin/` | `/login`, `/auth/handoff`, `/` (platform dashboard), `/schools`, … |
-| `<slug>.lvh.me:3000`, custom domains | `<slug>.mydomain.com`, custom | `app/school/` | `/`, `/login`, `/activate`, `/forgot-password`, `/reset-password`, `/verify-email`, `/change-password`, `/onboarding`, `/setting-up`, `/dashboard/*`, `/student/*`, `/auth/handoff` |
+| `<slug>.lvh.me:3000`, custom domains | `<slug>.mydomain.com`, custom | `app/school/` | `/`, `/login`, `/activate`, `/forgot-password`, `/reset-password`, `/verify-email`, `/change-password`, `/onboarding`, `/setting-up`, `/app/*`, `/student/*`, `/auth/handoff` |
 
 `app/api/` (BFF) is shared by all hosts and not rewritten.
 
@@ -149,7 +149,7 @@ Steps, in order:
 3. **Old slugs**: if `by-slug` reports `movedFrom`, or the backend answered 410 `TENANT_MOVED`, 301 to the current slug on the same path.
 4. **Internal segments stay unreachable**: every path gets its tree's prefix, so `/school/login` typed on any host becomes `/<tree>/school/login` and 404s.
 5. **Gates** (school and admin trees only), read from the session cookie without calling the backend:
-   - no session on a protected path (`/dashboard`, `/student`, `/onboarding`, `/change-password`, `/setting-up`) → `/login?next=<path>`;
+   - no session on a protected path (`/app`, `/student`, `/onboarding`, `/change-password`, `/setting-up`) → `/login?next=<path>`;
    - `mustChangePassword` → only `/change-password` and `/auth/*` are allowed;
    - signed in and on `/login` → home for the user (section 4.5).
    - The onboarding gate needs `onboardingCompletedAt`, which is in the session snapshot (set at sign-in, updated by `POST /onboarding/complete|skip`). Admins with it null → `/onboarding`; other staff → `/setting-up`.
@@ -201,7 +201,7 @@ After sign-in or when a signed-in user opens `/` or `/login`:
 | school admin and `onboardingCompletedAt` null | `/onboarding` |
 | staff and `onboardingCompletedAt` null | `/setting-up` |
 | roles contain only `guardian` / `student` | `/student` |
-| everyone else | `/dashboard` |
+| everyone else | `/app` |
 | platform realm | admin host `/` |
 
 `next` wins over this table when it is a same-host path the user may open (`lib/safe-next.ts`: starts with one `/`, no `//`, no scheme, not `/auth/handoff`).
@@ -240,9 +240,9 @@ Update `app/site/_landing/links.ts` (`SIGNUP_HREF = "/signup"`) once these exist
 
 ### 5.3 Onboarding (`/onboarding`)
 
-A stepper over `GET /onboarding/checklist` (steps `profile`, `session`, `classes`, `curriculum` required; `grading`, `fees`, `staff`, `students` optional), with progress from `percentage`. In this slice each step shows its status and the template actions the backend already offers (`GET /onboarding/templates`, apply curriculum/grading/fee heads/BD holidays); steps that need a full feature screen (profile settings, session, classes) get a minimal form or a link to the screen once it exists. "Finish" is enabled by `canComplete` (`POST /onboarding/complete`); "Skip for now" calls `POST /onboarding/skip`. Both update `onboardingCompletedAt` in the cookie and go to `/dashboard`.
+A stepper over `GET /onboarding/checklist` (steps `profile`, `session`, `classes`, `curriculum` required; `grading`, `fees`, `staff`, `students` optional), with progress from `percentage`. In this slice each step shows its status and the template actions the backend already offers (`GET /onboarding/templates`, apply curriculum/grading/fee heads/BD holidays); steps that need a full feature screen (profile settings, session, classes) get a minimal form or a link to the screen once it exists. "Finish" is enabled by `canComplete` (`POST /onboarding/complete`); "Skip for now" calls `POST /onboarding/skip`. Both update `onboardingCompletedAt` in the cookie and go to `/app`.
 
-### 5.4 Staff app shell (`/dashboard/*`)
+### 5.4 Staff app shell (`/app/*`)
 
 - `dashboard/layout.tsx` (server): reads the session, prefetches `GET /auth/me` (with `permissions`) and `GET /settings/display`, and hydrates them into TanStack Query.
 - **Sidebar** (`components/layout/app-sidebar.tsx`, on `components/ui/sidebar.tsx`): the menu from `example-menu-frontend.md`, trimmed to what the MVP backend covers (Dashboard, Academics, People, Attendance, Exams, Fees, Notices, Administration, Settings). Items declare `permission` (and later `module`) instead of role names; `lib/permissions.ts` filters them. A menu with no visible children is hidden, and so is an empty category. Collapses to icons on desktop and to a sheet at mobile width. Includes search over menu labels.
@@ -250,9 +250,9 @@ A stepper over `GET /onboarding/checklist` (steps `profile`, `session`, `classes
 - **School switcher**: in the user menu, lists the user's other schools (`GET /auth/schools`) and moves to one with `POST /auth/schools/handoff` (navigate to the returned `redirectUrl`). Hidden when the list is empty.
 - **Branding**: the school logo and primary color from `settings/display` become CSS variables on the shell.
 - **Unbuilt links**: `dashboard/[...slug]/page.tsx` shows a "Coming soon" empty state with the page title, so nothing 404s.
-- **Account** (`/dashboard/account`): profile summary, change password, active sessions (`GET /auth/sessions`, end one), Google link/unlink.
+- **Account** (`/app/account`): profile summary, change password, active sessions (`GET /auth/sessions`, end one), Google link/unlink.
 
-### 5.5 Home dashboard (`/dashboard`)
+### 5.5 Home dashboard (`/app`)
 
 One page that composes widgets by permission, so a principal who is also an accountant sees both sets:
 
@@ -280,7 +280,7 @@ Minimal in this slice: layout with a child picker (`GET /portal/children`), a ho
 
 - **i18n**: `next-intl` without routing. Three languages: English (the default everywhere), Bangla and Hindi (`i18n/config.ts`). Locale from a `locale` cookie (per host), else English. `messages/en.json`, `bn.json` and `hi.json` hold every string in this slice (a test checks keys and `{placeholders}` match); no hard-coded UI text. The language switch is a menu; Hindi pages use the Hind (Devanagari) font and Hindi month names with Western digits.
 - **Formatting** (`lib/format.ts`): `formatMoney(minorUnits)` (the backend sends `bigint` minor units as strings), `formatNumber`, `formatDate` in the school time zone; unit-tested.
-- **Errors**: `app/school/dashboard/error.tsx` and `not-found.tsx`; `ApiError.code` → message map in `features/auth/errors.ts` and a generic fallback. `PASSWORD_CHANGE_REQUIRED` from any call → `/change-password`.
+- **Errors**: `app/school/app/error.tsx` and `not-found.tsx`; `ApiError.code` → message map in `features/auth/errors.ts` and a generic fallback. `PASSWORD_CHANGE_REQUIRED` from any call → `/change-password`.
 - **Security**: no tokens in browser JS or `localStorage`; `safeNext` on every redirect; CSP and security headers in `next.config.ts`; the BFF never forwards the browser's own `Authorization` or `cookie` headers.
 - **Env** (`web-2/.env.example`): `API_URL` (server-only, e.g. `http://localhost:3900`), `NEXT_PUBLIC_ROOT_DOMAIN` (`lvh.me`), `NEXT_PUBLIC_ADMIN_HOST`, `SESSION_SECRET` (32+ bytes), `NEXT_PUBLIC_APP_PORT`. Validate at boot with zod in `lib/env.ts`.
 - **Backend config**: set `APP_URL`/host settings so signup and Google `redirectUrl`s point at `lvh.me:3000` hosts, and add `http://*.lvh.me:3000` to `CORS_ORIGIN` only if a browser ever calls the API directly (it shouldn't).
@@ -481,9 +481,9 @@ Pages and handlers:
 
 Gates in `src/proxy.ts`:
 
-- [x] No session on `/dashboard`, `/student`, `/onboarding`, `/change-password`, `/setting-up` → `/login?next=…`.
+- [x] No session on `/app`, `/student`, `/onboarding`, `/change-password`, `/setting-up` → `/login?next=…`.
 - [x] `mustChangePassword` → only `/change-password` and sign-out allowed.
-- [x] Onboarding open: admins → `/onboarding`, other staff → `/setting-up`; portal users unaffected (and kept out of `/dashboard`, `/onboarding`, `/setting-up`: they go to `/student`).
+- [x] Onboarding open: admins → `/onboarding`, other staff → `/setting-up`; portal users unaffected (and kept out of `/app`, `/onboarding`, `/setting-up`: they go to `/student`).
 - [x] Signed in on `/login` → home for the user.
 - [x] `PASSWORD_CHANGE_REQUIRED` from any BFF call → `/change-password`.
 
@@ -495,7 +495,7 @@ Also done:
 
 - [x] Gates are one pure function, `gate(session, path)` in `lib/session/home.ts`, used by the proxy and by `destinationAfterSignIn` (a `next` the gate would bounce is replaced by home). Only GET/HEAD are redirected; server actions check the session themselves.
 - [x] Sign-in reads `GET /auth/me` once for `onboardingCompletedAt` (the token response doesn't carry it).
-- [x] Placeholder `/dashboard`, `/student` and `/onboarding` pages ("You're signed in" + sign out) so sign-in lands somewhere until M5, M7 and M8.
+- [x] Placeholder `/app`, `/student` and `/onboarding` pages ("You're signed in" + sign out) so sign-in lands somewhere until M5, M7 and M8.
 - [x] `features/auth/sign-out-button.tsx` (`POST /api/session/logout`, then a full load of `/login`).
 - [x] Backend: the activation email linked to `APP_URL` (the apex) with `&tenant=`; it now uses the school's host like the reset and verification emails (`MailService.sendActivationEmail`).
 - [x] Vitest (201 in all): gates and homes, error-code mapping and the lockout time (en/bn), login form message per code, client validation, Bangla, Google button; activate form both branches; proxy gate redirects.
@@ -507,7 +507,7 @@ Notes:
 - The backend throttles sign-in to 5 requests a minute per school and address (`AUTH_THROTTLE`); the sixth shows "Too many attempts".
 - The signed-in `/` keeps the public page with a "Go to your dashboard" button (section 10's open question).
 
-**Done when:** these work by hand against seeded data: the owner signs in with email and with phone; five wrong passwords show the lockout time; an invited teacher activates from the Mailpit email and lands on `/dashboard`; a guardian with a slip password is forced to change it, then lands on `/student`; the forgot/reset password round trip works; a reused handoff code ends on `/login?error=handoff`. *All checked with a Playwright script against the docker-compose stack and a school made through signup (25 checks, 360 px), plus: signup handoff → `/onboarding`, sign-out, `next` kept, forced change refuses a wrong current password, a guardian is kept out of `/dashboard`, a used activation link explains itself, school A's cookie is no session on school B.*
+**Done when:** these work by hand against seeded data: the owner signs in with email and with phone; five wrong passwords show the lockout time; an invited teacher activates from the Mailpit email and lands on `/app`; a guardian with a slip password is forced to change it, then lands on `/student`; the forgot/reset password round trip works; a reused handoff code ends on `/login?error=handoff`. *All checked with a Playwright script against the docker-compose stack and a school made through signup (25 checks, 360 px), plus: signup handoff → `/onboarding`, sign-out, `next` kept, forced change refuses a wrong current password, a guardian is kept out of `/app`, a used activation link explains itself, school A's cookie is no session on school B.*
 
 ### M4. Signup and find school
 
@@ -539,7 +539,7 @@ Notes:
 
 Layout and data:
 
-- [x] `app/school/dashboard/layout.tsx`: requires a staff session; prefetches `GET /auth/me` and `GET /settings/display` on the server and hydrates TanStack Query.
+- [x] `app/school/app/layout.tsx`: requires a staff session; prefetches `GET /auth/me` and `GET /settings/display` on the server and hydrates TanStack Query.
 - [x] `api/auth.ts` hooks: `useMe()` (refetch on focus) and `useDisplaySettings()`.
 - [x] `lib/permissions.ts`: `can(key)`, `canAny(keys)` and `<Can permission>`; school admins pass everything.
 - [x] Branding: logo and primary color from `settings/display` as CSS variables on the shell.
@@ -562,7 +562,7 @@ Pages:
 
 - [x] `dashboard/[...slug]/page.tsx`: "Coming soon" empty state titled from the nav label.
 - [x] `dashboard/error.tsx` and `dashboard/not-found.tsx`.
-- [x] `/dashboard/account`: profile summary, change password, active sessions (`GET /auth/sessions`, end one with `DELETE /auth/sessions/:id`), Google link/unlink.
+- [x] `/app/account`: profile summary, change password, active sessions (`GET /auth/sessions`, end one with `DELETE /auth/sessions/:id`), Google link/unlink.
 
 Tests:
 
@@ -572,11 +572,11 @@ Also done:
 
 - [x] API modules are query-option factories (as in `api/public/slugs.ts`): `api/auth.ts` (`meQuery`, refetched on every focus, not only when stale; sessions, other schools, switch, Google link/unlink), `api/settings.ts`, `api/notifications.ts`. The layout prefetches the same keys with `backendFetch`, and a 401 there sends the user to `/login`.
 - [x] `lib/permissions.ts` also has `allows(requirement)`: one key, any of several, or `adminOnly` (data export, whose endpoint is for school admins). `usePermissions()` is in `hooks/`, `<Can>` in `components/can.tsx`.
-- [x] Nav logic is pure in `lib/nav.ts`: `visibleNav`, `activeHref` (the longest covering link, so `/dashboard/students/new` doesn't also highlight the directory), `navTrail`, `pageLabel`, `searchNav`. Labels are under `nav.labels` / `nav.categories` in en, bn and hi.
+- [x] Nav logic is pure in `lib/nav.ts`: `visibleNav`, `activeHref` (the longest covering link, so `/app/students/new` doesn't also highlight the directory), `navTrail`, `pageLabel`, `searchNav`. Labels are under `nav.labels` / `nav.categories` in en, bn and hi.
 - [x] Branding (`lib/brand-colors.ts`): the primary color sets `--primary`, `--sidebar-primary` and `--ring`, with a white or near-black foreground chosen by contrast; anything but `#rrggbb` is ignored.
 - [x] Collapsed to icons, a menu group opens the sidebar on that menu. On phones the sheet closes once a link is chosen.
-- [x] User menu: system roles get translated names (custom roles keep theirs), "Change password" (`/change-password?next=/dashboard/account`), and the school switcher as a submenu, hidden when `GET /auth/schools` is empty. `signOut({ everywhere })` moved to `features/auth/sign-out.ts`.
-- [x] `/dashboard` is a welcome with a tile per permitted menu until M6.
+- [x] User menu: system roles get translated names (custom roles keep theirs), "Change password" (`/change-password?next=/app/account`), and the school switcher as a submenu, hidden when `GET /auth/schools` is empty. `signOut({ everywhere })` moved to `features/auth/sign-out.ts`.
+- [x] `/app` is a welcome with a tile per permitted menu until M6.
 - [x] Account: the Google card shows only when Google sign-in is configured or already linked; `?google=linked` / `?google_error=` from the round trip become an alert (`google_already_linked` added to the query errors); `PASSWORD_REQUIRED` on unlink has its own message. Sessions show browser and OS (`features/account/user-agent.ts`); the current one offers "Sign out" instead of "End".
 - [x] `dashboard/[...slug]` 404s for paths that aren't in the sidebar, and `dashboard/not-found.tsx` renders inside the shell (unlike M1's segment, this one is caught).
 - [x] Vitest (252 in all): nav filtering for the four members (system-role keys copied from the seed), admin-only items, a key taken away, active link, trail, search (Bangla labels too), every nav key exists in `permissions.catalog.ts`, permissions, brand colors, user agents.
@@ -610,7 +610,7 @@ Deviations and details:
 - Formatting goes through `hooks/use-school-format.ts`: Bangla digits when the viewer reads Bangla, and the school's time zone and date format from `settings/display`. Tiles drop `.00`; lists keep it.
 - The onboarding banner is shown to members with `onboarding:manage` (school admins) and hides itself when the checklist can't load.
 - Members with no dashboard key get the M5 menu tiles (`menu-tiles.tsx`); `welcome.tsx` is gone.
-- "Take attendance" and "Enter marks" link to `/dashboard/attendance/take?section=` and `/dashboard/exams/marks?sheet=`, which show "Coming soon" until those screens exist.
+- "Take attendance" and "Enter marks" link to `/app/attendance/take?section=` and `/app/exams/marks?sheet=`, which show "Coming soon" until those screens exist.
 - Vitest (259 in all): `homeGroups` per key set, a principal-accountant seeing both groups with formatted numbers, the teacher endpoint never called for them, one endpoint failing while the others render, then retry, teacher links, the banner, menu tiles without dashboard keys, Bangla digits.
 
 Note: the backend caches each dashboard for 60 s, so numbers entered just after a dashboard was first viewed show up within a minute, not immediately.
@@ -624,23 +624,23 @@ Note: the backend caches each dashboard for 60 s, so numbers entered just after 
 - [x] Template actions from `GET /onboarding/templates`: apply curriculum, grading, fee heads and BD holidays; the checklist is refetched after each.
 - [x] Minimal forms for profile, session and classes (or links to the feature screens once they exist).
 - [x] "Finish", enabled by `canComplete`, calls `POST /onboarding/complete`; "Skip for now" calls `POST /onboarding/skip`.
-- [x] After either, `onboardingCompletedAt` is updated in the session and the user goes to `/dashboard`.
+- [x] After either, `onboardingCompletedAt` is updated in the session and the user goes to `/app`.
 
 Details:
 
-- **Layout** (`features/onboarding/onboarding-shell.tsx`): the school's logo, name and primary color, the progress bar ("60% done"), language, theme and sign-out. The server layout prefetches `/auth/me`, `/settings/display` and the checklist, and sends members without `onboarding:manage` to `/setting-up` (or `/dashboard` once setup is done).
+- **Layout** (`features/onboarding/onboarding-shell.tsx`): the school's logo, name and primary color, the progress bar ("60% done"), language, theme and sign-out. The server layout prefetches `/auth/me`, `/settings/display` and the checklist, and sends members without `onboarding:manage` to `/setting-up` (or `/app` once setup is done).
 - **Steps** (`onboarding-wizard.tsx`): an ordered list of disclosure cards, one open at a time (a button with `aria-expanded` and a labelled region). It opens the first required step still to do; saving a form or "Continue" moves to the next step still to do (`features/onboarding/steps.ts`, pure). The backend's step titles and `link`s aren't shown: titles are translated by key, and the links point at staff screens that are closed while setup is open.
 - **Profile**: address, district, phone and email (`PATCH /settings/profile`, prefilled from `GET /settings`), checking the backend's rule first (an address or district, and a phone or email).
 - **Session**: name and dates defaulting to this calendar year in the school's time zone, created as current (`POST /academic-years`). Once there is one, "Add holidays" applies the BD template for the session's year and lists the moon-dependent holidays to add by hand.
 - **Classes and sections**: the classes with their sections in the current session; add a class, add a section per class (the next letter suggested), and "Add section A to the N classes without one" after a template. With no classes yet it points to the curriculum step, whose templates add the usual classes.
 - **Curriculum**: the templates, the school type's first and marked "Suggested" (the type comes from `GET /settings`); applying says what it added. Without a current session it warns that only subjects and classes will be added.
 - **Grading and fee heads**: apply buttons over the templates (the first grading template marked "Recommended", fee heads listed with their frequency). **Staff and students** only say where to do it once setup is finished; the checklist marks them done from real data (an invited member counts).
-- **Finish and skip** are server actions (`features/onboarding/actions.ts`): they call the backend, put `completedAt` in the session cookie and redirect to `/dashboard`; `ONBOARDING_INCOMPLETE` and other failures show in an alert. After completion `/onboarding` stays open to admins (the dashboard banner links there) and shows "Go to dashboard" instead of the buttons.
+- **Finish and skip** are server actions (`features/onboarding/actions.ts`): they call the backend, put `completedAt` in the session cookie and redirect to `/app`; `ONBOARDING_INCOMPLETE` and other failures show in an alert. After completion `/onboarding` stays open to admins (the dashboard banner links there) and shows "Go to dashboard" instead of the buttons.
 - **Staff waiting on `/setting-up`** move on by themselves: the page now runs the "Check again" action every 30 s and when the tab regains focus. Before, their session snapshot kept `onboardingCompletedAt` empty until they clicked it or signed in again.
 - API modules: `api/onboarding.ts` (checklist, templates, apply calls; the checklist query moved here from `api/dashboards.ts`), `api/academics.ts` (current session, classes, sections and their create calls; `NO_CURRENT_SESSION` reads as null), `api/settings.ts` (`schoolSettingsQuery`, `updateProfileSettings`). Setup mutations share `useSetupAction`: it refetches the checklist and the touched lists, toasts the result, and picks messages by error code under `onboarding.errors`. `useSchoolFormat` gained `plain` (digits without grouping, for years).
 - Vitest (274 in all): step order and wrap-around, missing required steps, template order by school type, next section name, default session; the wizard's states (open step, badges, "Still required" and a disabled Finish), profile validation then the PATCH body, a refetched checklist and the next step opening, the session POST, the suggested template first and its apply call, Finish and Skip calling their actions, and the finished state.
 
-**Done when:** a new owner works through the required steps and finishes, or skips; either way they land on `/dashboard`, and that school's staff no longer see `/setting-up`. *Checked with a Playwright script against the docker-compose stack (38 checks) on two schools made through signup. Owner A at 360 px: lands on `/onboarding` (0%, no sidebar, profile open, Finish disabled); profile validation, then saved and on to the session; this year's session created with the right defaults, BD holidays added with the moon-dependent ones listed; "Choose a template" → NCTB first and Suggested, applied; the template's classes listed without sections, then section A added to all; grading and fee heads applied; Finish enabled, no horizontal scroll, the wizard in Bangla; Finish → `/dashboard` with `onboardingCompletedAt` set; `/onboarding` afterwards only links to the dashboard. A teacher invited before that waited on `/setting-up` (`/dashboard` and `/onboarding` sent them back) and moved to `/dashboard` on a focus event, without a click; `/setting-up` then sends them to `/dashboard`. Owner B (a madrasa, 1280 px): the madrasa template first; Skip → `/dashboard` with the finish-setup banner, still open after a reload. No page errors.*
+**Done when:** a new owner works through the required steps and finishes, or skips; either way they land on `/app`, and that school's staff no longer see `/setting-up`. *Checked with a Playwright script against the docker-compose stack (38 checks) on two schools made through signup. Owner A at 360 px: lands on `/onboarding` (0%, no sidebar, profile open, Finish disabled); profile validation, then saved and on to the session; this year's session created with the right defaults, BD holidays added with the moon-dependent ones listed; "Choose a template" → NCTB first and Suggested, applied; the template's classes listed without sections, then section A added to all; grading and fee heads applied; Finish enabled, no horizontal scroll, the wizard in Bangla; Finish → `/app` with `onboardingCompletedAt` set; `/onboarding` afterwards only links to the dashboard. A teacher invited before that waited on `/setting-up` (`/app` and `/onboarding` sent them back) and moved to `/app` on a focus event, without a click; `/setting-up` then sends them to `/app`. Owner B (a madrasa, 1280 px): the madrasa template first; Skip → `/app` with the finish-setup banner, still open after a reload. No page errors.*
 
 ### M8. Portal and admin shells
 
@@ -659,13 +659,13 @@ Admin host:
 
 Details:
 
-- **Portal layout** (`app/school/student/layout.tsx`, `features/portal/portal-shell.tsx`): prefetches `/auth/me`, `/settings/display` and `/portal/children`. Staff without `portal:access` (403) go to `/dashboard`. The header has the school's logo, name and color, language, theme and the account menu, with the child picker underneath. Sections (Home, Attendance, Results, Fees, Notices) are a bottom bar at phone width and tabs from `sm` up; every link keeps `?child=`. Only Home is built; the rest show "Coming soon" (`student/[...slug]`), and other paths 404.
+- **Portal layout** (`app/school/student/layout.tsx`, `features/portal/portal-shell.tsx`): prefetches `/auth/me`, `/settings/display` and `/portal/children`. Staff without `portal:access` (403) go to `/app`. The header has the school's logo, name and color, language, theme and the account menu, with the child picker underneath. Sections (Home, Attendance, Results, Fees, Notices) are a bottom bar at phone width and tabs from `sm` up; every link keeps `?child=`. Only Home is built; the rest show "Coming soon" (`student/[...slug]`), and other paths 404.
 - **Child picker**: a native select when there are several children (name, class, section), just the name with one. The choice is `?child=` (`useSelectedChild`, `router.replace`), so it survives reloads and links; an id that isn't one of the user's children falls back to the first (`selectedChild`).
 - **Home** (`child-home.tsx`): the child's name, student ID and roll; tiles for today's attendance (the school's own status label, Bangla when reading Bangla), the session's attendance % ("Present N of M days"), and fees due with the next due date; cards for upcoming exams and the latest notices (pinned, unread in bold). A user with no linked student gets an explanation.
 - **Account menu** (`portal-menu.tsx`): name and contact; "Children at other schools" from `GET /portal/schools`, each school with its children's names, moving with `POST /portal/handoff` (lands on that school's `/student`, signed in); change password, sign out, sign out everywhere.
 - **Admin host**: `/login` reuses the school `LoginForm` with its own action (`features/admin/actions.ts`) and without the school-only links (forgot password, the invite note). `startPlatformSession` stores the session only for platform admins (`user.isAdmin`); for any other account it ends the new backend session again and shows "This account can't open the platform console" (`PLATFORM_ADMIN_REQUIRED`, `?error=not_admin` from Google). `/auth/google` and `/auth/handoff` mirror the school host's routes. The console (`app/admin/(console)`) has a header with brand, language, theme and an account menu (sign out, sign out everywhere), and a placeholder home listing the areas still to come (schools, plans, users, audit).
 - **Admin gate** in the proxy (`adminGate` in `lib/session/home.ts`): without a platform session, only `/login` and `/auth/*` open (others go to `/login?next=`); signed in, `/login` goes to `/`. `adminDestination` keeps a same-host `next` after sign-in.
-- **Fix: server-action redirects across hosts.** Next renders a server action's `redirect()` target in-process, re-sending the action's already rewritten headers to its own origin (`Host: localhost:3000`). The proxy then read that as the marketing host, and the admin's `redirect("/")` after sign-in showed the landing page until a reload. School redirects (`/dashboard`, `/onboarding`) only worked because those paths don't exist in the marketing tree. The proxy now answers any request carrying its own `x-host-kind` header (only that internal fetch does; a forged one gets the same) with an empty 204, so Next falls back to a client navigation that comes back with the right Host.
+- **Fix: server-action redirects across hosts.** Next renders a server action's `redirect()` target in-process, re-sending the action's already rewritten headers to its own origin (`Host: localhost:3000`). The proxy then read that as the marketing host, and the admin's `redirect("/")` after sign-in showed the landing page until a reload. School redirects (`/app`, `/onboarding`) only worked because those paths don't exist in the marketing tree. The proxy now answers any request carrying its own `x-host-kind` header (only that internal fetch does; a forged one gets the same) with an empty 204, so Next falls back to a client navigation that comes back with the right Host.
 - `initials()` moved to `lib/initials.ts` (shared by the three account menus). `SignedInPlaceholder` and its messages are gone: every signed-in home is real now.
 - Vitest (291 in all): admin gate and destination (no open redirect), the proxy's admin gate, the platform/school cookie separation (`[tenant-isolation]`), the empty answer to the in-process redirect fetch; the portal's child selection, active section and `?child=` links; the shell and home with two children (summary, picker options, switching), `?child=`, one child, none, moving to another school (handoff body and redirect), Bangla; the new error code.
 
@@ -674,7 +674,7 @@ Notes:
 - The Next.js dev indicator (bottom left, dev only) covers part of the bottom bar's Home item at 360 px; the live script uses the keyboard there.
 - `ThemeToggle`'s hard-coded English aria-label (M5 note) also shows in the portal and the console.
 
-**Done when:** a guardian with two children switches between them and, with children at two schools, moves to the other school without signing in again; a super-admin signs in on `admin.lvh.me:3000`. *Checked with a Playwright script against the docker-compose stack (29 checks) on two schools made through signup and seeded over the API: school A with Rafi (Class 6, present today, ৳1,500 due) and Nusrat (Class 3), school B with Tania (Class 9), one guardian (by phone) at both. Guardian at 360 px: slip password → forced change → `/student`; the picker lists both children, the first by name shown; switching sets `?child=` and the summary, kept across a reload; a school B child in `?child=` falls back; bottom bar at the bottom, no horizontal scroll; Fees keeps the child and says "Coming soon", Home keeps it too; `/dashboard` sends them back to `/student`; Bangla labels and digits; the menu lists school B with Tania, and choosing it lands on school B's `/student` showing Tania, signed in, with school A in its menu. Admin host: a visitor goes to `/login?next=/`; no forgot-password link; a school owner is refused and gets no admin cookie; the seeded super-admin lands on "Welcome, Super Admin" (straight after the action, not only after a reload); the session is the httpOnly `school_erp_admin` cookie and there is no school cookie; `/login` then goes to `/`; the same cookie value under either name on a school host is no session (`/dashboard` → `/login`); sign-out, then `/` asks for sign-in again. No page errors. The M7 script (38 checks) still passes after the proxy change.*
+**Done when:** a guardian with two children switches between them and, with children at two schools, moves to the other school without signing in again; a super-admin signs in on `admin.lvh.me:3000`. *Checked with a Playwright script against the docker-compose stack (29 checks) on two schools made through signup and seeded over the API: school A with Rafi (Class 6, present today, ৳1,500 due) and Nusrat (Class 3), school B with Tania (Class 9), one guardian (by phone) at both. Guardian at 360 px: slip password → forced change → `/student`; the picker lists both children, the first by name shown; switching sets `?child=` and the summary, kept across a reload; a school B child in `?child=` falls back; bottom bar at the bottom, no horizontal scroll; Fees keeps the child and says "Coming soon", Home keeps it too; `/app` sends them back to `/student`; Bangla labels and digits; the menu lists school B with Tania, and choosing it lands on school B's `/student` showing Tania, signed in, with school A in its menu. Admin host: a visitor goes to `/login?next=/`; no forgot-password link; a school owner is refused and gets no admin cookie; the seeded super-admin lands on "Welcome, Super Admin" (straight after the action, not only after a reload); the session is the httpOnly `school_erp_admin` cookie and there is no school cookie; `/login` then goes to `/`; the same cookie value under either name on a school host is no session (`/app` → `/login`); sign-out, then `/` asks for sign-in again. No page errors. The M7 script (38 checks) still passes after the proxy change.*
 
 ### M9. Hardening
 
@@ -690,10 +690,10 @@ Suites (`web-2/e2e/`, 24 tests × 2 projects):
 
 | Spec | What |
 | ---- | ---- |
-| `signup-onboarding` | The section 9 owner flow through the UI: `/signup` form → "Check your email" → Mailpit link → "Create my school" → onboarding (profile, session, a curriculum template, sections) → Finish → `/dashboard` with the overview; and skip → the reminder banner |
+| `signup-onboarding` | The section 9 owner flow through the UI: `/signup` form → "Check your email" → Mailpit link → "Create my school" → onboarding (profile, session, a curriculum template, sections) → Finish → `/app` with the overview; and skip → the reminder banner |
 | `sign-in` | Email and phone (local `01…` form); five wrong passwords → the lockout time, and the right password still refused; `[tenant-isolation]` school A's cookie is no session on B; a used handoff code → `/login?error=handoff`; sign-out keeps the other device, sign-out everywhere ends it; keyboard only: Tab to the fields, Enter to sign in, Tab to a sidebar link, Enter to follow it (the sheet opened from the keyboard on phones) |
-| `members` | Invite by email → activation from Mailpit → `/dashboard`, the link works once; a slip password forces `/change-password` (and `/dashboard` sends back there); a teacher sees only My day and their menus, the admin every category and group |
-| `portal` | A guardian with two children at A and one at B: picker, `?child=` kept across reload and sections, kept out of `/dashboard`, moves to B from the menu signed in |
+| `members` | Invite by email → activation from Mailpit → `/app`, the link works once; a slip password forces `/change-password` (and `/app` sends back there); a teacher sees only My day and their menus, the admin every category and group |
+| `portal` | A guardian with two children at A and one at B: picker, `?child=` kept across reload and sections, kept out of `/app`, moves to B from the menu signed in |
 | `admin` | A school account refused on the admin host (no cookie set), the super-admin signs in and out, `/login` goes home when signed in |
 | `a11y` | axe on the pages the flows don't open: landing, find school, signup verify, unknown school, school home, sign-in, forgot/reset password, activation and verification (bad tokens), `/setting-up`, dashboard, account, a coming-soon page, the in-shell 404 |
 | `security` | CSP with a fresh nonce per response on all three kinds of host, every script carrying it (production), static headers on pages and the BFF; no JWT or token field in the HTML, storage, `document.cookie` or any response body after signing in; the session cookie httpOnly and `SameSite=Lax` |
@@ -706,7 +706,7 @@ Running it locally: the docker-compose stack, the backend with `RATE_LIMIT_ENABL
 
 Fixed while hardening:
 
-- **Redirect loop after "sign out everywhere"** on the other device: its cookie and unexpired access token passed the proxy, the dashboard layout got 401 and sent it to `/login`, which the proxy (seeing a cookie) sent back to `/dashboard`. Layouts now go to `/auth/session-ended?next=`, a route handler that deletes the cookie and shows "Your session has ended" on `/login` (`session_ended`).
+- **Redirect loop after "sign out everywhere"** on the other device: its cookie and unexpired access token passed the proxy, the dashboard layout got 401 and sent it to `/login`, which the proxy (seeing a cookie) sent back to `/app`. Layouts now go to `/auth/session-ended?next=`, a route handler that deletes the cookie and shows "Your session has ended" on `/login` (`session_ended`).
 - **Fonts**: an English page downloaded 19 font files (~710 KB: the Bangla and Devanagari faces in four weights) because every subset was preloaded. Only the Latin faces are preloaded now; the others load on use through `unicode-range` (162 KB on a cold English page). Fast 3G time to interactive on `/login` went from ~8.5 s to ~5 s.
 - **JS on every sign-in page**: `zod/mini` for the browser-side schemas (−13 KB compressed), and the language switch is a native `<select>` instead of a menu with a positioning library (−45 KB).
 - **Accessibility** (axe): the language switch's name now contains its visible text; account-menu avatars draw their initials as CSS content (`components/initials-avatar.tsx`) so "Account menu for …" isn't contradicted by visible letters; `--destructive` is darker in light mode (`oklch(0.53 0.2 27)`: text on its 10 % tint passes 4.5:1); tables that scroll sideways at 360 px take keyboard focus while they overflow; the sidebar's menus are in a `<nav aria-label="Main menu">`.

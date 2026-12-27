@@ -56,8 +56,8 @@ function links(nav: NavCategory[]) {
 
 /**
  * The sidebar link to highlight on `pathname`: the longest one that covers
- * it, so `/dashboard/students/new` highlights "Admit a student", not the
- * directory at `/dashboard/students`.
+ * it, so `/app/students/new` highlights "Admit a student", not the
+ * directory at `/app/students`.
  */
 export function activeHref(
   pathname: string,
@@ -82,7 +82,7 @@ export interface Crumb {
 /**
  * Breadcrumb for `pathname`: menu then item (`Students › Admit a student`),
  * or the one page for a menu that is a link. Pages below a known one
- * (`/dashboard/students/<id>`) get its trail. Empty for unknown paths.
+ * (`/app/students/<id>`) get its trail. Empty for unknown paths.
  */
 export function navTrail(pathname: string, nav: NavCategory[] = NAV): Crumb[] {
   const path = trimSlash(pathname)

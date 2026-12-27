@@ -23,7 +23,7 @@ test("a session's terms are added, kept apart and edited", async ({ page }) => {
   const year = session.startDate.slice(0, 4)
 
   // From the sessions list to the session's page.
-  await page.goto(school.url("/dashboard/academics/sessions"))
+  await page.goto(school.url("/app/academics/sessions"))
   await settle(page)
   await page.getByRole("link", { name: session.name }).first().click()
   await expect(
@@ -34,7 +34,7 @@ test("a session's terms are added, kept apart and edited", async ({ page }) => {
     page
       .getByRole("navigation", { name: "In this session" })
       .getByRole("link", { name: "Curriculum" })
-  ).toHaveAttribute("href", `/dashboard/academics/curriculum?session=${yearId}`)
+  ).toHaveAttribute("href", `/app/academics/curriculum?session=${yearId}`)
   await expect(page.getByText("No terms.", { exact: false })).toBeVisible()
 
   const addTerm = async (name: string, start: string, end: string) => {

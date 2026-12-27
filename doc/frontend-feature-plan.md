@@ -7,7 +7,7 @@
 | Scope   | `web-2/`: the staff screens, portal pages and platform console the Phase 1a pilot needs |
 | Related | `frontend-implementation-plan.md` (the slice before this one), `frontend-architecture.md`, `prd.md` 6.x, 7, 8.5, 12, `backend-plan.md`, `error-codes.md` |
 
-The first `web-2` slice (`frontend-implementation-plan.md`) built host routing, sign-in, signup, the session layer and BFF, the app shell, home dashboards, the onboarding wizard and the portal and admin shells. Every feature link in the staff sidebar (`features/shell/nav/config.ts`) and the portal menu (`features/portal/portal-nav.ts`) still opens "Coming soon" (`app/school/dashboard/[...slug]`, `app/school/student/[...slug]`), and the admin console has only its home page.
+The first `web-2` slice (`frontend-implementation-plan.md`) built host routing, sign-in, signup, the session layer and BFF, the app shell, home dashboards, the onboarding wizard and the portal and admin shells. Every feature link in the staff sidebar (`features/shell/nav/config.ts`) and the portal menu (`features/portal/portal-nav.ts`) still opens "Coming soon" (`app/school/app/[...slug]`, `app/school/student/[...slug]`), and the admin console has only its home page.
 
 The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds the screens on top of it, in the order a pilot school needs them, until the PRD 7 workflows run end to end in the browser: onboard a school, record daily attendance, bill and collect fees, publish exam results.
 
@@ -88,24 +88,24 @@ PRD 6.4. Onboarding already links here, and every later milestone picks sessions
 
 | Screen | Route | Backend |
 | ------ | ----- | ------- |
-| Sessions | `/dashboard/academics/sessions` | `/academic-years` (list, create, edit, set current, delete), `POST /academic-years/:id/rollover` (job) |
+| Sessions | `/app/academics/sessions` | `/academic-years` (list, create, edit, set current, delete), `POST /academic-years/:id/rollover` (job) |
 | Terms | inside the session detail | `/terms` |
-| Classes and sections | `/dashboard/academics/classes` | `/classes`, `/sections` (per session, shift, room) |
-| Subjects and groups | `/dashboard/academics/subjects` | `/subjects`, `/subject-groups`, `/subject-groups/:id/subjects` |
-| Curriculum | `/dashboard/academics/curriculum` | `/class-subjects` (type, group), `/class-subjects/:id/components`, `/class-subject-groups` |
-| Teacher assignments | `/dashboard/academics/teachers` | `/class-teachers`, `/subject-teachers` (effective-dated, `end`) |
-| Shifts and rooms | `/dashboard/academics/shifts-rooms` | `/shifts`, `/rooms`, `/periods` |
-| Staff directory | `/dashboard/staff` | `/employees` (photo, `invite`) |
-| Departments, designations | `/dashboard/staff/departments`, `/designations` | `/departments`, `/designations` (`default_role_id`) |
+| Classes and sections | `/app/academics/classes` | `/classes`, `/sections` (per session, shift, room) |
+| Subjects and groups | `/app/academics/subjects` | `/subjects`, `/subject-groups`, `/subject-groups/:id/subjects` |
+| Curriculum | `/app/academics/curriculum` | `/class-subjects` (type, group), `/class-subjects/:id/components`, `/class-subject-groups` |
+| Teacher assignments | `/app/academics/teachers` | `/class-teachers`, `/subject-teachers` (effective-dated, `end`) |
+| Shifts and rooms | `/app/academics/shifts-rooms` | `/shifts`, `/rooms`, `/periods` |
+| Staff directory | `/app/staff` | `/employees` (photo, `invite`) |
+| Departments, designations | `/app/staff/departments`, `/designations` | `/departments`, `/designations` (`default_role_id`) |
 
-- [x] Sessions (`/dashboard/academics/sessions`): list with the current one marked; add and edit in a sheet (end after start checked in the browser; overlap and duplicate names explained); make current with a confirmation; delete (refused for the current session, `SESSION_IS_CURRENT`); copy another session's sections, curriculum and teachers into one as a job (merge when it isn't empty), followed by the shell. Playwright: `e2e/sessions.spec.ts`. Terms are on the session page.
-- [x] Classes and sections (`/dashboard/academics/classes`): one card per class in level order, its sections in the session chosen (URL, default current) as chips; add a section inline with the next letter suggested; edit a section's name, shift, room and seats in a sheet; add, edit and delete classes. Deleting is refused for a class or section with students (`CLASS_HAS_STUDENTS`, new `SECTION_HAS_STUDENTS`); the class warning lists what goes with it. Playwright: `e2e/classes.spec.ts`.
-- [x] Subjects (`/dashboard/academics/subjects`): list with type and status filters, add and edit in a sheet, delete refused while a curriculum uses the subject (new `SUBJECT_IN_USE`; deleting would also drop it from curricula and students' choices), name and code taken explained. Playwright: `e2e/subjects.spec.ts`. Subject groups come with the curriculum screen.
-- [x] Curriculum (`/dashboard/academics/curriculum`): per class and session (URL), the subjects with how they're taken (compulsory, optional, 4th, elective), group, weekly classes and CQ/MCQ/practical/written/oral parts with full and pass marks, edited in one sheet and saved in one request (`PATCH /class-subjects/:id` now replaces the parts in a transaction and sets the total); the groups a class offers, with a new group made inline. Removing a subject an exam includes is refused (new `CLASS_SUBJECT_IN_EXAMS`). "Copy from class" wasn't built: copying a whole session is on the sessions page. Playwright: `e2e/curriculum.spec.ts`.
+- [x] Sessions (`/app/academics/sessions`): list with the current one marked; add and edit in a sheet (end after start checked in the browser; overlap and duplicate names explained); make current with a confirmation; delete (refused for the current session, `SESSION_IS_CURRENT`); copy another session's sections, curriculum and teachers into one as a job (merge when it isn't empty), followed by the shell. Playwright: `e2e/sessions.spec.ts`. Terms are on the session page.
+- [x] Classes and sections (`/app/academics/classes`): one card per class in level order, its sections in the session chosen (URL, default current) as chips; add a section inline with the next letter suggested; edit a section's name, shift, room and seats in a sheet; add, edit and delete classes. Deleting is refused for a class or section with students (`CLASS_HAS_STUDENTS`, new `SECTION_HAS_STUDENTS`); the class warning lists what goes with it. Playwright: `e2e/classes.spec.ts`.
+- [x] Subjects (`/app/academics/subjects`): list with type and status filters, add and edit in a sheet, delete refused while a curriculum uses the subject (new `SUBJECT_IN_USE`; deleting would also drop it from curricula and students' choices), name and code taken explained. Playwright: `e2e/subjects.spec.ts`. Subject groups come with the curriculum screen.
+- [x] Curriculum (`/app/academics/curriculum`): per class and session (URL), the subjects with how they're taken (compulsory, optional, 4th, elective), group, weekly classes and CQ/MCQ/practical/written/oral parts with full and pass marks, edited in one sheet and saved in one request (`PATCH /class-subjects/:id` now replaces the parts in a transaction and sets the total); the groups a class offers, with a new group made inline. Removing a subject an exam includes is refused (new `CLASS_SUBJECT_IN_EXAMS`). "Copy from class" wasn't built: copying a whole session is on the sessions page. Playwright: `e2e/curriculum.spec.ts`.
 - [x] Teacher assignments: per section, the class teacher and subject teachers in effect today, with a change action that ends the current row and starts a new one on a date; ended rows shown as read-only history. Removing a subject from a class is refused once it has had teachers (`CLASS_SUBJECT_HAS_TEACHERS`), so that history stays.
-- [x] Shifts and rooms (`/dashboard/academics/shifts-rooms`): shifts, rooms and the periods of the day, each added and edited in a sheet (end after start). Deleting a shift that fee structures use (`SHIFT_IN_USE`) or a period attendance was taken by (`PERIOD_IN_USE`) is refused; the section sheet offers only rooms in use. Playwright: `e2e/shifts-rooms.spec.ts`.
-- [x] Session page and terms (`/dashboard/academics/sessions/<id>`, linked from the list): the session with links to its sections, curriculum and teachers; terms added and edited in a sheet with the date pickers bounded by the session. Terms can't overlap (`TERM_OVERLAP`), a duplicate name is explained (`TERM_NAME_TAKEN`), a term exams belong to stays (`TERM_IN_USE`), and narrowing a session past its terms is refused (`SESSION_TERMS_OUTSIDE`). Playwright: `e2e/terms.spec.ts`.
-- [x] Staff directory (`/dashboard/staff`, `/dashboard/staff/<id>`, `/dashboard/staff/designations`): list with search and designation, department and status filters (URL); add and edit in a sheet (optional fields clear on edit); profile with photo, details and sign-in; "Invite to sign in" (role defaults from the designation; slip password shown once for phone-only staff); designations with a default staff role. Deleting a current teacher is refused (`EMPLOYEE_HAS_ASSIGNMENTS`). `FormSelect` keeps selects whose options load later showing the saved choice. Playwright: `e2e/staff.spec.ts`.
+- [x] Shifts and rooms (`/app/academics/shifts-rooms`): shifts, rooms and the periods of the day, each added and edited in a sheet (end after start). Deleting a shift that fee structures use (`SHIFT_IN_USE`) or a period attendance was taken by (`PERIOD_IN_USE`) is refused; the section sheet offers only rooms in use. Playwright: `e2e/shifts-rooms.spec.ts`.
+- [x] Session page and terms (`/app/academics/sessions/<id>`, linked from the list): the session with links to its sections, curriculum and teachers; terms added and edited in a sheet with the date pickers bounded by the session. Terms can't overlap (`TERM_OVERLAP`), a duplicate name is explained (`TERM_NAME_TAKEN`), a term exams belong to stays (`TERM_IN_USE`), and narrowing a session past its terms is refused (`SESSION_TERMS_OUTSIDE`). Playwright: `e2e/terms.spec.ts`.
+- [x] Staff directory (`/app/staff`, `/app/staff/<id>`, `/app/staff/designations`): list with search and designation, department and status filters (URL); add and edit in a sheet (optional fields clear on edit); profile with photo, details and sign-in; "Invite to sign in" (role defaults from the designation; slip password shown once for phone-only staff); designations with a default staff role. Deleting a current teacher is refused (`EMPLOYEE_HAS_ASSIGNMENTS`). `FormSelect` keeps selects whose options load later showing the saved choice. Playwright: `e2e/staff.spec.ts`.
 
 **Done when:** an owner who finished onboarding can add a session, sections, a curriculum and teachers without leaving these screens, and a teacher assigned today sees that section in F3.
 
@@ -117,14 +117,14 @@ PRD 6.6. The largest milestone; everything after it starts from a student.
 
 | Screen | Route | Backend |
 | ------ | ----- | ------- |
-| Directory | `/dashboard/students` | `GET /students` (filters), `GET /students/export` |
-| Admit | `/dashboard/students/new` | `POST /students`, enrollment, guardians |
-| Profile | `/dashboard/students/[id]` | `GET /students/:id/overview` plus the sub-resources below |
-| Import | `/dashboard/students/import` | `/imports` (templates, upload, preview, commit job) |
-| Promotions | `/dashboard/students/promotions` | `/promotions/batches` (draft, items, commit, rollback) |
-| ID cards, slips | `/dashboard/students/id-cards` | `POST /sections/:id/id-cards`, `POST /sections/:id/credential-slips` |
-| Certificates | `/dashboard/students/certificates` | `/certificates`, `POST /students/:id/certificates`, revoke, PDF |
-| Guardians | `/dashboard/guardians` | `/guardians`, `portal-slip` |
+| Directory | `/app/students` | `GET /students` (filters), `GET /students/export` |
+| Admit | `/app/students/new` | `POST /students`, enrollment, guardians |
+| Profile | `/app/students/[id]` | `GET /students/:id/overview` plus the sub-resources below |
+| Import | `/app/students/import` | `/imports` (templates, upload, preview, commit job) |
+| Promotions | `/app/students/promotions` | `/promotions/batches` (draft, items, commit, rollback) |
+| ID cards, slips | `/app/students/id-cards` | `POST /sections/:id/id-cards`, `POST /sections/:id/credential-slips` |
+| Certificates | `/app/students/certificates` | `/certificates`, `POST /students/:id/certificates`, revoke, PDF |
+| Guardians | `/app/guardians` | `/guardians`, `portal-slip` |
 
 - [ ] Directory: session, class, section, status, gender and search filters; columns for student ID, roll, class/section and primary guardian phone; export as a job.
 - [ ] Admit form in steps (student, enrollment, guardians, optional details), a duplicate check on guardian phone (link the existing guardian), the student ID generated unless the school allows manual IDs (`numbering.allowManualStudentId`).
@@ -145,11 +145,11 @@ PRD 6.7, workflow 7.2. The screen teachers use every morning, mostly on phones.
 
 | Screen | Route | Backend |
 | ------ | ----- | ------- |
-| Take attendance | `/dashboard/attendance/take` | `GET/PUT /attendance/sections/:id`, `GET /attendance/submission-status` |
-| Registers | `/dashboard/attendance/registers` | `GET /attendance/sections/:id` by date, `.../corrections` |
+| Take attendance | `/app/attendance/take` | `GET/PUT /attendance/sections/:id`, `GET /attendance/submission-status` |
+| Registers | `/app/attendance/registers` | `GET /attendance/sections/:id` by date, `.../corrections` |
 | Reports | inside registers | `/attendance/reports/daily`, `monthly-register` (PDF job), `defaulters`, `late-comers` |
-| Leave requests | `/dashboard/attendance/leaves` | `/student-leaves` (approve, reject, cancel, attachment) |
-| Holidays | `/dashboard/attendance/holidays` | `/holidays`, `POST /onboarding/templates/holidays/bd/apply` |
+| Leave requests | `/app/attendance/leaves` | `/student-leaves` (approve, reject, cancel, attachment) |
+| Holidays | `/app/attendance/holidays` | `/holidays`, `POST /onboarding/templates/holidays/bd/apply` |
 | Statuses | settings | `/attendance/statuses` |
 
 - [ ] Take attendance: the teacher's sections for today (from the scope the API returns), a one-tap list defaulting to Present, quick "mark all", the period picker when `attendance.mode` is `period`, and a sticky submit with counts. Holidays and weekends show why the day is closed.
@@ -170,12 +170,12 @@ PRD 6.10, workflow 7.3. Money is `bigint` minor units sent as strings; only `for
 
 | Screen | Route | Backend |
 | ------ | ----- | ------- |
-| Fee setup | `/dashboard/fees/setup` | `/fee-heads`, `/fee-structures`, `/discount-types`, `/late-fine-rules`, `PATCH /settings/fees` |
-| Invoices | `/dashboard/fees/invoices` | `/invoices` (list, detail, cancel), `POST /invoices/billing-runs`, `GET /invoices/statement/:studentId` |
-| Collect | `/dashboard/fees/collect` | `GET /fees/dues`, `POST /payments` (`@Idempotent`), receipt PDF |
-| Payments | `/dashboard/fees/payments` | `/payments` (list, detail, cancel, PDF) |
-| Approvals | `/dashboard/fees/approvals` | `/fee-adjustments`, `/student-discounts` (approve, reject) |
-| Expenses, ledger | `/dashboard/expenses`, `/dashboard/ledger` | `/expenses` (categories, attachments, void), `GET /expenses/book` |
+| Fee setup | `/app/fees/setup` | `/fee-heads`, `/fee-structures`, `/discount-types`, `/late-fine-rules`, `PATCH /settings/fees` |
+| Invoices | `/app/fees/invoices` | `/invoices` (list, detail, cancel), `POST /invoices/billing-runs`, `GET /invoices/statement/:studentId` |
+| Collect | `/app/fees/collect` | `GET /fees/dues`, `POST /payments` (`@Idempotent`), receipt PDF |
+| Payments | `/app/fees/payments` | `/payments` (list, detail, cancel, PDF) |
+| Approvals | `/app/fees/approvals` | `/fee-adjustments`, `/student-discounts` (approve, reject) |
+| Expenses, ledger | `/app/expenses`, `/app/ledger` | `/expenses` (categories, attachments, void), `GET /expenses/book` |
 | Reports | inside invoices | `/fees/reports/*` (defaulters, collection vs demand, head-wise, discounts, daily collection) |
 
 - [ ] Setup: fee heads with frequency, structures per class and session with amounts per head, discount types, late fine rules, and the billing day and due settings.
@@ -197,11 +197,11 @@ PRD 6.9, workflow 7.4.
 
 | Screen | Route | Backend |
 | ------ | ----- | ------- |
-| Exams | `/dashboard/exams` | `/exam-types`, `/exams` (subjects, open), `/terms` |
-| Mark entry | `/dashboard/exams/marks` | `/mark-sheets` (marks, submit, verify, approve, reopen) |
-| Results | `/dashboard/exams/results` | `/result-definitions` (tabulate, publish, merit list, failed, analysis, exports), `/results` (remarks) |
-| Report cards | `/dashboard/exams/report-cards` | `/result-definitions/:id/report-cards` (job), `/results/:id/report-card` |
-| Grading | `/dashboard/exams/grading` | `/grading-systems` (templates, scale), `/class-grading` |
+| Exams | `/app/exams` | `/exam-types`, `/exams` (subjects, open), `/terms` |
+| Mark entry | `/app/exams/marks` | `/mark-sheets` (marks, submit, verify, approve, reopen) |
+| Results | `/app/exams/results` | `/result-definitions` (tabulate, publish, merit list, failed, analysis, exports), `/results` (remarks) |
+| Report cards | `/app/exams/report-cards` | `/result-definitions/:id/report-cards` (job), `/results/:id/report-card` |
+| Grading | `/app/exams/grading` | `/grading-systems` (templates, scale), `/class-grading` |
 
 - [ ] Exams: create from an exam type and session, choose classes, review exam subjects copied from the curriculum (frozen once marks exist), open the exam (creates mark sheets).
 - [ ] Mark entry grid (`frontend-architecture.md` 3.6): one sheet per exam subject and section, a column per component, keyboard navigation (arrows, Enter, Tab), inline validation against full marks, absent marks, autosave with a saved indicator, and only the students who take the subject. Teachers see their own subjects (`canAccessSubject`).
@@ -218,10 +218,10 @@ PRD 6.9, workflow 7.4.
 
 PRD 6.13.
 
-- [ ] Notices (`/dashboard/notices`): list and feed, compose with audience (whole school, classes, sections, roles, guardians), attachments, publish, and read counts (`/notices/:id/reads`).
+- [ ] Notices (`/app/notices`): list and feed, compose with audience (whole school, classes, sections, roles, guardians), attachments, publish, and read counts (`/notices/:id/reads`).
 - [ ] Notification bell in the top bar: unread count, list, mark one or all read, links into the app (`/notifications`). Check what `features/notifications` already has before adding to it.
-- [ ] Communication log (`/dashboard/communication/log`): delivery logs with status and filters.
-- [ ] Notification templates (`/dashboard/communication/templates`): per-school text over the code defaults, with placeholders listed and a reset to default.
+- [ ] Communication log (`/app/communication/log`): delivery logs with status and filters.
+- [ ] Notification templates (`/app/communication/templates`): per-school text over the code defaults, with placeholders listed and a reset to default.
 
 **Done when:** a notice to one class reaches its guardians' portal feed and the bell, and its read count updates.
 
@@ -246,12 +246,12 @@ PRD 6.14. The portal shell, child switcher and home already exist; these are the
 
 PRD 6.3, 6.22, 6.24.
 
-- [ ] Users (`/dashboard/admin/users`): members with roles and status, invite (email or phone), assign and remove roles, grant and revoke school admin, suspend and remove. Role choices are pre-checked against what the caller may grant; `GRANT_EXCEEDS_OWN` explains itself.
-- [ ] Roles (`/dashboard/admin/roles`): system and custom roles, permission matrix grouped by module, scope (school or assigned), clone a system role. Custom roles are a plan module (`ModuleGate`).
-- [ ] Audit log (`/dashboard/admin/audit-log`): filters by action, actor, entity and date; before/after diff.
-- [ ] School settings (`/dashboard/settings`): one page per section (profile, locale, numbering, portal, results, attendance, fees, notifications, security), logo and signature images, slug change with its warning.
-- [ ] Domains (`/dashboard/settings/domains`): add, DNS instructions, verify, set primary.
-- [ ] Data export (`/dashboard/settings/export`): school admins only, as a job.
+- [ ] Users (`/app/admin/users`): members with roles and status, invite (email or phone), assign and remove roles, grant and revoke school admin, suspend and remove. Role choices are pre-checked against what the caller may grant; `GRANT_EXCEEDS_OWN` explains itself.
+- [ ] Roles (`/app/admin/roles`): system and custom roles, permission matrix grouped by module, scope (school or assigned), clone a system role. Custom roles are a plan module (`ModuleGate`).
+- [ ] Audit log (`/app/admin/audit-log`): filters by action, actor, entity and date; before/after diff.
+- [ ] School settings (`/app/settings`): one page per section (profile, locale, numbering, portal, results, attendance, fees, notifications, security), logo and signature images, slug change with its warning.
+- [ ] Domains (`/app/settings/domains`): add, DNS instructions, verify, set primary.
+- [ ] Data export (`/app/settings/export`): school admins only, as a job.
 - [ ] Reports hub: one page listing the Phase 1a standard reports (PRD 6.22) with links into F3, F4 and F5, and dashboard exports (`POST /dashboards/exports`).
 
 **Done when:** an owner invites a teacher, gives them a cloned role, changes the school's numbering pattern and sees each action in the audit log.

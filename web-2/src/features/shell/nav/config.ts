@@ -53,7 +53,7 @@ export interface NavCategory {
  * (`backend/src/modules/rbac/permissions.catalog.ts`) of the endpoint
  * behind the screen, never a role: custom roles make role names wrong.
  * A screen that isn't built yet opens "Coming soon"
- * (`app/school/dashboard/[...slug]`).
+ * (`app/school/app/[...slug]`).
  */
 export const NAV: NavCategory[] = [
   {
@@ -62,7 +62,7 @@ export const NAV: NavCategory[] = [
       {
         id: "dashboard",
         icon: LayoutDashboardIcon,
-        href: "/dashboard",
+        href: "/app",
         exact: true,
       },
     ],
@@ -76,32 +76,32 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "sessions",
-            href: "/dashboard/academics/sessions",
+            href: "/app/academics/sessions",
             permission: "academic_years:read",
           },
           {
             id: "classes",
-            href: "/dashboard/academics/classes",
+            href: "/app/academics/classes",
             permission: "classes:read",
           },
           {
             id: "subjects",
-            href: "/dashboard/academics/subjects",
+            href: "/app/academics/subjects",
             permission: "subjects:read",
           },
           {
             id: "curriculum",
-            href: "/dashboard/academics/curriculum",
+            href: "/app/academics/curriculum",
             permission: "class_subjects:read",
           },
           {
             id: "teacherAssignments",
-            href: "/dashboard/academics/teachers",
+            href: "/app/academics/teachers",
             permission: ["class_teachers:read", "subject_teachers:read"],
           },
           {
             id: "shiftsRooms",
-            href: "/dashboard/academics/shifts-rooms",
+            href: "/app/academics/shifts-rooms",
             permission: ["shifts:read", "rooms:read"],
           },
         ],
@@ -112,22 +112,22 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "takeAttendance",
-            href: "/dashboard/attendance/take",
+            href: "/app/attendance/take",
             permission: "attendance:take",
           },
           {
             id: "registers",
-            href: "/dashboard/attendance/registers",
+            href: "/app/attendance/registers",
             permission: "attendance:read",
           },
           {
             id: "leaveRequests",
-            href: "/dashboard/attendance/leaves",
+            href: "/app/attendance/leaves",
             permission: "student_leaves:read",
           },
           {
             id: "holidays",
-            href: "/dashboard/attendance/holidays",
+            href: "/app/attendance/holidays",
             permission: "holidays:read",
           },
         ],
@@ -138,28 +138,28 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "examList",
-            href: "/dashboard/exams",
+            href: "/app/exams",
             permission: "exams:read",
           },
           {
             id: "markEntry",
-            href: "/dashboard/exams/marks",
+            href: "/app/exams/marks",
             permission: "results:enter",
           },
           {
             id: "results",
-            href: "/dashboard/exams/results",
+            href: "/app/exams/results",
             permission: "results:read",
           },
           {
             id: "reportCards",
-            href: "/dashboard/exams/report-cards",
+            href: "/app/exams/report-cards",
             permission: "report_cards:print",
             module: "report_cards",
           },
           {
             id: "grading",
-            href: "/dashboard/exams/grading",
+            href: "/app/exams/grading",
             permission: "grading_systems:read",
           },
         ],
@@ -175,32 +175,32 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "studentDirectory",
-            href: "/dashboard/students",
+            href: "/app/students",
             permission: "students:read",
           },
           {
             id: "admitStudent",
-            href: "/dashboard/students/new",
+            href: "/app/students/new",
             permission: "students:create",
           },
           {
             id: "importStudents",
-            href: "/dashboard/students/import",
+            href: "/app/students/import",
             permission: "students:import",
           },
           {
             id: "promotions",
-            href: "/dashboard/students/promotions",
+            href: "/app/students/promotions",
             permission: "promotions:read",
           },
           {
             id: "idCards",
-            href: "/dashboard/students/id-cards",
+            href: "/app/students/id-cards",
             permission: "id_cards:print",
           },
           {
             id: "certificates",
-            href: "/dashboard/students/certificates",
+            href: "/app/students/certificates",
             permission: "certificates:read",
           },
         ],
@@ -208,7 +208,7 @@ export const NAV: NavCategory[] = [
       {
         id: "guardians",
         icon: HeartHandshakeIcon,
-        href: "/dashboard/guardians",
+        href: "/app/guardians",
         permission: "guardians:read",
       },
       {
@@ -217,17 +217,17 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "staffDirectory",
-            href: "/dashboard/staff",
+            href: "/app/staff",
             permission: "employees:read",
           },
           {
             id: "departments",
-            href: "/dashboard/staff/departments",
+            href: "/app/staff/departments",
             permission: "departments:read",
           },
           {
             id: "designations",
-            href: "/dashboard/staff/designations",
+            href: "/app/staff/designations",
             permission: "designations:read",
           },
         ],
@@ -243,27 +243,27 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "collectFees",
-            href: "/dashboard/fees/collect",
+            href: "/app/fees/collect",
             permission: "fees:collect",
           },
           {
             id: "invoices",
-            href: "/dashboard/fees/invoices",
+            href: "/app/fees/invoices",
             permission: "fees:read",
           },
           {
             id: "payments",
-            href: "/dashboard/fees/payments",
+            href: "/app/fees/payments",
             permission: "fees:read",
           },
           {
             id: "feeSetup",
-            href: "/dashboard/fees/setup",
+            href: "/app/fees/setup",
             permission: "fees:setup",
           },
           {
             id: "approvals",
-            href: "/dashboard/fees/approvals",
+            href: "/app/fees/approvals",
             permission: "fees:approve_waiver",
           },
         ],
@@ -271,13 +271,13 @@ export const NAV: NavCategory[] = [
       {
         id: "expenses",
         icon: ReceiptIcon,
-        href: "/dashboard/expenses",
+        href: "/app/expenses",
         permission: "expenses:manage",
       },
       {
         id: "ledger",
         icon: LandmarkIcon,
-        href: "/dashboard/ledger",
+        href: "/app/ledger",
         permission: "ledger:read",
       },
     ],
@@ -288,7 +288,7 @@ export const NAV: NavCategory[] = [
       {
         id: "notices",
         icon: MegaphoneIcon,
-        href: "/dashboard/notices",
+        href: "/app/notices",
         permission: "notices:read",
       },
       {
@@ -297,12 +297,12 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "communicationLog",
-            href: "/dashboard/communication/log",
+            href: "/app/communication/log",
             permission: "communication:read",
           },
           {
             id: "notificationTemplates",
-            href: "/dashboard/communication/templates",
+            href: "/app/communication/templates",
             permission: "communication:manage",
           },
         ],
@@ -318,18 +318,18 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "users",
-            href: "/dashboard/admin/users",
+            href: "/app/admin/users",
             permission: "users:read",
           },
           {
             id: "roles",
-            href: "/dashboard/admin/roles",
+            href: "/app/admin/roles",
             permission: "roles:read",
             module: "custom_roles",
           },
           {
             id: "auditLog",
-            href: "/dashboard/admin/audit-log",
+            href: "/app/admin/audit-log",
             permission: "audit:read",
           },
         ],
@@ -340,24 +340,24 @@ export const NAV: NavCategory[] = [
         items: [
           {
             id: "schoolSettings",
-            href: "/dashboard/settings",
+            href: "/app/settings",
             permission: "settings:read",
           },
           {
             id: "homePage",
-            href: "/dashboard/settings/home-page",
+            href: "/app/settings/home-page",
             permission: "settings:read",
           },
           {
             id: "domains",
-            href: "/dashboard/settings/domains",
+            href: "/app/settings/domains",
             permission: "domains:read",
             module: "custom_domain",
           },
           {
             // `POST /settings/export` is for school admins only.
             id: "dataExport",
-            href: "/dashboard/settings/export",
+            href: "/app/settings/export",
             adminOnly: true,
           },
         ],
@@ -368,5 +368,5 @@ export const NAV: NavCategory[] = [
 
 /** Pages of the shell that aren't in the sidebar, for breadcrumbs. */
 export const EXTRA_PAGES: { id: NavLabel; href: string }[] = [
-  { id: "account", href: "/dashboard/account" },
+  { id: "account", href: "/app/account" },
 ]

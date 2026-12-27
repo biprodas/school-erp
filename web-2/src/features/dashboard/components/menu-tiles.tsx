@@ -29,7 +29,7 @@ export function MenuTiles({ permissions }: { permissions: Permissions }) {
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {menus.map(({ menu, category }) => {
         const Icon = menu.icon
-        const href = menu.href ?? menu.items?.[0]?.href ?? "/dashboard"
+        const href = menu.href ?? menu.items?.[0]?.href ?? "/app"
         return (
           <li key={menu.id}>
             <Link

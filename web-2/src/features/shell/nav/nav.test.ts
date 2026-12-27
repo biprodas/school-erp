@@ -170,49 +170,43 @@ describe("visibleNav", () => {
 
 describe("activeHref", () => {
   it("picks the longest link covering the path", () => {
-    expect(activeHref("/dashboard/students/new")).toBe(
-      "/dashboard/students/new"
-    )
-    expect(activeHref("/dashboard/students/123")).toBe("/dashboard/students")
-    expect(activeHref("/dashboard/exams/marks/abc")).toBe(
-      "/dashboard/exams/marks"
-    )
+    expect(activeHref("/app/students/new")).toBe("/app/students/new")
+    expect(activeHref("/app/students/123")).toBe("/app/students")
+    expect(activeHref("/app/exams/marks/abc")).toBe("/app/exams/marks")
   })
 
   it("matches the dashboard home only exactly", () => {
-    expect(activeHref("/dashboard")).toBe("/dashboard")
-    expect(activeHref("/dashboard/")).toBe("/dashboard")
-    expect(activeHref("/dashboard/account")).toBeNull()
+    expect(activeHref("/app")).toBe("/app")
+    expect(activeHref("/app/")).toBe("/app")
+    expect(activeHref("/app/account")).toBeNull()
   })
 
   it("only considers the links it is given", () => {
     const teacherNav = visibleNav(member(TEACHER))
-    expect(activeHref("/dashboard/students/new", teacherNav)).toBe(
-      "/dashboard/students"
-    )
+    expect(activeHref("/app/students/new", teacherNav)).toBe("/app/students")
   })
 })
 
 describe("navTrail and pageLabel", () => {
   it("names the menu and the page", () => {
-    expect(navTrail("/dashboard/fees/collect")).toEqual([
+    expect(navTrail("/app/fees/collect")).toEqual([
       { id: "fees", href: null },
-      { id: "collectFees", href: "/dashboard/fees/collect" },
+      { id: "collectFees", href: "/app/fees/collect" },
     ])
-    expect(navTrail("/dashboard/guardians")).toEqual([
-      { id: "guardians", href: "/dashboard/guardians" },
+    expect(navTrail("/app/guardians")).toEqual([
+      { id: "guardians", href: "/app/guardians" },
     ])
-    expect(navTrail("/dashboard/account/sessions")).toEqual([
-      { id: "account", href: "/dashboard/account" },
+    expect(navTrail("/app/account/sessions")).toEqual([
+      { id: "account", href: "/app/account" },
     ])
-    expect(navTrail("/dashboard/nowhere")).toEqual([])
+    expect(navTrail("/app/nowhere")).toEqual([])
   })
 
   it("labels exact sidebar paths only", () => {
-    expect(pageLabel("/dashboard/notices")).toBe("notices")
-    expect(pageLabel("/dashboard/notices/")).toBe("notices")
-    expect(pageLabel("/dashboard/account")).toBe("account")
-    expect(pageLabel("/dashboard/notices/123")).toBeNull()
+    expect(pageLabel("/app/notices")).toBe("notices")
+    expect(pageLabel("/app/notices/")).toBe("notices")
+    expect(pageLabel("/app/account")).toBe("account")
+    expect(pageLabel("/app/notices/123")).toBeNull()
   })
 })
 
@@ -262,12 +256,12 @@ describe("NAV", () => {
     expect(unknown).toEqual([])
   })
 
-  it("has a unique /dashboard href and an English label for every link", () => {
+  it("has a unique /app href and an English label for every link", () => {
     const hrefs = entries.flatMap((entry) =>
       "href" in entry && entry.href ? [entry.href] : []
     )
     expect(new Set(hrefs).size).toBe(hrefs.length)
-    for (const href of hrefs) expect(href).toMatch(/^\/dashboard(\/|$)/)
+    for (const href of hrefs) expect(href).toMatch(/^\/app(\/|$)/)
     for (const entry of entries) expect(label(entry.id), entry.id).toBeTruthy()
   })
 })

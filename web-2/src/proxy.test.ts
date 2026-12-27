@@ -212,7 +212,7 @@ describe("proxy", () => {
 describe("proxy session refresh", () => {
   const acme = { status: "found", slug: "acme", name: "Acme" } as const
   const page = (cookie: string) =>
-    request("http://acme.lvh.me:3000/dashboard", {
+    request("http://acme.lvh.me:3000/app", {
       cookie: `locale=bn; school_erp_session=${cookie}`,
     })
   const nowSeconds = () => Math.floor(Date.now() / 1000)
@@ -271,7 +271,7 @@ describe("proxy session refresh", () => {
     )
     // Signed out now, so the protected page sends them to sign in.
     expect(getRedirectUrl(response)).toBe(
-      "http://acme.lvh.me:3000/login?next=%2Fdashboard"
+      "http://acme.lvh.me:3000/login?next=%2Fapp"
     )
   })
 
@@ -308,9 +308,9 @@ describe("proxy sign-in gates", () => {
   }
 
   it("sends signed-out visitors of protected pages to sign in, keeping the path", async () => {
-    const response = await visit("/dashboard/students?page=2")
+    const response = await visit("/app/students?page=2")
     expect(getRedirectUrl(response)).toBe(
-      "http://acme.lvh.me:3000/login?next=%2Fdashboard%2Fstudents%3Fpage%3D2"
+      "http://acme.lvh.me:3000/login?next=%2Fapp%2Fstudents%3Fpage%3D2"
     )
   })
 
@@ -322,16 +322,31 @@ describe("proxy sign-in gates", () => {
 
   it("keeps a user with a temporary password on /change-password", async () => {
     const forced = { mustChangePassword: true }
-    expect(getRedirectUrl(await visit("/dashboard", forced))).toBe(
+    expect(getRedirectUrl(await visit("/app", forced))).toBe(
       "http://acme.lvh.me:3000/change-password"
     )
     expect(isRewrite(await visit("/change-password", forced))).toBe(true)
     expect(isRewrite(await visit("/auth/handoff?code=x", forced))).toBe(true)
   })
 
+  it("sends old /dashboard links to /app, keeping the rest", async () => {
+    const moved = await visit("/dashboard/students?page=2")
+    expect(moved.status).toBe(308)
+    expect(getRedirectUrl(moved)).toBe(
+      "http://acme.lvh.me:3000/app/students?page=2"
+    )
+    expect(getRedirectUrl(await visit("/dashboard"))).toBe(
+      "http://acme.lvh.me:3000/app"
+    )
+    // Only the whole segment: /dashboards is someone else's path.
+    expect(getRedirectUrl(await visit("/dashboards"))).not.toBe(
+      "http://acme.lvh.me:3000/apps"
+    )
+  })
+
   it("sends signed-in users from /login to their home", async () => {
     expect(getRedirectUrl(await visit("/login", {}))).toBe(
-      "http://acme.lvh.me:3000/dashboard"
+      "http://acme.lvh.me:3000/app"
     )
   })
 
@@ -453,7 +468,7 @@ describe("proxy matcher", () => {
   it("runs on pages", () => {
     expect(matches("/")).toBe(true)
     expect(matches("/login")).toBe(true)
-    expect(matches("/dashboard/students")).toBe(true)
+    expect(matches("/app/students")).toBe(true)
   })
 
   it("skips the BFF, Next internals and files", () => {

@@ -62,7 +62,7 @@ const IN_USE: Partial<Record<string, "shiftInUse" | "periodInUse">> = {
 }
 
 /**
- * `/dashboard/academics/shifts-rooms`: the school's shifts, rooms and
+ * `/app/academics/shifts-rooms`: the school's shifts, rooms and
  * the periods of its day (PRD 6.4). Sections pick a shift and a home
  * room; the timetable and period attendance use the periods.
  */

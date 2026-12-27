@@ -13,7 +13,7 @@ export type GoogleOAuthStartParams = {
    */
   return?: string;
   /**
-   * Same-host path to land on (`/dashboard`).
+   * Same-host path to land on (`/app`).
    * @maxLength 512
    */
   next?: string;

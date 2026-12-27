@@ -133,7 +133,7 @@ One Next.js app serves every host. `src/proxy.ts` resolves the host and rewrites
 | ---- | ------------- | -------- |
 | `mydomain.com` | `app/(marketing)` | Landing, pricing, signup, "Find your school" |
 | `admin.mydomain.com` | `app/(platform)` | Super-admin: schools, plans, platform users |
-| `<slug>.mydomain.com`, custom domains | `app/(school)` | `/`, `/login`, `/activate`, `/onboarding`, `/dashboard/*`, `/student/*`, `/auth/handoff` |
+| `<slug>.mydomain.com`, custom domains | `app/(school)` | `/`, `/login`, `/activate`, `/onboarding`, `/app/*`, `/student/*`, `/auth/handoff` |
 
 `proxy.ts` responsibilities, in order:
 

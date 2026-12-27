@@ -216,7 +216,7 @@ The Owner is not a separate role: the owner holds the OWNER membership with scho
   - The product domain (`<product-domain>`) hosts the marketing site, school signup and "Find your school". The platform admin lives on its own host, `admin.<product-domain>`.
   - Every school gets a subdomain, `<slug>.<product-domain>`. The slug is human-readable, chosen at signup, unique, and checked against a reserved list. A renamed slug keeps redirecting for 12 months.
   - Standard and higher plans can map a custom **app host** (`erp.myschool.edu.bd`) with ownership verification and automatic TLS. The school's apex domain (`myschool.edu.bd`) stays the school's own website; hosting it is out of scope for v1.
-  - Every school host, subdomain or custom, serves the same routes: `/` school home, `/login`, `/activate`, `/onboarding`, `/dashboard`, `/student`. The subdomain keeps working when a custom domain is active, and can redirect to it.
+  - Every school host, subdomain or custom, serves the same routes: `/` school home, `/login`, `/activate`, `/onboarding`, `/app`, `/student`. The subdomain keeps working when a custom domain is active, and can redirect to it.
   - A user who belongs to several schools signs in on each school's host. "Find your school" sends them links to every school where they have an active membership.
 - **Branches (campuses)** (Phase 3, the whole feature set below):
   - A school group is a parent organization with several branch organizations.

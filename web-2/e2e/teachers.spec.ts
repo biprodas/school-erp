@@ -37,7 +37,7 @@ test("teachers are assigned, handed over and ended, with history kept", async ({
     })
   }
 
-  await page.goto(school.url("/dashboard/academics/teachers"))
+  await page.goto(school.url("/app/academics/teachers"))
   await settle(page)
   await expect(page.getByText("No class teacher yet.")).toBeVisible()
 
@@ -103,7 +103,7 @@ test("teachers are assigned, handed over and ended, with history kept", async ({
   await expect(history).toContainText("Rahman Teacher – Class teacher")
 
   // That history keeps Mathematics in the curriculum.
-  await page.goto(school.url("/dashboard/academics/curriculum"))
+  await page.goto(school.url("/app/academics/curriculum"))
   await settle(page)
   await page.getByRole("button", { name: "Actions for Mathematics" }).click()
   await page.getByRole("menuitem", { name: "Remove from class" }).click()

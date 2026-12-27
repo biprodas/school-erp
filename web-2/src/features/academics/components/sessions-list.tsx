@@ -47,7 +47,7 @@ import { SessionSheet } from "./session-sheet"
 
 const col = columnHelper<AcademicYear>()
 
-/** `/dashboard/academics/sessions`: the school's sessions (PRD 6.4). */
+/** `/app/academics/sessions`: the school's sessions (PRD 6.4). */
 export function SessionsList() {
   const t = useTranslations("academics.sessions")
   const ta = useTranslations("apiErrors")
@@ -161,7 +161,7 @@ export function SessionsList() {
       cell: ({ row }) => (
         <span className="flex flex-wrap items-center gap-2">
           <Link
-            href={`/dashboard/academics/sessions/${row.original.id}`}
+            href={`/app/academics/sessions/${row.original.id}`}
             className="font-medium hover:underline"
           >
             {row.original.name}

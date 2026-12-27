@@ -22,7 +22,7 @@ test("a class's curriculum is set up with parts, groups and changes", async ({
     await bff(page, "/subjects", { method: "POST", body: { name } })
   }
 
-  await page.goto(school.url("/dashboard/academics/curriculum"))
+  await page.goto(school.url("/app/academics/curriculum"))
   await settle(page)
   await expect(
     page.getByText("Class 9 has no subjects in this session")

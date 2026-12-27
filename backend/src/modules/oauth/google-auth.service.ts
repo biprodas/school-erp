@@ -129,7 +129,7 @@ export class GoogleAuthService {
       intent === OAuthIntent.SIGNUP
         ? '/signup'
         : target.kind === 'school'
-          ? '/dashboard'
+          ? '/app'
           : '/';
     return this.createState({
       target,

@@ -99,7 +99,7 @@ describe("LoginForm", () => {
 
   it("sends the identifier, password and next to the action", async () => {
     signIn.mockResolvedValue({ status: "error", code: "INVALID_CREDENTIALS" })
-    renderIn(loginForm({ next: "/dashboard/fees" }))
+    renderIn(loginForm({ next: "/app/fees" }))
 
     await submitLogin()
 
@@ -107,7 +107,7 @@ describe("LoginForm", () => {
     const data = signIn.mock.calls[0][1]
     expect(data.get("identifier")).toBe("01712345678")
     expect(data.get("password")).toBe("secret")
-    expect(data.get("next")).toBe("/dashboard/fees")
+    expect(data.get("next")).toBe("/app/fees")
   })
 
   it("checks the fields before calling the backend", async () => {

@@ -79,7 +79,7 @@ export function useSessionSections(academicYearId: string | null) {
 }
 
 /**
- * `/dashboard/academics/classes`: the classes (permanent) with their
+ * `/app/academics/classes`: the classes (permanent) with their
  * sections in one session (PRD 6.4). The session is in the URL and
  * defaults to the current one.
  */
@@ -161,10 +161,7 @@ export function ClassesBoard() {
           <EmptyDescription>{t("noSessionDescription")}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Link
-            href="/dashboard/academics/sessions"
-            className={buttonVariants()}
-          >
+          <Link href="/app/academics/sessions" className={buttonVariants()}>
             {t("goToSessions")}
           </Link>
         </EmptyContent>

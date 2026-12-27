@@ -40,7 +40,7 @@ import { SessionSheet } from "./session-sheet"
 import { TermSheet } from "./term-sheet"
 
 /**
- * `/dashboard/academics/sessions/<id>`: one session, its terms (PRD 6.4:
+ * `/app/academics/sessions/<id>`: one session, its terms (PRD 6.4:
  * Half-yearly, Annual) and links to its sections, curriculum and
  * teachers.
  */
@@ -87,7 +87,7 @@ export function SessionDetail({ id }: { id: string }) {
           <EmptyDescription>{t("notFoundDescription")}</EmptyDescription>
         </EmptyHeader>
         <Link
-          href="/dashboard/academics/sessions"
+          href="/app/academics/sessions"
           className={buttonVariants({ variant: "outline" })}
         >
           {t("backToSessions")}
@@ -183,19 +183,19 @@ export function SessionDetail({ id }: { id: string }) {
 
       <nav aria-label={t("inThisSession")} className="flex flex-wrap gap-2">
         <Link
-          href={scoped("/dashboard/academics/classes")}
+          href={scoped("/app/academics/classes")}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {t("sections")}
         </Link>
         <Link
-          href={scoped("/dashboard/academics/curriculum")}
+          href={scoped("/app/academics/curriculum")}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {t("curriculum")}
         </Link>
         <Link
-          href={scoped("/dashboard/academics/teachers")}
+          href={scoped("/app/academics/teachers")}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {t("teachers")}

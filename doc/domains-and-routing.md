@@ -19,7 +19,7 @@ Every school host serves **the same route tree**. A subdomain and a custom domai
 | `mydomain.com`               | Marketing site, "Create your school", "Find your school"               |
 | `admin.mydomain.com`         | Platform admin (super-admin, support, sales, finance)                  |
 | `api.mydomain.com`           | Backend API. Browsers reach it through the same-origin proxy (section 6) |
-| `<slug>.mydomain.com`        | A school: `/` home, `/login`, `/activate`, `/onboarding`, `/dashboard`, `/student` |
+| `<slug>.mydomain.com`        | A school: `/` home, `/login`, `/activate`, `/onboarding`, `/app`, `/student` |
 | `erp.acme-scl.com` (custom)  | The same school app, served under the school's own domain              |
 | `acme-scl.com` (school apex) | Not hosted by us in v1. It stays the school's own website              |
 
@@ -31,9 +31,11 @@ School route tree:
 | `/login`      | Everyone                    | Staff, students and guardians share one login page          |
 | `/activate`   | Invited users               | Set password from an invite link (SMS OTP from Phase 1b)    |
 | `/onboarding` | Owner and school admins     | Setup wizard (PRD 6.2) until setup is complete              |
-| `/dashboard`  | Staff                       | Staff dashboard                                             |
+| `/app`        | Staff                       | Staff app (dashboard, academics, staff, settings, …)         |
 | `/student`    | Students and guardians      | Portal                                                      |
 | `/auth/handoff` | Anyone arriving from another host | Exchanges a one-time code for a session (section 5)  |
+
+The staff app used to live under `/dashboard`; the proxy redirects `/dashboard/…` to `/app/…` (308, query kept), so old links and bookmarks still work.
 
 ---
 
@@ -62,7 +64,7 @@ An open search by school name would let anyone list every customer, so it is not
 
 ```
 mydomain.com/signup ──► verify email (+ SMS OTP from 1b) ──► provision org (one transaction)
-        ──► redirect to acme.mydomain.com/auth/handoff?code=… ──► /onboarding ──► /dashboard
+        ──► redirect to acme.mydomain.com/auth/handoff?code=… ──► /onboarding ──► /app
 ```
 
 1. On `mydomain.com/signup` the owner enters the school name, type, slug, owner name, email and phone.
@@ -70,7 +72,7 @@ mydomain.com/signup ──► verify email (+ SMS OTP from 1b) ──► provisi
 3. `OrganizationService` creates the org, seeds system roles and provisions the owner (OWNER membership, `isAdmin`) in one transaction.
 4. The owner is sent to the school host with a one-time handoff code (section 5) and lands on `/onboarding` already signed in.
 5. **Onboarding gate**: `organizations.onboarding_completed_at` is null until the owner finishes or explicitly skips the required wizard steps. While it is null, `proxy.ts` sends school admins to `/onboarding` and shows other signed-in users a "Your school is being set up" page.
-6. Invited staff, students and guardians activate on the school host (`/activate`) from an invite link, or sign in with a printed credential slip (email or phone + temporary password), set a password, complete a short profile step on first sign-in, then land on `/dashboard` or `/student`.
+6. Invited staff, students and guardians activate on the school host (`/activate`) from an invite link, or sign in with a printed credential slip (email or phone + temporary password), set a password, complete a short profile step on first sign-in, then land on `/app` or `/student`.
 
 ---
 
@@ -88,7 +90,7 @@ This replaces the current `AUTH_COOKIE_DOMAIN` behavior (one cookie shared acros
 
 1. The source host (for example `mydomain.com` after signup, or the "Find your school" email link) asks the backend for a handoff code for `(userId, orgId)`: `POST /platform/auth/handoff { orgId }` with a platform session. It is refused (403, same answer in every case) unless the account, the school and the membership are all active.
 2. The code is random, single-use, valid for 60 seconds, and bound to the target school (`auth_tokens.org_id`). Only its hash is stored (`auth_tokens`, type `handoff`).
-3. The browser is redirected to `https://<school host>/auth/handoff?code=…&next=/dashboard`.
+3. The browser is redirected to `https://<school host>/auth/handoff?code=…&next=/app`.
 4. That host's route handler (`frontend/src/app/auth/handoff/route.ts`) redeems the code server-side (`POST /auth/handoff` with the school's `x-tenant-id`) for a normal tenant session, sets its own host-only cookie, and redirects to `next` (same-host paths only). Codes that are reused, expired or redeemed by another school are rejected, and the user lands on `/login?error=handoff`. Redemption is atomic (`UPDATE … WHERE used_at IS NULL`), so two concurrent requests can't both use one code.
 
 The code is bound to the school, not to one hostname, so it works the same on the school's subdomain and its custom domain.
@@ -102,10 +104,10 @@ The code is bound to the school, not to one hostname, so it works the same on th
 Google only accepts redirect URLs registered in advance, and we have one host per school plus custom domains. So every Google sign-in, from any host, goes through **one fixed callback on the product domain** and then returns to the starting host with a handoff code (section 5). Schools and custom domains need no Google configuration.
 
 ```
-acme.mydomain.com/login ──► mydomain.com/api/oauth/google/start?return=acme.mydomain.com&next=/dashboard
+acme.mydomain.com/login ──► mydomain.com/api/oauth/google/start?return=acme.mydomain.com&next=/app
         ──► accounts.google.com (state + PKCE + nonce)
         ──► mydomain.com/api/oauth/google/callback
-        ──► acme.mydomain.com/auth/handoff?code=…&next=/dashboard ──► signed in on acme
+        ──► acme.mydomain.com/auth/handoff?code=…&next=/app ──► signed in on acme
 ```
 
 1. **Start** (`GET /oauth/google/start`, platform route): `return` must be a school host we serve (a subdomain of the root domain, or a `verified`/`active` custom domain) or the platform admin host; anything else is refused, so this can't be used as an open redirect. The backend stores a single-use state (10 minutes) with the PKCE verifier, a nonce, the return host, the school it resolves to, `next` (same-host path only) and the intent (`signin`, `signup` or `link`), then redirects to Google with `scope=openid email profile`, `prompt=select_account`.

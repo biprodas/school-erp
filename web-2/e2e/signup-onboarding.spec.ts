@@ -88,7 +88,7 @@ test("an owner signs up, verifies by email, sets the school up and lands on the 
   await expectAccessible(page)
   await finish.click()
 
-  await page.waitForURL("**/dashboard")
+  await page.waitForURL("**/app")
   await settle(page)
   await expect(
     page.getByRole("region", { name: "School overview" })
@@ -104,7 +104,7 @@ test("an owner who skips setup lands on the dashboard with a reminder", async ({
   // Skipping lives on the last step, offered while required steps are open.
   await page.getByRole("button", { name: /^Finish setup/ }).click()
   await page.getByRole("button", { name: "Skip for now" }).click()
-  await page.waitForURL("**/dashboard")
+  await page.waitForURL("**/app")
   await expect(
     page.getByRole("region", { name: "Finish setting up your school" })
   ).toBeVisible()

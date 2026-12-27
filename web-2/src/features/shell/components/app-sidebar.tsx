@@ -68,12 +68,7 @@ export function AppSidebar({ fallbackName }: { fallbackName: string }) {
             <SidebarMenuButton
               size="lg"
               tooltip={name}
-              render={
-                <Link
-                  href="/dashboard"
-                  onNavigate={(e) => guard(e, "/dashboard")}
-                />
-              }
+              render={<Link href="/app" onNavigate={(e) => guard(e, "/app")} />}
             >
               <SchoolLogo
                 name={name}
@@ -182,10 +177,10 @@ function NavMenuItem({
           isActive={menu.href === active}
           render={
             <Link
-              href={menu.href ?? "/dashboard"}
+              href={menu.href ?? "/app"}
               aria-current={menu.href === active ? "page" : undefined}
               onClick={closeSheet}
-              onNavigate={(e) => guard(e, menu.href ?? "/dashboard")}
+              onNavigate={(e) => guard(e, menu.href ?? "/app")}
             />
           }
         >

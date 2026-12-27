@@ -203,6 +203,6 @@ describe("ClassesBoard", () => {
     expect(await screen.findByText("No current session")).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "Go to sessions" })
-    ).toHaveAttribute("href", "/dashboard/academics/sessions")
+    ).toHaveAttribute("href", "/app/academics/sessions")
   })
 })

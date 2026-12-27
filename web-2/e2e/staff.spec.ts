@@ -29,7 +29,7 @@ test("staff are added, invited to sign in and kept while they teach", async ({
   const phone = `017${String(Date.now()).slice(-8)}`
 
   // A designation whose invites give the Teacher role.
-  await page.goto(school.url("/dashboard/staff/designations"))
+  await page.goto(school.url("/app/staff/designations"))
   await settle(page)
   await page.getByRole("button", { name: "Add designation" }).first().click()
   const designation = page.getByRole("dialog", { name: "Add a designation" })
@@ -43,7 +43,7 @@ test("staff are added, invited to sign in and kept while they teach", async ({
   await expect(page.getByRole("main")).toContainText("teacher")
 
   // Add a phone-only teacher; the profile opens.
-  await page.goto(school.url("/dashboard/staff"))
+  await page.goto(school.url("/app/staff"))
   await settle(page)
   await page.getByRole("button", { name: "Add staff" }).first().click()
   const add = page.getByRole("dialog", { name: "Add a staff member" })
@@ -80,7 +80,7 @@ test("staff are added, invited to sign in and kept while they teach", async ({
   ).toBeHidden()
 
   // The directory finds them and shows they can sign in.
-  await page.goto(school.url("/dashboard/staff"))
+  await page.goto(school.url("/app/staff"))
   await settle(page)
   await page.getByRole("searchbox", { name: "Search staff" }).fill("Karim")
   const main = page.getByRole("main")
@@ -93,7 +93,7 @@ test("staff are added, invited to sign in and kept while they teach", async ({
     method: "POST",
     body: { sectionId: seeded.sections["Class 6"], employeeId: karim.id },
   })
-  await page.goto(school.url(`/dashboard/staff/${karim.id}`))
+  await page.goto(school.url(`/app/staff/${karim.id}`))
   await settle(page)
   await page.getByRole("button", { name: "Delete" }).click()
   const confirm = page.getByRole("alertdialog")
@@ -108,6 +108,6 @@ test("a mistyped staff link says so", async ({ page }) => {
   const school = await createSchool("staff-404")
   await ownerPage(page, school)
   await openSchool(page, school)
-  await page.goto(school.url("/dashboard/staff/not-an-id"))
+  await page.goto(school.url("/app/staff/not-an-id"))
   await expect(page.getByText("Staff member not found")).toBeVisible()
 })

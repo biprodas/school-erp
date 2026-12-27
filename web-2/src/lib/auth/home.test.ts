@@ -28,12 +28,12 @@ describe("homeFor", () => {
     expect(homeFor({ ...teacher, ...open })).toBe("/setting-up")
     expect(homeFor(guardian)).toBe("/student")
     expect(homeFor({ ...guardian, ...open })).toBe("/student")
-    expect(homeFor(teacher)).toBe("/dashboard")
-    expect(homeFor(admin)).toBe("/dashboard")
+    expect(homeFor(teacher)).toBe("/app")
+    expect(homeFor(admin)).toBe("/app")
   })
 
   it("treats members without roles as staff", () => {
-    expect(homeFor(user({ roles: [] }))).toBe("/dashboard")
+    expect(homeFor(user({ roles: [] }))).toBe("/app")
   })
 })
 
@@ -58,7 +58,7 @@ describe("gate", () => {
     expect(gate(null, "/")).toBeNull()
     expect(gate(null, "/login")).toBeNull()
     expect(gate(null, "/reset-password?token=x")).toBeNull()
-    expect(gate(null, "/dashboard")).toBe("/login?next=%2Fdashboard")
+    expect(gate(null, "/app")).toBe("/login?next=%2Fapp")
     expect(gate(null, "/student/attendance?child=1")).toBe(
       "/login?next=%2Fstudent%2Fattendance%3Fchild%3D1"
     )
@@ -68,7 +68,7 @@ describe("gate", () => {
   })
 
   it("doesn't mistake look-alike paths for protected ones", () => {
-    expect(gate(null, "/dashboards")).toBeNull()
+    expect(gate(null, "/apps")).toBeNull()
     expect(gate(null, "/students")).toBeNull()
   })
 
@@ -77,25 +77,19 @@ describe("gate", () => {
     expect(gate(forced, "/auth/handoff?code=x")).toBeNull()
     // An invitation still opens, to offer signing out first.
     expect(gate(forced, "/activate?token=x")).toBeNull()
-    for (const path of [
-      "/",
-      "/login",
-      "/dashboard",
-      "/student",
-      "/setting-up",
-    ]) {
+    for (const path of ["/", "/login", "/app", "/student", "/setting-up"]) {
       expect(gate(forced, path)).toBe("/change-password")
     }
   })
 
   it("sends signed-in users away from /login", () => {
-    expect(gate(teacher, "/login")).toBe("/dashboard")
+    expect(gate(teacher, "/login")).toBe("/app")
     expect(gate(guardian, "/login?next=/x")).toBe("/student")
   })
 
   it("holds staff on /setting-up while onboarding is open", () => {
     const waiting = { ...teacher, ...open }
-    expect(gate(waiting, "/dashboard/students")).toBe("/setting-up")
+    expect(gate(waiting, "/app/students")).toBe("/setting-up")
     expect(gate(waiting, "/onboarding")).toBe("/setting-up")
     expect(gate(waiting, "/setting-up")).toBeNull()
     expect(gate(waiting, "/change-password")).toBeNull()
@@ -103,20 +97,20 @@ describe("gate", () => {
 
   it("sends admins to /onboarding while it is open", () => {
     const owner = { ...admin, ...open }
-    expect(gate(owner, "/dashboard")).toBe("/onboarding")
+    expect(gate(owner, "/app")).toBe("/onboarding")
     expect(gate(owner, "/setting-up")).toBe("/onboarding")
     expect(gate(owner, "/onboarding")).toBeNull()
   })
 
   it("keeps portal users out of the staff app, onboarding or not", () => {
-    expect(gate(guardian, "/dashboard")).toBe("/student")
+    expect(gate(guardian, "/app")).toBe("/student")
     expect(gate({ ...guardian, ...open }, "/setting-up")).toBe("/student")
     expect(gate({ ...guardian, ...open }, "/student")).toBeNull()
   })
 
   it("closes /setting-up once onboarding is done", () => {
-    expect(gate(teacher, "/setting-up")).toBe("/dashboard")
-    expect(gate(teacher, "/dashboard")).toBeNull()
+    expect(gate(teacher, "/setting-up")).toBe("/app")
+    expect(gate(teacher, "/app")).toBeNull()
   })
 
   it("never redirects a page to itself", () => {
@@ -133,25 +127,21 @@ describe("gate", () => {
 
 describe("destinationAfterSignIn", () => {
   it("uses a safe next the user may open", () => {
-    expect(destinationAfterSignIn(teacher, "/dashboard/students?page=2")).toBe(
-      "/dashboard/students?page=2"
+    expect(destinationAfterSignIn(teacher, "/app/students?page=2")).toBe(
+      "/app/students?page=2"
     )
   })
 
   it("goes home for a missing, unsafe or closed next", () => {
-    expect(destinationAfterSignIn(teacher, null)).toBe("/dashboard")
-    expect(destinationAfterSignIn(teacher, "https://evil.test/")).toBe(
-      "/dashboard"
+    expect(destinationAfterSignIn(teacher, null)).toBe("/app")
+    expect(destinationAfterSignIn(teacher, "https://evil.test/")).toBe("/app")
+    expect(destinationAfterSignIn(teacher, "//evil.test")).toBe("/app")
+    expect(destinationAfterSignIn(teacher, "/login?next=/x")).toBe("/app")
+    expect(destinationAfterSignIn(guardian, "/app")).toBe("/student")
+    expect(destinationAfterSignIn(forced, "/app")).toBe("/change-password")
+    expect(destinationAfterSignIn({ ...admin, ...open }, "/app/fees")).toBe(
+      "/onboarding"
     )
-    expect(destinationAfterSignIn(teacher, "//evil.test")).toBe("/dashboard")
-    expect(destinationAfterSignIn(teacher, "/login?next=/x")).toBe("/dashboard")
-    expect(destinationAfterSignIn(guardian, "/dashboard")).toBe("/student")
-    expect(destinationAfterSignIn(forced, "/dashboard")).toBe(
-      "/change-password"
-    )
-    expect(
-      destinationAfterSignIn({ ...admin, ...open }, "/dashboard/fees")
-    ).toBe("/onboarding")
   })
 })
 

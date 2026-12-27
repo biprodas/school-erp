@@ -8,7 +8,7 @@ import { NavBreadcrumb } from "./components/nav-breadcrumb"
 import { useRecordCrumb } from "./record-crumb"
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard/staff/departments/d1",
+  usePathname: () => "/app/staff/departments/d1",
   useRouter: () => ({ push: vi.fn() }),
 }))
 
@@ -31,7 +31,7 @@ describe("record crumb", () => {
     )
     expect(screen.getByRole("link", { name: "Departments" })).toHaveAttribute(
       "href",
-      "/dashboard/staff/departments"
+      "/app/staff/departments"
     )
   })
 })
