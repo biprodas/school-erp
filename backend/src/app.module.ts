@@ -80,6 +80,7 @@ import { OAuthModule } from '~/modules/oauth/oauth.module';
 import { HostsModule } from '~/shared/hosts/app-hosts';
 
 import { QueueBoardModule } from '~/modules/queue-board/queue-board.module';
+import { AdmissionModule } from '~/modules/admissions/admission.module';
 @Module({
   imports: [
     // Background jobs (e.g. the custom-domain DNS check). Off under test so
@@ -146,6 +147,7 @@ import { QueueBoardModule } from '~/modules/queue-board/queue-board.module';
     SubjectGroupModule,
     ClassCurriculumModule,
     EnrollmentModule,
+    AdmissionModule,
     TeachingModule,
     AccessScopeModule,
     TimetableModule,

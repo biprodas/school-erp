@@ -2009,6 +2009,80 @@
       "male": "Male",
       "female": "Female",
       "other": "Other"
+    },
+    "admit": {
+      "title": "Admit a student",
+      "description": "The student, their class, their guardians and a few optional details. Nothing is saved until the last step.",
+      "steps": "Admission steps",
+      "stepNames": {
+        "student": "Student",
+        "class": "Class",
+        "guardians": "Guardians",
+        "details": "Details"
+      },
+      "stepTitles": {
+        "student": "Who is being admitted",
+        "class": "Class and section",
+        "guardians": "Guardians",
+        "details": "More details (optional)"
+      },
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nameBnOptional": "Name in Bangla (optional)",
+      "genderOptional": "Gender (optional)",
+      "dobOptional": "Date of birth (optional)",
+      "phoneOptional": "Phone (optional)",
+      "notSet": "Not set",
+      "idOptional": "Student ID (optional)",
+      "idHint": "Left empty, the next ID from the school's numbering is used.",
+      "idGenerated": "The student ID comes from the school's numbering when the student is admitted.",
+      "session": "Session",
+      "class": "Class",
+      "section": "Section",
+      "rollOptional": "Roll (optional)",
+      "guardiansHint": "A phone already on file links that guardian, for example a sibling's parent. New guardians get a portal sign-in.",
+      "guardianN": "Guardian {n}",
+      "removeGuardian": "Remove guardian {n}",
+      "relation": "Relation",
+      "guardianName": "Name",
+      "existingGuardian": "{name} is already a guardian at this school and will be linked.",
+      "primaryContact": "Main contact for the family",
+      "addGuardian": "Add guardian",
+      "admissionDateOptional": "Admission date (optional)",
+      "admissionTypeOptional": "Admission type (optional)",
+      "admissionTypes": {
+        "new": "New",
+        "transfer": "Transfer",
+        "readmission": "Readmission"
+      },
+      "religionOptional": "Religion (optional)",
+      "bloodGroupOptional": "Blood group (optional)",
+      "birthRegOptional": "Birth registration no. (optional)",
+      "emailOptional": "Email (optional)",
+      "previousSchoolOptional": "Previous school (optional)",
+      "addressOptional": "Address (optional)",
+      "back": "Back",
+      "next": "Next",
+      "submit": "Admit student",
+      "admitted": "Admitted with student ID {id}",
+      "errors": {
+        "rollTaken": "That roll is taken in this section. Choose another, or leave it empty.",
+        "sectionFull": "This section is full. Choose another section.",
+        "sectionNotInClass": "That section belongs to another class or session.",
+        "idTaken": "That student ID can't be used. Leave it empty to use the next one.",
+        "numbering": "The school's student ID pattern can't make an ID for this class. Check it in settings.",
+        "phone": "Check the phone numbers: they must be valid Bangladesh numbers.",
+        "guardianRepeated": "The same guardian is listed twice.",
+        "planLimit": "The school's plan has no room for more students."
+      }
+    },
+    "relations": {
+      "father": "Father",
+      "mother": "Mother",
+      "local_guardian": "Local guardian",
+      "brother": "Brother",
+      "sister": "Sister",
+      "other": "Other"
     }
   }
 }

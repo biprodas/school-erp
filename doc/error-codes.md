@@ -15,6 +15,14 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SESSION_OVERLAP` | The dates overlap session "${overlap.name}" |
 | `SESSION_TERMS_OUTSIDE` | A term of this session falls outside the new dates |
 
+## admissions
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `GUARDIAN_CHOICE_REQUIRED` | Give each guardian either guardianId or createGuardian |
+| `GUARDIAN_REPEATED` | The same guardian is listed twice |
+| `PRIMARY_GUARDIAN_REPEATED` | Only one guardian can be the primary contact |
+
 ## attendance
 
 | Code | Message (English) |

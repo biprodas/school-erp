@@ -15146,6 +15146,82 @@
         ]
       }
     },
+    "/api/admissions/options": {
+      "get": {
+        "operationId": "admissionOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Whether a student ID may be typed in (else it is generated).",
+        "tags": [
+          "Tenant / Admissions"
+        ]
+      }
+    },
+    "/api/admissions": {
+      "post": {
+        "operationId": "admissionAdmit",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique per user action; retries return the first response",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmitStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Admits a student: the student, their guardians and their enrollment in\none transaction. Needs `enrollments:create` too, and `guardians:create`\nwhen guardians are given. Retry with the same `Idempotency-Key`.",
+        "tags": [
+          "Tenant / Admissions"
+        ]
+      }
+    },
     "/api/promotions/batches": {
       "get": {
         "operationId": "promotionFindAll",
@@ -29276,6 +29352,131 @@
             ]
           }
         }
+      },
+      "AdmissionOptionsDto": {
+        "type": "object",
+        "properties": {
+          "allowManualStudentId": {
+            "type": "boolean",
+            "description": "The school lets staff type a student ID (`numbering.allowManualStudentId`)."
+          }
+        },
+        "required": [
+          "allowManualStudentId"
+        ]
+      },
+      "AdmissionEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectGroupId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "rollNo": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "overrideCapacity": {
+            "type": "boolean",
+            "description": "A full section; needs `enrollments:override_capacity`."
+          }
+        },
+        "required": [
+          "academicYearId",
+          "classId",
+          "sectionId"
+        ]
+      },
+      "AdmissionGuardianDto": {
+        "type": "object",
+        "properties": {
+          "guardianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createGuardian": {
+            "$ref": "#/components/schemas/CreateGuardianDto"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "father",
+              "mother",
+              "local_guardian",
+              "brother",
+              "sister",
+              "other"
+            ]
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The family's main contact; the first guardian when none is marked."
+          }
+        },
+        "required": [
+          "relation"
+        ]
+      },
+      "AdmitStudentDto": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/CreateStudentDto"
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/AdmissionEnrollmentDto"
+          },
+          "guardians": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdmissionGuardianDto"
+            }
+          }
+        },
+        "required": [
+          "student",
+          "enrollment"
+        ]
+      },
+      "AdmissionResultDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "guardianIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "admissionNumber",
+          "enrollmentId",
+          "guardianIds"
+        ]
       },
       "PromotionBatch": {
         "type": "object",

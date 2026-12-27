@@ -1111,4 +1111,58 @@ describe('Student information system (e2e)', () => {
       .patch(`/api/guardians/${guardianId}`, { occupation: 'Teacher' })
       .expect(200);
   });
+  it('admits a student with guardians and enrollment in one step', async () => {
+    const admit = (firstName: string, rollNo: string, key?: string) => {
+      const req = admin().post('/api/admissions', {
+        student: { firstName, lastName: `Admit${runId}` },
+        enrollment: {
+          academicYearId: ids.y1,
+          classId: ids['Class 9'],
+          sectionId: ids['9B'],
+          rollNo,
+        },
+        guardians: [
+          {
+            createGuardian: { name: `Parent Admit${runId}`, phone: phone(990) },
+            relation: 'father',
+          },
+        ],
+      });
+      return key ? req.set('Idempotency-Key', key) : req;
+    };
+    type Admitted = { studentId: string; guardianIds: string[] };
+    expect(
+      data<{ allowManualStudentId: boolean }>(
+        await admin().get('/api/admissions/options').expect(200),
+      ),
+    ).toEqual({ allowManualStudentId: expect.any(Boolean) as boolean });
+
+    const key = randomUUID();
+    const first = data<Admitted>(await admit('Rina', 'A-77', key).expect(201));
+    // A retried request (same key) doesn't admit twice.
+    const retry = data<Admitted>(await admit('Rina', 'A-77', key).expect(201));
+    expect(retry.studentId).toBe(first.studentId);
+    const [row] = data<
+      {
+        placement: { sectionId: string; rollNo: string };
+        primaryGuardian: { guardianId: string };
+      }[]
+    >(await admin().get(`/api/students?q=rina admit${runId}`).expect(200));
+    expect(row).toMatchObject({
+      placement: { sectionId: ids['9B'], rollNo: 'A-77' },
+      primaryGuardian: { guardianId: first.guardianIds[0] },
+    });
+
+    // A refused enrollment leaves no student behind.
+    const refused = await admit('Atomic', 'A-77').expect(409);
+    expect(error(refused).code).toBe('ROLL_TAKEN');
+    const leftover = data<unknown[]>(
+      await admin().get(`/api/students?q=atomic admit${runId}`).expect(200),
+    );
+    expect(leftover).toEqual([]);
+
+    // A sibling's new guardian with the same phone is the same guardian.
+    const sibling = data<Admitted>(await admit('Raju', 'A-78').expect(201));
+    expect(sibling.guardianIds).toEqual(first.guardianIds);
+  });
 });
