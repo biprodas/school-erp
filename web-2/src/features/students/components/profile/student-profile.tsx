@@ -26,7 +26,7 @@ import {
 import { Skeleton } from "~/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { toast } from "~/components/ui/toast"
-import { can } from "~/features/access/permissions"
+import { can, type Permissions } from "~/features/access/permissions"
 import { usePermissions } from "~/features/access/use-permissions"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { useRecordCrumb } from "~/features/shell/record-crumb"
@@ -45,10 +45,14 @@ import { MedicalTab } from "./medical-tab"
 import { NotesTab } from "./notes-tab"
 import { OverviewTab } from "./overview-tab"
 import { StudentSheet } from "./student-sheet"
+import { SubjectsTab } from "./subjects-tab"
+import { TransfersTab } from "./transfers-tab"
 
 const TABS = [
   "overview",
   "guardians",
+  "subjects",
+  "transfers",
   "addresses",
   "contacts",
   "documents",
@@ -58,9 +62,26 @@ const TABS = [
 ] as const
 type Tab = (typeof TABS)[number]
 
-/** The tabs the caller may open: the overview leaves out what they can't read. */
-function visibleTabs(overview: StudentOverviewDto): Tab[] {
+/**
+ * The tabs the caller may open: the overview leaves out what they can't
+ * read; subjects and transfers need the current enrollment and their key.
+ */
+function visibleTabs(
+  overview: StudentOverviewDto,
+  permissions: Permissions
+): Tab[] {
   return TABS.filter((tab) => {
+    if (tab === "subjects") {
+      return (
+        !!overview.currentEnrollment &&
+        can(permissions, "student_subjects:read")
+      )
+    }
+    if (tab === "transfers") {
+      return (
+        !!overview.currentEnrollment && can(permissions, "enrollments:read")
+      )
+    }
     if (tab === "guardians") return overview.guardians !== null
     if (tab === "documents") return overview.documents !== null
     if (tab === "medical") return overview.medical !== null
@@ -153,7 +174,7 @@ export function StudentProfile({ id }: { id: string }) {
     )
   }
 
-  const tabs = visibleTabs(overview)
+  const tabs = visibleTabs(overview, permissions)
   const tab: Tab = tabs.includes(tabParam) ? tabParam : "overview"
   const current = overview.currentEnrollment
   const counts: Partial<Record<Tab, number>> = {
@@ -236,6 +257,18 @@ export function StudentProfile({ id }: { id: string }) {
         {tabs.includes("guardians") && (
           <TabsContent value="guardians" className="pt-4">
             <GuardiansTab links={overview.guardians ?? []} />
+          </TabsContent>
+        )}
+        {tabs.includes("subjects") && current && (
+          <TabsContent value="subjects" className="pt-4">
+            {tab === "subjects" && (
+              <SubjectsTab studentId={id} enrollment={current} />
+            )}
+          </TabsContent>
+        )}
+        {tabs.includes("transfers") && current && (
+          <TabsContent value="transfers" className="pt-4">
+            {tab === "transfers" && <TransfersTab enrollment={current} />}
           </TabsContent>
         )}
         <TabsContent value="addresses" className="pt-4">

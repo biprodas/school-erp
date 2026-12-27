@@ -130,3 +130,20 @@ export type MedicalForm = z.input<typeof medicalSchema>
 /** Optional text: sent when filled; on edit, an emptied field is cleared. */
 export const optional = (value: string, editing: boolean) =>
   value ? value : editing ? null : undefined
+
+/** Moving the student to another section of their class (`POST …/transfer`). */
+export const transferSchema = z.object({
+  sectionId: z.string().check(z.minLength(1, message("required"))),
+  effectiveDate: optionalDate,
+  rollNo: text(40),
+  reason: text(500),
+  overrideCapacity: z.boolean(),
+})
+export type TransferForm = z.input<typeof transferSchema>
+
+/** A subject the student chooses (optional, elective or 4th). */
+export const subjectChoiceSchema = z.object({
+  subjectId: z.string().check(z.minLength(1, message("required"))),
+  isFourthSubject: z.boolean(),
+})
+export type SubjectChoiceForm = z.input<typeof subjectChoiceSchema>

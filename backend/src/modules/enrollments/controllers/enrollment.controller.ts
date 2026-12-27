@@ -65,6 +65,7 @@ export class EnrollmentController {
   @RequirePermissions(PERMISSIONS.ENROLLMENTS_CREATE)
   @ResponseMessage('Enrollment created')
   async create(@Body() dto: CreateEnrollmentDto) {
+    await this.assertSection(PERMISSIONS.ENROLLMENTS_CREATE, dto.sectionId);
     return this.enrollmentService.create(dto, await this.options());
   }
 
@@ -88,6 +89,9 @@ export class EnrollmentController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: TransferEnrollmentDto,
   ) {
+    // Out of one of the caller's sections, into one of theirs.
+    await this.assertEnrollment(PERMISSIONS.ENROLLMENTS_UPDATE, id);
+    await this.assertSection(PERMISSIONS.ENROLLMENTS_UPDATE, dto.sectionId);
     return this.enrollmentService.transfer(id, dto, await this.options());
   }
 
@@ -106,10 +110,14 @@ export class EnrollmentController {
   @Patch(':id')
   @RequirePermissions(PERMISSIONS.ENROLLMENTS_UPDATE)
   @ResponseMessage('Enrollment updated')
-  update(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateEnrollmentDto,
   ) {
+    await this.assertEnrollment(PERMISSIONS.ENROLLMENTS_UPDATE, id);
+    if (dto.sectionId) {
+      await this.assertSection(PERMISSIONS.ENROLLMENTS_UPDATE, dto.sectionId);
+    }
     return this.enrollmentService.update(id, dto);
   }
 
@@ -118,6 +126,7 @@ export class EnrollmentController {
   @RequirePermissions(PERMISSIONS.ENROLLMENTS_DELETE)
   @ResponseMessage('Enrollment deleted')
   async remove(@Param('id', ParseUUIDPipe) id: string) {
+    await this.assertEnrollment(PERMISSIONS.ENROLLMENTS_DELETE, id);
     await this.enrollmentService.remove(id);
   }
 
@@ -127,6 +136,12 @@ export class EnrollmentController {
         PERMISSIONS.ENROLLMENTS_OVERRIDE_CAPACITY,
       ),
     };
+  }
+
+  /** 404 for an enrollment outside the caller's sections. */
+  private async assertEnrollment(key: PermissionKey, id: string) {
+    const enrollment = await this.enrollmentService.findById(id);
+    await this.assertSection(key, enrollment.sectionId);
   }
 
   private async assertSection(key: PermissionKey, sectionId: string) {

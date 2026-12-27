@@ -766,6 +766,16 @@ describe('Student information system (e2e)', () => {
       await admin().get(`/api/students?q=senior1 import${runId}`).expect(200),
     )[0];
     await teacher().get(`/api/students/${senior.id}`).expect(404);
+    // Nor the subject choices or transfers of that student's enrollment.
+    const [seniorEnrollment] = data<{ id: string }[]>(
+      await admin().get(`/api/enrollments?studentId=${senior.id}`).expect(200),
+    );
+    await teacher()
+      .get(`/api/enrollments/${seniorEnrollment.id}/subjects`)
+      .expect(404);
+    await teacher()
+      .get(`/api/enrollments/${seniorEnrollment.id}/transfers`)
+      .expect(404);
 
     // Another school sees none of it.
     const other = as(schools.b.token, schools.b.org);
