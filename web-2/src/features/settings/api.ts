@@ -65,6 +65,8 @@ export interface SchoolSettings {
     principalName: string | null
     homePage: HomePageSettings
   }
+  /** Billing and due days, grace, reminders (`FeesSettings`). */
+  fees: FeeSettings
   /** Signed, short-lived URLs. */
   files?: {
     logoUrl: string | null
@@ -97,6 +99,24 @@ export interface HomePageSettings {
   showNotices: boolean
   noticeLimit: number
 }
+
+/** `fees` in the school's settings (PRD 6.10, 6.24). */
+export interface FeeSettings {
+  /** Day of the month monthly invoices are made (1–28). */
+  billingDay: number
+  /** Day of the month invoices fall due, unless a structure says (1–28). */
+  dueDay: number
+  /** Due reminders, this many days after the due date. */
+  reminderDays: number[]
+  /** Days after the due date before late fines apply. */
+  graceDays: number
+  /** Hide published results on the portal while fees are due. */
+  blockResultsOnDues: boolean
+}
+
+/** `PATCH /settings/fees` (`settings:update`): only the fields given. */
+export const updateFeeSettings = (body: Partial<FeeSettings>) =>
+  apiFetch<unknown>("/settings/fees", { method: "PATCH", body })
 
 /** Limits from `HomePageSettingsDto`. */
 export const HOME_PAGE_LIMITS = {
