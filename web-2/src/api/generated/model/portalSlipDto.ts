@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PromotionRollback201 = { [key: string]: unknown };
+export interface PortalSlipDto {
+  signInWith: string;
+  temporaryPassword: string;
+}

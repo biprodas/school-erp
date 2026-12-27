@@ -31,7 +31,8 @@ import type {
   ImportFindAllParams,
   ImportTemplateParams,
   Job,
-  StartImportDto
+  StartImportBodyDto,
+  StartImportResultDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -98,9 +99,9 @@ export const getImportTemplateUrl = (type: string,
  * @summary The workbook to fill in: headers, an example row, dropdowns.
  */
 export const importTemplate = async (type: string,
-    params?: ImportTemplateParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    params?: ImportTemplateParams, options?: Parameters<typeof orvalFetch>[1]): Promise<Blob> => {
 
-  return orvalFetch<void>(getImportTemplateUrl(type,params),
+  return orvalFetch<Blob>(getImportTemplateUrl(type,params),
   {
     ...options,
     method: 'GET'
@@ -306,20 +307,21 @@ export const getImportStartUrl = () => {
 /**
  * @summary Multipart `file` (.xlsx or .csv) plus `type`, `mode`, `academicYearId`.
  */
-export const importStart = async (startImportDto: StartImportDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const importStart = async (startImportBodyDto: StartImportBodyDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StartImportResultDto> => {
     const formData = new FormData();
-formData.append(`type`, startImportDto.type);
-if(startImportDto.mode !== undefined) {
- formData.append(`mode`, startImportDto.mode);
+formData.append(`file`, startImportBodyDto.file);
+formData.append(`type`, startImportBodyDto.type);
+if(startImportBodyDto.mode !== undefined) {
+ formData.append(`mode`, startImportBodyDto.mode);
  }
-if(startImportDto.academicYearId !== undefined) {
- formData.append(`academicYearId`, startImportDto.academicYearId);
+if(startImportBodyDto.academicYearId !== undefined) {
+ formData.append(`academicYearId`, startImportBodyDto.academicYearId);
  }
-if(startImportDto.markSheetId !== undefined) {
- formData.append(`markSheetId`, startImportDto.markSheetId);
+if(startImportBodyDto.markSheetId !== undefined) {
+ formData.append(`markSheetId`, startImportBodyDto.markSheetId);
  }
 
-  return orvalFetch<void>(getImportStartUrl(),
+  return orvalFetch<StartImportResultDto>(getImportStartUrl(),
   {
     ...options,
     method: 'POST'
@@ -362,9 +364,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ImportStartMutationResult = NonNullable<Awaited<ReturnType<typeof importStart>>>
-    export type ImportStartMutationBody = StartImportDto
+    export type ImportStartMutationBody = StartImportBodyDto
     export type ImportStartMutationError = ErrorType<unknown>
-    export type ImportStartMutationVariables = {data: StartImportDto}
+    export type ImportStartMutationVariables = {data: StartImportBodyDto}
 
     /** @summary Multipart `file` (.xlsx or .csv) plus `type`, `mode`, `academicYearId`. */
 export const useImportStart = <TError = ErrorType<unknown>,

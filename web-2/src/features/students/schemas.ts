@@ -104,3 +104,23 @@ export type GuardianRow = AdmitForm["guardians"][number]
 export const emptyGuardian = (
   relation: GuardianRow["relation"]
 ): GuardianRow => ({ guardianId: "", name: "", phone: "", relation })
+
+/** A new promotion draft (`POST /promotions/batches`). */
+export const promotionSchema = z.object({
+  fromYearId: z.string().check(z.minLength(1, message("required"))),
+  toYearId: z.string().check(z.minLength(1, message("required"))),
+  classId: z.string().check(z.minLength(1, message("required"))),
+  rollBy: z.enum(["merit", "keep", "alphabetical"]),
+  shuffleSections: z.boolean(),
+})
+export type PromotionForm = z.input<typeof promotionSchema>
+
+/** A certificate to issue (`POST /students/:id/certificates`). */
+export const certificateSchema = z.object({
+  studentId: z.string().check(z.minLength(1, message("required"))),
+  type: z.enum(["tc", "testimonial", "character", "study"]),
+  conduct: text(120),
+  leavingReason: text(300),
+  remarks: text(500),
+})
+export type CertificateForm = z.input<typeof certificateSchema>

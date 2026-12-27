@@ -5,5 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { ImportBatch } from './importBatch';
+import type { Job } from './job';
 
-export type PromotionCreate201 = { [key: string]: unknown };
+export interface StartImportResultDto {
+  import: ImportBatch;
+  job: Job;
+}

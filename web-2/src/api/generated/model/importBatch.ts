@@ -5,12 +5,12 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { ImportBatchErrorsItem } from './importBatchErrorsItem';
 import type { ImportBatchMode } from './importBatchMode';
-import type { ImportBatchRowsItem } from './importBatchRowsItem';
 import type { ImportBatchStatus } from './importBatchStatus';
-import type { ImportBatchTotals } from './importBatchTotals';
 import type { ImportBatchType } from './importBatchType';
+import type { ImportRow } from './importRow';
+import type { ImportRowError } from './importRowError';
+import type { ImportTotals } from './importTotals';
 import type { Organization } from './organization';
 import type { StoredFile } from './storedFile';
 
@@ -34,10 +34,10 @@ export interface ImportBatch {
      */
   markSheetId: string | null;
   /** @nullable */
-  totals: ImportBatchTotals;
+  totals: ImportTotals | null;
   /** Every row error, for the preview (also on each row). */
-  errors: ImportBatchErrorsItem[];
-  rows: ImportBatchRowsItem[];
+  errors: ImportRowError[];
+  rows: ImportRow[];
   /**
      * Why the import failed as a whole (bad file, commit error).
      * @nullable

@@ -23,6 +23,7 @@ describe('PromotionService (draft)', () => {
         findLive: jest.fn().mockResolvedValue(null),
         saveNew: jest.fn((b) => Promise.resolve({ id: 'b-1', ...b })),
         findByIdOrFail: jest.fn().mockResolvedValue({ id: 'b-1' }),
+        findWithNames: jest.fn().mockResolvedValue({ id: 'b-1' }),
       } as never,
       {
         saveNew: jest.fn((i: Record<string, unknown>) => {

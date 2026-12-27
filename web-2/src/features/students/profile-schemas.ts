@@ -1,8 +1,9 @@
 import { z } from "zod/mini"
 
+import type { StudentStatus } from "~/api/generated/model"
 import type { FieldMessage } from "~/lib/forms/form-state"
 
-import { ADMISSION_TYPES, BLOOD_GROUPS, GENDERS } from "./schemas"
+import { ADMISSION_TYPES, BLOOD_GROUPS, GENDERS, RELATIONS } from "./schemas"
 
 const message = (key: FieldMessage) => ({ error: key })
 
@@ -147,3 +148,92 @@ export const subjectChoiceSchema = z.object({
   isFourthSubject: z.boolean(),
 })
 export type SubjectChoiceForm = z.input<typeof subjectChoiceSchema>
+
+/**
+ * Link a guardian (`POST /students/:id/guardians`): one already on file,
+ * or a new one, who needs a phone or an email (their portal sign-in). A
+ * new guardian's phone already on file links that guardian instead.
+ */
+export const guardianLinkSchema = z
+  .object({
+    mode: z.enum(["existing", "new"]),
+    guardianId: z.string(),
+    name: text(160),
+    phone: text(40),
+    email: z.string().check(
+      z.trim(),
+      z.refine(
+        (value) => value === "" || z.email().safeParse(value).success,
+        message("emailInvalid")
+      )
+    ),
+    relation: z.enum(RELATIONS),
+    isPrimary: z.boolean(),
+    isEmergency: z.boolean(),
+  })
+  .check(
+    z.refine((g) => g.mode !== "existing" || g.guardianId !== "", {
+      ...message("required"),
+      path: ["guardianId"],
+    }),
+    z.refine((g) => g.mode !== "new" || !!g.guardianId || g.name !== "", {
+      ...message("required"),
+      path: ["name"],
+    }),
+    z.refine(
+      (g) =>
+        g.mode !== "new" || !!g.guardianId || g.phone !== "" || g.email !== "",
+      {
+        ...message("phoneOrEmail"),
+        path: ["phone"],
+      }
+    )
+  )
+export type GuardianLinkForm = z.input<typeof guardianLinkSchema>
+
+/** A link's relation and flags (`PATCH /students/:id/guardians/:linkId`). */
+export const guardianLinkEditSchema = z.object({
+  relation: z.enum(RELATIONS),
+  isPrimary: z.boolean(),
+  isEmergency: z.boolean(),
+})
+export type GuardianLinkEditForm = z.input<typeof guardianLinkEditSchema>
+
+/**
+ * Where each status may go next, as the API's `STATUS_TRANSITIONS`
+ * (`student-status.enum.ts`); the API refuses anything else.
+ */
+export const STATUS_TRANSITIONS = {
+  active: ["suspended", "transferred", "left", "graduated", "dropped_out"],
+  suspended: ["active", "transferred", "left", "dropped_out"],
+  transferred: ["active"],
+  left: ["active"],
+  dropped_out: ["active"],
+  graduated: [],
+} as const satisfies Record<StudentStatus, readonly StudentStatus[]>
+
+/** Statuses that end the student's place in the current session's class. */
+export const CLOSING_STATUSES: readonly StudentStatus[] = [
+  "transferred",
+  "left",
+  "graduated",
+  "dropped_out",
+]
+
+/**
+ * A status change (`POST /students/:id/status`). The reason is required
+ * except to re-admit; the date defaults to today on the server.
+ */
+export const statusChangeSchema = z
+  .object({
+    status: z.string().check(z.minLength(1, message("required"))),
+    effectiveDate: optionalDate,
+    reason: text(500),
+  })
+  .check(
+    z.refine((v) => v.status === "active" || v.reason !== "", {
+      ...message("required"),
+      path: ["reason"],
+    })
+  )
+export type StatusChangeForm = z.input<typeof statusChangeSchema>

@@ -45,13 +45,12 @@ import {
 } from '../enums/promotion.enum';
 import { PromotionBatchItemRepository } from '../repositories/promotion-batch-item.repository';
 import { PromotionBatchRepository } from '../repositories/promotion-batch.repository';
+import {
+  PromotionPreviewDto,
+  PromotionSummaryDto,
+} from '../dto/promotion-preview.dto';
 
 export const PROMOTION_COMMIT_JOB = 'promotion-commit';
-
-export interface PromotionPreview extends PromotionBatch {
-  items: PromotionBatchItem[];
-  summary: Record<PromotionOutcome, number>;
-}
 
 /** Numeric rolls sort as numbers, others after them as text. */
 const byRoll = (a: string | null, b: string | null) => {
@@ -109,8 +108,8 @@ export class PromotionService {
   }
 
   /** The batch with its items and a count per outcome (the preview). */
-  async preview(id: string): Promise<PromotionPreview> {
-    const batch = await this.batchRepo.findByIdOrFail(id);
+  async preview(id: string): Promise<PromotionPreviewDto> {
+    const batch = await this.batchRepo.findWithNames(id);
     const items = (await this.itemRepo.findByBatch(id)).sort(
       (a, b) =>
         (a.toSection?.name ?? '').localeCompare(b.toSection?.name ?? '') ||
@@ -121,13 +120,13 @@ export class PromotionService {
         o,
         items.filter((i) => i.outcome === o).length,
       ]),
-    ) as Record<PromotionOutcome, number>;
+    ) as unknown as PromotionSummaryDto;
     return Object.assign(batch, { items, summary });
   }
 
   // --- Draft -------------------------------------------------------------
 
-  create(dto: CreatePromotionBatchDto): Promise<PromotionPreview> {
+  create(dto: CreatePromotionBatchDto): Promise<PromotionPreviewDto> {
     return this.ds
       .runInTransaction(async () => {
         const from = await this.academicYears.findById(dto.fromYearId);
@@ -322,7 +321,7 @@ export class PromotionService {
    * reopen, graduates get their status back. Refused once anything uses a
    * new enrollment (subjects chosen, a transfer, attendance or marks).
    */
-  rollback(id: string): Promise<PromotionPreview> {
+  rollback(id: string): Promise<PromotionPreviewDto> {
     return this.ds
       .runInTransaction(async () => {
         const batch = await this.batchRepo.findByIdOrFail(id);

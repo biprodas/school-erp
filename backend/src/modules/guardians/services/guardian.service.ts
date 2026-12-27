@@ -28,6 +28,8 @@ import { StudentGuardian } from '../entities/student-guardian.entity';
 import { GuardianRelation } from '../enums/guardian-relation.enum';
 import { GuardianRepository } from '../repositories/guardian.repository';
 import { StudentGuardianRepository } from '../repositories/student-guardian.repository';
+import { PortalSlipDto } from '~/common/dto/portal-slip.dto';
+import { GuardianChildDto } from '../dto/guardian-child.dto';
 
 /** A guardian made inside a caller's transaction, mail still to send. */
 export interface GuardianProvisioned {
@@ -105,6 +107,41 @@ export class GuardianService {
     const guardian = await this.findById(id);
     if (withNid) guardian.nid = await this.guardianRepo.findNid(id);
     return guardian;
+  }
+
+  /**
+   * `GET /guardians/:id/students`: the guardian's children the caller
+   * reaches (`allowedSectionIds`, null = all), with their class this
+   * session.
+   */
+  async children(
+    id: string,
+    allowedSectionIds: string[] | null,
+  ): Promise<GuardianChildDto[]> {
+    await this.findById(id);
+    const links = await this.linkRepo.findByGuardian(id);
+    const students = new Map(
+      (
+        await this.studentService.listItemsByIds(
+          links.map((l) => l.studentId),
+          allowedSectionIds,
+        )
+      ).map((s) => [s.id, s]),
+    );
+    return links.flatMap((link) => {
+      const student = students.get(link.studentId);
+      return student
+        ? [
+            {
+              linkId: link.id,
+              relation: link.relation,
+              isPrimary: link.isPrimary,
+              isEmergency: link.isEmergency,
+              student,
+            },
+          ]
+        : [];
+    });
   }
 
   /** Writing an NID needs the key that reads it. */
@@ -192,7 +229,7 @@ export class GuardianService {
   }
 
   /** A printed-slip password for a guardian without one of their own. */
-  async portalSlip(id: string): Promise<{ temporaryPassword: string }> {
+  async portalSlip(id: string): Promise<PortalSlipDto> {
     const guardian = await this.findById(id);
     if (!guardian.userId) {
       throw new NotFoundException({
@@ -296,7 +333,7 @@ export class GuardianService {
       return { link, account };
     });
     await account?.sendMail();
-    return this.linkRepo.findByIdOrFail(link.id);
+    return this.linkRepo.findWithGuardian(link.id);
   }
 
   /**
@@ -342,7 +379,7 @@ export class GuardianService {
 
       Object.assign(link, dto);
       await this.linkRepo.save(link);
-      return this.linkRepo.findByIdOrFail(linkId);
+      return this.linkRepo.findWithGuardian(linkId);
     });
   }
 

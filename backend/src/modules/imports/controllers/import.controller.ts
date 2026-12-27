@@ -19,8 +19,11 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiHeader,
+  ApiOkResponse,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
@@ -36,6 +39,7 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import {
   CommitImportDto,
   FilterImportDto,
+  StartImportBodyDto,
   StartImportDto,
   TemplateQueryDto,
 } from '../dto/import.dto';
@@ -68,6 +72,8 @@ export class ImportController {
   /** The workbook to fill in: headers, an example row, dropdowns. */
   @Get('templates/:type')
   @Header('Content-Type', MIME.xlsx)
+  @ApiProduces(MIME.xlsx)
+  @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
   async template(
     @Param('type', new ParseEnumPipe(ImportType)) type: ImportType,
     @Query() query: TemplateQueryDto,
@@ -91,6 +97,7 @@ export class ImportController {
   @Throttle(UPLOAD_THROTTLE)
   @UseInterceptors(FileUpload('import'))
   @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: StartImportBodyDto })
   @ResponseMessage('Import uploaded; validating')
   start(
     @Body() dto: StartImportDto,

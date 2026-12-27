@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { FindOptionsWhere, In } from 'typeorm';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
@@ -29,6 +29,17 @@ export class PromotionBatchRepository extends BaseTenantRepository<PromotionBatc
         ]),
       },
     });
+  }
+
+  /** The batch with its sessions and class, 404 if missing. */
+  async findWithNames(id: string): Promise<PromotionBatch> {
+    const batch = await this.repo.findOne({
+      where: { id },
+      relations: { fromYear: true, toYear: true, schoolClass: true },
+    });
+    if (!batch)
+      throw new NotFoundException(`PromotionBatch with id "${id}" not found`);
+    return batch;
   }
 
   async updateFields(

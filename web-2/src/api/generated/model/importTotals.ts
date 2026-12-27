@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type ImportBatchRowsItem = { [key: string]: unknown };
+export interface ImportTotals {
+  rows: number;
+  valid: number;
+  invalid: number;
+  committed?: number;
+  skipped?: number;
+}

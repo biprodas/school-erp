@@ -9,8 +9,8 @@ import type { AcademicYear } from './academicYear';
 import type { Class } from './class';
 import type { Organization } from './organization';
 import type { PromotionBatchItem } from './promotionBatchItem';
-import type { PromotionBatchOptions } from './promotionBatchOptions';
 import type { PromotionBatchStatus } from './promotionBatchStatus';
+import type { PromotionOptions } from './promotionOptions';
 
 export interface PromotionBatch {
   id: string;
@@ -21,7 +21,7 @@ export interface PromotionBatch {
   classId: string;
   schoolClass?: Class;
   status: PromotionBatchStatus;
-  options: PromotionBatchOptions;
+  options: PromotionOptions;
   /** @nullable */
   createdBy: string | null;
   /** @nullable */

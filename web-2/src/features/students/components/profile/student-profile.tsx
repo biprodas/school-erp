@@ -9,6 +9,7 @@ import { useState } from "react"
 
 import type { StudentOverviewDto } from "~/api/generated/model"
 import {
+  studentPortalSlip,
   studentRemove,
   useStudentOverviewGet,
 } from "~/api/generated/tenant-students"
@@ -35,6 +36,7 @@ import { invalidateApi } from "~/lib/api/invalidate"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
 import { initials } from "~/lib/initials"
 
+import { PortalSlipButton } from "../portal-slip"
 import { StudentStatusBadge } from "../student-bits"
 import { AddressesTab } from "./addresses-tab"
 import { ContactsTab } from "./contacts-tab"
@@ -44,6 +46,7 @@ import { HistoryTab } from "./history-tab"
 import { MedicalTab } from "./medical-tab"
 import { NotesTab } from "./notes-tab"
 import { OverviewTab } from "./overview-tab"
+import { nextStatuses, StatusSheet } from "./status-sheet"
 import { StudentSheet } from "./student-sheet"
 import { SubjectsTab } from "./subjects-tab"
 import { TransfersTab } from "./transfers-tab"
@@ -116,6 +119,7 @@ export function StudentProfile({ id }: { id: string }) {
   )
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
 
   const remove = useMutation({
     mutationFn: () => studentRemove(id),
@@ -219,6 +223,18 @@ export function StudentProfile({ id }: { id: string }) {
               {t("edit")}
             </Button>
           )}
+          {can(permissions, "students:update") &&
+            nextStatuses(student.status).length > 0 && (
+              <Button variant="outline" onClick={() => setChangingStatus(true)}>
+                {t("changeStatus")}
+              </Button>
+            )}
+          {can(permissions, "students:update") && student.userId && (
+            <PortalSlipButton
+              name={student.fullName}
+              issue={() => studentPortalSlip(id)}
+            />
+          )}
           {can(permissions, "students:delete") && (
             <Button
               variant="ghost"
@@ -256,7 +272,7 @@ export function StudentProfile({ id }: { id: string }) {
         </TabsContent>
         {tabs.includes("guardians") && (
           <TabsContent value="guardians" className="pt-4">
-            <GuardiansTab links={overview.guardians ?? []} />
+            <GuardiansTab studentId={id} links={overview.guardians ?? []} />
           </TabsContent>
         )}
         {tabs.includes("subjects") && current && (
@@ -306,6 +322,18 @@ export function StudentProfile({ id }: { id: string }) {
         open={editing}
         onOpenChange={setEditing}
         student={student}
+      />
+      <StatusSheet
+        open={changingStatus}
+        onOpenChange={setChangingStatus}
+        studentId={id}
+        name={student.fullName}
+        status={student.status}
+        className={
+          current?.status === "active"
+            ? (current.schoolClass?.name ?? null)
+            : null
+        }
       />
       <ConfirmDialog
         open={deleting}

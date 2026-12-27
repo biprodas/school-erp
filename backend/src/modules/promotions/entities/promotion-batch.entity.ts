@@ -15,7 +15,7 @@ import { Class } from '~/modules/classes/entities/class.entity';
 import { PromotionBatchStatus, RollBy } from '../enums/promotion.enum';
 import { PromotionBatchItem } from './promotion-batch-item.entity';
 
-export interface PromotionOptions {
+export class PromotionOptions {
   rollBy: RollBy;
   /** Spread students over the target sections instead of same-name ones. */
   shuffleSections: boolean;

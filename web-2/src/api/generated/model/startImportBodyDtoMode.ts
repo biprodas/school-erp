@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type StartImportDtoMode = typeof StartImportDtoMode[keyof typeof StartImportDtoMode];
+export type StartImportBodyDtoMode = typeof StartImportBodyDtoMode[keyof typeof StartImportBodyDtoMode];
 
 
-export const StartImportDtoMode = {
+export const StartImportBodyDtoMode = {
   all_or_nothing: 'all_or_nothing',
   valid_only: 'valid_only',
 } as const;

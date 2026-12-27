@@ -16,6 +16,7 @@ describe('InviteService', () => {
   let mail: { sendActivationEmail: jest.Mock };
   let accounts: {
     findByIdentifier: jest.Mock;
+    findByIds: jest.Mock;
     setTemporaryPassword: jest.Mock;
   };
   let members: { findByUserId: jest.Mock };
@@ -37,6 +38,11 @@ describe('InviteService', () => {
     mail = { sendActivationEmail: jest.fn() };
     accounts = {
       findByIdentifier: jest.fn().mockResolvedValue(null),
+      findByIds: jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'u-3', phone: '+8801711000003', email: null },
+        ]),
       setTemporaryPassword: jest.fn(),
     };
     members = { findByUserId: jest.fn().mockResolvedValue(null) };
@@ -195,9 +201,11 @@ describe('InviteService', () => {
     it('sets a temporary password for a member without their own', async () => {
       members.findByUserId.mockResolvedValue({ userId: 'u-3' });
 
-      const { temporaryPassword: password } = await service.issueSlip('u-3');
+      const { temporaryPassword: password, signInWith } =
+        await service.issueSlip('u-3');
 
       expect(password).toHaveLength(10);
+      expect(signInWith).toBe('+8801711000003');
       expect(accounts.setTemporaryPassword).toHaveBeenCalledWith(
         'u-3',
         expect.stringMatching(/^\$2[aby]\$/),

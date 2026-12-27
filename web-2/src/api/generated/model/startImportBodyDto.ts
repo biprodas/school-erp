@@ -5,12 +5,13 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { StartImportDtoMode } from './startImportDtoMode';
-import type { StartImportDtoType } from './startImportDtoType';
+import type { StartImportBodyDtoMode } from './startImportBodyDtoMode';
+import type { StartImportBodyDtoType } from './startImportBodyDtoType';
 
-export interface StartImportDto {
-  type: StartImportDtoType;
-  mode?: StartImportDtoMode;
+export interface StartImportBodyDto {
+  file: Blob | File;
+  type: StartImportBodyDtoType;
+  mode?: StartImportBodyDtoMode;
   /** Students: the session to enroll into (default: the current one). */
   academicYearId?: string;
   /** Marks: the (draft) mark sheet to fill. */

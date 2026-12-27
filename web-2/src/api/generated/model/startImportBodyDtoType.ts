@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type StartImportDtoType = typeof StartImportDtoType[keyof typeof StartImportDtoType];
+export type StartImportBodyDtoType = typeof StartImportBodyDtoType[keyof typeof StartImportBodyDtoType];
 
 
-export const StartImportDtoType = {
+export const StartImportBodyDtoType = {
   students: 'students',
   staff: 'staff',
   marks: 'marks',

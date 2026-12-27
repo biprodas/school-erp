@@ -13,7 +13,7 @@ import { Student } from '~/modules/students/entities/student.entity';
 import { CertificateStatus, CertificateType } from '../enums/certificate.enum';
 
 /** What the certificate says, frozen when it was issued. */
-export interface CertificateData {
+export class CertificateData {
   studentName: string;
   studentNameBn: string | null;
   admissionNumber: string;

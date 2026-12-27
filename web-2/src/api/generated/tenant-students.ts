@@ -34,6 +34,7 @@ import type {
   DownloadLinkDto,
   ExportStudentsDto,
   Job,
+  PortalSlipDto,
   StoredFileWithUrlDto,
   Student,
   StudentAddress,
@@ -822,9 +823,9 @@ export const getStudentPortalSlipUrl = (id: string,) => {
 /**
  * @summary A one-time password for the student's portal login (printed slip).
  */
-export const studentPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const studentPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalSlipDto> => {
 
-  return orvalFetch<void>(getStudentPortalSlipUrl(id),
+  return orvalFetch<PortalSlipDto>(getStudentPortalSlipUrl(id),
   {
     ...options,
     method: 'POST'

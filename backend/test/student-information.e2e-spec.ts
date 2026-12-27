@@ -1176,5 +1176,44 @@ describe('Student information system (e2e)', () => {
     // A sibling's new guardian with the same phone is the same guardian.
     const sibling = data<Admitted>(await admit('Raju', 'A-78').expect(201));
     expect(sibling.guardianIds).toEqual(first.guardianIds);
+
+    // The guardian's page lists both children with their class.
+    const [guardianId] = first.guardianIds;
+    const children = data<
+      {
+        relation: string;
+        student: { id: string; placement: { rollNo: string } | null };
+      }[]
+    >(await admin().get(`/api/guardians/${guardianId}/students`).expect(200));
+    expect(
+      children.map((c) => [
+        c.student.id,
+        c.relation,
+        c.student.placement?.rollNo,
+      ]),
+    ).toEqual([
+      [first.studentId, 'father', 'A-77'],
+      [sibling.studentId, 'father', 'A-78'],
+    ]);
+
+    // Linking another guardian answers with the guardian, as listed.
+    const aunt = data<{ guardian: { name: string } }>(
+      await admin()
+        .post(`/api/students/${first.studentId}/guardians`, {
+          createGuardian: { name: `Aunt Admit${runId}`, phone: phone(991) },
+          relation: 'other',
+        })
+        .expect(201),
+    );
+    expect(aunt.guardian.name).toBe(`Aunt Admit${runId}`);
+
+    // A printed slip says what to sign in with.
+    const slip = data<{ signInWith: string; temporaryPassword: string }>(
+      await admin()
+        .post(`/api/guardians/${guardianId}/portal-slip`)
+        .expect(201),
+    );
+    expect(slip.signInWith).toContain(phone(990).slice(-8));
+    expect(slip.temporaryPassword).toHaveLength(10);
   });
 });

@@ -8014,7 +8014,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSlipDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9237,6 +9244,46 @@
         "x-empty-response": true
       }
     },
+    "/api/guardians/{id}/students": {
+      "get": {
+        "operationId": "guardianStudents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuardianChildDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "The guardian's children the caller reaches, with their class.",
+        "tags": [
+          "Tenant / Guardians"
+        ]
+      }
+    },
     "/api/guardians/{id}/portal-slip": {
       "post": {
         "operationId": "guardianPortalSlip",
@@ -9252,7 +9299,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSlipDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14960,7 +15014,15 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -15061,14 +15123,21 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/StartImportDto"
+                "$ref": "#/components/schemas/StartImportBodyDto"
               }
             }
           }
         },
         "responses": {
           "202": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartImportResultDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -15357,7 +15426,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15394,7 +15463,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15550,7 +15619,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -26332,6 +26401,21 @@
           "orgId"
         ]
       },
+      "PortalSlipDto": {
+        "type": "object",
+        "properties": {
+          "signInWith": {
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signInWith",
+          "temporaryPassword"
+        ]
+      },
       "CreateStudentAddressDto": {
         "type": "object",
         "properties": {
@@ -26800,6 +26884,41 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "GuardianChildDto": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "father",
+              "mother",
+              "local_guardian",
+              "brother",
+              "sister",
+              "other"
+            ]
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "isEmergency": {
+            "type": "boolean"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentListItemDto"
+          }
+        },
+        "required": [
+          "linkId",
+          "relation",
+          "isPrimary",
+          "isEmergency",
+          "student"
         ]
       },
       "UpdateGuardianDto": {
@@ -27299,6 +27418,91 @@
           "nameBn"
         ]
       },
+      "CertificateData": {
+        "type": "object",
+        "properties": {
+          "studentName": {
+            "type": "string"
+          },
+          "studentNameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "dob": {
+            "type": "string",
+            "nullable": true
+          },
+          "fatherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "motherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "className": {
+            "type": "string",
+            "nullable": true
+          },
+          "sectionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "sessionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "schoolNameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "verifyUrl": {
+            "type": "string",
+            "description": "Where the QR code points."
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true,
+            "description": "Free text the issuer adds (reason for leaving, conduct, …)."
+          },
+          "conduct": {
+            "type": "string",
+            "nullable": true
+          },
+          "leavingReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "studentName",
+          "studentNameBn",
+          "admissionNumber",
+          "dob",
+          "fatherName",
+          "motherName",
+          "className",
+          "sectionName",
+          "rollNo",
+          "sessionName",
+          "schoolName",
+          "schoolNameBn",
+          "verifyUrl",
+          "remarks",
+          "conduct",
+          "leavingReason"
+        ]
+      },
       "Certificate": {
         "type": "object",
         "properties": {
@@ -27332,7 +27536,7 @@
             "nullable": true
           },
           "data": {
-            "type": "object"
+            "$ref": "#/components/schemas/CertificateData"
           },
           "status": {
             "enum": [
@@ -29452,6 +29656,95 @@
           "gradingSystemId"
         ]
       },
+      "ImportTotals": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "number"
+          },
+          "valid": {
+            "type": "number"
+          },
+          "invalid": {
+            "type": "number"
+          },
+          "committed": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "valid",
+          "invalid"
+        ]
+      },
+      "ImportRowError": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "number",
+            "description": "1-based row number as the user sees it in Excel."
+          },
+          "column": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "`REQUIRED`, `INVALID_NUMBER`, `INVALID_DATE`, `INVALID_BOOLEAN`,\n`INVALID_OPTION` or `MISSING_COLUMN` from parsing; importers add their\nown (`UNKNOWN_CLASS`, `DUPLICATE_IN_FILE`, …)."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "column",
+          "code",
+          "message"
+        ]
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "number",
+            "description": "Row number as the user sees it in Excel."
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "skipped",
+              "valid",
+              "committed"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowError"
+            }
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Ids made by the commit (student, enrollment, guardians, employee)."
+          }
+        },
+        "required": [
+          "row",
+          "values",
+          "status",
+          "errors"
+        ]
+      },
       "ImportBatch": {
         "type": "object",
         "properties": {
@@ -29508,20 +29801,25 @@
             "description": "Marks: the mark sheet they go into."
           },
           "totals": {
+            "nullable": true,
             "type": "object",
-            "nullable": true
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportTotals"
+              }
+            ]
           },
           "errors": {
             "description": "Every row error, for the preview (also on each row).",
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/ImportRowError"
             }
           },
           "rows": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/ImportRow"
             }
           },
           "failure": {
@@ -29572,9 +29870,13 @@
           "orgId"
         ]
       },
-      "StartImportDto": {
+      "StartImportBodyDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -29602,7 +29904,23 @@
           }
         },
         "required": [
+          "file",
           "type"
+        ]
+      },
+      "StartImportResultDto": {
+        "type": "object",
+        "properties": {
+          "import": {
+            "$ref": "#/components/schemas/ImportBatch"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "import",
+          "job"
         ]
       },
       "CommitImportDto": {
@@ -29743,6 +30061,36 @@
           "guardianIds"
         ]
       },
+      "PromotionOptions": {
+        "type": "object",
+        "properties": {
+          "rollBy": {
+            "type": "string",
+            "enum": [
+              "merit",
+              "keep",
+              "alphabetical"
+            ]
+          },
+          "shuffleSections": {
+            "type": "boolean",
+            "description": "Spread students over the target sections instead of same-name ones."
+          },
+          "resultDefinitionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The published result outcomes and merit came from (null = none)."
+          },
+          "legacy": {
+            "type": "boolean",
+            "description": "Rows moved from the old `student_promotions` (no items to commit)."
+          }
+        },
+        "required": [
+          "rollBy",
+          "shuffleSections"
+        ]
+      },
       "PromotionBatch": {
         "type": "object",
         "properties": {
@@ -29776,7 +30124,7 @@
             ]
           },
           "options": {
-            "type": "object"
+            "$ref": "#/components/schemas/PromotionOptions"
           },
           "createdBy": {
             "type": "string",
@@ -30003,6 +30351,129 @@
           "fromYearId",
           "toYearId",
           "classId"
+        ]
+      },
+      "PromotionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "promote": {
+            "type": "number"
+          },
+          "detain": {
+            "type": "number"
+          },
+          "conditional": {
+            "type": "number"
+          },
+          "graduate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "promote",
+          "detain",
+          "conditional",
+          "graduate"
+        ]
+      },
+      "PromotionPreviewDto": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "id": {
+            "type": "string"
+          },
+          "fromYearId": {
+            "type": "string"
+          },
+          "fromYear": {
+            "$ref": "#/components/schemas/AcademicYear"
+          },
+          "toYearId": {
+            "type": "string"
+          },
+          "toYear": {
+            "$ref": "#/components/schemas/AcademicYear"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "schoolClass": {
+            "$ref": "#/components/schemas/Class"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "committed",
+              "rolled_back"
+            ],
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/PromotionOptions"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "committedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "committedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rolledBackAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rolledBackBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionBatchItem"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PromotionSummaryDto"
+          }
+        },
+        "required": [
+          "orgId",
+          "id",
+          "fromYearId",
+          "toYearId",
+          "classId",
+          "status",
+          "options",
+          "createdBy",
+          "committedAt",
+          "committedBy",
+          "rolledBackAt",
+          "rolledBackBy",
+          "createdAt",
+          "updatedAt",
+          "items",
+          "summary"
         ]
       },
       "UpdatePromotionItemDto": {

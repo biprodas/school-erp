@@ -6,4 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PromotionBatchOptions = { [key: string]: unknown };
+export interface PromotionSummaryDto {
+  promote: number;
+  detain: number;
+  conditional: number;
+  graduate: number;
+}

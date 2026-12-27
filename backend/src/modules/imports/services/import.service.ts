@@ -42,6 +42,7 @@ import type { ImportContext, Importer } from '../importers/importer';
 import { MarksImporter } from '../importers/marks.importer';
 import { StaffImporter } from '../importers/staff.importer';
 import { StudentImporter } from '../importers/student.importer';
+import { StartImportResultDto } from '../dto/start-import-result.dto';
 
 export const IMPORT_VALIDATE_JOB = 'validate';
 
@@ -106,7 +107,7 @@ export class ImportService {
   async start(
     dto: StartImportDto,
     file: IncomingFile,
-  ): Promise<{ import: ImportBatch; job: Job }> {
+  ): Promise<StartImportResultDto> {
     const importer = await this.importer(dto.type);
     const markSheetId =
       dto.type === ImportType.MARKS ? (dto.markSheetId ?? null) : null;

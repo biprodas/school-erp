@@ -6,4 +6,4 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type ImportBatchErrorsItem = { [key: string]: unknown };
+export type ImportRowValues = { [key: string]: unknown };

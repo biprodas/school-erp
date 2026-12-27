@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PromotionPreview200 = { [key: string]: unknown };
+/**
+ * Ids made by the commit (student, enrollment, guardians, employee).
+ */
+export type ImportRowResult = { [key: string]: unknown };
