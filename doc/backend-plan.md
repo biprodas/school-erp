@@ -32,7 +32,7 @@
 - Tenancy: `OrgScopedEntity`, `BaseTenantRepository` (`findPage`, `deleteById` with soft delete, `findByIdOrFail`), `scopeRepository` pinning, `ds.runInTransaction`, RLS (`rls.ts`) and the restricted app role, `TenantMiddleware` with header → subdomain → custom-domain resolution, `TenantConnectionService.getScopedConnection(orgId)`.
 - Custom domains, DNS checks, the TLS ask endpoint, and cross-host handoff codes (all done, with e2e tests).
 - Response envelope, global exception filter (unique/FK violations → 409), pagination DTOs, pino logging with `reqId`/`orgId`/`userId`, `TenantThrottlerGuard`, Swagger, the Joi env schema.
-- Mail: `shared/mail` (`@nestjs-modules/mailer` + Handlebars), templates for activation, verification, reset and welcome.
+- Mail: `shared/mail` (`MailTransport`: Nodemailer + Handlebars templates; `@nestjs-modules/mailer` was dropped for its mjml/cheerio dependencies), templates for activation, verification, reset and welcome.
 - Auth: platform and tenant JWT realms, email verification, password reset, owner activation, `OwnerProvisioningService`, RBAC with code-defined permissions and per-org roles, the `isAdmin` bypass.
 - Academic and people CRUD: academic years (one current), permanent classes, subjects, subject groups, per-year class curriculum (`class_subjects`, `class_subject_groups`), class/subject teachers per year, enrollments with student subjects, students with addresses, emergency contacts, documents, notes and a medical record, guardians with links, employees with departments and designations.
 - Tests: 43 unit specs, 8 e2e specs that run against a real Postgres with RLS on.

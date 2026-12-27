@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Handlebars from 'handlebars';
-import type { MailerService } from '@nestjs-modules/mailer';
+import type { MailTransport } from './mail-transport';
 import type { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { I18nContext, I18nService } from 'nestjs-i18n';
@@ -57,7 +57,7 @@ describe('MailService', () => {
       get: () => ({ appUrl: 'http://localhost:3000', rootDomain: 'lvh.me' }),
     };
     return new MailService(
-      mailer as unknown as MailerService,
+      mailer as unknown as MailTransport,
       config as unknown as ConfigService,
       i18n,
     );
