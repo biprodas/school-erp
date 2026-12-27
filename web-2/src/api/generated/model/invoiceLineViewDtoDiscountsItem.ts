@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type InvoiceCreate201 = { [key: string]: unknown };
+export type InvoiceLineViewDtoDiscountsItem = {
+  discountTypeId: string;
+  amount: number;
+};

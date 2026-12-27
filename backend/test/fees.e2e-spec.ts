@@ -355,6 +355,22 @@ describe('Fees (e2e)', () => {
   });
 
   it('generates the month’s invoices once, with the discount', async () => {
+    type Preview = { totals: Record<string, number> };
+    const preview = data<Preview>(
+      await admin()
+        .post('/api/invoices/generate/preview', { period })
+        .expect(200),
+    );
+    expect(preview.totals).toMatchObject({
+      students: 3,
+      studentsToBill: 3,
+      lines: 6,
+      discount: 37_500,
+    });
+    expect(preview.totals.net).toBe(
+      preview.totals.amount - preview.totals.discount,
+    );
+
     const run = data<Row>(
       await admin().post('/api/invoices/generate', { period }).expect(202),
     );
@@ -379,6 +395,23 @@ describe('Fees (e2e)', () => {
       invoicesCreated: 0,
       linesCreated: 0,
     });
+    // Once billed, the preview has nothing left to add.
+    const after = data<Preview>(
+      await admin()
+        .post('/api/invoices/generate/preview', { period })
+        .expect(200),
+    );
+    expect(after.totals).toMatchObject({
+      students: 3,
+      studentsToBill: 0,
+      lines: 0,
+      net: 0,
+    });
+    const list = (
+      await admin().get('/api/invoices').query({ period }).expect(200)
+    ).body as { data: Row[]; meta: { total: number } };
+    expect(list.meta.total).toBe(3);
+    expect(list.data[0].outstanding).toBe(list.data[0].netTotal);
     await assertInvariant();
   });
 

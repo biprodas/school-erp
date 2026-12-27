@@ -21,12 +21,13 @@ import {
 } from "~/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
+import { useSchoolToday } from "~/features/settings/use-school-today"
 import { downloadCsv } from "~/lib/csv"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
 import { cn } from "~/lib/utils"
 
 import { MonthlyRegister } from "./monthly-register"
-import { usePercent, useSchoolToday } from "./report-bits"
+import { usePercent } from "./report-bits"
 import { StudentList } from "./student-lists"
 
 const TABS = ["daily", "monthly", "defaulters", "lateComers"] as const

@@ -28,6 +28,7 @@ import type {
   Adjustment,
   AdjustmentFindAll200,
   AdjustmentFindAllParams,
+  BillingPreviewDto,
   BillingRun,
   CancelDto,
   CreateDiscountTypeDto,
@@ -52,13 +53,13 @@ import type {
   FeeReportDiscountsParams,
   FeeReportDuesParams,
   FeeReportHeadWiseParams,
+  FeeStatementDto,
   FeeStructure,
   FeeStructureFindAllParams,
   GenerateInvoicesDto,
-  InvoiceCancel200,
-  InvoiceCreate201,
+  InvoiceFindAll200,
   InvoiceFindAllParams,
-  InvoiceFindOne200,
+  InvoiceViewDto,
   Job,
   LateFineRule,
   LedgerBookParams,
@@ -1677,9 +1678,9 @@ export const useLateFineRuleRemove = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/invoices?${stringifiedParams}` : `/api/invoices`
 }
 
-export const invoiceFindAll = async (params?: InvoiceFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const invoiceFindAll = async (params?: InvoiceFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceFindAll200> => {
 
-  return orvalFetch<void>(getInvoiceFindAllUrl(params),
+  return orvalFetch<InvoiceFindAll200>(getInvoiceFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1774,9 +1775,9 @@ export const getInvoiceCreateUrl = () => {
 /**
  * @summary An ad hoc invoice (fines, events).
  */
-export const invoiceCreate = async (createInvoiceDto: CreateInvoiceDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceCreate201> => {
+export const invoiceCreate = async (createInvoiceDto: CreateInvoiceDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceCreate201>(getInvoiceCreateUrl(),
+  return orvalFetch<InvoiceViewDto>(getInvoiceCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -1905,6 +1906,77 @@ export const useInvoiceGenerate = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getInvoiceGenerateMutationOptions(options), queryClient);
     }
+    export const getInvoicePreviewUrl = () => {
+
+
+
+
+  return `/api/invoices/generate/preview`
+}
+
+/**
+ * @summary What `generate` would bill, per class; nothing is written.
+ */
+export const invoicePreview = async (generateInvoicesDto: GenerateInvoicesDto, options?: Parameters<typeof orvalFetch>[1]): Promise<BillingPreviewDto> => {
+
+  return orvalFetch<BillingPreviewDto>(getInvoicePreviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(generateInvoicesDto)
+  }
+);}
+
+
+
+
+
+export const getInvoicePreviewMutationKey = () => ['invoicePreview'] as const;
+
+export const getInvoicePreviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext> => {
+
+const mutationKey = getInvoicePreviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invoicePreview>>, InvoicePreviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  invoicePreview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvoicePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof invoicePreview>>>
+    export type InvoicePreviewMutationBody = GenerateInvoicesDto
+    export type InvoicePreviewMutationError = ErrorType<unknown>
+    export type InvoicePreviewMutationVariables = {data: GenerateInvoicesDto}
+
+    /** @summary What `generate` would bill, per class; nothing is written. */
+export const useInvoicePreview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof invoicePreview>>,
+        TError,
+        InvoicePreviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInvoicePreviewMutationOptions(options), queryClient);
+    }
     export const getInvoiceRunsUrl = () => {
 
 
@@ -2010,9 +2082,9 @@ export const getInvoiceStatementUrl = (studentId: string,) => {
 /**
  * @summary A student's invoices and balance.
  */
-export const invoiceStatement = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const invoiceStatement = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<FeeStatementDto> => {
 
-  return orvalFetch<void>(getInvoiceStatementUrl(studentId),
+  return orvalFetch<FeeStatementDto>(getInvoiceStatementUrl(studentId),
   {
     ...options,
     method: 'GET'
@@ -2108,9 +2180,9 @@ export const getInvoiceFindOneUrl = (id: string,) => {
   return `/api/invoices/${id}`
 }
 
-export const invoiceFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceFindOne200> => {
+export const invoiceFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceFindOne200>(getInvoiceFindOneUrl(id),
+  return orvalFetch<InvoiceViewDto>(getInvoiceFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2206,9 +2278,9 @@ export const getInvoiceCancelUrl = (id: string,) => {
  * @summary Only while nothing is paid against it.
  */
 export const invoiceCancel = async (id: string,
-    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceCancel200> => {
+    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceCancel200>(getInvoiceCancelUrl(id),
+  return orvalFetch<InvoiceViewDto>(getInvoiceCancelUrl(id),
   {
     ...options,
     method: 'POST',

@@ -1,4 +1,5 @@
 import {
+  bff,
   createSchool,
   openSchool,
   ownerPage,
@@ -62,4 +63,76 @@ test("fee heads, a class's fees and the billing days are set up", async ({
   await settle(page)
   await expect(page.getByLabel("Due day")).toHaveValue("15")
   await expectAccessible(page)
+})
+
+test("a month is previewed, billed, and an invoice cancelled", async ({
+  page,
+}) => {
+  const school = await createSchool("billing")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  const seeded = await seedSchool(page, [
+    [
+      "Class 6",
+      6,
+      [
+        ["Rafi", "Ahmed"],
+        ["Nusrat", "Jahan"],
+      ],
+    ],
+  ])
+  const head = await bff<{ id: string }>(page, "/fee-heads", {
+    method: "POST",
+    body: { name: "Tuition", frequency: "monthly" },
+  })
+  await bff(page, "/fee-structures", {
+    method: "POST",
+    body: {
+      name: "Class 6 fees",
+      academicYearId: seeded.yearId,
+      classId: seeded.classes["Class 6"],
+      items: [{ feeHeadId: head.id, amount: 150_000 }],
+    },
+  })
+
+  // This month: the preview, then the run.
+  await page.goto(school.url("/app/fees/invoices"))
+  await settle(page)
+  await page.getByRole("button", { name: "Bill a month" }).first().click()
+  const sheet = page.getByRole("dialog", { name: "Bill a month" })
+  await sheet.getByRole("button", { name: "Preview" }).click()
+  const preview = sheet.getByRole("table", { name: /would bill$/ })
+  await expect(preview.getByRole("row", { name: /Class 6/ })).toContainText(
+    "৳3,000.00"
+  )
+  await expectAccessible(page)
+  await sheet.getByRole("button", { name: "Bill 2 students" }).click()
+  await expect(sheet.getByText("2 invoices made, 2 lines in all.")).toBeVisible(
+    {
+      timeout: 30_000,
+    }
+  )
+  await sheet.getByRole("button", { name: "Show the invoices" }).click()
+
+  // The month's invoices (a table row, or a card on phones); Rafi's is
+  // cancelled with a reason.
+  const rafi = page
+    .locator("tr, li")
+    .filter({ hasText: "Rafi Ahmed", visible: true })
+    .first()
+  await expect(
+    page.locator("tr, li").filter({ hasText: "Nusrat Jahan", visible: true })
+  ).toHaveCount(1)
+  await rafi.getByRole("button", { name: /^INV/ }).click()
+  const invoice = page.getByRole("dialog", { name: /^Invoice INV/ })
+  await expect(invoice).toContainText("Tuition")
+  await expect(invoice).toContainText("৳1,500.00")
+  await expectAccessible(page)
+  await invoice.getByRole("button", { name: "Cancel invoice" }).click()
+  const dialog = page.getByRole("alertdialog")
+  await dialog.getByLabel("Reason").fill("Billed by mistake")
+  await dialog.getByRole("button", { name: "Cancel invoice" }).click()
+  await expect(dialog).toBeHidden()
+  await expect(invoice).toContainText("Cancelled")
+  await expect(invoice).toContainText("Billed by mistake")
 })

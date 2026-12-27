@@ -28,11 +28,12 @@ import {
   SessionPicker,
 } from "~/features/pickers/pickers"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
+import { useSchoolToday } from "~/features/settings/use-school-today"
 import { downloadCsv } from "~/lib/csv"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
 import { cn } from "~/lib/utils"
 
-import { usePercent, useSchoolToday } from "./report-bits"
+import { usePercent } from "./report-bits"
 
 const PAPERS = Object.values(Paper)
 

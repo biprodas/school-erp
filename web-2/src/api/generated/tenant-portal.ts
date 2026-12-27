@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  FeeStatementDto,
   Job,
   PortalAttendanceParams,
   PortalChildren200Item,
@@ -868,9 +869,9 @@ export const getPortalFeesUrl = (id: string,) => {
 /**
  * @summary Invoices and the balance.
  */
-export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<FeeStatementDto> => {
 
-  return orvalFetch<void>(getPortalFeesUrl(id),
+  return orvalFetch<FeeStatementDto>(getPortalFeesUrl(id),
   {
     ...options,
     method: 'GET'

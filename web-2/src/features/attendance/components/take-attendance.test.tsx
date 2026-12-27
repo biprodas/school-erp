@@ -131,7 +131,7 @@ describe("TakeAttendance", () => {
 
   it("saves only the exceptions, set by tap or key", async () => {
     const calls = api(roster())
-    renderApp(<TakeAttendance />, "?section=s6a")
+    renderApp(<TakeAttendance />, "?section=s6a&date=2026-12-27")
 
     const rina = await screen.findByRole("radiogroup", {
       name: "Status of Rina Akter",
@@ -191,7 +191,7 @@ describe("TakeAttendance", () => {
       }
       return ok(taken)
     })
-    renderApp(<TakeAttendance />, "?section=s6a")
+    renderApp(<TakeAttendance />, "?section=s6a&date=2026-12-27")
 
     const save = await screen.findByRole("button", { name: "Save changes" })
     expect((save as HTMLButtonElement).disabled).toBe(true)

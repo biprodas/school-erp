@@ -1,3 +1,4 @@
+import { FeeStatementDto, InvoiceViewDto } from '../dto/invoice-view.dto';
 import {
   ConflictException,
   Inject,
@@ -33,10 +34,10 @@ import {
 } from './invoice-totals.service';
 
 /** An invoice as the API shows it: totals plus what is outstanding. */
-export type InvoiceView = Invoice & { outstanding: number };
+export type InvoiceView = InvoiceViewDto;
 
 const view = (i: Invoice): InvoiceView =>
-  Object.assign(i, {
+  Object.assign(i as unknown as InvoiceViewDto, {
     outstanding: invoiceOutstanding(i),
     lines: i.lines?.map((l) =>
       Object.assign(l, { outstanding: lineOutstanding(l) }),
@@ -128,7 +129,7 @@ export class InvoiceService {
   }
 
   /** A student's invoices and what they owe in all. */
-  async statement(studentId: string) {
+  async statement(studentId: string): Promise<FeeStatementDto> {
     await this.students.findById(studentId);
     const invoices = await this.invoiceRepo.find({
       where: { studentId },

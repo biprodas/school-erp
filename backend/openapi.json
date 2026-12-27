@@ -16577,7 +16577,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "One page: `data` holds the items, `meta` the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InvoiceViewDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16609,7 +16631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -16665,6 +16687,44 @@
         ]
       }
     },
+    "/api/invoices/generate/preview": {
+      "post": {
+        "operationId": "invoicePreview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateInvoicesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "What `generate` would bill, per class; nothing is written.",
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
     "/api/invoices/billing-runs": {
       "get": {
         "operationId": "invoiceRuns",
@@ -16710,7 +16770,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatementDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16744,7 +16811,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -16790,7 +16857,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -19005,7 +19072,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatementDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -32635,6 +32709,582 @@
           }
         }
       },
+      "InvoiceLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fee",
+              "fine",
+              "adhoc"
+            ]
+          },
+          "feeHeadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "feeHead": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeHead"
+              }
+            ]
+          },
+          "lateFineRuleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lateFineRule": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LateFineRule"
+              }
+            ]
+          },
+          "period": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "discountTypeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "discountTypeId",
+                "amount"
+              ]
+            }
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          },
+          "adjusted": {
+            "type": "number",
+            "description": "Approved waivers, corrections and refunds."
+          },
+          "allocated": {
+            "type": "number",
+            "description": "Live allocations (reversals take theirs back)."
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Lines of a cancelled invoice."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceId",
+          "studentId",
+          "kind",
+          "feeHeadId",
+          "lateFineRuleId",
+          "period",
+          "description",
+          "amount",
+          "discount",
+          "discounts",
+          "net",
+          "adjusted",
+          "allocated",
+          "refunded",
+          "cancelled",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "adhoc"
+            ]
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "description": "An enrollment with invoices can't be deleted."
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/StudentEnrollment"
+          },
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM` billed (ad hoc invoices: the month issued)."
+          },
+          "issueDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "partially_paid",
+              "paid",
+              "cancelled"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "discountTotal": {
+            "type": "number"
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "netTotal": {
+            "type": "number"
+          },
+          "adjustedTotal": {
+            "type": "number"
+          },
+          "allocatedTotal": {
+            "type": "number"
+          },
+          "refundedTotal": {
+            "type": "number"
+          },
+          "bankReference": {
+            "type": "string",
+            "description": "Quoted on bank deposit slips (partner-bank collection, 1b)."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Due reminders sent so far (`fees.reminderDays`)."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "studentId",
+          "enrollmentId",
+          "period",
+          "issueDate",
+          "dueDate",
+          "status",
+          "total",
+          "discountTotal",
+          "fineTotal",
+          "netTotal",
+          "adjustedTotal",
+          "allocatedTotal",
+          "refundedTotal",
+          "bankReference",
+          "note",
+          "remindersSent",
+          "createdBy",
+          "cancelledAt",
+          "cancelledBy",
+          "cancelReason",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "InvoiceLineViewDto": {
+        "type": "object",
+        "properties": {
+          "outstanding": {
+            "type": "number",
+            "description": "`net − adjusted − allocated + refunded`, minor units."
+          },
+          "id": {
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fee",
+              "fine",
+              "adhoc"
+            ]
+          },
+          "feeHeadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "feeHead": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeHead"
+              }
+            ]
+          },
+          "lateFineRuleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lateFineRule": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LateFineRule"
+              }
+            ]
+          },
+          "period": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "discountTypeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "discountTypeId",
+                "amount"
+              ]
+            }
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          },
+          "adjusted": {
+            "type": "number",
+            "description": "Approved waivers, corrections and refunds."
+          },
+          "allocated": {
+            "type": "number",
+            "description": "Live allocations (reversals take theirs back)."
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Lines of a cancelled invoice."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "outstanding",
+          "id",
+          "invoiceId",
+          "studentId",
+          "kind",
+          "feeHeadId",
+          "lateFineRuleId",
+          "period",
+          "description",
+          "amount",
+          "discount",
+          "discounts",
+          "net",
+          "adjusted",
+          "allocated",
+          "refunded",
+          "cancelled",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "InvoiceViewDto": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "generated",
+              "adhoc"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "description": "An enrollment with invoices can't be deleted."
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/StudentEnrollment"
+          },
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM` billed (ad hoc invoices: the month issued)."
+          },
+          "issueDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "partially_paid",
+              "paid",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "discountTotal": {
+            "type": "number"
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "netTotal": {
+            "type": "number"
+          },
+          "adjustedTotal": {
+            "type": "number"
+          },
+          "allocatedTotal": {
+            "type": "number"
+          },
+          "refundedTotal": {
+            "type": "number"
+          },
+          "bankReference": {
+            "type": "string",
+            "description": "Quoted on bank deposit slips (partner-bank collection, 1b)."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Due reminders sent so far (`fees.reminderDays`)."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "number",
+            "description": "Minor units; 0 for paid and cancelled invoices."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineViewDto"
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "id",
+          "number",
+          "kind",
+          "studentId",
+          "enrollmentId",
+          "period",
+          "issueDate",
+          "dueDate",
+          "status",
+          "total",
+          "discountTotal",
+          "fineTotal",
+          "netTotal",
+          "adjustedTotal",
+          "allocatedTotal",
+          "refundedTotal",
+          "bankReference",
+          "note",
+          "remindersSent",
+          "createdBy",
+          "cancelledAt",
+          "cancelledBy",
+          "cancelReason",
+          "createdAt",
+          "updatedAt",
+          "outstanding"
+        ]
+      },
       "GenerateInvoicesDto": {
         "type": "object",
         "properties": {
@@ -32652,6 +33302,113 @@
             }
           }
         }
+      },
+      "BillingPreviewClassDto": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "students": {
+            "type": "number",
+            "description": "Active students with fees that bill in the period."
+          },
+          "studentsToBill": {
+            "type": "number",
+            "description": "Of them, those who would get new lines (the rest are billed already)."
+          },
+          "lines": {
+            "type": "number",
+            "description": "New invoice lines."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units before discounts."
+          },
+          "discount": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "students",
+          "studentsToBill",
+          "lines",
+          "amount",
+          "discount",
+          "net"
+        ]
+      },
+      "BillingPreviewTotalsDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "Active students with fees that bill in the period."
+          },
+          "studentsToBill": {
+            "type": "number",
+            "description": "Of them, those who would get new lines (the rest are billed already)."
+          },
+          "lines": {
+            "type": "number",
+            "description": "New invoice lines."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units before discounts."
+          },
+          "discount": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          }
+        },
+        "required": [
+          "students",
+          "studentsToBill",
+          "lines",
+          "amount",
+          "discount",
+          "net"
+        ]
+      },
+      "BillingPreviewDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM`."
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPreviewClassDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BillingPreviewTotalsDto"
+          }
+        },
+        "required": [
+          "period",
+          "academicYearId",
+          "classes",
+          "totals"
+        ]
       },
       "BillingRun": {
         "type": "object",
@@ -32710,6 +33467,45 @@
           "finishedAt",
           "createdAt",
           "orgId"
+        ]
+      },
+      "FeeStatementDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number",
+            "description": "Minor units, as are the other totals."
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceViewDto"
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "billed",
+          "discounts",
+          "adjusted",
+          "collected",
+          "outstanding",
+          "invoices"
         ]
       },
       "AdhocLineDto": {
@@ -32934,289 +33730,6 @@
           "receivedOn",
           "status",
           "createdAt",
-          "orgId"
-        ]
-      },
-      "Invoice": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "number": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "generated",
-              "adhoc"
-            ]
-          },
-          "studentId": {
-            "type": "string"
-          },
-          "student": {
-            "$ref": "#/components/schemas/Student"
-          },
-          "enrollmentId": {
-            "type": "string",
-            "description": "An enrollment with invoices can't be deleted."
-          },
-          "enrollment": {
-            "$ref": "#/components/schemas/StudentEnrollment"
-          },
-          "period": {
-            "type": "string",
-            "description": "`YYYY-MM` billed (ad hoc invoices: the month issued)."
-          },
-          "issueDate": {
-            "type": "string"
-          },
-          "dueDate": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "open",
-              "partially_paid",
-              "paid",
-              "cancelled"
-            ]
-          },
-          "total": {
-            "type": "number"
-          },
-          "discountTotal": {
-            "type": "number"
-          },
-          "fineTotal": {
-            "type": "number"
-          },
-          "netTotal": {
-            "type": "number"
-          },
-          "adjustedTotal": {
-            "type": "number"
-          },
-          "allocatedTotal": {
-            "type": "number"
-          },
-          "refundedTotal": {
-            "type": "number"
-          },
-          "bankReference": {
-            "type": "string",
-            "description": "Quoted on bank deposit slips (partner-bank collection, 1b)."
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "remindersSent": {
-            "type": "number",
-            "description": "Due reminders sent so far (`fees.reminderDays`)."
-          },
-          "createdBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledBy": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InvoiceLine"
-            }
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "orgId": {
-            "type": "string"
-          },
-          "org": {
-            "$ref": "#/components/schemas/Organization"
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "kind",
-          "studentId",
-          "enrollmentId",
-          "period",
-          "issueDate",
-          "dueDate",
-          "status",
-          "total",
-          "discountTotal",
-          "fineTotal",
-          "netTotal",
-          "adjustedTotal",
-          "allocatedTotal",
-          "refundedTotal",
-          "bankReference",
-          "note",
-          "remindersSent",
-          "createdBy",
-          "cancelledAt",
-          "cancelledBy",
-          "cancelReason",
-          "createdAt",
-          "updatedAt",
-          "orgId"
-        ]
-      },
-      "InvoiceLine": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "invoiceId": {
-            "type": "string"
-          },
-          "invoice": {
-            "$ref": "#/components/schemas/Invoice"
-          },
-          "studentId": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "fee",
-              "fine",
-              "adhoc"
-            ]
-          },
-          "feeHeadId": {
-            "type": "string",
-            "nullable": true
-          },
-          "feeHead": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FeeHead"
-              }
-            ]
-          },
-          "lateFineRuleId": {
-            "type": "string",
-            "nullable": true
-          },
-          "lateFineRule": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LateFineRule"
-              }
-            ]
-          },
-          "period": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "amount": {
-            "type": "number"
-          },
-          "discount": {
-            "type": "number"
-          },
-          "discounts": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "discountTypeId": {
-                  "type": "string"
-                },
-                "amount": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "discountTypeId",
-                "amount"
-              ]
-            }
-          },
-          "net": {
-            "type": "number",
-            "description": "`amount − discount`."
-          },
-          "adjusted": {
-            "type": "number",
-            "description": "Approved waivers, corrections and refunds."
-          },
-          "allocated": {
-            "type": "number",
-            "description": "Live allocations (reversals take theirs back)."
-          },
-          "refunded": {
-            "type": "number"
-          },
-          "cancelled": {
-            "type": "boolean",
-            "description": "Lines of a cancelled invoice."
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "orgId": {
-            "type": "string"
-          },
-          "org": {
-            "$ref": "#/components/schemas/Organization"
-          }
-        },
-        "required": [
-          "id",
-          "invoiceId",
-          "studentId",
-          "kind",
-          "feeHeadId",
-          "lateFineRuleId",
-          "period",
-          "description",
-          "amount",
-          "discount",
-          "discounts",
-          "net",
-          "adjusted",
-          "allocated",
-          "refunded",
-          "cancelled",
-          "createdAt",
-          "updatedAt",
           "orgId"
         ]
       },
