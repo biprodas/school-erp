@@ -23,7 +23,7 @@ import { SelectFilter } from "~/components/data-table/data-table-filters"
 import { useListParams } from "~/components/data-table/use-list-params"
 import { NoAccess } from "~/components/no-access"
 import { Badge } from "~/components/ui/badge"
-import { Button } from "~/components/ui/button"
+import { Button, buttonVariants } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { Label } from "~/components/ui/label"
 import {
@@ -193,10 +193,10 @@ export function Payments() {
   ]
 
   const collect = mayCollect ? (
-    <Button render={<Link href="/app/fees/collect" />}>
+    <Link href="/app/fees/collect" className={buttonVariants()}>
       <BanknoteIcon data-icon="inline-start" />
       {t("collect")}
-    </Button>
+    </Link>
   ) : null
 
   return (

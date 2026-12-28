@@ -1,5 +1,10 @@
 import { OmitType } from '@nestjs/swagger';
 import { Invoice, InvoiceLine } from '../entities/invoice.entity';
+import {
+  PaymentChannel,
+  PaymentStatus,
+  ReceiptStatus,
+} from '../enums/fee.enum';
 
 /** An invoice line with what is still owed on it. */
 export class InvoiceLineViewDto extends InvoiceLine {
@@ -24,6 +29,26 @@ export class FeeStatementDto {
   collected: number;
   outstanding: number;
   invoices: InvoiceViewDto[];
+  /** Payments that settled these invoices, newest first. */
+  payments: StatementPaymentDto[];
+}
+
+/**
+ * A payment on a statement. A guardian's payment can settle several
+ * children's invoices: `applied` is the part that went to this statement.
+ */
+export class StatementPaymentDto {
+  id: string;
+  /** The whole payment, minor units. */
+  amount: number;
+  /** The part of it allocated to these students' invoices. */
+  applied: number;
+  channel: PaymentChannel;
+  status: PaymentStatus;
+  receivedAt: Date;
+  receiptId: string | null;
+  receiptNumber: string | null;
+  receiptStatus: ReceiptStatus | null;
 }
 
 /** What a billing run would add, for one class or the whole school. */

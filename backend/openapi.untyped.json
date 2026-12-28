@@ -42,7 +42,6 @@
   "GET /api/portal/children/{id}/results/{resultId}/report-card",
   "GET /api/portal/notices",
   "GET /api/portal/notices/{id}",
-  "GET /api/portal/payments",
   "GET /api/portal/schools",
   "GET /api/public/certificates/verify/{token}",
   "GET /api/public/organizations/by-slug",

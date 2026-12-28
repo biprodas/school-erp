@@ -2120,7 +2120,8 @@
         "notes": "Notes",
         "history": "History",
         "subjects": "Subjects",
-        "transfers": "Section"
+        "transfers": "Section",
+        "fees": "Fees"
       },
       "details": "Details",
       "dob": "Date of birth",
@@ -2376,7 +2377,29 @@
       "reason": "Reason",
       "statusChanged": "Status changed to {status}",
       "statusNotAllowed": "That change isn't allowed from the student's current status.",
-      "statusPlanLimit": "The school's plan has no room for another active student."
+      "statusPlanLimit": "The school's plan has no room for another active student.",
+      "fees": {
+        "summary": "Fee summary",
+        "billed": "Billed",
+        "discounts": "Discounts",
+        "adjusted": "Waivers and corrections",
+        "paid": "Paid",
+        "outstanding": "Owed",
+        "collect": "Collect fees",
+        "invoices": "Invoices",
+        "noInvoices": "No invoices yet.",
+        "invoice": "Invoice",
+        "due": "Due",
+        "status": "Status",
+        "payments": "Payments",
+        "noPayments": "No payments yet.",
+        "receipt": "Receipt",
+        "received": "Received",
+        "method": "Method",
+        "amount": "Amount",
+        "cancelled": "Cancelled",
+        "partOf": "of {amount}"
+      }
     },
     "slip": {
       "button": "Sign-in slip",

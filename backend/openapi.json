@@ -19224,7 +19224,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatementPaymentDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -33497,6 +33507,69 @@
           "orgId"
         ]
       },
+      "StatementPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "The whole payment, minor units."
+          },
+          "applied": {
+            "type": "number",
+            "description": "The part of it allocated to these students' invoices."
+          },
+          "channel": {
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "reversed"
+            ],
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receiptId": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptStatus": {
+            "nullable": true,
+            "enum": [
+              "valid",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "applied",
+          "channel",
+          "status",
+          "receivedAt",
+          "receiptId",
+          "receiptNumber",
+          "receiptStatus"
+        ]
+      },
       "FeeStatementDto": {
         "type": "object",
         "properties": {
@@ -33524,6 +33597,13 @@
             "items": {
               "$ref": "#/components/schemas/InvoiceViewDto"
             }
+          },
+          "payments": {
+            "description": "Payments that settled these invoices, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPaymentDto"
+            }
           }
         },
         "required": [
@@ -33533,7 +33613,8 @@
           "adjusted",
           "collected",
           "outstanding",
-          "invoices"
+          "invoices",
+          "payments"
         ]
       },
       "AdhocLineDto": {

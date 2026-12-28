@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { InvoiceViewDto } from './invoiceViewDto';
+import type { StatementPaymentDto } from './statementPaymentDto';
 
 export interface FeeStatementDto {
   studentId: string;
@@ -16,4 +17,6 @@ export interface FeeStatementDto {
   collected: number;
   outstanding: number;
   invoices: InvoiceViewDto[];
+  /** Payments that settled these invoices, newest first. */
+  payments: StatementPaymentDto[];
 }

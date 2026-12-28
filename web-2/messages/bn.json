@@ -2120,7 +2120,8 @@
         "notes": "নোট",
         "history": "ইতিহাস",
         "subjects": "বিষয়",
-        "transfers": "সেকশন"
+        "transfers": "সেকশন",
+        "fees": "ফি"
       },
       "details": "বিস্তারিত",
       "dob": "জন্ম তারিখ",
@@ -2376,7 +2377,29 @@
       "reason": "কারণ",
       "statusChanged": "অবস্থা {status} করা হয়েছে",
       "statusNotAllowed": "শিক্ষার্থীর বর্তমান অবস্থা থেকে এই পরিবর্তন করা যায় না।",
-      "statusPlanLimit": "স্কুলের প্ল্যানে আর কোনো সক্রিয় শিক্ষার্থীর জায়গা নেই।"
+      "statusPlanLimit": "স্কুলের প্ল্যানে আর কোনো সক্রিয় শিক্ষার্থীর জায়গা নেই।",
+      "fees": {
+        "summary": "ফির সারসংক্ষেপ",
+        "billed": "বিল",
+        "discounts": "ছাড়",
+        "adjusted": "মওকুফ ও সংশোধন",
+        "paid": "পরিশোধিত",
+        "outstanding": "বাকি",
+        "collect": "ফি আদায়",
+        "invoices": "ইনভয়েস",
+        "noInvoices": "এখনো কোনো ইনভয়েস নেই।",
+        "invoice": "ইনভয়েস",
+        "due": "দেয় তারিখ",
+        "status": "অবস্থা",
+        "payments": "পেমেন্ট",
+        "noPayments": "এখনো কোনো পেমেন্ট নেই।",
+        "receipt": "রসিদ",
+        "received": "গ্রহণ",
+        "method": "মাধ্যম",
+        "amount": "পরিমাণ",
+        "cancelled": "বাতিল",
+        "partOf": "{amount}-এর অংশ"
+      }
     },
     "slip": {
       "button": "সাইন-ইন স্লিপ",

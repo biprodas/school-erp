@@ -106,7 +106,17 @@ describe('Fees (e2e)', () => {
     return data<JobView>(await admin().get(`/api/jobs/${id}`).expect(200));
   };
   const statement = async (key: string) =>
-    data<{ outstanding: number; collected: number; invoices: InvoiceView[] }>(
+    data<{
+      outstanding: number;
+      collected: number;
+      invoices: InvoiceView[];
+      payments: {
+        id: string;
+        amount: number;
+        applied: number;
+        receiptNumber: string;
+      }[];
+    }>(
       await admin().get(`/api/invoices/statement/${students[key]}`).expect(200),
     );
   /** billed − discounts − adjustments − collected = outstanding, school-wide. */
@@ -450,9 +460,17 @@ describe('Fees (e2e)', () => {
     );
     expect(receipt.number).toMatch(new RegExp(`^RCP-${Y}-\\d{6}$`));
     expect(receipt.allocations.reduce((n, a) => n + a.amount, 0)).toBe(300_000);
-    expect(
-      (await statement('s1')).outstanding + (await statement('s2')).outstanding,
-    ).toBe(62_500);
+    const [s1, s2] = [await statement('s1'), await statement('s2')];
+    expect(s1.outstanding + s2.outstanding).toBe(62_500);
+    // Each child's statement shows the payment with its own part of it.
+    expect(s1.payments).toEqual([
+      expect.objectContaining({
+        receiptNumber: receipt.number,
+        amount: 300_000,
+        applied: 200_000,
+      }),
+    ]);
+    expect(s2.payments[0]).toMatchObject({ amount: 300_000, applied: 100_000 });
     ids.guardianReceipt = receipt.id;
     await assertInvariant();
   });

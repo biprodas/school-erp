@@ -17,7 +17,7 @@ import { useStudentFindOne } from "~/api/generated/tenant-students"
 import { ariaFor, FormField } from "~/components/forms/form-field"
 import { NoAccess } from "~/components/no-access"
 import { Badge } from "~/components/ui/badge"
-import { Button } from "~/components/ui/button"
+import { Button, buttonVariants } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select"
 import { Skeleton } from "~/components/ui/skeleton"
@@ -454,14 +454,12 @@ function ReceiptDone({
           <UserRoundSearchIcon data-icon="inline-start" />
           {t("nextStudent")}
         </Button>
-        <Button
-          variant="link"
-          render={
-            <Link href={`/app/fees/payments?payment=${receipt.paymentId}`} />
-          }
+        <Link
+          href={`/app/fees/payments?payment=${receipt.paymentId}`}
+          className={buttonVariants({ variant: "link" })}
         >
           {t("openPayment")}
-        </Button>
+        </Link>
       </div>
     </section>
   )

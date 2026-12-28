@@ -24,6 +24,7 @@ import { SettingsService } from '~/modules/settings/services/settings.service';
 import { StudentService } from '~/modules/students/services/student.service';
 import { allocate, AllocationError, lineOutstanding } from '../domain/fee-math';
 import { CreatePaymentDto, FilterPaymentDto } from '../dto/payment.dto';
+import { StatementPaymentDto } from '../dto/invoice-view.dto';
 import { PaymentListItemDto, ReceiptViewDto } from '../dto/receipt-view.dto';
 import type { InvoiceLine } from '../entities/invoice.entity';
 import type { Payment, Receipt } from '../entities/payment.entity';
@@ -323,27 +324,35 @@ export class PaymentService {
    * Payments that settled any invoice of these students (the portal's
    * payment history), newest first, with their receipts.
    */
-  async paymentsForStudents(studentIds: string[]) {
+  async paymentsForStudents(
+    studentIds: string[],
+  ): Promise<StatementPaymentDto[]> {
     if (!studentIds.length) return [];
-    const rows = await this.paymentRepo.sql<{ payment_id: string }[]>(
-      `SELECT DISTINCT a."payment_id" FROM "payment_allocations" a
+    const rows = await this.paymentRepo.sql<
+      { payment_id: string; applied: string }[]
+    >(
+      `SELECT a."payment_id", SUM(a."amount")::text AS applied
+       FROM "payment_allocations" a
        JOIN "invoices" i ON i."id" = a."invoice_id"
-       WHERE a."org_id" = $1 AND i."student_id" = ANY($2::uuid[])`,
+       WHERE a."org_id" = $1 AND i."student_id" = ANY($2::uuid[])
+       GROUP BY a."payment_id"`,
       [this.paymentRepo.org, studentIds],
     );
+    const applied = new Map(rows.map((r) => [r.payment_id, Number(r.applied)]));
     const payments = (
       await this.paymentRepo.findByIds(rows.map((r) => r.payment_id))
     ).sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
-    const receipts = await this.receiptRepo.find({
-      where: payments.length
-        ? { paymentId: In(payments.map((p) => p.id)) }
-        : { id: In([]) },
-    });
+    const receipts = payments.length
+      ? await this.receiptRepo.find({
+          where: { paymentId: In(payments.map((p) => p.id)) },
+        })
+      : [];
     return payments.map((p) => {
       const r = receipts.find((x) => x.paymentId === p.id);
       return {
         id: p.id,
         amount: p.amount,
+        applied: applied.get(p.id) ?? 0,
         channel: p.channel,
         status: p.status,
         receivedAt: p.receivedAt,

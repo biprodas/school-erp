@@ -47,6 +47,7 @@ import { MedicalTab } from "./medical-tab"
 import { NotesTab } from "./notes-tab"
 import { OverviewTab } from "./overview-tab"
 import { nextStatuses, StatusSheet } from "./status-sheet"
+import { FeesTab } from "./fees-tab"
 import { StudentSheet } from "./student-sheet"
 import { SubjectsTab } from "./subjects-tab"
 import { TransfersTab } from "./transfers-tab"
@@ -56,6 +57,7 @@ const TABS = [
   "guardians",
   "subjects",
   "transfers",
+  "fees",
   "addresses",
   "contacts",
   "documents",
@@ -67,7 +69,8 @@ type Tab = (typeof TABS)[number]
 
 /**
  * The tabs the caller may open: the overview leaves out what they can't
- * read; subjects and transfers need the current enrollment and their key.
+ * read; subjects and transfers need the current enrollment and their key,
+ * fees need `fees:read`.
  */
 function visibleTabs(
   overview: StudentOverviewDto,
@@ -85,6 +88,7 @@ function visibleTabs(
         !!overview.currentEnrollment && can(permissions, "enrollments:read")
       )
     }
+    if (tab === "fees") return can(permissions, "fees:read")
     if (tab === "guardians") return overview.guardians !== null
     if (tab === "documents") return overview.documents !== null
     if (tab === "medical") return overview.medical !== null
@@ -285,6 +289,11 @@ export function StudentProfile({ id }: { id: string }) {
         {tabs.includes("transfers") && current && (
           <TabsContent value="transfers" className="pt-4">
             {tab === "transfers" && <TransfersTab enrollment={current} />}
+          </TabsContent>
+        )}
+        {tabs.includes("fees") && (
+          <TabsContent value="fees" className="pt-4">
+            {tab === "fees" && <FeesTab studentId={id} />}
           </TabsContent>
         )}
         <TabsContent value="addresses" className="pt-4">

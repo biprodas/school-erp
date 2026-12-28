@@ -32,6 +32,7 @@ import {
   invoiceOutstanding,
   InvoiceTotalsService,
 } from './invoice-totals.service';
+import { PaymentService } from './payment.service';
 
 /** An invoice as the API shows it: totals plus what is outstanding. */
 export type InvoiceView = InvoiceViewDto;
@@ -58,6 +59,7 @@ export class InvoiceService {
     private readonly billing: BillingService,
     private readonly setup: FeeSetupService,
     private readonly totals: InvoiceTotalsService,
+    private readonly payments: PaymentService,
     private readonly students: StudentService,
     private readonly enrollments: EnrollmentService,
     private readonly academicYears: AcademicYearService,
@@ -148,6 +150,7 @@ export class InvoiceService {
       ),
       outstanding: live.reduce((n, i) => n + invoiceOutstanding(i), 0),
       invoices: invoices.map(view),
+      payments: await this.payments.paymentsForStudents([studentId]),
     };
   }
 

@@ -254,3 +254,28 @@ test("a receipt is cancelled with a reason and its payment is owed again", async
     page.locator("tr, li").filter({ hasText: "Nusrat Jahan", visible: true })
   ).toContainText("৳1,500.00")
 })
+
+test("a student's fees tab shows the statement and payments", async ({
+  page,
+}) => {
+  const { school, studentId } = await billedSchool(page, "statement")
+  const receipt = await bff<{ number: string }>(page, "/payments", {
+    method: "POST",
+    body: { studentId, channel: "cash", amount: 60_000 },
+  })
+
+  await page.goto(school.url(`/app/students/${studentId}?tab=fees`))
+  await settle(page)
+  const summary = page.getByRole("region", { name: "Fee summary" })
+  await expect(summary).toContainText("৳1,500.00")
+  await expect(summary).toContainText("Owed৳900.00")
+  await expect(page.getByRole("table", { name: "Invoices" })).toContainText(
+    "Part paid"
+  )
+  await expect(page.getByRole("table", { name: "Payments" })).toContainText(
+    receipt.number
+  )
+  await expectAccessible(page)
+  await page.getByRole("link", { name: "Collect fees" }).click()
+  await expect(page).toHaveURL(/\/app\/fees\/collect\?student=/)
+})

@@ -2120,7 +2120,8 @@
         "notes": "नोट्स",
         "history": "इतिहास",
         "subjects": "विषय",
-        "transfers": "सेक्शन"
+        "transfers": "सेक्शन",
+        "fees": "शुल्क"
       },
       "details": "विवरण",
       "dob": "जन्म तिथि",
@@ -2376,7 +2377,29 @@
       "reason": "कारण",
       "statusChanged": "स्थिति {status} की गई",
       "statusNotAllowed": "विद्यार्थी की मौजूदा स्थिति से यह बदलाव नहीं हो सकता।",
-      "statusPlanLimit": "स्कूल के प्लान में एक और सक्रिय विद्यार्थी की जगह नहीं है।"
+      "statusPlanLimit": "स्कूल के प्लान में एक और सक्रिय विद्यार्थी की जगह नहीं है।",
+      "fees": {
+        "summary": "शुल्क सारांश",
+        "billed": "बिल",
+        "discounts": "छूट",
+        "adjusted": "माफ़ी और सुधार",
+        "paid": "चुकाया",
+        "outstanding": "बकाया",
+        "collect": "शुल्क वसूली",
+        "invoices": "चालान",
+        "noInvoices": "अभी कोई चालान नहीं।",
+        "invoice": "चालान",
+        "due": "देय",
+        "status": "स्थिति",
+        "payments": "भुगतान",
+        "noPayments": "अभी कोई भुगतान नहीं।",
+        "receipt": "रसीद",
+        "received": "प्राप्त",
+        "method": "माध्यम",
+        "amount": "राशि",
+        "cancelled": "रद्द",
+        "partOf": "{amount} में से"
+      }
     },
     "slip": {
       "button": "साइन-इन पर्ची",
