@@ -282,7 +282,7 @@ test("a student's fees tab shows the statement and payments", async ({
 
 test("a waiver is asked for on an invoice and approved from the badge", async ({
   page,
-}) => {
+}, testInfo) => {
   const { school, studentId } = await billedSchool(page, "approvals")
   const statement = await bff<{ invoices: { id: string; number: string }[] }>(
     page,
@@ -309,13 +309,19 @@ test("a waiver is asked for on an invoice and approved from the badge", async ({
 
   await page.goto(school.url("/app/fees/approvals"))
   await settle(page)
-  // The sidebar counts what waits for approval.
+  // The sidebar counts what waits for approval (behind the menu on phones).
+  const mobile = testInfo.project.name === "mobile"
+  if (mobile)
+    await page.getByRole("button", { name: "Show or hide the menu" }).click()
   await expect(
-    page.getByRole("link", { name: /Approvals\s*1\s*request waiting/ })
+    page
+      .getByRole("navigation", { name: "Main menu" })
+      .getByRole("link", { name: /Approvals\s*1\s*request waiting/ })
   ).toBeVisible()
+  if (mobile) await page.keyboard.press("Escape")
   const row = page
-    .locator("tr:visible")
-    .filter({ hasText: "Flood in the family" })
+    .locator("tr, li")
+    .filter({ hasText: "Flood in the family", visible: true })
   await expect(row).toContainText("Owes ৳100.00 less")
   await expectAccessible(page)
   await row.getByRole("button", { name: /^Approve/ }).click()
@@ -363,10 +369,13 @@ test("an expense is recorded with its bill, voided, and the cash book balances",
   await form.getByRole("button", { name: "Record" }).click()
   await expect(form).toBeHidden()
 
-  const row = page.locator("tr:visible").filter({ hasText: "Exam papers" })
+  const row = page
+    .locator("tr, li")
+    .filter({ hasText: "Exam papers", visible: true })
   await expect(row).toContainText("৳250.00")
   await row.getByRole("button").first().click()
-  const sheet = page.getByRole("dialog", { name: /^Voucher / })
+  // Not the "Voucher voided" toast, also a dialog.
+  const sheet = page.getByRole("dialog", { name: /^Voucher EXP-/ })
   await expect(sheet.getByRole("link", { name: "bill.pdf" })).toBeVisible()
   await expectAccessible(page)
   await sheet.getByRole("button", { name: "Void voucher" }).click()

@@ -52,6 +52,11 @@ export async function expectAccessible(
         (scheme === "dark"),
       colorScheme
     )
+    // Sheets and dialogs fade in and out; contrast is only real once
+    // they have finished.
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== "running")
+    )
     let builder = new AxeBuilder({ page }).withTags([
       "wcag2a",
       "wcag2aa",
