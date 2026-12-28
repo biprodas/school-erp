@@ -429,6 +429,7 @@
       "collectFees": "ফি আদায়",
       "invoices": "ইনভয়েস",
       "payments": "পেমেন্ট",
+      "feeReports": "ফি প্রতিবেদন",
       "feeSetup": "ফি সেটআপ",
       "approvals": "অনুমোদন",
       "expenses": "খরচ",
@@ -3389,6 +3390,98 @@
     "ledgerPage": {
       "title": "খতিয়ান",
       "description": "চলতি স্থিতিসহ নগদ খাতা ও ব্যাংক খাতা।"
+    },
+    "reports": {
+      "tabsLabel": "প্রতিবেদন",
+      "tabs": {
+        "dues": "বকেয়া তালিকা",
+        "demand": "আদায় বনাম চাহিদা",
+        "daily": "দৈনিক আদায়",
+        "heads": "ফি খাত অনুযায়ী",
+        "discounts": "ছাড়"
+      },
+      "student": "শিক্ষার্থী",
+      "studentId": "শিক্ষার্থী আইডি",
+      "class": "শ্রেণি",
+      "section": "শাখা",
+      "roll": "রোল",
+      "sectionName": "{className} {section}",
+      "rollNo": "রোল {roll}",
+      "outstanding": "বকেয়া",
+      "overdue": "মেয়াদোত্তীর্ণ",
+      "oldestDue": "সবচেয়ে পুরনো বকেয়া",
+      "students": "শিক্ষার্থী",
+      "total": "মোট",
+      "export": "CSV নামান",
+      "asOf": "তারিখ অনুযায়ী",
+      "minDays": "অন্তত যত দিন মেয়াদোত্তীর্ণ",
+      "minDaysPlaceholder": "যাদের বকেয়া আছে সবাই",
+      "buckets": {
+        "current": "এখনো দেয় নয়",
+        "d0to30": "১–৩০ দিন",
+        "d31to60": "৩১–৬০ দিন",
+        "d61to90": "৬১–৯০ দিন",
+        "d90plus": "৯০ দিনের বেশি"
+      },
+      "duesLine": "{count, plural, =0 {{date}-এ কারো বকেয়া নেই।} other {{date}-এ #জন শিক্ষার্থীর বকেয়া আছে।}}",
+      "defaultersLine": "{count, plural, =0 {{date}-এ কেউ {days}+ দিন মেয়াদোত্তীর্ণ নয়।} other {{date}-এ #জন শিক্ষার্থী {days}+ দিন মেয়াদোত্তীর্ণ।}}",
+      "defaultersCaption": "ফি খেলাপি",
+      "from": "থেকে",
+      "to": "পর্যন্ত",
+      "backwards": "শেষ তারিখ শুরুর দিন বা পরে হতে হবে।",
+      "month": "মাস",
+      "demand": {
+        "billed": "বিল করা",
+        "discounts": "ছাড়",
+        "adjusted": "মওকুফ বা সংশোধন",
+        "demand": "চাহিদা",
+        "collected": "আদায়",
+        "outstanding": "বকেয়া",
+        "rate": "আদায় %"
+      },
+      "demandLine": "{count, plural, =0 {{from} থেকে {to} পর্যন্ত কিছু বিল হয়নি।} other {{from} থেকে {to} পর্যন্ত #টি মাস বিল হয়েছে।}}",
+      "daily": {
+        "date": "দিন",
+        "collected": "আদায়",
+        "receipts": "বৈধ রসিদ",
+        "collectors": "আদায়কারী",
+        "collector": "আদায়কারী",
+        "unknown": "অজানা আদায়কারী",
+        "collectorLine": "{count, plural, other {#টি রসিদ}}, {amount}",
+        "cancelledLine": "{amount} বাতিল, গণনায় নেই",
+        "byMethod": "পরিশোধের মাধ্যম অনুযায়ী",
+        "receiptsOf": "{name}-এর দেওয়া রসিদ",
+        "receipt": "রসিদ",
+        "time": "গ্রহণ",
+        "payer": "পরিশোধকারী",
+        "method": "মাধ্যম",
+        "status": "অবস্থা",
+        "amount": "পরিমাণ",
+        "statuses": {
+          "valid": "বৈধ",
+          "cancelled": "বাতিল"
+        }
+      },
+      "dailyLine": "{count, plural, =0 {{date}-এ কিছু আদায় হয়নি।} other {{date}-এ #জন আদায়কারী টাকা নিয়েছেন।}}",
+      "heads": {
+        "head": "ফি খাত",
+        "amount": "আদায়",
+        "share": "অংশ",
+        "fines": "বিলম্ব জরিমানা",
+        "other": "অন্যান্য চার্জ"
+      },
+      "headsLine": "{from} থেকে {to} পর্যন্ত {amount} আদায় হয়েছে।",
+      "discounts": {
+        "type": "ছাড়ের ধরন",
+        "lines": "ফি লাইন",
+        "amount": "ছাড়",
+        "deleted": "মুছে ফেলা ছাড়ের ধরন"
+      },
+      "discountsLine": "{from} থেকে {to} পর্যন্ত বিল করা ফিতে {amount} ছাড় দেওয়া হয়েছে।"
+    },
+    "reportsPage": {
+      "title": "ফি প্রতিবেদন",
+      "description": "কার কত বকেয়া, বিল বনাম আদায়, আর প্রতিটি আদায়কারীর দিন।"
     }
   }
 }

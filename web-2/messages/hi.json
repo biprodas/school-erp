@@ -429,6 +429,7 @@
       "collectFees": "फ़ीस वसूली",
       "invoices": "इनवॉइस",
       "payments": "भुगतान",
+      "feeReports": "शुल्क रिपोर्ट",
       "feeSetup": "फ़ीस सेटअप",
       "approvals": "स्वीकृतियाँ",
       "expenses": "खर्च",
@@ -3389,6 +3390,98 @@
     "ledgerPage": {
       "title": "खाता बही",
       "description": "चालू शेष के साथ नकद बही और बैंक बही।"
+    },
+    "reports": {
+      "tabsLabel": "रिपोर्ट",
+      "tabs": {
+        "dues": "बकाया सूची",
+        "demand": "वसूली बनाम माँग",
+        "daily": "दैनिक वसूली",
+        "heads": "शुल्क मद अनुसार",
+        "discounts": "छूट"
+      },
+      "student": "विद्यार्थी",
+      "studentId": "विद्यार्थी आईडी",
+      "class": "कक्षा",
+      "section": "अनुभाग",
+      "roll": "रोल",
+      "sectionName": "{className} {section}",
+      "rollNo": "रोल {roll}",
+      "outstanding": "बकाया",
+      "overdue": "अतिदेय",
+      "oldestDue": "सबसे पुराना बकाया",
+      "students": "विद्यार्थी",
+      "total": "कुल",
+      "export": "CSV डाउनलोड करें",
+      "asOf": "इस तारीख तक",
+      "minDays": "कम से कम इतने दिन अतिदेय",
+      "minDaysPlaceholder": "जिन पर भी बकाया है",
+      "buckets": {
+        "current": "अभी देय नहीं",
+        "d0to30": "1–30 दिन",
+        "d31to60": "31–60 दिन",
+        "d61to90": "61–90 दिन",
+        "d90plus": "90 दिन से अधिक"
+      },
+      "duesLine": "{count, plural, =0 {{date} को किसी पर बकाया नहीं।} one {{date} को # विद्यार्थी पर बकाया है।} other {{date} को # विद्यार्थियों पर बकाया है।}}",
+      "defaultersLine": "{count, plural, =0 {{date} को कोई {days}+ दिन अतिदेय नहीं।} one {{date} को # विद्यार्थी {days}+ दिन अतिदेय है।} other {{date} को # विद्यार्थी {days}+ दिन अतिदेय हैं।}}",
+      "defaultersCaption": "शुल्क बकायेदार",
+      "from": "से",
+      "to": "तक",
+      "backwards": "अंत शुरुआत के दिन या बाद में होना चाहिए।",
+      "month": "महीना",
+      "demand": {
+        "billed": "बिल किया",
+        "discounts": "छूट",
+        "adjusted": "माफ़ या सुधार",
+        "demand": "माँग",
+        "collected": "वसूला",
+        "outstanding": "बकाया",
+        "rate": "वसूली %"
+      },
+      "demandLine": "{count, plural, =0 {{from} से {to} तक कुछ बिल नहीं हुआ।} one {{from} से {to} तक # महीना बिल हुआ।} other {{from} से {to} तक # महीने बिल हुए।}}",
+      "daily": {
+        "date": "दिन",
+        "collected": "वसूला",
+        "receipts": "मान्य रसीदें",
+        "collectors": "वसूलने वाले",
+        "collector": "वसूलने वाला",
+        "unknown": "अज्ञात वसूलने वाला",
+        "collectorLine": "{count, plural, one {# रसीद} other {# रसीदें}}, {amount}",
+        "cancelledLine": "{amount} रद्द, गिना नहीं गया",
+        "byMethod": "भुगतान माध्यम अनुसार",
+        "receiptsOf": "{name} द्वारा दी गई रसीदें",
+        "receipt": "रसीद",
+        "time": "प्राप्त",
+        "payer": "भुगतानकर्ता",
+        "method": "माध्यम",
+        "status": "स्थिति",
+        "amount": "राशि",
+        "statuses": {
+          "valid": "मान्य",
+          "cancelled": "रद्द"
+        }
+      },
+      "dailyLine": "{count, plural, =0 {{date} को कुछ नहीं वसूला गया।} one {{date} को # व्यक्ति ने भुगतान लिया।} other {{date} को # लोगों ने भुगतान लिया।}}",
+      "heads": {
+        "head": "शुल्क मद",
+        "amount": "वसूला",
+        "share": "हिस्सा",
+        "fines": "विलंब शुल्क",
+        "other": "अन्य शुल्क"
+      },
+      "headsLine": "{from} से {to} तक {amount} वसूला गया।",
+      "discounts": {
+        "type": "छूट का प्रकार",
+        "lines": "शुल्क पंक्तियाँ",
+        "amount": "छूट दी",
+        "deleted": "हटाया गया छूट प्रकार"
+      },
+      "discountsLine": "{from} से {to} तक बिल किए शुल्क पर {amount} छूट दी गई।"
+    },
+    "reportsPage": {
+      "title": "शुल्क रिपोर्ट",
+      "description": "किस पर कितना बकाया, बिल बनाम वसूली, और हर वसूलने वाले का दिन।"
     }
   }
 }

@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { In } from 'typeorm';
 import { DOMAIN_EVENTS } from '~/modules/domain-events/domain-events';
 import { DomainEventService } from '~/modules/domain-events/domain-event.service';
@@ -11,6 +15,16 @@ import {
   DuesQueryDto,
   PeriodRangeDto,
 } from '../dto/report.dto';
+import {
+  CollectionVsDemandDto,
+  CollectorDayDto,
+  DailyCollectionReportDto,
+  DefaultersReportDto,
+  DiscountReportDto,
+  DueStudentDto,
+  DuesReportDto,
+  HeadWiseReportDto,
+} from '../dto/fee-report-view.dto';
 import { InvoiceStatus, PaymentStatus, ReceiptStatus } from '../enums/fee.enum';
 import {
   InvoiceRepository,
@@ -56,26 +70,13 @@ export class FeeReportService {
   ) {}
 
   /** Students who owe, with what they owe by age of the dues. */
-  async dues(query: DuesQueryDto, allowed: string[] | null) {
+  async dues(
+    query: DuesQueryDto,
+    allowed: string[] | null,
+  ): Promise<DuesReportDto> {
     const asOf = query.asOf ?? (await this.settings.today());
     const rows = await this.dueRows(query, allowed);
-    const byStudent = new Map<
-      string,
-      {
-        studentId: string;
-        admissionNumber: string;
-        name: string;
-        rollNo: string | null;
-        classId: string;
-        className: string;
-        sectionId: string;
-        sectionName: string;
-        outstanding: number;
-        overdue: number;
-        oldestDueDate: string;
-        buckets: Record<AgingBucket, number>;
-      }
-    >();
+    const byStudent = new Map<string, DueStudentDto>();
     const totals = emptyBuckets();
     for (const r of rows) {
       const amount = Number(r.outstanding);
@@ -119,7 +120,10 @@ export class FeeReportService {
   }
 
   /** Students overdue at least `minDays` and `minAmount`. */
-  async defaulters(query: DefaultersQueryDto, allowed: string[] | null) {
+  async defaulters(
+    query: DefaultersQueryDto,
+    allowed: string[] | null,
+  ): Promise<DefaultersReportDto> {
     const minDays = query.minDays ?? 1;
     const minAmount = query.minAmount ?? 1;
     const { asOf, students } = await this.dues(query, allowed);
@@ -139,8 +143,12 @@ export class FeeReportService {
    * Billed vs. collected per period: billed − discounts − adjustments −
    * (collected − refunded) = outstanding, line by line.
    */
-  async collectionVsDemand(query: PeriodRangeDto, allowed: string[] | null) {
+  async collectionVsDemand(
+    query: PeriodRangeDto,
+    allowed: string[] | null,
+  ): Promise<CollectionVsDemandDto> {
     assertSchoolWide(allowed);
+    assertRange(query);
     const rows = await this.invoiceRepo.sql<
       Record<
         | 'period'
@@ -194,32 +202,51 @@ export class FeeReportService {
   }
 
   /** What payments received in a date range settled, by fee head. */
-  async headWise(query: DateRangeDto, allowed: string[] | null) {
+  async headWise(
+    query: DateRangeDto,
+    allowed: string[] | null,
+  ): Promise<HeadWiseReportDto> {
     assertSchoolWide(allowed);
+    assertRange(query);
     const rows = await this.invoiceRepo.sql<
-      { head: string | null; kind: string; amount: string }[]
+      {
+        fee_head_id: string | null;
+        head: string | null;
+        kind: string;
+        amount: string;
+      }[]
     >(
-      `SELECT h."name" AS head, l."kind", sum(a."amount") AS amount
+      `SELECT l."fee_head_id", h."name" AS head, l."kind", sum(a."amount") AS amount
        FROM "payment_allocations" a
        JOIN "payments" p ON p."id" = a."payment_id"
        JOIN "invoice_lines" l ON l."id" = a."invoice_line_id"
        LEFT JOIN "fee_heads" h ON h."id" = l."fee_head_id"
        WHERE a."org_id" = $1 AND a."reversed_at" IS NULL
          AND p."received_on" BETWEEN $2 AND $3
-       GROUP BY h."name", l."kind" ORDER BY amount DESC`,
+       GROUP BY l."fee_head_id", h."name", l."kind" ORDER BY amount DESC`,
       [this.invoiceRepo.org, query.from, query.to],
     );
     const heads = rows.map((r) => ({
-      head: r.head ?? (r.kind === 'fine' ? 'Late fines' : 'Other'),
+      feeHeadId: r.fee_head_id,
+      head: r.head,
       kind: r.kind,
       amount: Number(r.amount),
     }));
-    return { ...query, heads, total: heads.reduce((n, h) => n + h.amount, 0) };
+    return {
+      from: query.from,
+      to: query.to,
+      heads,
+      total: heads.reduce((n, h) => n + h.amount, 0),
+    };
   }
 
   /** Discounts given per type over billed periods. */
-  async discounts(query: PeriodRangeDto, allowed: string[] | null) {
+  async discounts(
+    query: PeriodRangeDto,
+    allowed: string[] | null,
+  ): Promise<DiscountReportDto> {
     assertSchoolWide(allowed);
+    assertRange(query);
     const rows = await this.invoiceRepo.sql<
       {
         discount_type_id: string;
@@ -233,10 +260,13 @@ export class FeeReportService {
        FROM "invoice_lines" l
        CROSS JOIN LATERAL jsonb_to_recordset(l."discounts")
          AS d("discountTypeId" uuid, "amount" bigint)
+       JOIN "invoices" i ON i."id" = l."invoice_id"
+       JOIN "student_enrollments" e ON e."id" = i."enrollment_id"
        LEFT JOIN "discount_types" t ON t."id" = d."discountTypeId"
        WHERE l."org_id" = $1 AND NOT l."cancelled" AND l."period" BETWEEN $2 AND $3
+         AND ($4::uuid IS NULL OR e."class_id" = $4)
        GROUP BY d."discountTypeId", t."name" ORDER BY amount DESC`,
-      [this.invoiceRepo.org, query.from, query.to],
+      [this.invoiceRepo.org, query.from, query.to, query.classId ?? null],
     );
     const types = rows.map((r) => ({
       discountTypeId: r.discount_type_id,
@@ -244,7 +274,12 @@ export class FeeReportService {
       lines: r.lines,
       amount: Number(r.amount),
     }));
-    return { ...query, types, total: types.reduce((n, t) => n + t.amount, 0) };
+    return {
+      from: query.from,
+      to: query.to,
+      types,
+      total: types.reduce((n, t) => n + t.amount, 0),
+    };
   }
 
   /**
@@ -252,7 +287,10 @@ export class FeeReportService {
    * (cancelled ones listed, not counted), so the cash in hand reconciles
    * to the receipts.
    */
-  async dailyCollection(query: DailyCollectionDto, allowed: string[] | null) {
+  async dailyCollection(
+    query: DailyCollectionDto,
+    allowed: string[] | null,
+  ): Promise<DailyCollectionReportDto> {
     assertSchoolWide(allowed);
     const date = query.date ?? (await this.settings.today());
     const payments = await this.paymentRepo.find({
@@ -269,28 +307,15 @@ export class FeeReportService {
         })
       ).map((r) => [r.paymentId, r]),
     );
-    const collectors = new Map<
-      string,
-      {
-        receivedBy: string | null;
-        count: number;
-        total: number;
-        byChannel: Record<string, number>;
-        cancelled: number;
-        receipts: {
-          number: string;
-          status: ReceiptStatus;
-          amount: number;
-          channel: string;
-          payer: string;
-          receivedAt: Date;
-        }[];
-      }
-    >();
+    const names = await this.paymentRepo.memberNames(
+      payments.map((p) => p.receivedBy),
+    );
+    const collectors = new Map<string, CollectorDayDto>();
     for (const p of payments) {
       const key = p.receivedBy ?? 'unknown';
       const c = collectors.get(key) ?? {
         receivedBy: p.receivedBy,
+        receivedByName: p.receivedBy ? (names.get(p.receivedBy) ?? null) : null,
         count: 0,
         total: 0,
         byChannel: {},
@@ -307,6 +332,8 @@ export class FeeReportService {
         c.cancelled += p.amount;
       }
       c.receipts.push({
+        paymentId: p.id,
+        studentId: p.studentId,
         number: receipt?.number ?? '',
         status: receipt?.status ?? ReceiptStatus.CANCELLED,
         amount: p.amount,
@@ -446,6 +473,16 @@ function assertSchoolWide(allowed: string[] | null) {
     throw new ForbiddenException({
       message: 'Finance reports need fees:read school-wide',
       code: 'SCHOOL_WIDE_ONLY',
+    });
+  }
+}
+
+/** Ranges (dates or YYYY-MM months) must not run backwards. */
+function assertRange(range: { from: string; to: string }) {
+  if (range.to < range.from) {
+    throw new BadRequestException({
+      message: 'The range must end on or after it starts',
+      code: 'INVALID_DATE_RANGE',
     });
   }
 }

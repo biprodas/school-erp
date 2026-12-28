@@ -31,6 +31,7 @@ import type {
   BillingPreviewDto,
   BillingRun,
   CancelDto,
+  CollectionVsDemandDto,
   CreateDiscountTypeDto,
   CreateExpenseCategoryDto,
   CreateExpenseDto,
@@ -39,8 +40,12 @@ import type {
   CreateInvoiceDto,
   CreateLateFineRuleDto,
   CreatePaymentDto,
+  DailyCollectionReportDto,
   DecisionDto,
+  DefaultersReportDto,
+  DiscountReportDto,
   DiscountType,
+  DuesReportDto,
   Expense,
   ExpenseCategory,
   ExpenseDetailDto,
@@ -59,6 +64,7 @@ import type {
   FeeStructure,
   FeeStructureFindAllParams,
   GenerateInvoicesDto,
+  HeadWiseReportDto,
   InvoiceFindAll200,
   InvoiceFindAllParams,
   InvoiceViewDto,
@@ -3292,9 +3298,9 @@ export const getFeeReportDuesUrl = (params?: FeeReportDuesParams,) => {
 /**
  * @summary Who owes what, with aging buckets (0–30, 31–60, 61–90, 90+ days).
  */
-export const feeReportDues = async (params?: FeeReportDuesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDues = async (params?: FeeReportDuesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DuesReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDuesUrl(params),
+  return orvalFetch<DuesReportDto>(getFeeReportDuesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3397,9 +3403,9 @@ export const getFeeReportDefaultersUrl = (params?: FeeReportDefaultersParams,) =
   return stringifiedParams.length > 0 ? `/api/fees/reports/defaulters?${stringifiedParams}` : `/api/fees/reports/defaulters`
 }
 
-export const feeReportDefaulters = async (params?: FeeReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDefaulters = async (params?: FeeReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DefaultersReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDefaultersUrl(params),
+  return orvalFetch<DefaultersReportDto>(getFeeReportDefaultersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3498,9 +3504,9 @@ export const getFeeReportCollectionVsDemandUrl = (params: FeeReportCollectionVsD
   return stringifiedParams.length > 0 ? `/api/fees/reports/collection-vs-demand?${stringifiedParams}` : `/api/fees/reports/collection-vs-demand`
 }
 
-export const feeReportCollectionVsDemand = async (params: FeeReportCollectionVsDemandParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportCollectionVsDemand = async (params: FeeReportCollectionVsDemandParams, options?: Parameters<typeof orvalFetch>[1]): Promise<CollectionVsDemandDto> => {
 
-  return orvalFetch<void>(getFeeReportCollectionVsDemandUrl(params),
+  return orvalFetch<CollectionVsDemandDto>(getFeeReportCollectionVsDemandUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3599,9 +3605,9 @@ export const getFeeReportHeadWiseUrl = (params: FeeReportHeadWiseParams,) => {
   return stringifiedParams.length > 0 ? `/api/fees/reports/head-wise?${stringifiedParams}` : `/api/fees/reports/head-wise`
 }
 
-export const feeReportHeadWise = async (params: FeeReportHeadWiseParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportHeadWise = async (params: FeeReportHeadWiseParams, options?: Parameters<typeof orvalFetch>[1]): Promise<HeadWiseReportDto> => {
 
-  return orvalFetch<void>(getFeeReportHeadWiseUrl(params),
+  return orvalFetch<HeadWiseReportDto>(getFeeReportHeadWiseUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3700,9 +3706,9 @@ export const getFeeReportDiscountsUrl = (params: FeeReportDiscountsParams,) => {
   return stringifiedParams.length > 0 ? `/api/fees/reports/discounts?${stringifiedParams}` : `/api/fees/reports/discounts`
 }
 
-export const feeReportDiscounts = async (params: FeeReportDiscountsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDiscounts = async (params: FeeReportDiscountsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DiscountReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDiscountsUrl(params),
+  return orvalFetch<DiscountReportDto>(getFeeReportDiscountsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3804,9 +3810,9 @@ export const getFeeReportDailyCollectionUrl = (params?: FeeReportDailyCollection
 /**
  * @summary Each collector's payments and receipts for a day.
  */
-export const feeReportDailyCollection = async (params?: FeeReportDailyCollectionParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDailyCollection = async (params?: FeeReportDailyCollectionParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DailyCollectionReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDailyCollectionUrl(params),
+  return orvalFetch<DailyCollectionReportDto>(getFeeReportDailyCollectionUrl(params),
   {
     ...options,
     method: 'GET'

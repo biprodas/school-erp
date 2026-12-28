@@ -22,6 +22,14 @@ import {
   DuesQueryDto,
   PeriodRangeDto,
 } from '../dto/report.dto';
+import {
+  CollectionVsDemandDto,
+  DailyCollectionReportDto,
+  DefaultersReportDto,
+  DiscountReportDto,
+  DuesReportDto,
+  HeadWiseReportDto,
+} from '../dto/fee-report-view.dto';
 import { FeeIntegrityService } from '../services/fee-integrity.service';
 import { FeeReportService } from '../services/fee-report.service';
 
@@ -47,35 +55,39 @@ export class FeeReportController {
   @Get('dues')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Dues')
-  async dues(@Query() query: DuesQueryDto) {
+  async dues(@Query() query: DuesQueryDto): Promise<DuesReportDto> {
     return this.reports.dues(query, await this.allowed());
   }
 
   @Get('reports/defaulters')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Fee defaulters')
-  async defaulters(@Query() query: DefaultersQueryDto) {
+  async defaulters(
+    @Query() query: DefaultersQueryDto,
+  ): Promise<DefaultersReportDto> {
     return this.reports.defaulters(query, await this.allowed());
   }
 
   @Get('reports/collection-vs-demand')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Collection vs demand')
-  async collectionVsDemand(@Query() query: PeriodRangeDto) {
+  async collectionVsDemand(
+    @Query() query: PeriodRangeDto,
+  ): Promise<CollectionVsDemandDto> {
     return this.reports.collectionVsDemand(query, await this.allowed());
   }
 
   @Get('reports/head-wise')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Head-wise collection')
-  async headWise(@Query() query: DateRangeDto) {
+  async headWise(@Query() query: DateRangeDto): Promise<HeadWiseReportDto> {
     return this.reports.headWise(query, await this.allowed());
   }
 
   @Get('reports/discounts')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Discount report')
-  async discounts(@Query() query: PeriodRangeDto) {
+  async discounts(@Query() query: PeriodRangeDto): Promise<DiscountReportDto> {
     return this.reports.discounts(query, await this.allowed());
   }
 
@@ -83,7 +95,9 @@ export class FeeReportController {
   @Get('reports/daily-collection')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Daily collection')
-  async dailyCollection(@Query() query: DailyCollectionDto) {
+  async dailyCollection(
+    @Query() query: DailyCollectionDto,
+  ): Promise<DailyCollectionReportDto> {
     return this.reports.dailyCollection(query, await this.allowed());
   }
 

@@ -383,3 +383,52 @@ test("an expense is recorded with its bill, voided, and the cash book balances",
   await expect(summary).toContainText("Closing balance৳0.00")
   await expectAccessible(page)
 })
+
+test("the due list and the day's collection match a part payment and a cancelled receipt", async ({
+  page,
+}) => {
+  const { school, studentId } = await billedSchool(page, "reports")
+  await bff(page, "/payments", {
+    method: "POST",
+    body: { studentId, channel: "cash", amount: 100_000 },
+  })
+  const wrong = await bff<{ id: string; number: string }>(page, "/payments", {
+    method: "POST",
+    body: { studentId, channel: "cash", amount: 20_000 },
+  })
+  await bff(page, `/receipts/${wrong.id}/cancel`, {
+    method: "POST",
+    body: { reason: "Wrong student" },
+  })
+
+  // ৳1,500 billed, ৳1,000 paid: ৳500 still owed.
+  await page.goto(school.url("/app/fees/reports"))
+  await settle(page)
+  const dues = page.getByRole("table", { name: "Due list" })
+  await expect(
+    dues.locator("tr").filter({ hasText: "Nusrat Jahan" })
+  ).toContainText("৳500.00")
+  await expect(page.getByText("1 student owes on")).toBeVisible()
+  await expectAccessible(page)
+
+  // The day: ৳1,000 in cash, the cancelled ৳200 listed but not counted.
+  await page.getByRole("tab", { name: "Daily collection" }).click()
+  await settle(page)
+  const summary = page.locator("dl").first()
+  await expect(summary).toContainText("Collected৳1,000.00")
+  await expect(summary).toContainText("Valid receipts1")
+  const cancelled = page
+    .locator("tr")
+    .filter({ hasText: wrong.number, visible: true })
+  await expect(cancelled).toContainText("Cancelled")
+  await expect(page.getByText("৳200.00 cancelled, not counted")).toBeVisible()
+  await expectAccessible(page)
+
+  // Collection against demand agrees: ৳1,000 of ৳1,500.
+  await page.getByRole("tab", { name: "Collection vs demand" }).click()
+  await settle(page)
+  const demand = page.getByRole("table", { name: "Collection vs demand" })
+  await expect(demand.locator("tfoot")).toContainText("৳1,500.00")
+  await expect(demand.locator("tfoot")).toContainText("৳1,000.00")
+  await expect(demand.locator("tfoot")).toContainText("৳500.00")
+})

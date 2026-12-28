@@ -73,7 +73,8 @@ export function mockApi(answer: (call: ApiCall) => Response | undefined) {
 
 /**
  * Renders inside the query client, English messages and a URL state
- * adapter (starting at `searchParams`), as a school admin.
+ * adapter (starting at `searchParams`, keeping what the page writes to it),
+ * as a school admin.
  */
 export function renderApp(node: ReactNode, searchParams = "") {
   const client = new QueryClient({
@@ -84,7 +85,7 @@ export function renderApp(node: ReactNode, searchParams = "") {
     permissions: [],
     plan: { modules: [] },
   })
-  const Nuqs = withNuqsTestingAdapter({ searchParams })
+  const Nuqs = withNuqsTestingAdapter({ searchParams, hasMemory: true })
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="en" messages={en}>

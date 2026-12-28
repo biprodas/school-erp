@@ -17534,7 +17534,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuesReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17603,7 +17610,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultersReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17649,7 +17663,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionVsDemandDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17686,7 +17707,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadWiseReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17732,7 +17760,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17772,7 +17807,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyCollectionReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -34770,6 +34812,463 @@
         "required": [
           "adjustments",
           "discounts"
+        ]
+      },
+      "AgingBucketsDto": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number"
+          },
+          "0-30": {
+            "type": "number"
+          },
+          "31-60": {
+            "type": "number"
+          },
+          "61-90": {
+            "type": "number"
+          },
+          "90+": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "current",
+          "0-30",
+          "31-60",
+          "61-90",
+          "90+"
+        ]
+      },
+      "DueStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "number",
+            "description": "Everything still owed, in minor units."
+          },
+          "overdue": {
+            "type": "number",
+            "description": "The part past its due date."
+          },
+          "oldestDueDate": {
+            "type": "string"
+          },
+          "buckets": {
+            "$ref": "#/components/schemas/AgingBucketsDto"
+          }
+        },
+        "required": [
+          "studentId",
+          "admissionNumber",
+          "name",
+          "rollNo",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "outstanding",
+          "overdue",
+          "oldestDueDate",
+          "buckets"
+        ]
+      },
+      "DueTotalsDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "buckets": {
+            "$ref": "#/components/schemas/AgingBucketsDto"
+          }
+        },
+        "required": [
+          "students",
+          "outstanding",
+          "buckets"
+        ]
+      },
+      "DuesReportDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueStudentDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DueTotalsDto"
+          }
+        },
+        "required": [
+          "asOf",
+          "students",
+          "totals"
+        ]
+      },
+      "DefaultersReportDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "minDays": {
+            "type": "number"
+          },
+          "minAmount": {
+            "type": "number"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueStudentDto"
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "minDays",
+          "minAmount",
+          "students"
+        ]
+      },
+      "DemandPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "demand": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "billed",
+          "discounts",
+          "adjusted",
+          "demand",
+          "collected",
+          "outstanding"
+        ]
+      },
+      "DemandTotalsDto": {
+        "type": "object",
+        "properties": {
+          "billed": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "demand": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "billed",
+          "discounts",
+          "adjusted",
+          "demand",
+          "collected",
+          "outstanding"
+        ]
+      },
+      "CollectionVsDemandDto": {
+        "type": "object",
+        "properties": {
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DemandPeriodDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DemandTotalsDto"
+          }
+        },
+        "required": [
+          "periods",
+          "totals"
+        ]
+      },
+      "HeadCollectionDto": {
+        "type": "object",
+        "properties": {
+          "feeHeadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "head": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feeHeadId",
+          "head",
+          "kind",
+          "amount"
+        ]
+      },
+      "HeadWiseReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "heads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeadCollectionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "heads",
+          "total"
+        ]
+      },
+      "DiscountTypeTotalDto": {
+        "type": "object",
+        "properties": {
+          "discountTypeId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Empty when the type has since been deleted."
+          },
+          "lines": {
+            "type": "number",
+            "description": "Invoice lines it reduced."
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "discountTypeId",
+          "name",
+          "lines",
+          "amount"
+        ]
+      },
+      "DiscountReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountTypeTotalDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "types",
+          "total"
+        ]
+      },
+      "CollectionReceiptDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "cancelled"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ]
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "payer": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId",
+          "number",
+          "status",
+          "amount",
+          "channel",
+          "studentId",
+          "payer",
+          "receivedAt"
+        ]
+      },
+      "CollectorDayDto": {
+        "type": "object",
+        "properties": {
+          "receivedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "count": {
+            "type": "number",
+            "description": "Valid receipts."
+          },
+          "total": {
+            "type": "number"
+          },
+          "byChannel": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Per channel (`cash`, `cheque`, …), valid receipts only."
+          },
+          "cancelled": {
+            "type": "number",
+            "description": "What cancelled receipts would have added."
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionReceiptDto"
+            }
+          }
+        },
+        "required": [
+          "receivedBy",
+          "receivedByName",
+          "count",
+          "total",
+          "byChannel",
+          "cancelled",
+          "receipts"
+        ]
+      },
+      "DailyCollectionReportDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "collectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectorDayDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "collectors",
+          "total"
         ]
       },
       "ExpenseCategory": {

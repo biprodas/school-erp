@@ -562,10 +562,11 @@ describe('Fees (e2e)', () => {
   it('reconciles each collector’s day to their receipts', async () => {
     const day = data<{
       collectors: {
+        receivedByName: string | null;
         total: number;
         count: number;
         cancelled: number;
-        receipts: { status: string; amount: number }[];
+        receipts: { paymentId: string; status: string; amount: number }[];
       }[];
       total: number;
     }>(await admin().get('/api/fees/reports/daily-collection').expect(200));
@@ -573,8 +574,40 @@ describe('Fees (e2e)', () => {
       const valid = c.receipts.filter((r) => r.status === 'valid');
       expect(c.total).toBe(valid.reduce((n, r) => n + r.amount, 0));
       expect(c.count).toBe(valid.length);
+      expect(typeof c.receivedByName).toBe('string');
+      for (const r of c.receipts)
+        expect(r.paymentId).toMatch(/^[0-9a-f-]{36}$/);
     }
+    expect(day.collectors.map((c) => c.receivedByName)).toContain('Owner a');
     expect(day.total).toBe(100_000); // the ten 100.00 payments; the cancelled one is out
+    // What the day's live payments settled, by head, adds up to the same.
+    const heads = data<{ total: number; heads: { head: string | null }[] }>(
+      await admin()
+        .get(`/api/fees/reports/head-wise?from=${today}&to=${today}`)
+        .expect(200),
+    );
+    expect(heads.total).toBe(day.total);
+    expect(heads.heads.map((h) => h.head)).toContain('Tuition Fee');
+    for (const path of [
+      `/api/fees/reports/head-wise?from=${today}&to=${Y - 1}-01-01`,
+      `/api/fees/reports/collection-vs-demand?from=${Y}-12&to=${Y}-01`,
+      `/api/fees/reports/discounts?from=${Y}-12&to=${Y}-01`,
+    ]) {
+      expect(error(await admin().get(path).expect(400)).code).toBe(
+        'INVALID_DATE_RANGE',
+      );
+    }
+    // The discount report follows the class filter.
+    const discounts = async (classId: string) =>
+      data<{ total: number }>(
+        await admin()
+          .get(
+            `/api/fees/reports/discounts?from=${Y}-01&to=${Y}-12&classId=${classId}`,
+          )
+          .expect(200),
+      ).total;
+    expect(await discounts(ids.class6)).toBeGreaterThan(0);
+    expect(await discounts(randomUUID())).toBe(0);
     const cash = data<{ closing: number; income: number; expense: number }>(
       await admin()
         .get(`/api/ledger/book?account=cash&from=${today}&to=${today}`)

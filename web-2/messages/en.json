@@ -429,6 +429,7 @@
       "collectFees": "Collect fees",
       "invoices": "Invoices",
       "payments": "Payments",
+      "feeReports": "Fee reports",
       "feeSetup": "Fee setup",
       "approvals": "Approvals",
       "expenses": "Expenses",
@@ -3389,6 +3390,98 @@
     "ledgerPage": {
       "title": "Ledger",
       "description": "The cash book and the bank book, with running balances."
+    },
+    "reports": {
+      "tabsLabel": "Reports",
+      "tabs": {
+        "dues": "Due list",
+        "demand": "Collection vs demand",
+        "daily": "Daily collection",
+        "heads": "By fee head",
+        "discounts": "Discounts"
+      },
+      "student": "Student",
+      "studentId": "Student ID",
+      "class": "Class",
+      "section": "Section",
+      "roll": "Roll",
+      "sectionName": "{className} {section}",
+      "rollNo": "Roll {roll}",
+      "outstanding": "Owed",
+      "overdue": "Overdue",
+      "oldestDue": "Oldest due",
+      "students": "Students",
+      "total": "Total",
+      "export": "Export CSV",
+      "asOf": "As of",
+      "minDays": "Overdue at least (days)",
+      "minDaysPlaceholder": "Everyone who owes",
+      "buckets": {
+        "current": "Not yet due",
+        "d0to30": "1–30 days",
+        "d31to60": "31–60 days",
+        "d61to90": "61–90 days",
+        "d90plus": "Over 90 days"
+      },
+      "duesLine": "{count, plural, =0 {Nobody owes anything on {date}.} one {# student owes on {date}.} other {# students owe on {date}.}}",
+      "defaultersLine": "{count, plural, =0 {Nobody is {days}+ days overdue on {date}.} one {# student is {days}+ days overdue on {date}.} other {# students are {days}+ days overdue on {date}.}}",
+      "defaultersCaption": "Fee defaulters",
+      "from": "From",
+      "to": "To",
+      "backwards": "The end must be on or after the start.",
+      "month": "Month",
+      "demand": {
+        "billed": "Billed",
+        "discounts": "Discounts",
+        "adjusted": "Waived or corrected",
+        "demand": "Demand",
+        "collected": "Collected",
+        "outstanding": "Outstanding",
+        "rate": "Collected %"
+      },
+      "demandLine": "{count, plural, =0 {Nothing billed from {from} to {to}.} one {# billed month from {from} to {to}.} other {# billed months from {from} to {to}.}}",
+      "daily": {
+        "date": "Day",
+        "collected": "Collected",
+        "receipts": "Valid receipts",
+        "collectors": "Collectors",
+        "collector": "Collector",
+        "unknown": "Unknown collector",
+        "collectorLine": "{count, plural, one {# receipt} other {# receipts}}, {amount}",
+        "cancelledLine": "{amount} cancelled, not counted",
+        "byMethod": "By payment method",
+        "receiptsOf": "Receipts issued by {name}",
+        "receipt": "Receipt",
+        "time": "Received",
+        "payer": "Paid by",
+        "method": "Method",
+        "status": "Status",
+        "amount": "Amount",
+        "statuses": {
+          "valid": "Valid",
+          "cancelled": "Cancelled"
+        }
+      },
+      "dailyLine": "{count, plural, =0 {Nothing was collected on {date}.} one {# collector took payments on {date}.} other {# collectors took payments on {date}.}}",
+      "heads": {
+        "head": "Fee head",
+        "amount": "Collected",
+        "share": "Share",
+        "fines": "Late fines",
+        "other": "Other charges"
+      },
+      "headsLine": "{amount} collected from {from} to {to}.",
+      "discounts": {
+        "type": "Discount type",
+        "lines": "Fee lines",
+        "amount": "Discounted",
+        "deleted": "Deleted discount type"
+      },
+      "discountsLine": "{amount} given in discounts on fees billed from {from} to {to}."
+    },
+    "reportsPage": {
+      "title": "Fee reports",
+      "description": "Who owes what, what was billed against what came in, and each collector's day."
     }
   }
 }
