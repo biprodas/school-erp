@@ -52,11 +52,23 @@ export async function expectAccessible(
         (scheme === "dark"),
       colorScheme
     )
-    // Sheets and dialogs fade in and out; contrast is only real once
-    // they have finished.
-    await page.waitForFunction(() =>
-      document.getAnimations().every((a) => a.playState !== "running")
-    )
+    // Sheets and dialogs fade in and out; contrast is only real once they
+    // have finished. Endless ones (spinners, skeleton pulses) never do, so
+    // they are skipped, and the wait gives up after a few seconds.
+    await page
+      .waitForFunction(
+        () =>
+          document
+            .getAnimations()
+            .every(
+              (a) =>
+                a.playState !== "running" ||
+                a.effect?.getTiming().iterations === Infinity
+            ),
+        undefined,
+        { timeout: 5_000 }
+      )
+      .catch(() => undefined)
     let builder = new AxeBuilder({ page }).withTags([
       "wcag2a",
       "wcag2aa",
