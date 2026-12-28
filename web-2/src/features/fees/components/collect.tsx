@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { PrinterIcon, RotateCcwIcon, UserRoundSearchIcon } from "lucide-react"
+import { RotateCcwIcon, UserRoundSearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { parseAsString, useQueryState } from "nuqs"
@@ -11,7 +11,6 @@ import type { ReceiptViewDto } from "~/api/generated/model"
 import { useEnrollmentFindAll } from "~/api/generated/tenant-enrollments"
 import {
   paymentCollect,
-  receiptPdf,
   useInvoiceStatement,
 } from "~/api/generated/tenant-fees"
 import { useStudentFindOne } from "~/api/generated/tenant-students"
@@ -33,7 +32,6 @@ import {
 } from "~/components/ui/table"
 import { allows } from "~/features/access/permissions"
 import { usePermissions } from "~/features/access/use-permissions"
-import { JobProgress } from "~/features/jobs/jobs"
 import { StudentPicker } from "~/features/pickers/pickers"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { useSchoolToday } from "~/features/settings/use-school-today"
@@ -44,10 +42,9 @@ import { newIdempotencyKey } from "~/lib/idempotency-key"
 import { moneyInput, parseMoney } from "~/lib/money"
 
 import { allocate, openLines } from "../allocate"
+import { CHANNELS, ReceiptPrint } from "./receipt-print"
 
-export const CHANNELS = ["cash", "cheque", "card", "bank_slip"] as const
 type Channel = (typeof CHANNELS)[number]
-const PAPERS = ["80mm", "A4"] as const
 
 /** Codes meaning the dues changed under the cashier (another counter). */
 const STALE = new Set([
@@ -102,6 +99,7 @@ function CollectFor({
   onNext: () => void
 }) {
   const t = useTranslations("fees.collect")
+  const tr = useTranslations("fees.receipt")
   const ta = useTranslations("apiErrors")
   const f = useSchoolFormat()
   const today = useSchoolToday()
@@ -340,7 +338,7 @@ function CollectFor({
               >
                 {CHANNELS.map((c) => (
                   <NativeSelectOption key={c} value={c}>
-                    {t(`channels.${c}`)}
+                    {tr(`channels.${c}`)}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -400,14 +398,8 @@ function ReceiptDone({
   onNext: () => void
 }) {
   const t = useTranslations("fees.collect")
-  const ta = useTranslations("apiErrors")
+  const tr = useTranslations("fees.receipt")
   const f = useSchoolFormat()
-  const [paper, setPaper] = useState<(typeof PAPERS)[number]>("80mm")
-  const [jobId, setJobId] = useState<string | null>(null)
-  const print = useMutation({
-    mutationFn: () => receiptPdf(receipt.id, { paper }),
-    onSuccess: (job) => setJobId(job.id),
-  })
   const payment = receipt.payment
 
   return (
@@ -423,7 +415,7 @@ function ReceiptDone({
           <p className="text-sm text-muted-foreground">
             {t("receiptLine", {
               amount: f.money(payment.amount),
-              method: t(`channels.${payment.channel}`),
+              method: tr(`channels.${payment.channel}`),
               when: f.dateTime(receipt.issuedAt),
             })}
           </p>
@@ -450,34 +442,7 @@ function ReceiptDone({
             : t("allPaid")}
         </p>
       )}
-      <div className="flex flex-wrap items-end gap-2">
-        <FormField id="receipt-paper" label={t("paper")}>
-          <NativeSelect
-            id="receipt-paper"
-            value={paper}
-            onChange={(event) => {
-              setJobId(null)
-              setPaper(event.target.value as (typeof PAPERS)[number])
-            }}
-          >
-            {PAPERS.map((p) => (
-              <NativeSelectOption key={p} value={p}>
-                {t(`papers.${p}`)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </FormField>
-        <Button disabled={print.isPending} onClick={() => print.mutate()}>
-          <PrinterIcon data-icon="inline-start" />
-          {t("print")}
-        </Button>
-      </div>
-      {print.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {ta(apiErrorMessage(print.error))}
-        </p>
-      )}
-      {jobId && <JobProgress jobId={jobId} label={t("makingReceipt")} />}
+      <ReceiptPrint receiptId={receipt.id} />
       <div className="flex flex-wrap gap-2 border-t pt-4">
         {owedNow !== null && owedNow > 0 && (
           <Button variant="outline" onClick={onAgain}>
@@ -488,6 +453,14 @@ function ReceiptDone({
         <Button variant="outline" onClick={onNext}>
           <UserRoundSearchIcon data-icon="inline-start" />
           {t("nextStudent")}
+        </Button>
+        <Button
+          variant="link"
+          render={
+            <Link href={`/app/fees/payments?payment=${receipt.paymentId}`} />
+          }
+        >
+          {t("openPayment")}
         </Button>
       </div>
     </section>

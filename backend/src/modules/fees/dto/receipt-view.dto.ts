@@ -1,4 +1,5 @@
-import { Receipt } from '../entities/payment.entity';
+import { Payment, Receipt } from '../entities/payment.entity';
+import { ReceiptStatus } from '../enums/fee.enum';
 
 /** One part of a payment: a line of an invoice it settled. */
 export class ReceiptAllocationDto {
@@ -21,4 +22,16 @@ export class ReceiptAllocationDto {
 /** A receipt with its payment (payer, amount, channel) and what it settled. */
 export class ReceiptViewDto extends Receipt {
   allocations: ReceiptAllocationDto[];
+  /** Who took the payment and issued the receipt. */
+  issuedByName: string | null;
+  /** Who cancelled it, when it was. */
+  cancelledByName: string | null;
+}
+
+/** A row of the payments list: the payment, its receipt and who took it. */
+export class PaymentListItemDto extends Payment {
+  receiptId: string | null;
+  receiptNumber: string | null;
+  receiptStatus: ReceiptStatus | null;
+  receivedByName: string | null;
 }

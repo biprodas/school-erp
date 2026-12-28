@@ -8,8 +8,39 @@ import {
   waitForJob,
 } from "./support/school"
 import { expect, expectAccessible, test } from "./support/test"
+import type { Page } from "@playwright/test"
 
 // F4 (doc/frontend-feature-plan.md 7): what the school charges.
+
+/**
+ * A school with Nusrat Jahan in Class 6 and this month billed: one
+ * ৳1,500 tuition line.
+ */
+async function billedSchool(page: Page, name: string) {
+  const school = await createSchool(name)
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  const seeded = await seedSchool(page, [["Class 6", 6, [["Nusrat", "Jahan"]]]])
+  const head = await bff<{ id: string }>(page, "/fee-heads", {
+    method: "POST",
+    body: { name: "Tuition", frequency: "monthly" },
+  })
+  await bff(page, "/fee-structures", {
+    method: "POST",
+    body: {
+      name: "Class 6 fees",
+      academicYearId: seeded.yearId,
+      classId: seeded.classes["Class 6"],
+      items: [{ feeHeadId: head.id, amount: 150_000 }],
+    },
+  })
+  const run = await bff<{ id: string }>(page, "/invoices/generate", {
+    method: "POST",
+    body: {},
+  })
+  await waitForJob(page, run.id)
+  return { school, studentId: seeded.students["Nusrat Jahan"].studentId }
+}
 
 test("fee heads, a class's fees and the billing days are set up", async ({
   page,
@@ -141,28 +172,7 @@ test("a month is previewed, billed, and an invoice cancelled", async ({
 test("a partial payment is collected at the counter and its receipt printed", async ({
   page,
 }) => {
-  const school = await createSchool("counter")
-  await ownerPage(page, school)
-  await openSchool(page, school)
-  const seeded = await seedSchool(page, [["Class 6", 6, [["Nusrat", "Jahan"]]]])
-  const head = await bff<{ id: string }>(page, "/fee-heads", {
-    method: "POST",
-    body: { name: "Tuition", frequency: "monthly" },
-  })
-  await bff(page, "/fee-structures", {
-    method: "POST",
-    body: {
-      name: "Class 6 fees",
-      academicYearId: seeded.yearId,
-      classId: seeded.classes["Class 6"],
-      items: [{ feeHeadId: head.id, amount: 150_000 }],
-    },
-  })
-  const run = await bff<{ id: string }>(page, "/invoices/generate", {
-    method: "POST",
-    body: {},
-  })
-  await waitForJob(page, run.id)
+  const { school } = await billedSchool(page, "counter")
 
   // Found by name; ৳1,000 of the ৳1,500 owed is paid in cash.
   await page.goto(school.url("/app/fees/collect"))
@@ -196,4 +206,51 @@ test("a partial payment is collected at the counter and its receipt printed", as
   await expect(
     page.locator("tr, li").filter({ hasText: "Nusrat Jahan", visible: true })
   ).toContainText("৳500.00")
+})
+
+test("a receipt is cancelled with a reason and its payment is owed again", async ({
+  page,
+}) => {
+  const { school, studentId } = await billedSchool(page, "receipts")
+  const receipt = await bff<{ number: string }>(page, "/payments", {
+    method: "POST",
+    body: {
+      studentId,
+      channel: "cheque",
+      amount: 150_000,
+      reference: "CHQ-77",
+    },
+  })
+
+  await page.goto(school.url("/app/fees/payments"))
+  await settle(page)
+  const row = page
+    .locator("tr, li")
+    .filter({ hasText: receipt.number, visible: true })
+  await expect(row).toContainText("Nusrat Jahan")
+  await expect(row).toContainText("৳1,500.00")
+  await expectAccessible(page)
+  await row.getByRole("button", { name: receipt.number }).click()
+
+  const sheet = page.getByRole("dialog", { name: `Receipt ${receipt.number}` })
+  await expect(
+    sheet.getByRole("table", { name: "What this payment settled" })
+  ).toContainText("Tuition")
+  await expectAccessible(page)
+  await sheet.getByRole("button", { name: "Cancel receipt" }).click()
+  const confirm = page.getByRole("alertdialog")
+  await confirm.getByLabel("Reason").fill("Cheque bounced")
+  await confirm.getByRole("button", { name: "Cancel receipt" }).click()
+  await expect(confirm).toBeHidden()
+  await expect(sheet).toContainText(/Cancelled .+: Cheque bounced/)
+  await expect(
+    sheet.getByRole("button", { name: "Cancel receipt" })
+  ).toBeHidden()
+
+  // The invoice is owed in full again.
+  await page.goto(school.url("/app/fees/invoices?status=open"))
+  await settle(page)
+  await expect(
+    page.locator("tr, li").filter({ hasText: "Nusrat Jahan", visible: true })
+  ).toContainText("৳1,500.00")
 })

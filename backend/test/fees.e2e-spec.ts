@@ -41,6 +41,8 @@ interface ReceiptView {
   number: string;
   status: string;
   cancelReason: string | null;
+  issuedByName: string | null;
+  cancelledByName: string | null;
   allocations: {
     amount: number;
     studentId: string;
@@ -492,6 +494,29 @@ describe('Fees (e2e)', () => {
       cancelReason: 'Wrong payer',
     });
     expect(cancelled.allocations.every((a) => a.reversedAt)).toBe(true);
+    expect(cancelled.issuedByName).toBeTruthy();
+    expect(cancelled.cancelledByName).toBeTruthy();
+    // The payments list carries the receipt and who took the payment.
+    const list = (
+      await admin().get('/api/payments?status=reversed').expect(200)
+    ).body as {
+      data: {
+        status: string;
+        receiptId: string;
+        receiptNumber: string;
+        receiptStatus: string;
+        receivedByName: string | null;
+      }[];
+    };
+    expect(list.data).toEqual([
+      expect.objectContaining({
+        status: 'reversed',
+        receiptId: id,
+        receiptNumber: cancelled.number,
+        receiptStatus: 'cancelled',
+        receivedByName: cancelled.issuedByName,
+      }),
+    ]);
     const again = await admin()
       .post(`/api/receipts/${id}/cancel`, { reason: 'Again' })
       .expect(409);

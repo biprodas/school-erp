@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PaginationMeta } from './paginationMeta';
-import type { Payment } from './payment';
+import type { PaymentListItemDto } from './paymentListItemDto';
 
 export type PaymentFindAll200 = {
-  items: Payment[];
+  items: PaymentListItemDto[];
   meta: PaginationMeta;
 };

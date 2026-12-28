@@ -17010,7 +17010,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Payment"
+                        "$ref": "#/components/schemas/PaymentListItemDto"
                       }
                     },
                     "meta": {
@@ -33805,13 +33805,13 @@
             ]
           },
           "channel": {
+            "type": "string",
             "enum": [
               "cash",
               "cheque",
               "card",
               "bank_slip"
-            ],
-            "type": "string"
+            ]
           },
           "amount": {
             "type": "number"
@@ -33834,11 +33834,11 @@
             "description": "The school-day it was received (collector reports)."
           },
           "status": {
+            "type": "string",
             "enum": [
               "completed",
               "reversed"
-            ],
-            "type": "string"
+            ]
           },
           "allocations": {
             "type": "array",
@@ -33880,6 +33880,16 @@
             "items": {
               "$ref": "#/components/schemas/ReceiptAllocationDto"
             }
+          },
+          "issuedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who took the payment and issued the receipt."
+          },
+          "cancelledByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who cancelled it, when it was."
           },
           "id": {
             "type": "string"
@@ -33930,6 +33940,8 @@
         },
         "required": [
           "allocations",
+          "issuedByName",
+          "cancelledByName",
           "id",
           "number",
           "paymentId",
@@ -33940,6 +33952,132 @@
           "cancelledBy",
           "cancelledAt",
           "orgId"
+        ]
+      },
+      "PaymentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set for one student's payment."
+          },
+          "student": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Student"
+              }
+            ]
+          },
+          "payerGuardianId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when a guardian pays for several children at once."
+          },
+          "payerGuardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Guardian"
+              }
+            ]
+          },
+          "channel": {
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cheque number, card slip, bank slip reference."
+          },
+          "receivedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string",
+            "description": "The school-day it was received (collector reports)."
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "reversed"
+            ],
+            "type": "string"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "receiptId": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "valid",
+              "cancelled"
+            ]
+          },
+          "receivedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "payerGuardianId",
+          "channel",
+          "amount",
+          "reference",
+          "receivedBy",
+          "receivedAt",
+          "receivedOn",
+          "status",
+          "createdAt",
+          "orgId",
+          "receiptId",
+          "receiptNumber",
+          "receiptStatus",
+          "receivedByName"
         ]
       },
       "ReceiptPdfDto": {

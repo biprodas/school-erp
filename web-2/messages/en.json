@@ -3076,12 +3076,6 @@
       "amount": "Amount received (৳)",
       "payAll": "Pay all",
       "method": "Method",
-      "channels": {
-        "cash": "Cash",
-        "cheque": "Cheque",
-        "card": "Card",
-        "bank_slip": "Bank deposit slip"
-      },
       "referenceOptional": "Cheque, card or slip number (optional)",
       "amountRequired": "Enter the amount received.",
       "amountInvalid": "Enter an amount, such as 1500 or 1500.50.",
@@ -3095,15 +3089,62 @@
       "receiptLine": "{amount} by {method}, {when}",
       "stillOwes": "Still owes {amount}.",
       "allPaid": "Nothing more is owed.",
+      "collectMore": "Collect more",
+      "nextStudent": "Next student",
+      "openPayment": "Open the payment"
+    },
+    "receipt": {
+      "channels": {
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "card": "Card",
+        "bank_slip": "Bank deposit slip"
+      },
       "paper": "Paper",
       "papers": {
         "80mm": "Receipt printer (80 mm)",
         "A4": "A4"
       },
       "print": "Print receipt",
-      "makingReceipt": "Making the receipt",
-      "collectMore": "Collect more",
-      "nextStudent": "Next student"
+      "making": "Making the receipt"
+    },
+    "payments": {
+      "caption": "Payments",
+      "payment": "Payment",
+      "loading": "Loading…",
+      "receipt": "Receipt",
+      "payer": "Paid by",
+      "amount": "Amount",
+      "method": "Method",
+      "received": "Received",
+      "status": "Status",
+      "by": "by {name}",
+      "guardianPayer": "{name} (guardian)",
+      "statuses": {
+        "completed": "Valid",
+        "reversed": "Cancelled"
+      },
+      "from": "From",
+      "to": "To",
+      "collect": "Collect fees",
+      "emptyTitle": "No payments",
+      "emptyDescription": "Payments taken at the counter are listed here, newest first.",
+      "receiptTitle": "Receipt {number}",
+      "cancelledOn": "Cancelled {date} by {name}: {reason}",
+      "settledCaption": "What this payment settled",
+      "settled": "Settled",
+      "invoice": "Invoice",
+      "cancel": "Cancel receipt",
+      "cancelTitle": "Cancel receipt {number}?",
+      "cancelDescription": "The payment of {amount} is reversed and what it settled is owed again. The receipt stays listed as cancelled. This can't be undone.",
+      "cancelReason": "Reason",
+      "cancelled": "Receipt cancelled",
+      "refunded": "Part of this payment was refunded, so its receipt can no longer be cancelled.",
+      "alreadyCancelled": "This receipt was already cancelled."
+    },
+    "paymentsPage": {
+      "title": "Payments",
+      "description": "Payments taken at the counter with their receipts. Open one to see what it settled, print the receipt again or cancel it."
     }
   }
 }

@@ -1,4 +1,3 @@
-import { ReceiptViewDto } from '../dto/receipt-view.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -25,6 +24,7 @@ import { SettingsService } from '~/modules/settings/services/settings.service';
 import { StudentService } from '~/modules/students/services/student.service';
 import { allocate, AllocationError, lineOutstanding } from '../domain/fee-math';
 import { CreatePaymentDto, FilterPaymentDto } from '../dto/payment.dto';
+import { PaymentListItemDto, ReceiptViewDto } from '../dto/receipt-view.dto';
 import type { InvoiceLine } from '../entities/invoice.entity';
 import type { Payment, Receipt } from '../entities/payment.entity';
 import {
@@ -277,7 +277,9 @@ export class PaymentService {
     });
   }
 
-  findPayments(filter: FilterPaymentDto): Promise<Paginated<Payment>> {
+  async findPayments(
+    filter: FilterPaymentDto,
+  ): Promise<Paginated<PaymentListItemDto>> {
     const where: FindOptionsWhere<Payment> = {};
     if (filter.studentId) where.studentId = filter.studentId;
     if (filter.receivedBy) where.receivedBy = filter.receivedBy;
@@ -288,13 +290,32 @@ export class PaymentService {
         filter.to ?? '9999-12-31',
       );
     }
-    return this.paymentRepo.findPage(
+    const found = await this.paymentRepo.findPage(
       {
         where,
         relations: { student: true, payerGuardian: true },
         order: { receivedAt: 'DESC' },
       },
       filter,
+    );
+    const ids = found.items.map((p) => p.id);
+    const receipts = ids.length
+      ? await this.receiptRepo.find({ where: { paymentId: In(ids) } })
+      : [];
+    const receiptOf = new Map(receipts.map((r) => [r.paymentId, r]));
+    const names = await this.userNames(found.items.map((p) => p.receivedBy));
+    return new Paginated(
+      found.items.map((p) => {
+        const r = receiptOf.get(p.id);
+        return Object.assign(p, {
+          receiptId: r?.id ?? null,
+          receiptNumber: r?.number ?? null,
+          receiptStatus: r?.status ?? null,
+          receivedByName: (p.receivedBy && names.get(p.receivedBy)) || null,
+        });
+      }),
+      found.meta.total,
+      found.meta,
     );
   }
 
@@ -379,7 +400,11 @@ export class PaymentService {
       relations: { invoiceLine: true, invoice: { student: true } },
       order: { createdAt: 'ASC' },
     });
+    const names = await this.userNames([receipt.issuedBy, receipt.cancelledBy]);
     return Object.assign(receipt, {
+      issuedByName: (receipt.issuedBy && names.get(receipt.issuedBy)) || null,
+      cancelledByName:
+        (receipt.cancelledBy && names.get(receipt.cancelledBy)) || null,
       allocations: allocations.map((a) => ({
         id: a.id,
         amount: a.amount,
@@ -394,6 +419,21 @@ export class PaymentService {
         period: a.invoiceLine?.period ?? '',
       })),
     });
+  }
+
+  /** Names of this school's members, by user id. */
+  private async userNames(
+    ids: (string | null)[],
+  ): Promise<Map<string, string>> {
+    const wanted = [...new Set(ids.filter((id): id is string => !!id))];
+    if (!wanted.length) return new Map();
+    const rows = await this.paymentRepo.sql<{ id: string; name: string }[]>(
+      `SELECT u."id", u."name" FROM "users" u
+       JOIN "memberships" m ON m."user_id" = u."id" AND m."org_id" = $1
+       WHERE u."id" = ANY($2::uuid[])`,
+      [this.paymentRepo.org, wanted],
+    );
+    return new Map(rows.map((r) => [r.id, r.name]));
   }
 
   /**

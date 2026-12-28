@@ -3076,12 +3076,6 @@
       "amount": "প্রাপ্ত টাকা (৳)",
       "payAll": "সব পরিশোধ",
       "method": "মাধ্যম",
-      "channels": {
-        "cash": "নগদ",
-        "cheque": "চেক",
-        "card": "কার্ড",
-        "bank_slip": "ব্যাংক জমা স্লিপ"
-      },
       "referenceOptional": "চেক, কার্ড বা স্লিপ নম্বর (ঐচ্ছিক)",
       "amountRequired": "প্রাপ্ত টাকার পরিমাণ লিখুন।",
       "amountInvalid": "একটি পরিমাণ লিখুন, যেমন ১৫০০ বা ১৫০০.৫০।",
@@ -3095,15 +3089,62 @@
       "receiptLine": "{when}, {method}-এ {amount}",
       "stillOwes": "এখনো বাকি {amount}।",
       "allPaid": "আর কিছু বাকি নেই।",
+      "collectMore": "আরও আদায় করুন",
+      "nextStudent": "পরের শিক্ষার্থী",
+      "openPayment": "পেমেন্টটি খুলুন"
+    },
+    "receipt": {
+      "channels": {
+        "cash": "নগদ",
+        "cheque": "চেক",
+        "card": "কার্ড",
+        "bank_slip": "ব্যাংক জমা স্লিপ"
+      },
       "paper": "কাগজ",
       "papers": {
         "80mm": "রসিদ প্রিন্টার (৮০ মিমি)",
         "A4": "A4"
       },
       "print": "রসিদ প্রিন্ট করুন",
-      "makingReceipt": "রসিদ তৈরি হচ্ছে",
-      "collectMore": "আরও আদায় করুন",
-      "nextStudent": "পরের শিক্ষার্থী"
+      "making": "রসিদ তৈরি হচ্ছে"
+    },
+    "payments": {
+      "caption": "পেমেন্ট",
+      "payment": "পেমেন্ট",
+      "loading": "লোড হচ্ছে…",
+      "receipt": "রসিদ",
+      "payer": "পরিশোধকারী",
+      "amount": "পরিমাণ",
+      "method": "মাধ্যম",
+      "received": "গ্রহণ",
+      "status": "অবস্থা",
+      "by": "{name} গ্রহণ করেছেন",
+      "guardianPayer": "{name} (অভিভাবক)",
+      "statuses": {
+        "completed": "বৈধ",
+        "reversed": "বাতিল"
+      },
+      "from": "থেকে",
+      "to": "পর্যন্ত",
+      "collect": "ফি আদায়",
+      "emptyTitle": "কোনো পেমেন্ট নেই",
+      "emptyDescription": "কাউন্টারে নেওয়া পেমেন্ট এখানে দেখা যায়, নতুনটা আগে।",
+      "receiptTitle": "রসিদ {number}",
+      "cancelledOn": "{date}-এ {name} বাতিল করেছেন: {reason}",
+      "settledCaption": "এই পেমেন্টে যা পরিশোধ হয়েছে",
+      "settled": "পরিশোধিত",
+      "invoice": "ইনভয়েস",
+      "cancel": "রসিদ বাতিল করুন",
+      "cancelTitle": "রসিদ {number} বাতিল করবেন?",
+      "cancelDescription": "{amount}-এর পেমেন্টটি ফেরত নেওয়া হবে এবং যা পরিশোধ হয়েছিল তা আবার বাকি হবে। রসিদটি বাতিল হিসেবে তালিকায় থাকবে। এটি আর ফেরানো যাবে না।",
+      "cancelReason": "কারণ",
+      "cancelled": "রসিদ বাতিল হয়েছে",
+      "refunded": "এই পেমেন্টের কিছু অংশ ফেরত দেওয়া হয়েছে, তাই রসিদটি আর বাতিল করা যাবে না।",
+      "alreadyCancelled": "এই রসিদটি আগেই বাতিল হয়েছে।"
+    },
+    "paymentsPage": {
+      "title": "পেমেন্ট",
+      "description": "কাউন্টারে নেওয়া পেমেন্ট ও তাদের রসিদ। কোনটি খুলে দেখুন কী পরিশোধ হয়েছে, রসিদ আবার প্রিন্ট করুন বা বাতিল করুন।"
     }
   }
 }

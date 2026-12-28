@@ -1,4 +1,3 @@
-import { ReceiptViewDto } from '../dto/receipt-view.dto';
 import {
   Body,
   Controller,
@@ -28,7 +27,7 @@ import {
 import { CancelDto } from '../dto/invoice.dto';
 import { PaymentService } from '../services/payment.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { Payment } from '../entities/payment.entity';
+import { PaymentListItemDto, ReceiptViewDto } from '../dto/receipt-view.dto';
 
 /**
  * Counter collection and receipts (PRD 6.10). Payments are never edited
@@ -56,7 +55,7 @@ export class PaymentController {
     return this.payments.collect(dto);
   }
 
-  @ApiPaginatedResponse(Payment)
+  @ApiPaginatedResponse(PaymentListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Payments')

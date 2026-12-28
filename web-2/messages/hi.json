@@ -3076,12 +3076,6 @@
       "amount": "प्राप्त राशि (৳)",
       "payAll": "पूरा भुगतान",
       "method": "माध्यम",
-      "channels": {
-        "cash": "नकद",
-        "cheque": "चेक",
-        "card": "कार्ड",
-        "bank_slip": "बैंक जमा पर्ची"
-      },
       "referenceOptional": "चेक, कार्ड या पर्ची संख्या (वैकल्पिक)",
       "amountRequired": "प्राप्त राशि लिखें।",
       "amountInvalid": "एक राशि लिखें, जैसे 1500 या 1500.50।",
@@ -3095,15 +3089,62 @@
       "receiptLine": "{when}, {method} से {amount}",
       "stillOwes": "अभी भी {amount} बाकी।",
       "allPaid": "अब कुछ बाकी नहीं।",
+      "collectMore": "और वसूलें",
+      "nextStudent": "अगला छात्र",
+      "openPayment": "भुगतान खोलें"
+    },
+    "receipt": {
+      "channels": {
+        "cash": "नकद",
+        "cheque": "चेक",
+        "card": "कार्ड",
+        "bank_slip": "बैंक जमा पर्ची"
+      },
       "paper": "कागज़",
       "papers": {
         "80mm": "रसीद प्रिंटर (80 मिमी)",
         "A4": "A4"
       },
       "print": "रसीद छापें",
-      "makingReceipt": "रसीद बन रही है",
-      "collectMore": "और वसूलें",
-      "nextStudent": "अगला छात्र"
+      "making": "रसीद बन रही है"
+    },
+    "payments": {
+      "caption": "भुगतान",
+      "payment": "भुगतान",
+      "loading": "लोड हो रहा है…",
+      "receipt": "रसीद",
+      "payer": "भुगतानकर्ता",
+      "amount": "राशि",
+      "method": "माध्यम",
+      "received": "प्राप्त",
+      "status": "स्थिति",
+      "by": "{name} द्वारा",
+      "guardianPayer": "{name} (अभिभावक)",
+      "statuses": {
+        "completed": "मान्य",
+        "reversed": "रद्द"
+      },
+      "from": "से",
+      "to": "तक",
+      "collect": "शुल्क वसूली",
+      "emptyTitle": "कोई भुगतान नहीं",
+      "emptyDescription": "काउंटर पर लिए गए भुगतान यहाँ दिखते हैं, नए पहले।",
+      "receiptTitle": "रसीद {number}",
+      "cancelledOn": "{date} को {name} ने रद्द किया: {reason}",
+      "settledCaption": "इस भुगतान से क्या चुका",
+      "settled": "चुकाया",
+      "invoice": "चालान",
+      "cancel": "रसीद रद्द करें",
+      "cancelTitle": "रसीद {number} रद्द करें?",
+      "cancelDescription": "{amount} का भुगतान वापस लिया जाएगा और जो चुका था वह फिर बकाया होगा। रसीद रद्द के रूप में सूची में रहेगी। इसे पलटा नहीं जा सकता।",
+      "cancelReason": "कारण",
+      "cancelled": "रसीद रद्द हुई",
+      "refunded": "इस भुगतान का कुछ हिस्सा लौटाया गया है, इसलिए इसकी रसीद अब रद्द नहीं हो सकती।",
+      "alreadyCancelled": "यह रसीद पहले ही रद्द हो चुकी है।"
+    },
+    "paymentsPage": {
+      "title": "भुगतान",
+      "description": "काउंटर पर लिए गए भुगतान और उनकी रसीदें। किसी को खोलकर देखें कि क्या चुका, रसीद फिर से छापें या रद्द करें।"
     }
   }
 }

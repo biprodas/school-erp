@@ -12,6 +12,16 @@ import type { ReceiptViewDtoStatus } from './receiptViewDtoStatus';
 
 export interface ReceiptViewDto {
   allocations: ReceiptAllocationDto[];
+  /**
+     * Who took the payment and issued the receipt.
+     * @nullable
+     */
+  issuedByName: string | null;
+  /**
+     * Who cancelled it, when it was.
+     * @nullable
+     */
+  cancelledByName: string | null;
   id: string;
   number: string;
   paymentId: string;

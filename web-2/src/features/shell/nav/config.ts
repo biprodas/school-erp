@@ -254,7 +254,7 @@ export const NAV: NavCategory[] = [
           {
             id: "payments",
             href: "/app/fees/payments",
-            permission: "fees:read",
+            permission: ["fees:collect", "ledger:read"],
           },
           {
             id: "feeSetup",
