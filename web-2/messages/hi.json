@@ -3288,6 +3288,107 @@
     "approvalsPage": {
       "title": "मंज़ूरियाँ",
       "description": "फ़ैसले की प्रतीक्षा में माफ़ी, सुधार, वापसी और छात्र छूट।"
+    },
+    "expenses": {
+      "voucher": "वाउचर",
+      "date": "तारीख",
+      "category": "श्रेणी",
+      "paidFrom": "कहाँ से चुकाया",
+      "accounts": {
+        "cash": "नकद",
+        "bank": "बैंक"
+      },
+      "amount": "राशि",
+      "status": "स्थिति",
+      "statuses": {
+        "active": "चुकाया",
+        "voided": "रद्द"
+      },
+      "attachmentCount": "संलग्न बिल:",
+      "record": "खर्च दर्ज करें",
+      "caption": "खर्च वाउचर",
+      "emptyTitle": "अभी कोई खर्च नहीं",
+      "emptyDescription": "नकद या बैंक से चुकाए पैसे के वाउचर यहाँ दिखेंगे।",
+      "from": "से",
+      "to": "तक",
+      "categories": "श्रेणियाँ",
+      "recordDescription": "सहेजते समय वाउचर नंबर मिलता है। वाउचर बाद में बदले नहीं जा सकते, केवल रद्द।",
+      "recordSubmit": "दर्ज करें",
+      "noCategories": "अभी कोई खर्च श्रेणी नहीं।",
+      "addCategories": "श्रेणियाँ जोड़ें",
+      "amountTaka": "राशि (৳)",
+      "noteOptional": "टिप्पणी (वैकल्पिक)",
+      "bills": "बिल और रसीदें",
+      "billsHint": "चित्र या PDF, अधिकतम {max} फ़ाइलें (वैकल्पिक)।",
+      "filesChosen": "{count, plural, one {# फ़ाइल चुनी} other {# फ़ाइलें चुनीं}}",
+      "categoryInactive": "यह श्रेणी अब उपयोग में नहीं है। दूसरी चुनें।",
+      "fileType": "केवल चित्र या PDF लगाएँ।",
+      "fileTooLarge": "एक फ़ाइल बहुत बड़ी है।",
+      "recorded": "खर्च {voucher} दर्ज हुआ",
+      "voided": "वाउचर रद्द हुआ",
+      "alreadyVoid": "यह वाउचर पहले से रद्द है।",
+      "voucherTitle": "वाउचर {voucher}",
+      "loading": "लोड हो रहा है…",
+      "recordedBy": "दर्ज करने वाले",
+      "note": "टिप्पणी",
+      "voidedOn": "{date} को {name} ने रद्द किया: {reason}",
+      "noBills": "कोई बिल संलग्न नहीं।",
+      "void": "वाउचर रद्द करें",
+      "voidTitle": "वाउचर {voucher} रद्द करें?",
+      "voidDescription": "आज {amount} {account} बही में वापस जाएगा। वाउचर रद्द के रूप में सूची में रहेगा।",
+      "voidReason": "कारण",
+      "categoryExists": "इस नाम की श्रेणी पहले से है।",
+      "categoriesDescription": "उपयोग से बाहर श्रेणियाँ पुराने वाउचरों पर रहती हैं, पर नए के लिए नहीं चुनी जा सकतीं।",
+      "newCategory": "नई श्रेणी",
+      "categoryPlaceholder": "स्टेशनरी",
+      "addCategory": "जोड़ें",
+      "renameOf": "{name} का नाम बदलें",
+      "save": "सहेजें",
+      "cancel": "रद्द",
+      "rename": "नाम बदलें",
+      "inUseOf": "{name} उपयोग में"
+    },
+    "ledger": {
+      "account": "बही",
+      "books": {
+        "cash": "नकद बही",
+        "bank": "बैंक बही"
+      },
+      "from": "से",
+      "to": "तक",
+      "backwards": "अंतिम तारीख शुरुआती तारीख से पहले है।",
+      "summary": "शेष",
+      "totals": {
+        "opening": "प्रारंभिक शेष",
+        "income": "आया पैसा",
+        "expense": "गया पैसा",
+        "closing": "अंतिम शेष"
+      },
+      "caption": "{book}, {from} से {to}",
+      "date": "तारीख",
+      "description": "प्रविष्टि",
+      "in": "आया",
+      "out": "गया",
+      "balance": "शेष",
+      "openingRow": "प्रारंभिक शेष",
+      "empty": "इन तारीखों में कोई लेन-देन नहीं।",
+      "closingRow": "कुल और अंतिम शेष",
+      "sources": {
+        "payment": "शुल्क भुगतान",
+        "payment_reversal": "रसीद रद्द",
+        "refund": "शुल्क वापसी",
+        "expense": "खर्च",
+        "expense_void": "वाउचर रद्द",
+        "other": "अन्य"
+      }
+    },
+    "expensesPage": {
+      "title": "खर्च",
+      "description": "चुकाया गया पैसा, वाउचर और बिलों के साथ।"
+    },
+    "ledgerPage": {
+      "title": "खाता बही",
+      "description": "चालू शेष के साथ नकद बही और बैंक बही।"
     }
   }
 }

@@ -5,9 +5,13 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { ExpenseFindAllPaidFrom } from './expenseFindAllPaidFrom';
+import type { ExpenseFindAllStatus } from './expenseFindAllStatus';
 
 export type ExpenseFindAllParams = {
   categoryId?: string;
+  paidFrom?: ExpenseFindAllPaidFrom;
+  status?: ExpenseFindAllStatus;
   from?: string;
   to?: string;
   /**

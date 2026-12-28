@@ -278,7 +278,7 @@ export const NAV: NavCategory[] = [
         id: "expenses",
         icon: ReceiptIcon,
         href: "/app/expenses",
-        permission: "expenses:manage",
+        permission: ["expenses:manage", "ledger:read"],
       },
       {
         id: "ledger",

@@ -257,3 +257,25 @@ export const studentDiscountSchema = z
     })
   )
 export type StudentDiscountForm = z.input<typeof studentDiscountSchema>
+
+/** An expense voucher (`CreateExpenseDto`); files are picked separately. */
+export const expenseSchema = z
+  .object({
+    categoryId: z.string().check(z.minLength(1, message("required"))),
+    amount: money,
+    paidFrom: z.enum(LEDGER_ACCOUNTS, message("invalidChoice")),
+    date: z
+      .string()
+      .check(
+        z.minLength(1, message("required")),
+        z.regex(/^\d{4}-\d{2}-\d{2}$/, message("invalidDate"))
+      ),
+    note: z.string().check(z.trim(), z.maxLength(1000, message("tooLong"))),
+  })
+  .check(
+    z.refine((e) => parseMoney(e.amount) !== 0, {
+      ...message("invalidAmount"),
+      path: ["amount"],
+    })
+  )
+export type ExpenseForm = z.input<typeof expenseSchema>

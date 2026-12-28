@@ -333,3 +333,53 @@ test("a waiver is asked for on an invoice and approved from the badge", async ({
     "Owed৳1,400.00"
   )
 })
+
+test("an expense is recorded with its bill, voided, and the cash book balances", async ({
+  page,
+}) => {
+  const school = await createSchool("expenses")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+
+  await page.goto(school.url("/app/expenses"))
+  await settle(page)
+  await page.getByRole("button", { name: "Categories" }).click()
+  const categories = page.getByRole("dialog", { name: "Categories" })
+  await categories.getByLabel("New category").fill("Stationery")
+  await categories.getByRole("button", { name: "Add" }).click()
+  await expect(categories.locator("li")).toContainText(["Stationery"])
+  await page.keyboard.press("Escape")
+
+  await page.getByRole("button", { name: "Record expense" }).first().click()
+  const form = page.getByRole("dialog", { name: "Record expense" })
+  await form.getByLabel("Amount (৳)").fill("250")
+  await form.getByLabel("Note (optional)").fill("Exam papers")
+  await form.getByLabel("Bills and receipts").setInputFiles({
+    name: "bill.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%%EOF\n"),
+  })
+  await expectAccessible(page)
+  await form.getByRole("button", { name: "Record" }).click()
+  await expect(form).toBeHidden()
+
+  const row = page.locator("tr:visible").filter({ hasText: "Exam papers" })
+  await expect(row).toContainText("৳250.00")
+  await row.getByRole("button").first().click()
+  const sheet = page.getByRole("dialog", { name: /^Voucher / })
+  await expect(sheet.getByRole("link", { name: "bill.pdf" })).toBeVisible()
+  await expectAccessible(page)
+  await sheet.getByRole("button", { name: "Void voucher" }).click()
+  const confirm = page.getByRole("alertdialog")
+  await confirm.getByLabel("Reason").fill("Entered twice")
+  await confirm.getByRole("button", { name: "Void voucher" }).click()
+  await expect(sheet).toContainText("Entered twice")
+
+  await page.goto(school.url("/app/ledger"))
+  await settle(page)
+  const summary = page.getByRole("region", { name: "Balances" })
+  await expect(summary).toContainText("Money out৳250.00")
+  await expect(summary).toContainText("Money in৳250.00")
+  await expect(summary).toContainText("Closing balance৳0.00")
+  await expectAccessible(page)
+})

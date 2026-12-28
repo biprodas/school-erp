@@ -19,7 +19,6 @@
   "GET /api/fees/reports/head-wise",
   "GET /api/imports/templates/{type}",
   "GET /api/info",
-  "GET /api/ledger/book",
   "GET /api/mark-sheets/{id}/marks",
   "GET /api/notices/feed",
   "GET /api/notices/{id}",

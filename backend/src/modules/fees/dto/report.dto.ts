@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsDefined,
   IsEnum,
   IsInt,
@@ -100,6 +101,24 @@ export class CreateExpenseCategoryDto {
   name: string;
 }
 
+export class UpdateExpenseCategoryDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  name?: string;
+
+  /** Inactive categories stay on old vouchers but take no new ones. */
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+export enum ExpenseStatusFilter {
+  ACTIVE = 'active',
+  VOIDED = 'voided',
+}
+
 export class CreateExpenseDto {
   @IsDefined()
   @IsUUID('4')
@@ -137,6 +156,14 @@ export class FilterExpenseDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   categoryId?: string;
+
+  @IsOptional()
+  @IsEnum(LedgerAccount)
+  paidFrom?: LedgerAccount;
+
+  @IsOptional()
+  @IsEnum(ExpenseStatusFilter)
+  status?: ExpenseStatusFilter;
 
   @IsOptional()
   @IsDateOnly()

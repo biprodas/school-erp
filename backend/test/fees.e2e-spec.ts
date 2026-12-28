@@ -14,6 +14,12 @@ import { MemoryStorage, withMemoryStorage } from './support/storage';
 
 jest.setTimeout(240_000);
 
+/** A 1×1 PNG, for an expense's bill. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
+
 interface Row {
   id: string;
   [key: string]: unknown;
@@ -730,19 +736,52 @@ describe('Fees (e2e)', () => {
         .post('/api/expenses/categories', { name: 'Stationery' })
         .expect(201),
     );
+    const upload = data<{ fileId: string }>(
+      await e
+        .http()
+        .post('/api/expenses/attachments')
+        .set('x-tenant-id', schools.a.org.slug)
+        .set('Authorization', `Bearer ${schools.a.token}`)
+        .attach('file', PNG, 'bill.png')
+        .expect(201),
+    );
     const expense = data<{ id: string; voucherNo: string }>(
       await admin()
         .post('/api/expenses', {
           categoryId: category,
           amount: 25_000,
           paidFrom: 'cash',
+          note: 'Exam papers',
+          attachmentFileIds: [upload.fileId],
         })
         .expect(201),
     );
     expect(expense.voucherNo).toMatch(new RegExp(`^EXP-${Y}-00001$`));
+    // One voucher, with who recorded it and a link to its bill.
+    const detail = data<{
+      createdByName: string | null;
+      attachments: { fileId: string; name: string; url: string }[];
+    }>(await admin().get(`/api/expenses/${expense.id}`).expect(200));
+    expect(detail.createdByName).toEqual(expect.any(String));
+    expect(detail.attachments).toHaveLength(1);
+    expect(detail.attachments[0]).toMatchObject({
+      fileId: upload.fileId,
+      name: 'bill.png',
+    });
+    expect(detail.attachments[0].url).toEqual(expect.any(String));
     await admin()
       .post(`/api/expenses/${expense.id}/void`, { reason: 'Duplicate' })
       .expect(200);
+    const voided = data<Row[]>(
+      await admin().get('/api/expenses?status=voided').expect(200),
+    );
+    expect(voided).toEqual([
+      expect.objectContaining({ id: expense.id, voidReason: 'Duplicate' }),
+    ]);
+    expect(voided[0].voidedByName).toEqual(expect.any(String));
+    expect(
+      data<Row[]>(await admin().get('/api/expenses?status=active').expect(200)),
+    ).toEqual([]);
     const cash = data<{ entries: { sourceType: string }[] }>(
       await admin()
         .get(`/api/ledger/book?account=cash&from=${today}&to=${today}`)
@@ -751,6 +790,23 @@ describe('Fees (e2e)', () => {
     expect(cash.entries.map((x) => x.sourceType)).toEqual(
       expect.arrayContaining(['expense', 'expense_void']),
     );
+    const backwards = await admin()
+      .get(`/api/ledger/book?account=cash&from=${today}&to=${Y - 1}-01-01`)
+      .expect(400);
+    expect(error(backwards).code).toBe('INVALID_DATE_RANGE');
+
+    // A retired category keeps its vouchers but takes no new ones.
+    await admin()
+      .patch(`/api/expenses/categories/${category}`, { isActive: false })
+      .expect(200);
+    const refused = await admin()
+      .post('/api/expenses', {
+        categoryId: category,
+        amount: 100,
+        paidFrom: 'cash',
+      })
+      .expect(409);
+    expect(error(refused).code).toBe('EXPENSE_CATEGORY_INACTIVE');
   });
 
   it("[tenant-isolation] [fee-regression] hides another school's invoices and receipts", async () => {

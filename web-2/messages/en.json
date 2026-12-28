@@ -3288,6 +3288,107 @@
     "approvalsPage": {
       "title": "Approvals",
       "description": "Waivers, corrections, refunds and student discounts waiting for a decision."
+    },
+    "expenses": {
+      "voucher": "Voucher",
+      "date": "Date",
+      "category": "Category",
+      "paidFrom": "Paid from",
+      "accounts": {
+        "cash": "Cash",
+        "bank": "Bank"
+      },
+      "amount": "Amount",
+      "status": "Status",
+      "statuses": {
+        "active": "Paid",
+        "voided": "Void"
+      },
+      "attachmentCount": "Bills attached:",
+      "record": "Record expense",
+      "caption": "Expense vouchers",
+      "emptyTitle": "No expenses yet",
+      "emptyDescription": "Vouchers for money paid out from cash or the bank appear here.",
+      "from": "From",
+      "to": "To",
+      "categories": "Categories",
+      "recordDescription": "A voucher number is given when you save. Vouchers can't be edited later, only voided.",
+      "recordSubmit": "Record",
+      "noCategories": "No expense categories yet.",
+      "addCategories": "Add categories",
+      "amountTaka": "Amount (৳)",
+      "noteOptional": "Note (optional)",
+      "bills": "Bills and receipts",
+      "billsHint": "Images or PDFs, up to {max} files (optional).",
+      "filesChosen": "{count, plural, one {# file chosen} other {# files chosen}}",
+      "categoryInactive": "This category is no longer in use. Choose another.",
+      "fileType": "Attach images or PDFs only.",
+      "fileTooLarge": "One of the files is too large.",
+      "recorded": "Expense {voucher} recorded",
+      "voided": "Voucher voided",
+      "alreadyVoid": "This voucher is already void.",
+      "voucherTitle": "Voucher {voucher}",
+      "loading": "Loading…",
+      "recordedBy": "Recorded by",
+      "note": "Note",
+      "voidedOn": "Voided on {date} by {name}: {reason}",
+      "noBills": "No bills attached.",
+      "void": "Void voucher",
+      "voidTitle": "Void voucher {voucher}?",
+      "voidDescription": "{amount} goes back into the {account} book today. The voucher stays listed as void.",
+      "voidReason": "Reason",
+      "categoryExists": "A category already has that name.",
+      "categoriesDescription": "Categories out of use stay on their vouchers but can't be chosen for new ones.",
+      "newCategory": "New category",
+      "categoryPlaceholder": "Stationery",
+      "addCategory": "Add",
+      "renameOf": "Rename {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "rename": "Rename",
+      "inUseOf": "{name} in use"
+    },
+    "ledger": {
+      "account": "Book",
+      "books": {
+        "cash": "Cash book",
+        "bank": "Bank book"
+      },
+      "from": "From",
+      "to": "To",
+      "backwards": "The end date is before the start date.",
+      "summary": "Balances",
+      "totals": {
+        "opening": "Opening balance",
+        "income": "Money in",
+        "expense": "Money out",
+        "closing": "Closing balance"
+      },
+      "caption": "{book}, {from} to {to}",
+      "date": "Date",
+      "description": "Entry",
+      "in": "In",
+      "out": "Out",
+      "balance": "Balance",
+      "openingRow": "Opening balance",
+      "empty": "No money moved in these dates.",
+      "closingRow": "Totals and closing balance",
+      "sources": {
+        "payment": "Fee payment",
+        "payment_reversal": "Receipt cancelled",
+        "refund": "Fee refund",
+        "expense": "Expense",
+        "expense_void": "Voucher voided",
+        "other": "Other"
+      }
+    },
+    "expensesPage": {
+      "title": "Expenses",
+      "description": "Money paid out, with its vouchers and bills."
+    },
+    "ledgerPage": {
+      "title": "Ledger",
+      "description": "The cash book and the bank book, with running balances."
     }
   }
 }

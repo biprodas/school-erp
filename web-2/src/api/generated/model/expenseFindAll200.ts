@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { Expense } from './expense';
+import type { ExpenseListItemDto } from './expenseListItemDto';
 import type { PaginationMeta } from './paginationMeta';
 
 export type ExpenseFindAll200 = {
-  items: Expense[];
+  items: ExpenseListItemDto[];
   meta: PaginationMeta;
 };

@@ -17880,6 +17880,52 @@
         ]
       }
     },
+    "/api/expenses/categories/{id}": {
+      "patch": {
+        "operationId": "expenseUpdateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCategory"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
     "/api/expenses": {
       "get": {
         "operationId": "expenseFindAll",
@@ -17891,6 +17937,30 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "paidFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cash",
+                "bank"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "voided"
+              ]
             }
           },
           {
@@ -17948,7 +18018,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Expense"
+                        "$ref": "#/components/schemas/ExpenseListItemDto"
                       }
                     },
                     "meta": {
@@ -18010,6 +18080,25 @@
       "post": {
         "operationId": "expenseUpload",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -18029,6 +18118,43 @@
           }
         ],
         "summary": "Multipart `file` (image or PDF); pass its id in `attachmentFileIds`.",
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
+    "/api/expenses/{id}": {
+      "get": {
+        "operationId": "expenseFindOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "One voucher, with download links for its attachments.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -18116,7 +18242,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerBookDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -34682,6 +34815,166 @@
           "name"
         ]
       },
+      "UpdateExpenseCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive categories stay on old vouchers but take no new ones."
+          }
+        }
+      },
+      "ExpenseListItemDto": {
+        "type": "object",
+        "properties": {
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "voucherNo": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "paidFrom": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentFileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "voidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "createdByName",
+          "voidedByName",
+          "id",
+          "voucherNo",
+          "categoryId",
+          "amount",
+          "paidFrom",
+          "date",
+          "note",
+          "attachmentFileIds",
+          "createdBy",
+          "voidedAt",
+          "voidedBy",
+          "voidReason",
+          "createdAt",
+          "orgId"
+        ]
+      },
+      "StoredFileDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      },
+      "CreateExpenseDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "paidFrom": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "Defaults to today."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "attachmentFileIds": {
+            "description": "Files uploaded with `POST /expenses/attachments`.",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "categoryId",
+          "amount",
+          "paidFrom"
+        ]
+      },
       "Expense": {
         "type": "object",
         "properties": {
@@ -34765,58 +35058,218 @@
           "orgId"
         ]
       },
-      "StoredFileDto": {
+      "ExpenseAttachmentDto": {
         "type": "object",
         "properties": {
           "fileId": {
             "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
           }
         },
         "required": [
-          "fileId"
+          "fileId",
+          "name",
+          "mime",
+          "size",
+          "url"
         ]
       },
-      "CreateExpenseDto": {
+      "ExpenseDetailDto": {
         "type": "object",
         "properties": {
-          "categoryId": {
+          "createdByName": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true
+          },
+          "voidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "voucherNo": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
           },
           "amount": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 100000000000
+            "type": "number"
           },
           "paidFrom": {
+            "enum": [
+              "cash",
+              "bank"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentFileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "voidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseAttachmentDto"
+            }
+          }
+        },
+        "required": [
+          "createdByName",
+          "voidedByName",
+          "id",
+          "voucherNo",
+          "categoryId",
+          "amount",
+          "paidFrom",
+          "date",
+          "note",
+          "attachmentFileIds",
+          "createdBy",
+          "voidedAt",
+          "voidedBy",
+          "voidReason",
+          "createdAt",
+          "orgId",
+          "attachments"
+        ]
+      },
+      "LedgerBookEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "income": {
+            "type": "number",
+            "description": "Minor units, as are the other amounts."
+          },
+          "expense": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "description": "After this entry."
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "description",
+          "sourceType",
+          "sourceId",
+          "income",
+          "expense",
+          "balance"
+        ]
+      },
+      "LedgerBookDto": {
+        "type": "object",
+        "properties": {
+          "account": {
             "type": "string",
             "enum": [
               "cash",
               "bank"
             ]
           },
-          "date": {
-            "type": "string",
-            "description": "Defaults to today."
+          "from": {
+            "type": "string"
           },
-          "note": {
-            "type": "string",
-            "maxLength": 1000
+          "to": {
+            "type": "string"
           },
-          "attachmentFileIds": {
-            "description": "Files uploaded with `POST /expenses/attachments`.",
-            "maxItems": 10,
+          "opening": {
+            "type": "number"
+          },
+          "income": {
+            "type": "number"
+          },
+          "expense": {
+            "type": "number"
+          },
+          "closing": {
+            "type": "number"
+          },
+          "entries": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/LedgerBookEntryDto"
             }
           }
         },
         "required": [
-          "categoryId",
-          "amount",
-          "paidFrom"
+          "account",
+          "from",
+          "to",
+          "opening",
+          "income",
+          "expense",
+          "closing",
+          "entries"
         ]
       },
       "Notification": {

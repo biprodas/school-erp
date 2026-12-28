@@ -3288,6 +3288,107 @@
     "approvalsPage": {
       "title": "অনুমোদন",
       "description": "সিদ্ধান্তের অপেক্ষায় থাকা মওকুফ, সংশোধন, ফেরত ও শিক্ষার্থীর ছাড়।"
+    },
+    "expenses": {
+      "voucher": "ভাউচার",
+      "date": "তারিখ",
+      "category": "খাত",
+      "paidFrom": "যেখান থেকে পরিশোধ",
+      "accounts": {
+        "cash": "নগদ",
+        "bank": "ব্যাংক"
+      },
+      "amount": "পরিমাণ",
+      "status": "অবস্থা",
+      "statuses": {
+        "active": "পরিশোধিত",
+        "voided": "বাতিল"
+      },
+      "attachmentCount": "সংযুক্ত বিল:",
+      "record": "খরচ লিখুন",
+      "caption": "খরচের ভাউচার",
+      "emptyTitle": "এখনো কোনো খরচ নেই",
+      "emptyDescription": "নগদ বা ব্যাংক থেকে পরিশোধের ভাউচার এখানে দেখা যাবে।",
+      "from": "থেকে",
+      "to": "পর্যন্ত",
+      "categories": "খাতসমূহ",
+      "recordDescription": "সংরক্ষণের সময় ভাউচার নম্বর দেওয়া হয়। ভাউচার পরে বদলানো যায় না, শুধু বাতিল করা যায়।",
+      "recordSubmit": "লিখুন",
+      "noCategories": "এখনো কোনো খরচের খাত নেই।",
+      "addCategories": "খাত যোগ করুন",
+      "amountTaka": "পরিমাণ (৳)",
+      "noteOptional": "নোট (ঐচ্ছিক)",
+      "bills": "বিল ও রসিদ",
+      "billsHint": "ছবি বা PDF, সর্বোচ্চ {max}টি ফাইল (ঐচ্ছিক)।",
+      "filesChosen": "{count, plural, other {#টি ফাইল বাছাই করা হয়েছে}}",
+      "categoryInactive": "এই খাত আর ব্যবহার হয় না। অন্যটি বাছুন।",
+      "fileType": "শুধু ছবি বা PDF সংযুক্ত করুন।",
+      "fileTooLarge": "একটি ফাইল খুব বড়।",
+      "recorded": "খরচ {voucher} লেখা হয়েছে",
+      "voided": "ভাউচার বাতিল হয়েছে",
+      "alreadyVoid": "এই ভাউচার আগেই বাতিল।",
+      "voucherTitle": "ভাউচার {voucher}",
+      "loading": "লোড হচ্ছে…",
+      "recordedBy": "লিখেছেন",
+      "note": "নোট",
+      "voidedOn": "{date}-এ {name} বাতিল করেছেন: {reason}",
+      "noBills": "কোনো বিল সংযুক্ত নেই।",
+      "void": "ভাউচার বাতিল",
+      "voidTitle": "ভাউচার {voucher} বাতিল করবেন?",
+      "voidDescription": "আজ {amount} {account} খাতায় ফেরত যাবে। ভাউচারটি বাতিল হিসেবে তালিকায় থাকবে।",
+      "voidReason": "কারণ",
+      "categoryExists": "এই নামে আগেই একটি খাত আছে।",
+      "categoriesDescription": "ব্যবহার বন্ধ খাত পুরনো ভাউচারে থাকে, কিন্তু নতুন ভাউচারে বাছা যায় না।",
+      "newCategory": "নতুন খাত",
+      "categoryPlaceholder": "স্টেশনারি",
+      "addCategory": "যোগ করুন",
+      "renameOf": "{name}-এর নাম বদলান",
+      "save": "সংরক্ষণ",
+      "cancel": "বাতিল",
+      "rename": "নাম বদলান",
+      "inUseOf": "{name} ব্যবহারে"
+    },
+    "ledger": {
+      "account": "খাতা",
+      "books": {
+        "cash": "নগদ খাতা",
+        "bank": "ব্যাংক খাতা"
+      },
+      "from": "থেকে",
+      "to": "পর্যন্ত",
+      "backwards": "শেষ তারিখ শুরুর তারিখের আগে।",
+      "summary": "স্থিতি",
+      "totals": {
+        "opening": "প্রারম্ভিক স্থিতি",
+        "income": "আয়",
+        "expense": "ব্যয়",
+        "closing": "সমাপনী স্থিতি"
+      },
+      "caption": "{book}, {from} থেকে {to}",
+      "date": "তারিখ",
+      "description": "বিবরণ",
+      "in": "জমা",
+      "out": "খরচ",
+      "balance": "স্থিতি",
+      "openingRow": "প্রারম্ভিক স্থিতি",
+      "empty": "এই সময়ে কোনো লেনদেন নেই।",
+      "closingRow": "মোট ও সমাপনী স্থিতি",
+      "sources": {
+        "payment": "ফি পরিশোধ",
+        "payment_reversal": "রসিদ বাতিল",
+        "refund": "ফি ফেরত",
+        "expense": "খরচ",
+        "expense_void": "ভাউচার বাতিল",
+        "other": "অন্যান্য"
+      }
+    },
+    "expensesPage": {
+      "title": "খরচ",
+      "description": "পরিশোধিত খরচ, ভাউচার ও বিলসহ।"
+    },
+    "ledgerPage": {
+      "title": "খতিয়ান",
+      "description": "চলতি স্থিতিসহ নগদ খাতা ও ব্যাংক খাতা।"
     }
   }
 }
