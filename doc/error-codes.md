@@ -15,6 +15,14 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `SESSION_OVERLAP` | The dates overlap session "${overlap.name}" |
 | `SESSION_TERMS_OUTSIDE` | A term of this session falls outside the new dates |
 
+## admissions
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `GUARDIAN_CHOICE_REQUIRED` | Give each guardian either guardianId or createGuardian |
+| `GUARDIAN_REPEATED` | The same guardian is listed twice |
+| `PRIMARY_GUARDIAN_REPEATED` | Only one guardian can be the primary contact |
+
 ## attendance
 
 | Code | Message (English) |
@@ -182,7 +190,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ALLOCATION_EXCEEDS_PAYMENT` | The allocations add up to more than the payment |
 | `DISCOUNT_TYPE_INACTIVE` | This discount type is inactive |
 | `DUPLICATE_FEE_HEAD` | Each fee head can appear once in a structure |
-| `EXPENSE_CATEGORY_EXISTS` | A category is already called "${dto.name}" |
+| `EXPENSE_CATEGORY_EXISTS` | A category is already called "${name}" |
+| `EXPENSE_CATEGORY_INACTIVE` | "${category.name}" is no longer in use |
 | `EXPENSE_VOID` | The voucher is already void |
 | `FEE_HEAD_EXISTS` | A fee head is already called "${name}" |
 | `INVALID_ADJUSTMENT` | The adjustment is ${adjustment.status} |

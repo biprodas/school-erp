@@ -5,7 +5,7 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { HolidayType } from './holidayType';
+import type { HolidayTypeProperty } from './holidayTypeProperty';
 import type { Organization } from './organization';
 
 export interface Holiday {
@@ -13,7 +13,7 @@ export interface Holiday {
   name: string;
   /** @nullable */
   nameBn: string | null;
-  type: HolidayType;
+  type: HolidayTypeProperty;
   dateFrom: string;
   /** Inclusive; equal to `dateFrom` for one day. */
   dateTo: string;

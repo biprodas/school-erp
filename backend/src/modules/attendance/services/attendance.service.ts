@@ -26,6 +26,15 @@ import {
   SubmissionStatusQueryDto,
   SubmitAttendanceDto,
 } from '../dto/attendance.dto';
+import {
+  AttendanceCorrectionDto,
+  CountSummaryDto,
+  DayOffDto,
+  RosterEntryDto,
+  RosterViewDto,
+  SubmissionStatusDto,
+  SubmissionStatusRowDto,
+} from '../dto/attendance-view.dto';
 import type { AttendanceRecord } from '../entities/attendance-record.entity';
 import type { AttendanceRegister } from '../entities/attendance-register.entity';
 import {
@@ -45,11 +54,7 @@ import { StudentLeaveRepository } from '../repositories/student-leave.repository
 import { byRoll, isLocked, isWeekend } from './attendance-math';
 import { AttendanceStatusService } from './attendance-status.service';
 
-/** Why no attendance is taken on a day. */
-export interface DayOff {
-  reason: 'holiday' | 'weekend';
-  name: string;
-}
+export type DayOff = DayOffDto;
 
 /** A resolved register request: the section, the day and its rules. */
 export interface AttendanceDay extends RegisterKey {
@@ -61,40 +66,9 @@ export interface AttendanceDay extends RegisterKey {
   future: boolean;
 }
 
-export interface RosterEntry {
-  enrollmentId: string;
-  studentId: string;
-  admissionNumber: string;
-  name: string;
-  nameBn: string | null;
-  rollNo: string | null;
-  status: string;
-  remark: string | null;
-  /** On approved leave that day. */
-  onLeave: boolean;
-  /** Has a saved record (false: the default is shown). */
-  recorded: boolean;
-  /** Still enrolled in the section (false: left after the register). */
-  active: boolean;
-}
-
-export type CountSummary = Record<CountsAs, number> & { total: number };
-
-export interface RosterView {
-  section: { id: string; name: string; classId: string; className: string };
-  date: string;
-  periodId: string | null;
-  dayOff: DayOff | null;
-  locked: boolean;
-  register: {
-    id: string;
-    takenBy: string | null;
-    submittedAt: Date;
-    updatedAt: Date;
-  } | null;
-  students: RosterEntry[];
-  summary: CountSummary;
-}
+export type RosterEntry = RosterEntryDto;
+export type CountSummary = CountSummaryDto;
+export type RosterView = RosterViewDto;
 
 /** Payload of `attendance.submitted` (for the Phase 1b absentee alerts). */
 export interface AttendanceSubmittedEvent extends Record<string, unknown> {
@@ -108,17 +82,7 @@ export interface AttendanceSubmittedEvent extends Record<string, unknown> {
   submittedBy: string | null;
 }
 
-export interface SubmissionStatusRow {
-  sectionId: string;
-  sectionName: string;
-  classId: string;
-  className: string;
-  status: 'submitted' | 'pending' | 'holiday';
-  holiday: string | null;
-  registers: number;
-  submittedAt: Date | null;
-  takenBy: string | null;
-}
+export type SubmissionStatusRow = SubmissionStatusRowDto;
 
 export const emptySummary = (): CountSummary => ({
   [CountsAs.PRESENT]: 0,
@@ -181,15 +145,33 @@ export class AttendanceService {
 
   /**
    * `GET /attendance/submission-status`: every active section of the
-   * session with whether its register is in for the day. `allowed` is the
-   * caller's scope (null = every section).
+   * session with whether its register is in for the day (for the period,
+   * when one is given). Also says how the school takes attendance and, in
+   * period mode, its periods. `allowed` is the caller's scope (null =
+   * every section).
    */
   async submissionStatus(
     query: SubmissionStatusQueryDto,
     allowed: string[] | null,
-  ) {
+  ): Promise<SubmissionStatusDto> {
     const date = query.date ?? (await this.settings.today());
-    const periodId = await this.resolvePeriod(query.periodId);
+    // Without a period (period mode), any period's register counts.
+    const periodId = query.periodId
+      ? await this.resolvePeriod(query.periodId)
+      : null;
+    const { mode } = await this.settings.getSection('attendance');
+    const periods =
+      mode === 'period'
+        ? (await this.periods.findAll())
+            .filter((p) => p.isActive)
+            .sort((a, b) => a.displayOrder - b.displayOrder)
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              startTime: p.startTime,
+              endTime: p.endTime,
+            }))
+        : [];
     const year = query.academicYearId
       ? await this.academicYears.findById(query.academicYearId)
       : await this.academicYears.findCurrent();
@@ -199,6 +181,8 @@ export class AttendanceService {
       return {
         date,
         academicYearId: null,
+        mode,
+        periods,
         weekend,
         rows: [],
         totals: totals([]),
@@ -253,6 +237,8 @@ export class AttendanceService {
     return {
       date,
       academicYearId: year.id,
+      mode,
+      periods,
       weekend,
       rows,
       totals: totals(rows),
@@ -471,7 +457,10 @@ export class AttendanceService {
   }
 
   /** The correction history of a register (who changed what, and why). */
-  async corrections(sectionId: string, query: RegisterQueryDto) {
+  async corrections(
+    sectionId: string,
+    query: RegisterQueryDto,
+  ): Promise<AttendanceCorrectionDto[]> {
     const day = await this.resolveDay(sectionId, query);
     const register = await this.registerRepo.findByKey(day);
     if (!register) return [];

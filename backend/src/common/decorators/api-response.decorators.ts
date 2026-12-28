@@ -40,3 +40,17 @@ export const ApiEmptyResponse = () =>
     ApiOkResponse({ description: 'No payload.' }),
     ApiExtension('x-empty-response', true),
   );
+
+/**
+ * Documents a handler that returns `Model | null` (a record that may not
+ * exist yet). The Swagger plugin can't infer a nullable class, so without
+ * this the response would be an empty object schema.
+ */
+export const ApiNullableResponse = (model: Type<unknown>) =>
+  applyDecorators(
+    ApiExtraModels(model),
+    ApiOkResponse({
+      description: 'The record, or null when there is none.',
+      schema: { nullable: true, allOf: [{ $ref: getSchemaPath(model) }] },
+    }),
+  );

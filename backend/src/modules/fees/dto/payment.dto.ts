@@ -25,6 +25,9 @@ import {
 } from '../enums/fee.enum';
 import { MAX_MONEY } from './fee-setup.dto';
 
+/** A correction may raise what is due by as much as one may lower it. */
+const MIN_SIGNED_MONEY = -MAX_MONEY;
+
 export class AllocationDto {
   @IsDefined()
   @IsUUID('4')
@@ -114,7 +117,7 @@ export class RequestAdjustmentDto {
   /** Positive; a correction may be negative (raises what is due). */
   @IsDefined()
   @IsInt()
-  @Min(-MAX_MONEY)
+  @Min(MIN_SIGNED_MONEY)
   @Max(MAX_MONEY)
   amount: number;
 
@@ -133,6 +136,14 @@ export class FilterAdjustmentDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(ApprovalStatus)
   status?: ApprovalStatus;
+
+  @IsOptional()
+  @IsEnum(AdjustmentType)
+  type?: AdjustmentType;
+
+  @IsOptional()
+  @IsUUID('4')
+  studentId?: string;
 
   @IsOptional()
   @IsUUID('4')

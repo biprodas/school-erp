@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Between, LessThan } from 'typeorm';
+import { LedgerBookDto } from '../dto/ledger-view.dto';
 import { LedgerEntry } from '../entities/ledger.entity';
 import {
   LedgerAccount,
@@ -31,7 +32,17 @@ export class LedgerService {
   }
 
   /** Opening balance, the entries with a running balance, closing balance. */
-  async book(account: LedgerAccount, from: string, to: string) {
+  async book(
+    account: LedgerAccount,
+    from: string,
+    to: string,
+  ): Promise<LedgerBookDto> {
+    if (to < from) {
+      throw new BadRequestException({
+        message: 'The range must end on or after it starts',
+        code: 'INVALID_DATE_RANGE',
+      });
+    }
     const before = await this.entryRepo.find({
       where: { account, date: LessThan(from) },
       select: { id: true, direction: true, amount: true },

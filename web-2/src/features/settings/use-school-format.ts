@@ -8,6 +8,7 @@ import {
   formatDate,
   formatDateTime,
   formatMoney,
+  formatMonth,
   formatNumber,
   formatTimeOfDay,
   type DateFormat,
@@ -45,6 +46,8 @@ export function useSchoolFormat() {
     /** `D MMM YYYY` for headings and lists (month names read better). */
     date: (value: string) =>
       formatDate(value, { timeZone, format: "D MMM YYYY", numerals, language }),
+    /** `2026-12` → `December 2026`. */
+    month: (value: string) => formatMonth(value, { numerals, language }),
     dateTime: (value: string) =>
       formatDateTime(value, {
         timeZone,

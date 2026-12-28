@@ -71,6 +71,9 @@ describe('GuardianService', () => {
       findByIdOrFail: jest.fn((id: string) =>
         Promise.resolve(makeLink({ id })),
       ),
+      findWithGuardian: jest.fn((id: string) =>
+        Promise.resolve(makeLink({ id })),
+      ),
       saveNew: jest.fn((data: Partial<StudentGuardian>) =>
         Promise.resolve(makeLink({ id: 'new-link', ...data })),
       ),

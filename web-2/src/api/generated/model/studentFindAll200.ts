@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PaginationMeta } from './paginationMeta';
-import type { Student } from './student';
+import type { StudentListItemDto } from './studentListItemDto';
 
 export type StudentFindAll200 = {
-  items: Student[];
+  items: StudentListItemDto[];
   meta: PaginationMeta;
 };

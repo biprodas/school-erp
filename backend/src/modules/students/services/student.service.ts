@@ -45,6 +45,8 @@ import {
   type StudentSearch,
 } from '../repositories/student.repository';
 import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
+import { StudentListItemDto } from '../dto/student-list-item.dto';
+import { PortalSlipDto } from '~/common/dto/portal-slip.dto';
 
 /** Counter key in `numbering_sequences` for generated student IDs. */
 export const STUDENT_ID_KEY = 'student';
@@ -100,13 +102,62 @@ export class StudentService {
    * caller's `AccessScope.sections(...)`; class/section filters apply to
    * the given session, else the current one.
    */
+  /**
+   * `GET /students`: each row with its placement in the filtered session
+   * (else the current one) and its primary guardian.
+   */
   async findFiltered(
     filter: FilterStudentDto,
     allowedSectionIds: string[] | null = null,
-  ): Promise<Paginated<Student>> {
-    return this.studentRepo.search(
+  ): Promise<Paginated<StudentListItemDto>> {
+    const page = await this.studentRepo.search(
       await this.criteria(filter, allowedSectionIds),
       filter,
+    );
+    const yearId =
+      filter.academicYearId ??
+      (await this.academicYears.findCurrent())?.id ??
+      null;
+    const { placements, guardians } = await this.studentRepo.listDetails(
+      page.items.map((s) => s.id),
+      yearId,
+    );
+    const items = page.items.map((student) =>
+      Object.assign(student, {
+        placement: placements.get(student.id) ?? null,
+        primaryGuardian: guardians.get(student.id) ?? null,
+      }),
+    );
+    return Object.assign(page, { items });
+  }
+
+  /**
+   * These students as list rows (placement in the current session, primary
+   * guardian), leaving out those outside `allowedSectionIds` (null = all).
+   */
+  async listItemsByIds(
+    ids: string[],
+    allowedSectionIds: string[] | null,
+  ): Promise<StudentListItemDto[]> {
+    const students: Student[] = [];
+    for (const student of await this.studentRepo.findManyByIds(ids)) {
+      if (
+        allowedSectionIds === null ||
+        (await this.studentRepo.isInSections(student.id, allowedSectionIds))
+      ) {
+        students.push(student);
+      }
+    }
+    const yearId = (await this.academicYears.findCurrent())?.id ?? null;
+    const { placements, guardians } = await this.studentRepo.listDetails(
+      students.map((s) => s.id),
+      yearId,
+    );
+    return students.map((student) =>
+      Object.assign(student, {
+        placement: placements.get(student.id) ?? null,
+        primaryGuardian: guardians.get(student.id) ?? null,
+      }),
     );
   }
 
@@ -379,7 +430,7 @@ export class StudentService {
   }
 
   /** A printed-slip password for the student's portal login. */
-  async portalSlip(studentId: string): Promise<{ temporaryPassword: string }> {
+  async portalSlip(studentId: string): Promise<PortalSlipDto> {
     const student = await this.findById(studentId);
     if (!student.userId) {
       throw new NotFoundException({

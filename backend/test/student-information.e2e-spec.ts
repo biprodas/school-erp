@@ -414,6 +414,16 @@ describe('Student information system (e2e)', () => {
       await admin().get(`/api/students?q=student12 import${runId}`).expect(200),
     );
     expect(byName.map((s) => s.fullName)).toEqual([`Student12 Import${runId}`]);
+    // Each row carries its class, section and roll in the session, and the
+    // primary guardian to call.
+    expect(byName[0]).toMatchObject({
+      placement: {
+        className: expect.any(String) as string,
+        sectionName: expect.any(String) as string,
+        status: 'active',
+      },
+      primaryGuardian: { phone: expect.any(String) as string },
+    });
 
     const byPhone = data<StudentRow[]>(
       await admin()
@@ -739,11 +749,13 @@ describe('Student information system (e2e)', () => {
     expect(overview.notes.count).toBe(1);
 
     // The admin sees everything.
+    // The overview only says a medical record exists; reading it is a
+    // separate, audited request.
     const all = data<{
-      medical: { allergies: string };
+      medical: { recorded: boolean; allergies?: string };
       notes: { count: number };
     }>(await admin().get(`/api/students/${student}/overview`).expect(200));
-    expect(all.medical.allergies).toBe('Peanuts');
+    expect(all.medical).toEqual({ recorded: true });
     expect(all.notes.count).toBe(2);
 
     // The teacher reaches only students of the sections they teach.
@@ -754,6 +766,16 @@ describe('Student information system (e2e)', () => {
       await admin().get(`/api/students?q=senior1 import${runId}`).expect(200),
     )[0];
     await teacher().get(`/api/students/${senior.id}`).expect(404);
+    // Nor the subject choices or transfers of that student's enrollment.
+    const [seniorEnrollment] = data<{ id: string }[]>(
+      await admin().get(`/api/enrollments?studentId=${senior.id}`).expect(200),
+    );
+    await teacher()
+      .get(`/api/enrollments/${seniorEnrollment.id}/subjects`)
+      .expect(404);
+    await teacher()
+      .get(`/api/enrollments/${seniorEnrollment.id}/transfers`)
+      .expect(404);
 
     // Another school sees none of it.
     const other = as(schools.b.token, schools.b.org);
@@ -1100,5 +1122,98 @@ describe('Student information system (e2e)', () => {
     await teacher()
       .patch(`/api/guardians/${guardianId}`, { occupation: 'Teacher' })
       .expect(200);
+  });
+  it('admits a student with guardians and enrollment in one step', async () => {
+    const admit = (firstName: string, rollNo: string, key?: string) => {
+      const req = admin().post('/api/admissions', {
+        student: { firstName, lastName: `Admit${runId}` },
+        enrollment: {
+          academicYearId: ids.y1,
+          classId: ids['Class 9'],
+          sectionId: ids['9B'],
+          rollNo,
+        },
+        guardians: [
+          {
+            createGuardian: { name: `Parent Admit${runId}`, phone: phone(990) },
+            relation: 'father',
+          },
+        ],
+      });
+      return key ? req.set('Idempotency-Key', key) : req;
+    };
+    type Admitted = { studentId: string; guardianIds: string[] };
+    expect(
+      data<{ allowManualStudentId: boolean }>(
+        await admin().get('/api/admissions/options').expect(200),
+      ),
+    ).toEqual({ allowManualStudentId: expect.any(Boolean) as boolean });
+
+    const key = randomUUID();
+    const first = data<Admitted>(await admit('Rina', 'A-77', key).expect(201));
+    // A retried request (same key) doesn't admit twice.
+    const retry = data<Admitted>(await admit('Rina', 'A-77', key).expect(201));
+    expect(retry.studentId).toBe(first.studentId);
+    const [row] = data<
+      {
+        placement: { sectionId: string; rollNo: string };
+        primaryGuardian: { guardianId: string };
+      }[]
+    >(await admin().get(`/api/students?q=rina admit${runId}`).expect(200));
+    expect(row).toMatchObject({
+      placement: { sectionId: ids['9B'], rollNo: 'A-77' },
+      primaryGuardian: { guardianId: first.guardianIds[0] },
+    });
+
+    // A refused enrollment leaves no student behind.
+    const refused = await admit('Atomic', 'A-77').expect(409);
+    expect(error(refused).code).toBe('ROLL_TAKEN');
+    const leftover = data<unknown[]>(
+      await admin().get(`/api/students?q=atomic admit${runId}`).expect(200),
+    );
+    expect(leftover).toEqual([]);
+
+    // A sibling's new guardian with the same phone is the same guardian.
+    const sibling = data<Admitted>(await admit('Raju', 'A-78').expect(201));
+    expect(sibling.guardianIds).toEqual(first.guardianIds);
+
+    // The guardian's page lists both children with their class.
+    const [guardianId] = first.guardianIds;
+    const children = data<
+      {
+        relation: string;
+        student: { id: string; placement: { rollNo: string } | null };
+      }[]
+    >(await admin().get(`/api/guardians/${guardianId}/students`).expect(200));
+    expect(
+      children.map((c) => [
+        c.student.id,
+        c.relation,
+        c.student.placement?.rollNo,
+      ]),
+    ).toEqual([
+      [first.studentId, 'father', 'A-77'],
+      [sibling.studentId, 'father', 'A-78'],
+    ]);
+
+    // Linking another guardian answers with the guardian, as listed.
+    const aunt = data<{ guardian: { name: string } }>(
+      await admin()
+        .post(`/api/students/${first.studentId}/guardians`, {
+          createGuardian: { name: `Aunt Admit${runId}`, phone: phone(991) },
+          relation: 'other',
+        })
+        .expect(201),
+    );
+    expect(aunt.guardian.name).toBe(`Aunt Admit${runId}`);
+
+    // A printed slip says what to sign in with.
+    const slip = data<{ signInWith: string; temporaryPassword: string }>(
+      await admin()
+        .post(`/api/guardians/${guardianId}/portal-slip`)
+        .expect(201),
+    );
+    expect(slip.signInWith).toContain(phone(990).slice(-8));
+    expect(slip.temporaryPassword).toHaveLength(10);
   });
 });

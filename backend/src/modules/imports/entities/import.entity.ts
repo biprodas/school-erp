@@ -13,18 +13,32 @@ import { StoredFile } from '~/modules/files/entities/stored-file.entity';
 import type { RowError } from '~/shared/spreadsheet/spreadsheet';
 import { ImportMode, ImportStatus, ImportType } from '../enums/import.enum';
 
+/** A problem with one cell or row (`RowError`). */
+export class ImportRowError implements RowError {
+  /** 1-based row number as the user sees it in Excel. */
+  row: number;
+  column: string;
+  /**
+   * `REQUIRED`, `INVALID_NUMBER`, `INVALID_DATE`, `INVALID_BOOLEAN`,
+   * `INVALID_OPTION` or `MISSING_COLUMN` from parsing; importers add their
+   * own (`UNKNOWN_CLASS`, `DUPLICATE_IN_FILE`, …).
+   */
+  code: string;
+  message: string;
+}
+
 /** One spreadsheet row as validated, and what committing it did. */
-export interface ImportRow {
+export class ImportRow {
   /** Row number as the user sees it in Excel. */
   row: number;
   values: Record<string, unknown>;
   status: 'valid' | 'invalid' | 'committed' | 'skipped';
-  errors: RowError[];
+  errors: ImportRowError[];
   /** Ids made by the commit (student, enrollment, guardians, employee). */
   result?: Record<string, unknown>;
 }
 
-export interface ImportTotals {
+export class ImportTotals {
   rows: number;
   valid: number;
   invalid: number;
@@ -71,7 +85,7 @@ export class ImportBatch extends OrgScopedEntity {
 
   /** Every row error, for the preview (also on each row). */
   @Column({ type: 'jsonb', default: () => "'[]'" })
-  errors: RowError[];
+  errors: ImportRowError[];
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
   rows: ImportRow[];

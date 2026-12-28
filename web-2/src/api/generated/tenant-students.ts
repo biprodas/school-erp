@@ -27,12 +27,14 @@ import type {
 import type {
   ChangeStudentStatusDto,
   CreateStudentAddressDto,
-  CreateStudentDocumentDto,
+  CreateStudentDocumentBodyDto,
   CreateStudentDto,
   CreateStudentEmergencyContactDto,
   CreateStudentNoteDto,
+  DownloadLinkDto,
   ExportStudentsDto,
   Job,
+  PortalSlipDto,
   StoredFileWithUrlDto,
   Student,
   StudentAddress,
@@ -42,8 +44,8 @@ import type {
   StudentFindAll200,
   StudentFindAllParams,
   StudentMedicalRecord,
-  StudentMedicalRecordGet200,
   StudentNote,
+  StudentOverviewDto,
   StudentStatusHistory,
   StudentUploadPhotoBody,
   UpdateStudentAddressDto,
@@ -821,9 +823,9 @@ export const getStudentPortalSlipUrl = (id: string,) => {
 /**
  * @summary A one-time password for the student's portal login (printed slip).
  */
-export const studentPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const studentPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalSlipDto> => {
 
-  return orvalFetch<void>(getStudentPortalSlipUrl(id),
+  return orvalFetch<PortalSlipDto>(getStudentPortalSlipUrl(id),
   {
     ...options,
     method: 'POST'
@@ -1288,17 +1290,18 @@ export const getStudentDocumentCreateUrl = (studentId: string,) => {
  * @summary Multipart: `file` plus the fields of the DTO.
  */
 export const studentDocumentCreate = async (studentId: string,
-    createStudentDocumentDto: CreateStudentDocumentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDocument> => {
+    createStudentDocumentBodyDto: CreateStudentDocumentBodyDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDocument> => {
     const formData = new FormData();
-formData.append(`documentType`, createStudentDocumentDto.documentType);
-if(createStudentDocumentDto.title !== undefined) {
- formData.append(`title`, createStudentDocumentDto.title);
+formData.append(`file`, createStudentDocumentBodyDto.file);
+formData.append(`documentType`, createStudentDocumentBodyDto.documentType);
+if(createStudentDocumentBodyDto.title !== undefined) {
+ formData.append(`title`, createStudentDocumentBodyDto.title);
  }
-if(createStudentDocumentDto.issueDate !== undefined) {
- formData.append(`issueDate`, createStudentDocumentDto.issueDate);
+if(createStudentDocumentBodyDto.issueDate !== undefined) {
+ formData.append(`issueDate`, createStudentDocumentBodyDto.issueDate);
  }
-if(createStudentDocumentDto.expiryDate !== undefined) {
- formData.append(`expiryDate`, createStudentDocumentDto.expiryDate);
+if(createStudentDocumentBodyDto.expiryDate !== undefined) {
+ formData.append(`expiryDate`, createStudentDocumentBodyDto.expiryDate);
  }
 
   return orvalFetch<StudentDocument>(getStudentDocumentCreateUrl(studentId),
@@ -1344,9 +1347,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type StudentDocumentCreateMutationResult = NonNullable<Awaited<ReturnType<typeof studentDocumentCreate>>>
-    export type StudentDocumentCreateMutationBody = CreateStudentDocumentDto
+    export type StudentDocumentCreateMutationBody = CreateStudentDocumentBodyDto
     export type StudentDocumentCreateMutationError = ErrorType<unknown>
-    export type StudentDocumentCreateMutationVariables = {studentId: string;data: CreateStudentDocumentDto}
+    export type StudentDocumentCreateMutationVariables = {studentId: string;data: CreateStudentDocumentBodyDto}
 
     /** @summary Multipart: `file` plus the fields of the DTO. */
 export const useStudentDocumentCreate = <TError = ErrorType<unknown>,
@@ -1369,9 +1372,9 @@ export const useStudentDocumentCreate = <TError = ErrorType<unknown>,
 }
 
 export const studentDocumentDownload = async (studentId: string,
-    documentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    documentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DownloadLinkDto> => {
 
-  return orvalFetch<void>(getStudentDocumentDownloadUrl(studentId,documentId),
+  return orvalFetch<DownloadLinkDto>(getStudentDocumentDownloadUrl(studentId,documentId),
   {
     ...options,
     method: 'GET'
@@ -1682,9 +1685,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/students/${studentId}/medical-record`
 }
 
-export const studentMedicalRecordGet = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentMedicalRecordGet200> => {
+/**
+ * @summary Null until a record is saved. The read is audited.
+ */
+export const studentMedicalRecordGet = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentMedicalRecord | null> => {
 
-  return orvalFetch<StudentMedicalRecordGet200>(getStudentMedicalRecordGetUrl(studentId),
+  return orvalFetch<StudentMedicalRecord | null>(getStudentMedicalRecordGetUrl(studentId),
   {
     ...options,
     method: 'GET'
@@ -1727,6 +1733,7 @@ export type StudentMedicalRecordGetQueryResult = NonNullable<Awaited<ReturnType<
 export type StudentMedicalRecordGetQueryError = ErrorType<unknown>
 
 
+/** @summary Null until a record is saved. The read is audited. */
 export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError = ErrorType<unknown>>(
  studentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1737,6 +1744,7 @@ export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof stu
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError> }
+/** @summary Null until a record is saved. The read is audited. */
 export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError = ErrorType<unknown>>(
  studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1747,10 +1755,12 @@ export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof stu
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError> }
+/** @summary Null until a record is saved. The read is audited. */
 export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError = ErrorType<unknown>>(
  studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError> }
+/** @summary Null until a record is saved. The read is audited. */
 export function useStudentMedicalRecordGet<TData = Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError = ErrorType<unknown>>(
  studentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentMedicalRecordGet>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -2516,9 +2526,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Student 360: each part appears only with its own permission.
  */
-export const studentOverviewGet = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const studentOverviewGet = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentOverviewDto> => {
 
-  return orvalFetch<void>(getStudentOverviewGetUrl(id),
+  return orvalFetch<StudentOverviewDto>(getStudentOverviewGetUrl(id),
   {
     ...options,
     method: 'GET'

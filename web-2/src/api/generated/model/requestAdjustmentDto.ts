@@ -11,6 +11,12 @@ import type { RequestAdjustmentDtoType } from './requestAdjustmentDtoType';
 export interface RequestAdjustmentDto {
   type: RequestAdjustmentDtoType;
   invoiceLineId: string;
+  /**
+     * Positive; a correction may be negative (raises what is due).
+     * @minimum -100000000000
+     * @maximum 100000000000
+     */
+  amount: number;
   /** Refunds: cash or bank (default cash). */
   paidFrom?: RequestAdjustmentDtoPaidFrom;
   /** @maxLength 500 */

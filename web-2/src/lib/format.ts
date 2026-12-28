@@ -191,3 +191,22 @@ export const formatTimeOfDay = (
   value: string,
   { numerals = "en" }: { numerals?: Numerals } = {}
 ) => digits(value.slice(0, 5), numerals)
+
+/** Today's `YYYY-MM-DD` in a time zone (the school's business day). */
+export const todayIn = (timeZone = DEFAULT_TIME_ZONE, now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+
+/** A month (`2026-12`) as `December 2026`, in the page's language. */
+export function formatMonth(
+  value: string,
+  options: Pick<DateOptions, "numerals" | "language"> = {}
+): string {
+  const [y, m] = value.split("-").map(Number)
+  if (!y || !m) return ""
+  return render(new Date(y, m - 1, 1), "MMMM yyyy", options)
+}

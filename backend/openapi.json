@@ -7700,7 +7700,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Student"
+                        "$ref": "#/components/schemas/StudentListItemDto"
                       }
                     },
                     "meta": {
@@ -8014,7 +8014,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSlipDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8257,7 +8264,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/CreateStudentDocumentDto"
+                "$ref": "#/components/schemas/CreateStudentDocumentBodyDto"
               }
             }
           }
@@ -8309,7 +8316,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8483,11 +8497,16 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "The record, or null when there is none.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/StudentMedicalRecord"
+                    }
+                  ]
                 }
               }
             }
@@ -8499,6 +8518,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Null until a record is saved. The read is audited.",
         "tags": [
           "Tenant / Students"
         ]
@@ -9224,6 +9244,46 @@
         "x-empty-response": true
       }
     },
+    "/api/guardians/{id}/students": {
+      "get": {
+        "operationId": "guardianStudents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GuardianChildDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "The guardian's children the caller reaches, with their class.",
+        "tags": [
+          "Tenant / Guardians"
+        ]
+      }
+    },
     "/api/guardians/{id}/portal-slip": {
       "post": {
         "operationId": "guardianPortalSlip",
@@ -9239,7 +9299,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSlipDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -10778,7 +10845,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -10811,7 +10878,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -10844,7 +10911,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GeoUnitDto"
                   }
                 }
               }
@@ -11206,7 +11273,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentOverviewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11260,7 +11334,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/SubmissionStatusDto"
                 }
               }
             }
@@ -11315,7 +11389,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/RosterViewDto"
                 }
               }
             }
@@ -11387,7 +11461,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/RosterViewDto"
                 }
               }
             }
@@ -11438,7 +11512,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttendanceCorrectionDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11465,7 +11549,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/AttendanceStatusDto"
                   }
                 }
               }
@@ -11501,7 +11585,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AttendanceStatusDto"
                 }
               }
             }
@@ -11547,7 +11631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AttendanceStatusDto"
                 }
               }
             }
@@ -11620,7 +11704,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailySummaryDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11664,7 +11755,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MonthlyRegisterDto"
                 }
               }
             }
@@ -11782,7 +11873,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultersDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11860,7 +11958,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LateComersDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12075,6 +12180,25 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -12112,7 +12236,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12155,7 +12286,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ApprovedLeaveDto"
                 }
               }
             }
@@ -12393,6 +12524,44 @@
             "x-tenant-id": []
           }
         ],
+        "tags": [
+          "Tenant / Holidays"
+        ]
+      }
+    },
+    "/api/holidays/templates/bd/apply": {
+      "post": {
+        "operationId": "holidayApplyBdTemplate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyHolidayTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayTemplateResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Adds Bangladesh's fixed-date government holidays for a year\n(idempotent) and lists the moon-dependent ones to add by hand. The\nsame as the onboarding template, for whoever manages holidays.",
         "tags": [
           "Tenant / Holidays"
         ]
@@ -14940,7 +15109,15 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -15041,14 +15218,21 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/StartImportDto"
+                "$ref": "#/components/schemas/StartImportBodyDto"
               }
             }
           }
         },
         "responses": {
           "202": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartImportResultDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -15143,6 +15327,82 @@
         ],
         "tags": [
           "Tenant / Imports"
+        ]
+      }
+    },
+    "/api/admissions/options": {
+      "get": {
+        "operationId": "admissionOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Whether a student ID may be typed in (else it is generated).",
+        "tags": [
+          "Tenant / Admissions"
+        ]
+      }
+    },
+    "/api/admissions": {
+      "post": {
+        "operationId": "admissionAdmit",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unique per user action; retries return the first response",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmitStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Admits a student: the student, their guardians and their enrollment in\none transaction. Needs `enrollments:create` too, and `guardians:create`\nwhen guardians are given. Retry with the same `Idempotency-Key`.",
+        "tags": [
+          "Tenant / Admissions"
         ]
       }
     },
@@ -15261,7 +15521,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15298,7 +15558,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15454,7 +15714,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PromotionPreviewDto"
                 }
               }
             }
@@ -15943,17 +16203,52 @@
                 "rejected"
               ]
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page: `data` holds the items, `meta` the page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StudentDiscount"
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentDiscountListItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -15966,6 +16261,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Newest first. Callers limited to some sections must name one of their\nstudents.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -16317,7 +16613,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "One page: `data` holds the items, `meta` the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InvoiceViewDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16349,7 +16667,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -16405,6 +16723,44 @@
         ]
       }
     },
+    "/api/invoices/generate/preview": {
+      "post": {
+        "operationId": "invoicePreview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateInvoicesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "What `generate` would bill, per class; nothing is written.",
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
     "/api/invoices/billing-runs": {
       "get": {
         "operationId": "invoiceRuns",
@@ -16450,7 +16806,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatementDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16484,7 +16847,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -16530,7 +16893,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/InvoiceViewDto"
                 }
               }
             }
@@ -16574,7 +16937,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16676,7 +17046,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Payment"
+                        "$ref": "#/components/schemas/PaymentListItemDto"
                       }
                     },
                     "meta": {
@@ -16714,7 +17084,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16743,7 +17120,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16782,7 +17166,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -16862,6 +17253,28 @@
             }
           },
           {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "refund",
+                "waiver",
+                "correction"
+              ]
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "invoiceId",
             "required": false,
             "in": "query",
@@ -16909,7 +17322,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Adjustment"
+                        "$ref": "#/components/schemas/AdjustmentListItemDto"
                       }
                     },
                     "meta": {
@@ -16927,6 +17340,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Newest first; limited to the caller's sections when they have some.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -17059,6 +17473,33 @@
         ]
       }
     },
+    "/api/fee-approvals/pending": {
+      "get": {
+        "operationId": "feeApprovalPending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingApprovalsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
     "/api/fees/dues": {
       "get": {
         "operationId": "feeReportDues",
@@ -17093,7 +17534,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuesReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17162,7 +17610,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultersReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17208,7 +17663,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionVsDemandDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17245,7 +17707,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeadWiseReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17291,7 +17760,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17331,7 +17807,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyCollectionReportDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -17439,6 +17922,52 @@
         ]
       }
     },
+    "/api/expenses/categories/{id}": {
+      "patch": {
+        "operationId": "expenseUpdateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateExpenseCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCategory"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
     "/api/expenses": {
       "get": {
         "operationId": "expenseFindAll",
@@ -17450,6 +17979,30 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "paidFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cash",
+                "bank"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "voided"
+              ]
             }
           },
           {
@@ -17507,7 +18060,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Expense"
+                        "$ref": "#/components/schemas/ExpenseListItemDto"
                       }
                     },
                     "meta": {
@@ -17569,6 +18122,25 @@
       "post": {
         "operationId": "expenseUpload",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -17588,6 +18160,43 @@
           }
         ],
         "summary": "Multipart `file` (image or PDF); pass its id in `attachmentFileIds`.",
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
+    "/api/expenses/{id}": {
+      "get": {
+        "operationId": "expenseFindOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "One voucher, with download links for its attachments.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -17675,7 +18284,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerBookDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18745,7 +19361,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatementDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18862,7 +19485,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StatementPaymentDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19772,7 +20405,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/HolidayTemplateResultDto"
                 }
               }
             }
@@ -25369,6 +26002,320 @@
           "status"
         ]
       },
+      "StudentPlacementDto": {
+        "type": "object",
+        "properties": {
+          "academicYearId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "The enrollment's status (`active`, `completed`, …)."
+          }
+        },
+        "required": [
+          "academicYearId",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "rollNo",
+          "status"
+        ]
+      },
+      "StudentGuardianSummaryDto": {
+        "type": "object",
+        "properties": {
+          "guardianId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "guardianId",
+          "name",
+          "phone",
+          "relation"
+        ]
+      },
+      "StudentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "middleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true,
+            "description": "Full name in Bangla."
+          },
+          "birthRegNo": {
+            "type": "string",
+            "nullable": true,
+            "description": "Birth registration number (17 digits)."
+          },
+          "bloodGroup": {
+            "nullable": true,
+            "enum": [
+              "A+",
+              "A-",
+              "B+",
+              "B-",
+              "AB+",
+              "AB-",
+              "O+",
+              "O-"
+            ],
+            "type": "string"
+          },
+          "previousSchool": {
+            "type": "string",
+            "nullable": true
+          },
+          "rfidCardNo": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID card RFID tag bound to the student."
+          },
+          "dob": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "enum": [
+              "male",
+              "female",
+              "other"
+            ],
+            "type": "string"
+          },
+          "religion": {
+            "type": "string",
+            "nullable": true
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Normalized (`+8801…`); search matches it exactly."
+          },
+          "photoFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "photoFile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredFile"
+              }
+            ]
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionType": {
+            "nullable": true,
+            "enum": [
+              "new",
+              "transfer",
+              "readmission"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended",
+              "transferred",
+              "left",
+              "graduated",
+              "dropped_out"
+            ],
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The portal login, created when the student's class qualifies."
+          },
+          "user": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ]
+          },
+          "guardians": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentGuardian"
+            }
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAddress"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentDocument"
+            }
+          },
+          "emergencyContacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentEmergencyContact"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentNote"
+            }
+          },
+          "medicalRecord": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentMedicalRecord"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "placement": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlacementDto"
+              }
+            ]
+          },
+          "primaryGuardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentGuardianSummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "admissionNumber",
+          "firstName",
+          "middleName",
+          "lastName",
+          "fullName",
+          "nameBn",
+          "birthRegNo",
+          "bloodGroup",
+          "previousSchool",
+          "rfidCardNo",
+          "dob",
+          "gender",
+          "religion",
+          "nationality",
+          "email",
+          "phone",
+          "photoFileId",
+          "address",
+          "admissionDate",
+          "admissionType",
+          "status",
+          "userId",
+          "guardians",
+          "addresses",
+          "documents",
+          "emergencyContacts",
+          "notes",
+          "medicalRecord",
+          "createdAt",
+          "updatedAt",
+          "orgId",
+          "placement",
+          "primaryGuardian"
+        ]
+      },
       "CreateStudentDto": {
         "type": "object",
         "properties": {
@@ -25922,6 +26869,21 @@
           "orgId"
         ]
       },
+      "PortalSlipDto": {
+        "type": "object",
+        "properties": {
+          "signInWith": {
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signInWith",
+          "temporaryPassword"
+        ]
+      },
       "CreateStudentAddressDto": {
         "type": "object",
         "properties": {
@@ -26032,9 +26994,13 @@
           }
         }
       },
-      "CreateStudentDocumentDto": {
+      "CreateStudentDocumentBodyDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
           "documentType": {
             "type": "string",
             "enum": [
@@ -26059,7 +27025,19 @@
           }
         },
         "required": [
+          "file",
           "documentType"
+        ]
+      },
+      "DownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
         ]
       },
       "VerifyStudentDocumentDto": {
@@ -26374,6 +27352,41 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "GuardianChildDto": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "father",
+              "mother",
+              "local_guardian",
+              "brother",
+              "sister",
+              "other"
+            ]
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "isEmergency": {
+            "type": "boolean"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentListItemDto"
+          }
+        },
+        "required": [
+          "linkId",
+          "relation",
+          "isPrimary",
+          "isEmergency",
+          "student"
         ]
       },
       "UpdateGuardianDto": {
@@ -26854,6 +27867,110 @@
           "include"
         ]
       },
+      "GeoUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameBn"
+        ]
+      },
+      "CertificateData": {
+        "type": "object",
+        "properties": {
+          "studentName": {
+            "type": "string"
+          },
+          "studentNameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "dob": {
+            "type": "string",
+            "nullable": true
+          },
+          "fatherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "motherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "className": {
+            "type": "string",
+            "nullable": true
+          },
+          "sectionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "sessionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "schoolNameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "verifyUrl": {
+            "type": "string",
+            "description": "Where the QR code points."
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true,
+            "description": "Free text the issuer adds (reason for leaving, conduct, …)."
+          },
+          "conduct": {
+            "type": "string",
+            "nullable": true
+          },
+          "leavingReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "studentName",
+          "studentNameBn",
+          "admissionNumber",
+          "dob",
+          "fatherName",
+          "motherName",
+          "className",
+          "sectionName",
+          "rollNo",
+          "sessionName",
+          "schoolName",
+          "schoolNameBn",
+          "verifyUrl",
+          "remarks",
+          "conduct",
+          "leavingReason"
+        ]
+      },
       "Certificate": {
         "type": "object",
         "properties": {
@@ -26887,7 +28004,7 @@
             "nullable": true
           },
           "data": {
-            "type": "object"
+            "$ref": "#/components/schemas/CertificateData"
           },
           "status": {
             "enum": [
@@ -26989,6 +28106,577 @@
           "reason"
         ]
       },
+      "OverviewMedicalDto": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recorded"
+        ]
+      },
+      "OverviewCountDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "OverviewAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First and last day counted (`YYYY-MM-DD`)."
+          },
+          "to": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null before the first register."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "OverviewResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "resultDefinitionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "positionClass": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionSection": {
+            "type": "number",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "resultDefinitionId",
+          "name",
+          "gpa",
+          "grade",
+          "passed",
+          "positionClass",
+          "positionSection",
+          "publishedAt"
+        ]
+      },
+      "StudentOverviewDto": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/StudentDetailDto"
+          },
+          "currentEnrollment": {
+            "nullable": true,
+            "description": "The current session's enrollment, else the active one.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentEnrollment"
+              }
+            ]
+          },
+          "enrollments": {
+            "description": "Newest session first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentEnrollment"
+            }
+          },
+          "statusHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentStatusHistory"
+            }
+          },
+          "guardians": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentGuardian"
+            }
+          },
+          "medical": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewMedicalDto"
+              }
+            ]
+          },
+          "documents": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewCountDto"
+              }
+            ]
+          },
+          "notes": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewCountDto"
+              }
+            ]
+          },
+          "attendance": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverviewAttendanceDto"
+              }
+            ]
+          },
+          "results": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewResultDto"
+            }
+          }
+        },
+        "required": [
+          "profile",
+          "currentEnrollment",
+          "enrollments",
+          "statusHistory",
+          "guardians",
+          "medical",
+          "documents",
+          "notes",
+          "attendance",
+          "results"
+        ]
+      },
+      "AttendancePeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "endTime": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "SubmissionStatusRowDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "submitted",
+              "pending",
+              "holiday"
+            ],
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "holiday": {
+            "type": "string",
+            "nullable": true
+          },
+          "registers": {
+            "type": "number"
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "takenBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "sectionId",
+          "sectionName",
+          "classId",
+          "className",
+          "holiday",
+          "registers",
+          "submittedAt",
+          "takenBy"
+        ]
+      },
+      "SubmissionTotalsDto": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number"
+          },
+          "holiday": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sections",
+          "submitted",
+          "pending",
+          "holiday"
+        ]
+      },
+      "SubmissionStatusDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "`day` or `period` (then registers are per period).",
+            "enum": [
+              "day",
+              "period"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string",
+            "nullable": true
+          },
+          "periods": {
+            "description": "The active periods, in order (empty in day mode).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendancePeriodDto"
+            }
+          },
+          "weekend": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionStatusRowDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SubmissionTotalsDto"
+          }
+        },
+        "required": [
+          "mode",
+          "date",
+          "academicYearId",
+          "periods",
+          "weekend",
+          "rows",
+          "totals"
+        ]
+      },
+      "RosterSectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "classId",
+          "className"
+        ]
+      },
+      "DayOffDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "enum": [
+              "holiday",
+              "weekend"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "name"
+        ]
+      },
+      "RosterRegisterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "takenBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "takenBy",
+          "submittedAt",
+          "updatedAt"
+        ]
+      },
+      "RosterEntryDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string",
+            "nullable": true
+          },
+          "onLeave": {
+            "type": "boolean",
+            "description": "On approved leave that day."
+          },
+          "recorded": {
+            "type": "boolean",
+            "description": "Has a saved record (false: the default is shown)."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Still enrolled in the section (false: left after the register)."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "status",
+          "remark",
+          "onLeave",
+          "recorded",
+          "active"
+        ]
+      },
+      "CountSummaryDto": {
+        "type": "object",
+        "properties": {
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "half_day": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "half_day",
+          "total"
+        ]
+      },
+      "RosterViewDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/RosterSectionDto"
+          },
+          "date": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string",
+            "nullable": true
+          },
+          "dayOff": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayOffDto"
+              }
+            ]
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Past the lock window: saving needs `attendance:edit_locked`."
+          },
+          "register": {
+            "nullable": true,
+            "description": "Not taken yet (null) or when it was.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RosterRegisterDto"
+              }
+            ]
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RosterEntryDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CountSummaryDto"
+          }
+        },
+        "required": [
+          "section",
+          "date",
+          "periodId",
+          "dayOff",
+          "locked",
+          "register",
+          "students",
+          "summary"
+        ]
+      },
       "AttendanceEntryDto": {
         "type": "object",
         "properties": {
@@ -27035,6 +28723,123 @@
         },
         "required": [
           "records"
+        ]
+      },
+      "CorrectionSource": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "sync_overwrite",
+          "leave_approval"
+        ]
+      },
+      "AttendanceCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CorrectionSource"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldStatus": {
+            "type": "string"
+          },
+          "newStatus": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "changedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "changedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "enrollmentId",
+          "studentName",
+          "oldStatus",
+          "newStatus",
+          "reason",
+          "changedBy",
+          "changedAt"
+        ]
+      },
+      "CountsAs": {
+        "type": "string",
+        "enum": [
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "half_day"
+        ]
+      },
+      "AttendanceStatusDto": {
+        "type": "object",
+        "properties": {
+          "countsAs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountsAs"
+              }
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Shown in the monthly register grid, e.g. `P`."
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "description": "Set on custom statuses only."
+          }
+        },
+        "required": [
+          "countsAs",
+          "code",
+          "labelEn",
+          "labelBn",
+          "symbol",
+          "sortOrder",
+          "isSystem",
+          "isActive"
         ]
       },
       "CreateAttendanceStatusDto": {
@@ -27120,6 +28925,407 @@
           }
         }
       },
+      "DailySectionRowDto": {
+        "type": "object",
+        "properties": {
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "enrolled": {
+            "type": "number",
+            "description": "Active enrollments now."
+          },
+          "submitted": {
+            "type": "boolean"
+          },
+          "holiday": {
+            "type": "string",
+            "nullable": true
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "sectionId",
+          "sectionName",
+          "enrolled",
+          "submitted",
+          "holiday",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailyClassRowDto": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "enrolled": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "Sections whose register is in."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailySectionRowDto"
+            }
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "enrolled",
+          "submitted",
+          "sections",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailySchoolDto": {
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "type": "number"
+          },
+          "sections": {
+            "type": "number"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "Sections whose register is in."
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrolled",
+          "sections",
+          "submitted",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DailySummaryDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "weekend": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyClassRowDto"
+            }
+          },
+          "school": {
+            "$ref": "#/components/schemas/DailySchoolDto"
+          }
+        },
+        "required": [
+          "date",
+          "academicYearId",
+          "weekend",
+          "classes",
+          "school"
+        ]
+      },
+      "MonthlySectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "className",
+          "session"
+        ]
+      },
+      "MonthlyDayDto": {
+        "type": "object",
+        "properties": {
+          "off": {
+            "nullable": true,
+            "description": "No school that day.",
+            "enum": [
+              "holiday",
+              "weekend"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "day": {
+            "type": "number"
+          },
+          "weekday": {
+            "type": "string"
+          },
+          "offName": {
+            "type": "string",
+            "nullable": true
+          },
+          "taken": {
+            "type": "boolean"
+          },
+          "attended": {
+            "type": "number",
+            "description": "Students attending that day (present, late, half-day)."
+          }
+        },
+        "required": [
+          "off",
+          "date",
+          "day",
+          "weekday",
+          "offName",
+          "taken",
+          "attended"
+        ]
+      },
+      "MonthlyStudentDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "cells": {
+            "description": "One symbol per day (`''` = no record).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "rollNo",
+          "name",
+          "nameBn",
+          "admissionNumber",
+          "cells",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "RegisterLegendDto": {
+        "type": "object",
+        "properties": {
+          "countsAs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountsAs"
+              }
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countsAs",
+          "symbol",
+          "label",
+          "labelBn"
+        ]
+      },
+      "MonthlyRegisterDto": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/MonthlySectionDto"
+          },
+          "month": {
+            "type": "string",
+            "description": "`YYYY-MM`."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyDayDto"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthlyStudentDto"
+            }
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegisterLegendDto"
+            }
+          }
+        },
+        "required": [
+          "section",
+          "month",
+          "days",
+          "students",
+          "legend"
+        ]
+      },
       "MonthlyRegisterPdfDto": {
         "type": "object",
         "properties": {
@@ -27142,6 +29348,146 @@
         "required": [
           "sectionId",
           "month"
+        ]
+      },
+      "StudentAttendanceRowDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "DefaultersDto": {
+        "type": "object",
+        "properties": {
+          "threshold": {
+            "type": "number"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttendanceRowDto"
+            }
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threshold",
+          "rows",
+          "academicYearId",
+          "from",
+          "to"
+        ]
+      },
+      "LateComersDto": {
+        "type": "object",
+        "properties": {
+          "minLate": {
+            "type": "number"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttendanceRowDto"
+            }
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "minLate",
+          "rows",
+          "academicYearId",
+          "from",
+          "to"
         ]
       },
       "StudentLeaveRequest": {
@@ -27270,6 +29616,103 @@
           }
         }
       },
+      "ApprovedLeaveDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/StudentEnrollment"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "fromDate": {
+            "type": "string"
+          },
+          "toDate": {
+            "type": "string",
+            "description": "Inclusive."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "attachmentFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "appliedByUserId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The guardian (portal) or staff member who entered it."
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "registersUpdated": {
+            "type": "number",
+            "description": "Records set to Leave in registers already taken for those days."
+          }
+        },
+        "required": [
+          "id",
+          "enrollmentId",
+          "studentId",
+          "fromDate",
+          "toDate",
+          "reason",
+          "attachmentFileId",
+          "status",
+          "appliedByUserId",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId",
+          "registersUpdated"
+        ]
+      },
       "Holiday": {
         "type": "object",
         "properties": {
@@ -27374,6 +29817,77 @@
           "name",
           "type",
           "dateFrom"
+        ]
+      },
+      "ApplyHolidayTemplateDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "description": "Calendar year; defaults to the current one in the school's zone.",
+            "minimum": 2000,
+            "maximum": 2100
+          }
+        }
+      },
+      "HolidayType": {
+        "type": "string",
+        "enum": [
+          "public",
+          "school",
+          "religious"
+        ]
+      },
+      "HolidayTemplateItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HolidayType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "nameBn"
+        ]
+      },
+      "HolidayTemplateResultDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number"
+          },
+          "created": {
+            "type": "number",
+            "description": "Holidays added."
+          },
+          "skipped": {
+            "type": "number",
+            "description": "Already on the calendar, left as they were."
+          },
+          "toConfirm": {
+            "description": "Moon-dependent holidays the school adds once their dates are set.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidayTemplateItemDto"
+            }
+          }
+        },
+        "required": [
+          "year",
+          "created",
+          "skipped",
+          "toConfirm"
         ]
       },
       "UpdateHolidayDto": {
@@ -28797,6 +31311,95 @@
           "gradingSystemId"
         ]
       },
+      "ImportTotals": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "number"
+          },
+          "valid": {
+            "type": "number"
+          },
+          "invalid": {
+            "type": "number"
+          },
+          "committed": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "valid",
+          "invalid"
+        ]
+      },
+      "ImportRowError": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "number",
+            "description": "1-based row number as the user sees it in Excel."
+          },
+          "column": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "`REQUIRED`, `INVALID_NUMBER`, `INVALID_DATE`, `INVALID_BOOLEAN`,\n`INVALID_OPTION` or `MISSING_COLUMN` from parsing; importers add their\nown (`UNKNOWN_CLASS`, `DUPLICATE_IN_FILE`, …)."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "column",
+          "code",
+          "message"
+        ]
+      },
+      "ImportRow": {
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "number",
+            "description": "Row number as the user sees it in Excel."
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "skipped",
+              "valid",
+              "committed"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowError"
+            }
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Ids made by the commit (student, enrollment, guardians, employee)."
+          }
+        },
+        "required": [
+          "row",
+          "values",
+          "status",
+          "errors"
+        ]
+      },
       "ImportBatch": {
         "type": "object",
         "properties": {
@@ -28853,20 +31456,25 @@
             "description": "Marks: the mark sheet they go into."
           },
           "totals": {
+            "nullable": true,
             "type": "object",
-            "nullable": true
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImportTotals"
+              }
+            ]
           },
           "errors": {
             "description": "Every row error, for the preview (also on each row).",
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/ImportRowError"
             }
           },
           "rows": {
             "type": "array",
             "items": {
-              "type": "object"
+              "$ref": "#/components/schemas/ImportRow"
             }
           },
           "failure": {
@@ -28917,9 +31525,13 @@
           "orgId"
         ]
       },
-      "StartImportDto": {
+      "StartImportBodyDto": {
         "type": "object",
         "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
           "type": {
             "type": "string",
             "enum": [
@@ -28947,7 +31559,23 @@
           }
         },
         "required": [
+          "file",
           "type"
+        ]
+      },
+      "StartImportResultDto": {
+        "type": "object",
+        "properties": {
+          "import": {
+            "$ref": "#/components/schemas/ImportBatch"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "import",
+          "job"
         ]
       },
       "CommitImportDto": {
@@ -28962,6 +31590,161 @@
             ]
           }
         }
+      },
+      "AdmissionOptionsDto": {
+        "type": "object",
+        "properties": {
+          "allowManualStudentId": {
+            "type": "boolean",
+            "description": "The school lets staff type a student ID (`numbering.allowManualStudentId`)."
+          }
+        },
+        "required": [
+          "allowManualStudentId"
+        ]
+      },
+      "AdmissionEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectGroupId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "rollNo": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "overrideCapacity": {
+            "type": "boolean",
+            "description": "A full section; needs `enrollments:override_capacity`."
+          }
+        },
+        "required": [
+          "academicYearId",
+          "classId",
+          "sectionId"
+        ]
+      },
+      "AdmissionGuardianDto": {
+        "type": "object",
+        "properties": {
+          "guardianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createGuardian": {
+            "$ref": "#/components/schemas/CreateGuardianDto"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "father",
+              "mother",
+              "local_guardian",
+              "brother",
+              "sister",
+              "other"
+            ]
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The family's main contact; the first guardian when none is marked."
+          }
+        },
+        "required": [
+          "relation"
+        ]
+      },
+      "AdmitStudentDto": {
+        "type": "object",
+        "properties": {
+          "student": {
+            "$ref": "#/components/schemas/CreateStudentDto"
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/AdmissionEnrollmentDto"
+          },
+          "guardians": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdmissionGuardianDto"
+            }
+          }
+        },
+        "required": [
+          "student",
+          "enrollment"
+        ]
+      },
+      "AdmissionResultDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "guardianIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "admissionNumber",
+          "enrollmentId",
+          "guardianIds"
+        ]
+      },
+      "PromotionOptions": {
+        "type": "object",
+        "properties": {
+          "rollBy": {
+            "type": "string",
+            "enum": [
+              "merit",
+              "keep",
+              "alphabetical"
+            ]
+          },
+          "shuffleSections": {
+            "type": "boolean",
+            "description": "Spread students over the target sections instead of same-name ones."
+          },
+          "resultDefinitionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The published result outcomes and merit came from (null = none)."
+          },
+          "legacy": {
+            "type": "boolean",
+            "description": "Rows moved from the old `student_promotions` (no items to commit)."
+          }
+        },
+        "required": [
+          "rollBy",
+          "shuffleSections"
+        ]
       },
       "PromotionBatch": {
         "type": "object",
@@ -28996,7 +31779,7 @@
             ]
           },
           "options": {
-            "type": "object"
+            "$ref": "#/components/schemas/PromotionOptions"
           },
           "createdBy": {
             "type": "string",
@@ -29223,6 +32006,129 @@
           "fromYearId",
           "toYearId",
           "classId"
+        ]
+      },
+      "PromotionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "promote": {
+            "type": "number"
+          },
+          "detain": {
+            "type": "number"
+          },
+          "conditional": {
+            "type": "number"
+          },
+          "graduate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "promote",
+          "detain",
+          "conditional",
+          "graduate"
+        ]
+      },
+      "PromotionPreviewDto": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "id": {
+            "type": "string"
+          },
+          "fromYearId": {
+            "type": "string"
+          },
+          "fromYear": {
+            "$ref": "#/components/schemas/AcademicYear"
+          },
+          "toYearId": {
+            "type": "string"
+          },
+          "toYear": {
+            "$ref": "#/components/schemas/AcademicYear"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "schoolClass": {
+            "$ref": "#/components/schemas/Class"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "committed",
+              "rolled_back"
+            ],
+            "type": "string"
+          },
+          "options": {
+            "$ref": "#/components/schemas/PromotionOptions"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "committedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "committedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rolledBackAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "rolledBackBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionBatchItem"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PromotionSummaryDto"
+          }
+        },
+        "required": [
+          "orgId",
+          "id",
+          "fromYearId",
+          "toYearId",
+          "classId",
+          "status",
+          "options",
+          "createdBy",
+          "committedAt",
+          "committedBy",
+          "rolledBackAt",
+          "rolledBackBy",
+          "createdAt",
+          "updatedAt",
+          "items",
+          "summary"
         ]
       },
       "UpdatePromotionItemDto": {
@@ -29803,6 +32709,145 @@
           }
         }
       },
+      "StudentDiscountListItemDto": {
+        "type": "object",
+        "properties": {
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "discountTypeId": {
+            "type": "string"
+          },
+          "discountType": {
+            "$ref": "#/components/schemas/DiscountType"
+          },
+          "valueOverride": {
+            "type": "number",
+            "nullable": true,
+            "description": "Replaces the type's value for this student."
+          },
+          "fromPeriod": {
+            "type": "string",
+            "description": "First period (`YYYY-MM`) it applies to."
+          },
+          "toPeriod": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last period; null = open-ended."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "requestedByName",
+          "decidedByName",
+          "id",
+          "studentId",
+          "discountTypeId",
+          "valueOverride",
+          "fromPeriod",
+          "toPeriod",
+          "status",
+          "reason",
+          "requestedBy",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "RequestStudentDiscountDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discountTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueOverride": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "fromPeriod": {
+            "type": "string"
+          },
+          "toPeriod": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "studentId",
+          "discountTypeId",
+          "fromPeriod"
+        ]
+      },
       "StudentDiscount": {
         "type": "object",
         "properties": {
@@ -29895,41 +32940,6 @@
           "createdAt",
           "updatedAt",
           "orgId"
-        ]
-      },
-      "RequestStudentDiscountDto": {
-        "type": "object",
-        "properties": {
-          "studentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "discountTypeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "valueOverride": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 100000000000
-          },
-          "fromPeriod": {
-            "type": "string"
-          },
-          "toPeriod": {
-            "type": "string",
-            "nullable": true
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "studentId",
-          "discountTypeId",
-          "fromPeriod"
         ]
       },
       "DecisionDto": {
@@ -30102,283 +33112,109 @@
           }
         }
       },
-      "GenerateInvoicesDto": {
-        "type": "object",
-        "properties": {
-          "period": {
-            "type": "string",
-            "description": "`YYYY-MM`; defaults to this month."
-          },
-          "classIds": {
-            "description": "Only these classes; omit for all.",
-            "maxItems": 50,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        }
-      },
-      "BillingRun": {
+      "InvoiceLine": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string"
           },
-          "period": {
+          "invoiceId": {
             "type": "string"
           },
-          "automatic": {
-            "type": "boolean",
-            "description": "Started by the billing-day scheduler (else by hand)."
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
           },
-          "classIds": {
-            "description": "Classes it was limited to; empty = all.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "studentId": {
+            "type": "string"
           },
-          "invoicesCreated": {
-            "type": "number"
-          },
-          "linesCreated": {
-            "type": "number"
-          },
-          "startedBy": {
+          "kind": {
             "type": "string",
-            "nullable": true
+            "enum": [
+              "fee",
+              "fine",
+              "adhoc"
+            ]
           },
-          "finishedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "orgId": {
-            "type": "string"
-          },
-          "org": {
-            "$ref": "#/components/schemas/Organization"
-          }
-        },
-        "required": [
-          "id",
-          "period",
-          "automatic",
-          "classIds",
-          "invoicesCreated",
-          "linesCreated",
-          "startedBy",
-          "finishedAt",
-          "createdAt",
-          "orgId"
-        ]
-      },
-      "AdhocLineDto": {
-        "type": "object",
-        "properties": {
           "feeHeadId": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true
           },
-          "description": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "amount": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 100000000000
-          }
-        },
-        "required": [
-          "description",
-          "amount"
-        ]
-      },
-      "CreateInvoiceDto": {
-        "type": "object",
-        "properties": {
-          "studentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "dueDate": {
-            "type": "string",
-            "description": "Defaults to today in the school's zone."
-          },
-          "note": {
-            "type": "string",
-            "maxLength": 500
-          },
-          "lines": {
-            "minItems": 1,
-            "maxItems": 30,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AdhocLineDto"
-            }
-          }
-        },
-        "required": [
-          "studentId",
-          "lines"
-        ]
-      },
-      "CancelDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "AllocationDto": {
-        "type": "object",
-        "properties": {
-          "invoiceLineId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "amount": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 100000000000
-          }
-        },
-        "required": [
-          "invoiceLineId",
-          "amount"
-        ]
-      },
-      "CreatePaymentDto": {
-        "type": "object",
-        "properties": {
-          "studentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "guardianId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "cash",
-              "cheque",
-              "card",
-              "bank_slip"
+          "feeHead": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeHead"
+              }
             ]
           },
-          "amount": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 100000000000
-          },
-          "reference": {
+          "lateFineRuleId": {
             "type": "string",
-            "maxLength": 80
+            "nullable": true
           },
-          "allocations": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AllocationDto"
-            }
-          }
-        },
-        "required": [
-          "channel",
-          "amount"
-        ]
-      },
-      "Payment": {
-        "type": "object",
-        "properties": {
-          "id": {
+          "lateFineRule": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LateFineRule"
+              }
+            ]
+          },
+          "period": {
             "type": "string"
           },
-          "studentId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Set for one student's payment."
-          },
-          "student": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Student"
-              }
-            ]
-          },
-          "payerGuardianId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Set when a guardian pays for several children at once."
-          },
-          "payerGuardian": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Guardian"
-              }
-            ]
-          },
-          "channel": {
-            "type": "string",
-            "enum": [
-              "cash",
-              "cheque",
-              "card",
-              "bank_slip"
-            ]
+          "description": {
+            "type": "string"
           },
           "amount": {
             "type": "number"
           },
-          "reference": {
-            "type": "string",
-            "nullable": true,
-            "description": "Cheque number, card slip, bank slip reference."
+          "discount": {
+            "type": "number"
           },
-          "receivedBy": {
-            "type": "string",
-            "nullable": true
+          "discounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "discountTypeId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "discountTypeId",
+                "amount"
+              ]
+            }
           },
-          "receivedAt": {
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          },
+          "adjusted": {
+            "type": "number",
+            "description": "Approved waivers, corrections and refunds."
+          },
+          "allocated": {
+            "type": "number",
+            "description": "Live allocations (reversals take theirs back)."
+          },
+          "refunded": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "description": "Lines of a cancelled invoice."
+          },
+          "createdAt": {
             "format": "date-time",
             "type": "string"
           },
-          "receivedOn": {
-            "type": "string",
-            "description": "The school-day it was received (collector reports)."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "completed",
-              "reversed"
-            ]
-          },
-          "allocations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PaymentAllocation"
-            }
-          },
-          "createdAt": {
+          "updatedAt": {
             "format": "date-time",
             "type": "string"
           },
@@ -30391,16 +33227,23 @@
         },
         "required": [
           "id",
+          "invoiceId",
           "studentId",
-          "payerGuardianId",
-          "channel",
+          "kind",
+          "feeHeadId",
+          "lateFineRuleId",
+          "period",
+          "description",
           "amount",
-          "reference",
-          "receivedBy",
-          "receivedAt",
-          "receivedOn",
-          "status",
+          "discount",
+          "discounts",
+          "net",
+          "adjusted",
+          "allocated",
+          "refunded",
+          "cancelled",
           "createdAt",
+          "updatedAt",
           "orgId"
         ]
       },
@@ -30552,9 +33395,13 @@
           "orgId"
         ]
       },
-      "InvoiceLine": {
+      "InvoiceLineViewDto": {
         "type": "object",
         "properties": {
+          "outstanding": {
+            "type": "number",
+            "description": "`net − adjusted − allocated + refunded`, minor units."
+          },
           "id": {
             "type": "string"
           },
@@ -30666,6 +33513,7 @@
           }
         },
         "required": [
+          "outstanding",
           "id",
           "invoiceId",
           "studentId",
@@ -30685,6 +33533,632 @@
           "createdAt",
           "updatedAt",
           "orgId"
+        ]
+      },
+      "InvoiceViewDto": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "generated",
+              "adhoc"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "description": "An enrollment with invoices can't be deleted."
+          },
+          "enrollment": {
+            "$ref": "#/components/schemas/StudentEnrollment"
+          },
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM` billed (ad hoc invoices: the month issued)."
+          },
+          "issueDate": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "partially_paid",
+              "paid",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "discountTotal": {
+            "type": "number"
+          },
+          "fineTotal": {
+            "type": "number"
+          },
+          "netTotal": {
+            "type": "number"
+          },
+          "adjustedTotal": {
+            "type": "number"
+          },
+          "allocatedTotal": {
+            "type": "number"
+          },
+          "refundedTotal": {
+            "type": "number"
+          },
+          "bankReference": {
+            "type": "string",
+            "description": "Quoted on bank deposit slips (partner-bank collection, 1b)."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Due reminders sent so far (`fees.reminderDays`)."
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "number",
+            "description": "Minor units; 0 for paid and cancelled invoices."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineViewDto"
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "id",
+          "number",
+          "kind",
+          "studentId",
+          "enrollmentId",
+          "period",
+          "issueDate",
+          "dueDate",
+          "status",
+          "total",
+          "discountTotal",
+          "fineTotal",
+          "netTotal",
+          "adjustedTotal",
+          "allocatedTotal",
+          "refundedTotal",
+          "bankReference",
+          "note",
+          "remindersSent",
+          "createdBy",
+          "cancelledAt",
+          "cancelledBy",
+          "cancelReason",
+          "createdAt",
+          "updatedAt",
+          "outstanding"
+        ]
+      },
+      "GenerateInvoicesDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM`; defaults to this month."
+          },
+          "classIds": {
+            "description": "Only these classes; omit for all.",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "BillingPreviewClassDto": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "students": {
+            "type": "number",
+            "description": "Active students with fees that bill in the period."
+          },
+          "studentsToBill": {
+            "type": "number",
+            "description": "Of them, those who would get new lines (the rest are billed already)."
+          },
+          "lines": {
+            "type": "number",
+            "description": "New invoice lines."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units before discounts."
+          },
+          "discount": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "students",
+          "studentsToBill",
+          "lines",
+          "amount",
+          "discount",
+          "net"
+        ]
+      },
+      "BillingPreviewTotalsDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "Active students with fees that bill in the period."
+          },
+          "studentsToBill": {
+            "type": "number",
+            "description": "Of them, those who would get new lines (the rest are billed already)."
+          },
+          "lines": {
+            "type": "number",
+            "description": "New invoice lines."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units before discounts."
+          },
+          "discount": {
+            "type": "number"
+          },
+          "net": {
+            "type": "number",
+            "description": "`amount − discount`."
+          }
+        },
+        "required": [
+          "students",
+          "studentsToBill",
+          "lines",
+          "amount",
+          "discount",
+          "net"
+        ]
+      },
+      "BillingPreviewDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM`."
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPreviewClassDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BillingPreviewTotalsDto"
+          }
+        },
+        "required": [
+          "period",
+          "academicYearId",
+          "classes",
+          "totals"
+        ]
+      },
+      "BillingRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "automatic": {
+            "type": "boolean",
+            "description": "Started by the billing-day scheduler (else by hand)."
+          },
+          "classIds": {
+            "description": "Classes it was limited to; empty = all.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invoicesCreated": {
+            "type": "number"
+          },
+          "linesCreated": {
+            "type": "number"
+          },
+          "startedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "id",
+          "period",
+          "automatic",
+          "classIds",
+          "invoicesCreated",
+          "linesCreated",
+          "startedBy",
+          "finishedAt",
+          "createdAt",
+          "orgId"
+        ]
+      },
+      "StatementPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "The whole payment, minor units."
+          },
+          "applied": {
+            "type": "number",
+            "description": "The part of it allocated to these students' invoices."
+          },
+          "channel": {
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "reversed"
+            ],
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receiptId": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptStatus": {
+            "nullable": true,
+            "enum": [
+              "valid",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "applied",
+          "channel",
+          "status",
+          "receivedAt",
+          "receiptId",
+          "receiptNumber",
+          "receiptStatus"
+        ]
+      },
+      "FeeStatementDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number",
+            "description": "Minor units, as are the other totals."
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceViewDto"
+            }
+          },
+          "payments": {
+            "description": "Payments that settled these invoices, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPaymentDto"
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "billed",
+          "discounts",
+          "adjusted",
+          "collected",
+          "outstanding",
+          "invoices",
+          "payments"
+        ]
+      },
+      "AdhocLineDto": {
+        "type": "object",
+        "properties": {
+          "feeHeadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000000000
+          }
+        },
+        "required": [
+          "description",
+          "amount"
+        ]
+      },
+      "CreateInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string",
+            "description": "Defaults to today in the school's zone."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdhocLineDto"
+            }
+          }
+        },
+        "required": [
+          "studentId",
+          "lines"
+        ]
+      },
+      "CancelDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "AllocationDto": {
+        "type": "object",
+        "properties": {
+          "invoiceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000000000
+          }
+        },
+        "required": [
+          "invoiceLineId",
+          "amount"
+        ]
+      },
+      "CreatePaymentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "guardianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "allocations": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationDto"
+            }
+          }
+        },
+        "required": [
+          "channel",
+          "amount"
+        ]
+      },
+      "ReceiptAllocationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units."
+          },
+          "reversedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the receipt was cancelled."
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "invoiceLineId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM` of the line."
+          }
+        },
+        "required": [
+          "id",
+          "amount",
+          "reversedAt",
+          "invoiceId",
+          "invoiceNumber",
+          "studentId",
+          "studentName",
+          "admissionNumber",
+          "invoiceLineId",
+          "description",
+          "period"
         ]
       },
       "PaymentAllocation": {
@@ -30742,6 +34216,316 @@
           "orgId"
         ]
       },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set for one student's payment."
+          },
+          "student": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Student"
+              }
+            ]
+          },
+          "payerGuardianId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when a guardian pays for several children at once."
+          },
+          "payerGuardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Guardian"
+              }
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cheque number, card slip, bank slip reference."
+          },
+          "receivedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string",
+            "description": "The school-day it was received (collector reports)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "reversed"
+            ]
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "payerGuardianId",
+          "channel",
+          "amount",
+          "reference",
+          "receivedBy",
+          "receivedAt",
+          "receivedOn",
+          "status",
+          "createdAt",
+          "orgId"
+        ]
+      },
+      "ReceiptViewDto": {
+        "type": "object",
+        "properties": {
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptAllocationDto"
+            }
+          },
+          "issuedByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who took the payment and issued the receipt."
+          },
+          "cancelledByName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who cancelled it, when it was."
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "issuedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "allocations",
+          "issuedByName",
+          "cancelledByName",
+          "id",
+          "number",
+          "paymentId",
+          "issuedAt",
+          "issuedBy",
+          "status",
+          "cancelReason",
+          "cancelledBy",
+          "cancelledAt",
+          "orgId"
+        ]
+      },
+      "PaymentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set for one student's payment."
+          },
+          "student": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Student"
+              }
+            ]
+          },
+          "payerGuardianId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when a guardian pays for several children at once."
+          },
+          "payerGuardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Guardian"
+              }
+            ]
+          },
+          "channel": {
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cheque number, card slip, bank slip reference."
+          },
+          "receivedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receivedOn": {
+            "type": "string",
+            "description": "The school-day it was received (collector reports)."
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "reversed"
+            ],
+            "type": "string"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "receiptId": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "valid",
+              "cancelled"
+            ]
+          },
+          "receivedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "payerGuardianId",
+          "channel",
+          "amount",
+          "reference",
+          "receivedBy",
+          "receivedAt",
+          "receivedOn",
+          "status",
+          "createdAt",
+          "orgId",
+          "receiptId",
+          "receiptNumber",
+          "receiptStatus",
+          "receivedByName"
+        ]
+      },
       "ReceiptPdfDto": {
         "type": "object",
         "properties": {
@@ -30753,6 +34537,170 @@
             ]
           }
         }
+      },
+      "AdjustmentListItemDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "waiver",
+              "correction"
+            ]
+          },
+          "invoiceLineId": {
+            "type": "string"
+          },
+          "invoiceLine": {
+            "$ref": "#/components/schemas/InvoiceLine"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Refunds and waivers are positive; a correction may be negative."
+          },
+          "paidFrom": {
+            "type": "string",
+            "nullable": true,
+            "description": "Refunds: where the money is paid back from.",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "admissionNumber",
+          "invoiceNumber",
+          "requestedByName",
+          "decidedByName",
+          "id",
+          "type",
+          "invoiceLineId",
+          "invoiceId",
+          "amount",
+          "paidFrom",
+          "reason",
+          "status",
+          "requestedBy",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "RequestAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "waiver",
+              "correction"
+            ]
+          },
+          "invoiceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Positive; a correction may be negative (raises what is due).",
+            "minimum": -100000000000,
+            "maximum": 100000000000
+          },
+          "paidFrom": {
+            "type": "string",
+            "description": "Refunds: cash or bank (default cash).",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "type",
+          "invoiceLineId",
+          "amount",
+          "reason"
+        ]
       },
       "Adjustment": {
         "type": "object",
@@ -30851,38 +34799,476 @@
           "orgId"
         ]
       },
-      "RequestAdjustmentDto": {
+      "PendingApprovalsDto": {
         "type": "object",
         "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "refund",
-              "waiver",
-              "correction"
-            ]
+          "adjustments": {
+            "type": "number"
           },
-          "invoiceLineId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "paidFrom": {
-            "type": "string",
-            "description": "Refunds: cash or bank (default cash).",
-            "enum": [
-              "cash",
-              "bank"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
+          "discounts": {
+            "type": "number"
           }
         },
         "required": [
-          "type",
-          "invoiceLineId",
-          "reason"
+          "adjustments",
+          "discounts"
+        ]
+      },
+      "AgingBucketsDto": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number"
+          },
+          "0-30": {
+            "type": "number"
+          },
+          "31-60": {
+            "type": "number"
+          },
+          "61-90": {
+            "type": "number"
+          },
+          "90+": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "current",
+          "0-30",
+          "31-60",
+          "61-90",
+          "90+"
+        ]
+      },
+      "DueStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "number",
+            "description": "Everything still owed, in minor units."
+          },
+          "overdue": {
+            "type": "number",
+            "description": "The part past its due date."
+          },
+          "oldestDueDate": {
+            "type": "string"
+          },
+          "buckets": {
+            "$ref": "#/components/schemas/AgingBucketsDto"
+          }
+        },
+        "required": [
+          "studentId",
+          "admissionNumber",
+          "name",
+          "rollNo",
+          "classId",
+          "className",
+          "sectionId",
+          "sectionName",
+          "outstanding",
+          "overdue",
+          "oldestDueDate",
+          "buckets"
+        ]
+      },
+      "DueTotalsDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "buckets": {
+            "$ref": "#/components/schemas/AgingBucketsDto"
+          }
+        },
+        "required": [
+          "students",
+          "outstanding",
+          "buckets"
+        ]
+      },
+      "DuesReportDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueStudentDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DueTotalsDto"
+          }
+        },
+        "required": [
+          "asOf",
+          "students",
+          "totals"
+        ]
+      },
+      "DefaultersReportDto": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string"
+          },
+          "minDays": {
+            "type": "number"
+          },
+          "minAmount": {
+            "type": "number"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DueStudentDto"
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "minDays",
+          "minAmount",
+          "students"
+        ]
+      },
+      "DemandPeriodDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "billed": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "demand": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "billed",
+          "discounts",
+          "adjusted",
+          "demand",
+          "collected",
+          "outstanding"
+        ]
+      },
+      "DemandTotalsDto": {
+        "type": "object",
+        "properties": {
+          "billed": {
+            "type": "number"
+          },
+          "discounts": {
+            "type": "number"
+          },
+          "adjusted": {
+            "type": "number"
+          },
+          "demand": {
+            "type": "number"
+          },
+          "collected": {
+            "type": "number"
+          },
+          "outstanding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "billed",
+          "discounts",
+          "adjusted",
+          "demand",
+          "collected",
+          "outstanding"
+        ]
+      },
+      "CollectionVsDemandDto": {
+        "type": "object",
+        "properties": {
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DemandPeriodDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DemandTotalsDto"
+          }
+        },
+        "required": [
+          "periods",
+          "totals"
+        ]
+      },
+      "HeadCollectionDto": {
+        "type": "object",
+        "properties": {
+          "feeHeadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "head": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feeHeadId",
+          "head",
+          "kind",
+          "amount"
+        ]
+      },
+      "HeadWiseReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "heads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeadCollectionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "heads",
+          "total"
+        ]
+      },
+      "DiscountTypeTotalDto": {
+        "type": "object",
+        "properties": {
+          "discountTypeId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "Empty when the type has since been deleted."
+          },
+          "lines": {
+            "type": "number",
+            "description": "Invoice lines it reduced."
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "discountTypeId",
+          "name",
+          "lines",
+          "amount"
+        ]
+      },
+      "DiscountReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountTypeTotalDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "types",
+          "total"
+        ]
+      },
+      "CollectionReceiptDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "cancelled"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "cheque",
+              "card",
+              "bank_slip"
+            ]
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "payer": {
+            "type": "string"
+          },
+          "receivedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId",
+          "number",
+          "status",
+          "amount",
+          "channel",
+          "studentId",
+          "payer",
+          "receivedAt"
+        ]
+      },
+      "CollectorDayDto": {
+        "type": "object",
+        "properties": {
+          "receivedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "count": {
+            "type": "number",
+            "description": "Valid receipts."
+          },
+          "total": {
+            "type": "number"
+          },
+          "byChannel": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Per channel (`cash`, `cheque`, …), valid receipts only."
+          },
+          "cancelled": {
+            "type": "number",
+            "description": "What cancelled receipts would have added."
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionReceiptDto"
+            }
+          }
+        },
+        "required": [
+          "receivedBy",
+          "receivedByName",
+          "count",
+          "total",
+          "byChannel",
+          "cancelled",
+          "receipts"
+        ]
+      },
+      "DailyCollectionReportDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "collectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectorDayDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "collectors",
+          "total"
         ]
       },
       "ExpenseCategory": {
@@ -30926,6 +35312,166 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "UpdateExpenseCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive categories stay on old vouchers but take no new ones."
+          }
+        }
+      },
+      "ExpenseListItemDto": {
+        "type": "object",
+        "properties": {
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "voucherNo": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "paidFrom": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentFileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "voidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "createdByName",
+          "voidedByName",
+          "id",
+          "voucherNo",
+          "categoryId",
+          "amount",
+          "paidFrom",
+          "date",
+          "note",
+          "attachmentFileIds",
+          "createdBy",
+          "voidedAt",
+          "voidedBy",
+          "voidReason",
+          "createdAt",
+          "orgId"
+        ]
+      },
+      "StoredFileDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ]
+      },
+      "CreateExpenseDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "paidFrom": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "Defaults to today."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "attachmentFileIds": {
+            "description": "Files uploaded with `POST /expenses/attachments`.",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "categoryId",
+          "amount",
+          "paidFrom"
         ]
       },
       "Expense": {
@@ -31011,58 +35557,218 @@
           "orgId"
         ]
       },
-      "StoredFileDto": {
+      "ExpenseAttachmentDto": {
         "type": "object",
         "properties": {
           "fileId": {
             "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
           }
         },
         "required": [
-          "fileId"
+          "fileId",
+          "name",
+          "mime",
+          "size",
+          "url"
         ]
       },
-      "CreateExpenseDto": {
+      "ExpenseDetailDto": {
         "type": "object",
         "properties": {
-          "categoryId": {
+          "createdByName": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true
+          },
+          "voidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "voucherNo": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory"
           },
           "amount": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 100000000000
+            "type": "number"
           },
           "paidFrom": {
+            "enum": [
+              "cash",
+              "bank"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentFileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "voidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseAttachmentDto"
+            }
+          }
+        },
+        "required": [
+          "createdByName",
+          "voidedByName",
+          "id",
+          "voucherNo",
+          "categoryId",
+          "amount",
+          "paidFrom",
+          "date",
+          "note",
+          "attachmentFileIds",
+          "createdBy",
+          "voidedAt",
+          "voidedBy",
+          "voidReason",
+          "createdAt",
+          "orgId",
+          "attachments"
+        ]
+      },
+      "LedgerBookEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "income": {
+            "type": "number",
+            "description": "Minor units, as are the other amounts."
+          },
+          "expense": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number",
+            "description": "After this entry."
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "description",
+          "sourceType",
+          "sourceId",
+          "income",
+          "expense",
+          "balance"
+        ]
+      },
+      "LedgerBookDto": {
+        "type": "object",
+        "properties": {
+          "account": {
             "type": "string",
             "enum": [
               "cash",
               "bank"
             ]
           },
-          "date": {
-            "type": "string",
-            "description": "Defaults to today."
+          "from": {
+            "type": "string"
           },
-          "note": {
-            "type": "string",
-            "maxLength": 1000
+          "to": {
+            "type": "string"
           },
-          "attachmentFileIds": {
-            "description": "Files uploaded with `POST /expenses/attachments`.",
-            "maxItems": 10,
+          "opening": {
+            "type": "number"
+          },
+          "income": {
+            "type": "number"
+          },
+          "expense": {
+            "type": "number"
+          },
+          "closing": {
+            "type": "number"
+          },
+          "entries": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "$ref": "#/components/schemas/LedgerBookEntryDto"
             }
           }
         },
         "required": [
-          "categoryId",
-          "amount",
-          "paidFrom"
+          "account",
+          "from",
+          "to",
+          "opening",
+          "income",
+          "expense",
+          "closing",
+          "entries"
         ]
       },
       "Notification": {
@@ -31833,17 +36539,6 @@
             "type": "string",
             "description": "Session to add the class curriculum to; defaults to the current one.",
             "format": "uuid"
-          }
-        }
-      },
-      "ApplyHolidayTemplateDto": {
-        "type": "object",
-        "properties": {
-          "year": {
-            "type": "number",
-            "description": "Calendar year; defaults to the current one in the school's zone.",
-            "minimum": 2000,
-            "maximum": 2100
           }
         }
       },

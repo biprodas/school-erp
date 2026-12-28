@@ -7,13 +7,14 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiConsumes } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
 import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
@@ -25,6 +26,7 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import {
   FileUpload,
   requireFile,
+  UPLOAD_BODY,
 } from '~/modules/files/file-upload.interceptor';
 import { CancelDto } from '../dto/invoice.dto';
 import {
@@ -32,11 +34,17 @@ import {
   CreateExpenseCategoryDto,
   CreateExpenseDto,
   FilterExpenseDto,
+  UpdateExpenseCategoryDto,
 } from '../dto/report.dto';
+import {
+  ExpenseDetailDto,
+  ExpenseListItemDto,
+  LedgerBookDto,
+} from '../dto/ledger-view.dto';
 import { ExpenseService } from '../services/expense.service';
 import { LedgerService } from '../services/ledger.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { Expense } from '../entities/ledger.entity';
+import { Expense, ExpenseCategory } from '../entities/ledger.entity';
 
 /** Expense vouchers and their categories (PRD 6.10 ledger). */
 @ApiTags('Tenant / Fees')
@@ -66,7 +74,17 @@ export class ExpenseController {
     return this.expenses.createCategory(dto);
   }
 
-  @ApiPaginatedResponse(Expense)
+  @Patch('categories/:id')
+  @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE)
+  @ResponseMessage('Expense category updated')
+  updateCategory(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateExpenseCategoryDto,
+  ): Promise<ExpenseCategory> {
+    return this.expenses.updateCategory(id, dto);
+  }
+
+  @ApiPaginatedResponse(ExpenseListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Expenses')
@@ -80,6 +98,7 @@ export class ExpenseController {
   @Throttle(UPLOAD_THROTTLE)
   @UseInterceptors(FileUpload('attachment'))
   @ApiConsumes('multipart/form-data')
+  @ApiBody(UPLOAD_BODY)
   @ResponseMessage('Attachment uploaded')
   upload(@UploadedFile() file?: Express.Multer.File) {
     return this.expenses.uploadAttachment(requireFile(file));
@@ -88,8 +107,16 @@ export class ExpenseController {
   @Post()
   @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE)
   @ResponseMessage('Expense recorded')
-  create(@Body() dto: CreateExpenseDto) {
+  create(@Body() dto: CreateExpenseDto): Promise<Expense> {
     return this.expenses.create(dto);
+  }
+
+  /** One voucher, with download links for its attachments. */
+  @Get(':id')
+  @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE, PERMISSIONS.LEDGER_READ)
+  @ResponseMessage('Expense')
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ExpenseDetailDto> {
+    return this.expenses.findOne(id);
   }
 
   /** Keeps the voucher and reverses its ledger entry. */
@@ -97,7 +124,10 @@ export class ExpenseController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.EXPENSES_MANAGE)
   @ResponseMessage('Expense voided')
-  void(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelDto) {
+  void(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelDto,
+  ): Promise<Expense> {
     return this.expenses.void(id, dto.reason);
   }
 }
@@ -119,7 +149,7 @@ export class LedgerController {
   @Get('book')
   @RequirePermissions(PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Ledger book')
-  book(@Query() query: BookQueryDto) {
+  book(@Query() query: BookQueryDto): Promise<LedgerBookDto> {
     return this.ledger.book(query.account, query.from, query.to);
   }
 }

@@ -31,7 +31,12 @@ export class EnrollmentRepository extends BaseTenantRepository<StudentEnrollment
   findForStudent(studentId: string): Promise<StudentEnrollment[]> {
     return this.repo.find({
       where: { studentId },
-      relations: { academicYear: true, schoolClass: true, section: true },
+      relations: {
+        academicYear: true,
+        schoolClass: true,
+        section: { shift: true },
+        subjectGroup: true,
+      },
       order: { academicYear: { startDate: 'DESC' }, createdAt: 'DESC' },
     });
   }

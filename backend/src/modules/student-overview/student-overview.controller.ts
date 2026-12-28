@@ -12,6 +12,7 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { StudentScope } from '~/modules/students/services/student-scope.service';
+import { StudentOverviewDto } from './dto/student-overview.dto';
 import { StudentOverviewService } from './student-overview.service';
 
 @ApiTags('Tenant / Students')
@@ -33,7 +34,9 @@ export class StudentOverviewController {
   @Get(':id/overview')
   @RequirePermissions(PERMISSIONS.STUDENTS_READ)
   @ResponseMessage('Student overview')
-  async get(@Param('id', ParseUUIDPipe) id: string) {
+  async get(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<StudentOverviewDto> {
     await this.scope.assert(PERMISSIONS.STUDENTS_READ, id);
     return this.overview.overview(id, {
       medical: await this.scope.can(PERMISSIONS.STUDENT_MEDICAL_READ),

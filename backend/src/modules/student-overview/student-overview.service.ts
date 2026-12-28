@@ -8,6 +8,7 @@ import { StudentDocumentService } from '~/modules/students/services/student-docu
 import { StudentMedicalRecordService } from '~/modules/students/services/student-medical-record.service';
 import { StudentNoteService } from '~/modules/students/services/student-note.service';
 import { StudentService } from '~/modules/students/services/student.service';
+import { StudentOverviewDto } from './dto/student-overview.dto';
 
 /** What the caller may see in the 360 view. */
 export interface OverviewAccess {
@@ -22,10 +23,11 @@ export interface OverviewAccess {
 
 /**
  * The student 360 view (PRD 6.6): profile, current placement, enrollment
- * history, guardians, documents and notes at a glance. Health shows only
- * with `student_medical:read` (and is audited like any health read).
+ * history, guardians, documents and notes at a glance. With
+ * `student_medical:read` it says whether a medical record exists; the
+ * record itself is read (and the read audited) only from its own endpoint.
  * Attendance shows the current session so far (with `attendance:read`),
- * results the published ones (with `results:read`); fees join with M6.
+ * results the published ones (with `results:read`).
  */
 @Injectable()
 export class StudentOverviewService {
@@ -40,7 +42,10 @@ export class StudentOverviewService {
     private readonly results: ResultService,
   ) {}
 
-  async overview(studentId: string, access: OverviewAccess) {
+  async overview(
+    studentId: string,
+    access: OverviewAccess,
+  ): Promise<StudentOverviewDto> {
     // Sequential on purpose: every query shares the request's QueryRunner.
     const student = await this.students.findById(studentId);
     const photoUrl = await this.students.photoUrl(student);
@@ -58,7 +63,7 @@ export class StudentOverviewService {
         ? await this.guardians.listForStudent(studentId)
         : null,
       medical: access.medical
-        ? await this.medical.getForStudent(studentId)
+        ? { recorded: await this.medical.existsForStudent(studentId) }
         : null,
       documents: access.documents
         ? { count: await this.documents.countForStudent(studentId) }
@@ -78,8 +83,6 @@ export class StudentOverviewService {
       results: access.results
         ? await this.results.publishedFor(history.map((e) => e.id))
         : null,
-      // Filled in by fees (M6).
-      fees: null,
     };
   }
 }

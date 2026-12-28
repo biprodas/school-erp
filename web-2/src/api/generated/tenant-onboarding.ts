@@ -27,8 +27,8 @@ import type {
 import type {
   ApplyHolidayTemplateDto,
   ApplyTemplateDto,
+  HolidayTemplateResultDto,
   OnboardingApplyCurriculum200,
-  OnboardingApplyHolidays200,
   OnboardingChecklist200,
   OnboardingComplete200,
   OnboardingProgress200,
@@ -822,9 +822,9 @@ export const useOnboardingApplyGrading = <TError = ErrorType<unknown>,
  * @summary Adds Bangladesh's fixed-date government holidays for a year
 (idempotent) and lists the moon-dependent ones to add by hand.
  */
-export const onboardingApplyHolidays = async (applyHolidayTemplateDto: ApplyHolidayTemplateDto, options?: Parameters<typeof orvalFetch>[1]): Promise<OnboardingApplyHolidays200> => {
+export const onboardingApplyHolidays = async (applyHolidayTemplateDto: ApplyHolidayTemplateDto, options?: Parameters<typeof orvalFetch>[1]): Promise<HolidayTemplateResultDto> => {
 
-  return orvalFetch<OnboardingApplyHolidays200>(getOnboardingApplyHolidaysUrl(),
+  return orvalFetch<HolidayTemplateResultDto>(getOnboardingApplyHolidaysUrl(),
   {
     ...options,
     method: 'POST',

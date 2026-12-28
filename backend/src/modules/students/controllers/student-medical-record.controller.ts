@@ -17,7 +17,11 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { UpsertStudentMedicalRecordDto } from '../dto/upsert-student-medical-record.dto';
 import { StudentMedicalRecordService } from '../services/student-medical-record.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiNullableResponse,
+} from '~/common/decorators/api-response.decorators';
+import { StudentMedicalRecord } from '../entities/student-medical-record.entity';
 
 @ApiTags('Tenant / Students')
 @ApiBearerAuth('tenant-jwt')
@@ -34,6 +38,8 @@ export class StudentMedicalRecordController {
     private readonly scope: StudentScope,
   ) {}
 
+  /** Null until a record is saved. The read is audited. */
+  @ApiNullableResponse(StudentMedicalRecord)
   @Get()
   @RequirePermissions(PERMISSIONS.STUDENT_MEDICAL_READ)
   @ResponseMessage('Medical record')

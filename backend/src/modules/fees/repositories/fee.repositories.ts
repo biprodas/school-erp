@@ -93,6 +93,19 @@ abstract class FeeRepository<
   get org(): string {
     return this.orgId;
   }
+
+  /** Names of the school's members among these user ids. */
+  async memberNames(ids: (string | null)[]): Promise<Map<string, string>> {
+    const wanted = [...new Set(ids.filter((id): id is string => !!id))];
+    if (!wanted.length) return new Map();
+    const rows = await this.sql<{ id: string; name: string }[]>(
+      `SELECT u."id", u."name" FROM "users" u
+       JOIN "memberships" m ON m."user_id" = u."id" AND m."org_id" = $1
+       WHERE u."id" = ANY($2::uuid[])`,
+      [this.orgId, wanted],
+    );
+    return new Map(rows.map((r) => [r.id, r.name]));
+  }
 }
 
 @Injectable()

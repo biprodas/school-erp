@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 import { ImportMode, ImportType } from '../enums/import.enum';
@@ -20,6 +21,16 @@ export class StartImportDto {
   @IsOptional()
   @IsUUID('4')
   markSheetId?: string;
+}
+
+/**
+ * The multipart body as the OpenAPI document shows it, so the generated
+ * client sends the file. Multer takes `file` out of the body before
+ * validation, so it isn't part of `StartImportDto`.
+ */
+export class StartImportBodyDto extends StartImportDto {
+  @ApiProperty({ type: 'string', format: 'binary' })
+  file: unknown;
 }
 
 export class TemplateQueryDto {

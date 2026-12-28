@@ -28,8 +28,10 @@ import type {
   Adjustment,
   AdjustmentFindAll200,
   AdjustmentFindAllParams,
+  BillingPreviewDto,
   BillingRun,
   CancelDto,
+  CollectionVsDemandDto,
   CreateDiscountTypeDto,
   CreateExpenseCategoryDto,
   CreateExpenseDto,
@@ -38,12 +40,18 @@ import type {
   CreateInvoiceDto,
   CreateLateFineRuleDto,
   CreatePaymentDto,
+  DailyCollectionReportDto,
   DecisionDto,
+  DefaultersReportDto,
+  DiscountReportDto,
   DiscountType,
+  DuesReportDto,
   Expense,
   ExpenseCategory,
+  ExpenseDetailDto,
   ExpenseFindAll200,
   ExpenseFindAllParams,
+  ExpenseUploadBody,
   FeeHead,
   FeeReportCheck200,
   FeeReportCollectionVsDemandParams,
@@ -52,25 +60,31 @@ import type {
   FeeReportDiscountsParams,
   FeeReportDuesParams,
   FeeReportHeadWiseParams,
+  FeeStatementDto,
   FeeStructure,
   FeeStructureFindAllParams,
   GenerateInvoicesDto,
-  InvoiceCancel200,
-  InvoiceCreate201,
+  HeadWiseReportDto,
+  InvoiceFindAll200,
   InvoiceFindAllParams,
-  InvoiceFindOne200,
+  InvoiceViewDto,
   Job,
   LateFineRule,
+  LedgerBookDto,
   LedgerBookParams,
   PaymentFindAll200,
   PaymentFindAllParams,
+  PendingApprovalsDto,
   ReceiptPdfDto,
+  ReceiptViewDto,
   RequestAdjustmentDto,
   RequestStudentDiscountDto,
   StoredFileDto,
   StudentDiscount,
+  StudentDiscountFindAll200,
   StudentDiscountFindAllParams,
   UpdateDiscountTypeDto,
+  UpdateExpenseCategoryDto,
   UpdateFeeHeadDto,
   UpdateFeeStructureDto,
   UpdateLateFineRuleDto
@@ -1073,9 +1087,13 @@ export const useDiscountTypeUpdate = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/student-discounts?${stringifiedParams}` : `/api/student-discounts`
 }
 
-export const studentDiscountFindAll = async (params?: StudentDiscountFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDiscount[]> => {
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
+export const studentDiscountFindAll = async (params?: StudentDiscountFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDiscountFindAll200> => {
 
-  return orvalFetch<StudentDiscount[]>(getStudentDiscountFindAllUrl(params),
+  return orvalFetch<StudentDiscountFindAll200>(getStudentDiscountFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1118,6 +1136,10 @@ export type StudentDiscountFindAllQueryResult = NonNullable<Awaited<ReturnType<t
 export type StudentDiscountFindAllQueryError = ErrorType<unknown>
 
 
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  StudentDiscountFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1128,6 +1150,10 @@ export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof stud
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1138,10 +1164,18 @@ export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof stud
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -1677,9 +1711,9 @@ export const useLateFineRuleRemove = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/invoices?${stringifiedParams}` : `/api/invoices`
 }
 
-export const invoiceFindAll = async (params?: InvoiceFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const invoiceFindAll = async (params?: InvoiceFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceFindAll200> => {
 
-  return orvalFetch<void>(getInvoiceFindAllUrl(params),
+  return orvalFetch<InvoiceFindAll200>(getInvoiceFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1774,9 +1808,9 @@ export const getInvoiceCreateUrl = () => {
 /**
  * @summary An ad hoc invoice (fines, events).
  */
-export const invoiceCreate = async (createInvoiceDto: CreateInvoiceDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceCreate201> => {
+export const invoiceCreate = async (createInvoiceDto: CreateInvoiceDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceCreate201>(getInvoiceCreateUrl(),
+  return orvalFetch<InvoiceViewDto>(getInvoiceCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -1905,6 +1939,77 @@ export const useInvoiceGenerate = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getInvoiceGenerateMutationOptions(options), queryClient);
     }
+    export const getInvoicePreviewUrl = () => {
+
+
+
+
+  return `/api/invoices/generate/preview`
+}
+
+/**
+ * @summary What `generate` would bill, per class; nothing is written.
+ */
+export const invoicePreview = async (generateInvoicesDto: GenerateInvoicesDto, options?: Parameters<typeof orvalFetch>[1]): Promise<BillingPreviewDto> => {
+
+  return orvalFetch<BillingPreviewDto>(getInvoicePreviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(generateInvoicesDto)
+  }
+);}
+
+
+
+
+
+export const getInvoicePreviewMutationKey = () => ['invoicePreview'] as const;
+
+export const getInvoicePreviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext> => {
+
+const mutationKey = getInvoicePreviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof invoicePreview>>, InvoicePreviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  invoicePreview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InvoicePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof invoicePreview>>>
+    export type InvoicePreviewMutationBody = GenerateInvoicesDto
+    export type InvoicePreviewMutationError = ErrorType<unknown>
+    export type InvoicePreviewMutationVariables = {data: GenerateInvoicesDto}
+
+    /** @summary What `generate` would bill, per class; nothing is written. */
+export const useInvoicePreview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof invoicePreview>>, TError,InvoicePreviewMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof invoicePreview>>,
+        TError,
+        InvoicePreviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInvoicePreviewMutationOptions(options), queryClient);
+    }
     export const getInvoiceRunsUrl = () => {
 
 
@@ -2010,9 +2115,9 @@ export const getInvoiceStatementUrl = (studentId: string,) => {
 /**
  * @summary A student's invoices and balance.
  */
-export const invoiceStatement = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const invoiceStatement = async (studentId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<FeeStatementDto> => {
 
-  return orvalFetch<void>(getInvoiceStatementUrl(studentId),
+  return orvalFetch<FeeStatementDto>(getInvoiceStatementUrl(studentId),
   {
     ...options,
     method: 'GET'
@@ -2108,9 +2213,9 @@ export const getInvoiceFindOneUrl = (id: string,) => {
   return `/api/invoices/${id}`
 }
 
-export const invoiceFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceFindOne200> => {
+export const invoiceFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceFindOne200>(getInvoiceFindOneUrl(id),
+  return orvalFetch<InvoiceViewDto>(getInvoiceFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2206,9 +2311,9 @@ export const getInvoiceCancelUrl = (id: string,) => {
  * @summary Only while nothing is paid against it.
  */
 export const invoiceCancel = async (id: string,
-    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceCancel200> => {
+    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<InvoiceViewDto> => {
 
-  return orvalFetch<InvoiceCancel200>(getInvoiceCancelUrl(id),
+  return orvalFetch<InvoiceViewDto>(getInvoiceCancelUrl(id),
   {
     ...options,
     method: 'POST',
@@ -2277,9 +2382,9 @@ export const useInvoiceCancel = <TError = ErrorType<unknown>,
 /**
  * @summary Records, allocates and issues the receipt (returned).
  */
-export const paymentCollect = async (createPaymentDto: CreatePaymentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const paymentCollect = async (createPaymentDto: CreatePaymentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getPaymentCollectUrl(),
+  return orvalFetch<ReceiptViewDto>(getPaymentCollectUrl(),
   {
     ...options,
     method: 'POST',
@@ -2446,9 +2551,9 @@ export const getPaymentReceiptUrl = (id: string,) => {
   return `/api/payments/${id}/receipt`
 }
 
-export const paymentReceipt = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const paymentReceipt = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getPaymentReceiptUrl(id),
+  return orvalFetch<ReceiptViewDto>(getPaymentReceiptUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2540,9 +2645,9 @@ export const getReceiptFindOneUrl = (id: string,) => {
   return `/api/receipts/${id}`
 }
 
-export const receiptFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const receiptFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getReceiptFindOneUrl(id),
+  return orvalFetch<ReceiptViewDto>(getReceiptFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2638,9 +2743,9 @@ export const getReceiptCancelUrl = (id: string,) => {
  * @summary Needs a reason; the receipt stays, marked cancelled.
  */
 export const receiptCancel = async (id: string,
-    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getReceiptCancelUrl(id),
+  return orvalFetch<ReceiptViewDto>(getReceiptCancelUrl(id),
   {
     ...options,
     method: 'POST',
@@ -2785,6 +2890,9 @@ export const useReceiptPdf = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/fee-adjustments?${stringifiedParams}` : `/api/fee-adjustments`
 }
 
+/**
+ * @summary Newest first; limited to the caller's sections when they have some.
+ */
 export const adjustmentFindAll = async (params?: AdjustmentFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AdjustmentFindAll200> => {
 
   return orvalFetch<AdjustmentFindAll200>(getAdjustmentFindAllUrl(params),
@@ -2830,6 +2938,7 @@ export type AdjustmentFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type AdjustmentFindAllQueryError = ErrorType<unknown>
 
 
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  AdjustmentFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2840,6 +2949,7 @@ export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmen
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2850,10 +2960,12 @@ export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmen
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -3074,7 +3186,101 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAdjustmentRejectMutationOptions(options), queryClient);
     }
-    export const getFeeReportDuesUrl = (params?: FeeReportDuesParams,) => {
+    export const getFeeApprovalPendingUrl = () => {
+
+
+
+
+  return `/api/fee-approvals/pending`
+}
+
+export const feeApprovalPending = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<PendingApprovalsDto> => {
+
+  return orvalFetch<PendingApprovalsDto>(getFeeApprovalPendingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFeeApprovalPendingQueryKey = () => {
+    const queryKey = [
+    `/api/fee-approvals/pending`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof feeApprovalPending>>, ErrorType<unknown>>;
+    }
+
+
+export const getFeeApprovalPendingQueryOptions = <TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFeeApprovalPendingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof feeApprovalPending>>> = ({ signal }) => feeApprovalPending({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+}
+
+export type FeeApprovalPendingQueryResult = NonNullable<Awaited<ReturnType<typeof feeApprovalPending>>>
+export type FeeApprovalPendingQueryError = ErrorType<unknown>
+
+
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feeApprovalPending>>,
+          TError,
+          Awaited<ReturnType<typeof feeApprovalPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feeApprovalPending>>,
+          TError,
+          Awaited<ReturnType<typeof feeApprovalPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> } {
+
+  const queryOptions = getFeeApprovalPendingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getFeeReportDuesUrl = (params?: FeeReportDuesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3092,9 +3298,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Who owes what, with aging buckets (0–30, 31–60, 61–90, 90+ days).
  */
-export const feeReportDues = async (params?: FeeReportDuesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDues = async (params?: FeeReportDuesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DuesReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDuesUrl(params),
+  return orvalFetch<DuesReportDto>(getFeeReportDuesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3197,9 +3403,9 @@ export const getFeeReportDefaultersUrl = (params?: FeeReportDefaultersParams,) =
   return stringifiedParams.length > 0 ? `/api/fees/reports/defaulters?${stringifiedParams}` : `/api/fees/reports/defaulters`
 }
 
-export const feeReportDefaulters = async (params?: FeeReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDefaulters = async (params?: FeeReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DefaultersReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDefaultersUrl(params),
+  return orvalFetch<DefaultersReportDto>(getFeeReportDefaultersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3298,9 +3504,9 @@ export const getFeeReportCollectionVsDemandUrl = (params: FeeReportCollectionVsD
   return stringifiedParams.length > 0 ? `/api/fees/reports/collection-vs-demand?${stringifiedParams}` : `/api/fees/reports/collection-vs-demand`
 }
 
-export const feeReportCollectionVsDemand = async (params: FeeReportCollectionVsDemandParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportCollectionVsDemand = async (params: FeeReportCollectionVsDemandParams, options?: Parameters<typeof orvalFetch>[1]): Promise<CollectionVsDemandDto> => {
 
-  return orvalFetch<void>(getFeeReportCollectionVsDemandUrl(params),
+  return orvalFetch<CollectionVsDemandDto>(getFeeReportCollectionVsDemandUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3399,9 +3605,9 @@ export const getFeeReportHeadWiseUrl = (params: FeeReportHeadWiseParams,) => {
   return stringifiedParams.length > 0 ? `/api/fees/reports/head-wise?${stringifiedParams}` : `/api/fees/reports/head-wise`
 }
 
-export const feeReportHeadWise = async (params: FeeReportHeadWiseParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportHeadWise = async (params: FeeReportHeadWiseParams, options?: Parameters<typeof orvalFetch>[1]): Promise<HeadWiseReportDto> => {
 
-  return orvalFetch<void>(getFeeReportHeadWiseUrl(params),
+  return orvalFetch<HeadWiseReportDto>(getFeeReportHeadWiseUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3500,9 +3706,9 @@ export const getFeeReportDiscountsUrl = (params: FeeReportDiscountsParams,) => {
   return stringifiedParams.length > 0 ? `/api/fees/reports/discounts?${stringifiedParams}` : `/api/fees/reports/discounts`
 }
 
-export const feeReportDiscounts = async (params: FeeReportDiscountsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDiscounts = async (params: FeeReportDiscountsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DiscountReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDiscountsUrl(params),
+  return orvalFetch<DiscountReportDto>(getFeeReportDiscountsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3604,9 +3810,9 @@ export const getFeeReportDailyCollectionUrl = (params?: FeeReportDailyCollection
 /**
  * @summary Each collector's payments and receipts for a day.
  */
-export const feeReportDailyCollection = async (params?: FeeReportDailyCollectionParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const feeReportDailyCollection = async (params?: FeeReportDailyCollectionParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DailyCollectionReportDto> => {
 
-  return orvalFetch<void>(getFeeReportDailyCollectionUrl(params),
+  return orvalFetch<DailyCollectionReportDto>(getFeeReportDailyCollectionUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3926,6 +4132,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getExpenseCreateCategoryMutationOptions(options), queryClient);
     }
+    export const getExpenseUpdateCategoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/expenses/categories/${id}`
+}
+
+export const expenseUpdateCategory = async (id: string,
+    updateExpenseCategoryDto: UpdateExpenseCategoryDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ExpenseCategory> => {
+
+  return orvalFetch<ExpenseCategory>(getExpenseUpdateCategoryUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateExpenseCategoryDto)
+  }
+);}
+
+
+
+
+
+export const getExpenseUpdateCategoryMutationKey = () => ['expenseUpdateCategory'] as const;
+
+export const getExpenseUpdateCategoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpdateCategory>>, TError,ExpenseUpdateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof expenseUpdateCategory>>, TError,ExpenseUpdateCategoryMutationVariables, TContext> => {
+
+const mutationKey = getExpenseUpdateCategoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof expenseUpdateCategory>>, ExpenseUpdateCategoryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  expenseUpdateCategory(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExpenseUpdateCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof expenseUpdateCategory>>>
+    export type ExpenseUpdateCategoryMutationBody = UpdateExpenseCategoryDto
+    export type ExpenseUpdateCategoryMutationError = ErrorType<unknown>
+    export type ExpenseUpdateCategoryMutationVariables = {id: string;data: UpdateExpenseCategoryDto}
+
+    export const useExpenseUpdateCategory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpdateCategory>>, TError,ExpenseUpdateCategoryMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof expenseUpdateCategory>>,
+        TError,
+        ExpenseUpdateCategoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExpenseUpdateCategoryMutationOptions(options), queryClient);
+    }
     export const getExpenseFindAllUrl = (params?: ExpenseFindAllParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4105,14 +4379,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Multipart `file` (image or PDF); pass its id in `attachmentFileIds`.
  */
-export const expenseUpload = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<StoredFileDto> => {
+export const expenseUpload = async (expenseUploadBody: ExpenseUploadBody, options?: Parameters<typeof orvalFetch>[1]): Promise<StoredFileDto> => {
+    const formData = new FormData();
+formData.append(`file`, expenseUploadBody.file);
 
   return orvalFetch<StoredFileDto>(getExpenseUploadUrl(),
   {
     ...options,
     method: 'POST'
-
-
+    ,
+    body: formData
   }
 );}
 
@@ -4123,8 +4399,8 @@ export const expenseUpload = async ( options?: Parameters<typeof orvalFetch>[1])
 export const getExpenseUploadMutationKey = () => ['expenseUpload'] as const;
 
 export const getExpenseUploadMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,void, TContext>, request?: SecondParameter<typeof orvalFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,ExpenseUploadMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,ExpenseUploadMutationVariables, TContext> => {
 
 const mutationKey = getExpenseUploadMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -4136,10 +4412,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof expenseUpload>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof expenseUpload>>, ExpenseUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  expenseUpload(requestOptions)
+          return  expenseUpload(data,requestOptions)
         }
 
 
@@ -4150,22 +4426,123 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ExpenseUploadMutationResult = NonNullable<Awaited<ReturnType<typeof expenseUpload>>>
-
+    export type ExpenseUploadMutationBody = ExpenseUploadBody
     export type ExpenseUploadMutationError = ErrorType<unknown>
-
+    export type ExpenseUploadMutationVariables = {data: ExpenseUploadBody}
 
     /** @summary Multipart `file` (image or PDF); pass its id in `attachmentFileIds`. */
 export const useExpenseUpload = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,void, TContext>, request?: SecondParameter<typeof orvalFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expenseUpload>>, TError,ExpenseUploadMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof expenseUpload>>,
         TError,
-        void,
+        ExpenseUploadMutationVariables,
         TContext
       > => {
       return useMutation(getExpenseUploadMutationOptions(options), queryClient);
     }
-    export const getExpenseVoidUrl = (id: string,) => {
+    export const getExpenseFindOneUrl = (id: string,) => {
+
+
+
+
+  return `/api/expenses/${id}`
+}
+
+/**
+ * @summary One voucher, with download links for its attachments.
+ */
+export const expenseFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ExpenseDetailDto> => {
+
+  return orvalFetch<ExpenseDetailDto>(getExpenseFindOneUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExpenseFindOneQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/expenses/${id}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof expenseFindOne>>, ErrorType<unknown>>;
+    }
+
+
+export const getExpenseFindOneQueryOptions = <TData = Awaited<ReturnType<typeof expenseFindOne>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExpenseFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof expenseFindOne>>> = ({ signal }) => expenseFindOne(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> }
+}
+
+export type ExpenseFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof expenseFindOne>>>
+export type ExpenseFindOneQueryError = ErrorType<unknown>
+
+
+/** @summary One voucher, with download links for its attachments. */
+export function useExpenseFindOne<TData = Awaited<ReturnType<typeof expenseFindOne>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof expenseFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof expenseFindOne>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> }
+/** @summary One voucher, with download links for its attachments. */
+export function useExpenseFindOne<TData = Awaited<ReturnType<typeof expenseFindOne>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof expenseFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof expenseFindOne>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> }
+/** @summary One voucher, with download links for its attachments. */
+export function useExpenseFindOne<TData = Awaited<ReturnType<typeof expenseFindOne>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> }
+/** @summary One voucher, with download links for its attachments. */
+export function useExpenseFindOne<TData = Awaited<ReturnType<typeof expenseFindOne>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof expenseFindOne>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> } {
+
+  const queryOptions = getExpenseFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof expenseFindOne>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getExpenseVoidUrl = (id: string,) => {
 
 
 
@@ -4252,9 +4629,9 @@ export const useExpenseVoid = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/ledger/book?${stringifiedParams}` : `/api/ledger/book`
 }
 
-export const ledgerBook = async (params: LedgerBookParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const ledgerBook = async (params: LedgerBookParams, options?: Parameters<typeof orvalFetch>[1]): Promise<LedgerBookDto> => {
 
-  return orvalFetch<void>(getLedgerBookUrl(params),
+  return orvalFetch<LedgerBookDto>(getLedgerBookUrl(params),
   {
     ...options,
     method: 'GET'

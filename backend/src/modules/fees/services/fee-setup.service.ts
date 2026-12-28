@@ -157,7 +157,7 @@ export class FeeSetupService {
         academicYearId,
         ...(classIds ? { classId: In(classIds) } : {}),
       },
-      relations: { items: { feeHead: true } },
+      relations: { items: { feeHead: true }, schoolClass: true },
     });
   }
 

@@ -24,6 +24,8 @@ import { SettingsService } from '~/modules/settings/services/settings.service';
 import { StudentService } from '~/modules/students/services/student.service';
 import { allocate, AllocationError, lineOutstanding } from '../domain/fee-math';
 import { CreatePaymentDto, FilterPaymentDto } from '../dto/payment.dto';
+import { StatementPaymentDto } from '../dto/invoice-view.dto';
+import { PaymentListItemDto, ReceiptViewDto } from '../dto/receipt-view.dto';
 import type { InvoiceLine } from '../entities/invoice.entity';
 import type { Payment, Receipt } from '../entities/payment.entity';
 import {
@@ -74,7 +76,7 @@ export class PaymentService {
   ) {}
 
   /** Records a payment, allocates it and issues the receipt. */
-  collect(dto: CreatePaymentDto) {
+  collect(dto: CreatePaymentDto): Promise<ReceiptViewDto> {
     return this.ds.runInTransaction(async () => {
       if (!!dto.studentId === !!dto.guardianId) {
         throw new BadRequestException({
@@ -196,7 +198,7 @@ export class PaymentService {
   }
 
   /** Cancels a receipt: reverses its payment and releases the allocations. */
-  cancelReceipt(id: string, reason: string) {
+  cancelReceipt(id: string, reason: string): Promise<ReceiptViewDto> {
     return this.ds.runInTransaction(async () => {
       const receipt = await this.receiptRepo.findOne({
         where: { id },
@@ -276,7 +278,9 @@ export class PaymentService {
     });
   }
 
-  findPayments(filter: FilterPaymentDto): Promise<Paginated<Payment>> {
+  async findPayments(
+    filter: FilterPaymentDto,
+  ): Promise<Paginated<PaymentListItemDto>> {
     const where: FindOptionsWhere<Payment> = {};
     if (filter.studentId) where.studentId = filter.studentId;
     if (filter.receivedBy) where.receivedBy = filter.receivedBy;
@@ -287,7 +291,7 @@ export class PaymentService {
         filter.to ?? '9999-12-31',
       );
     }
-    return this.paymentRepo.findPage(
+    const found = await this.paymentRepo.findPage(
       {
         where,
         relations: { student: true, payerGuardian: true },
@@ -295,33 +299,62 @@ export class PaymentService {
       },
       filter,
     );
+    const ids = found.items.map((p) => p.id);
+    const receipts = ids.length
+      ? await this.receiptRepo.find({ where: { paymentId: In(ids) } })
+      : [];
+    const receiptOf = new Map(receipts.map((r) => [r.paymentId, r]));
+    const names = await this.paymentRepo.memberNames(
+      found.items.map((p) => p.receivedBy),
+    );
+    return new Paginated(
+      found.items.map((p) => {
+        const r = receiptOf.get(p.id);
+        return Object.assign(p, {
+          receiptId: r?.id ?? null,
+          receiptNumber: r?.number ?? null,
+          receiptStatus: r?.status ?? null,
+          receivedByName: (p.receivedBy && names.get(p.receivedBy)) || null,
+        });
+      }),
+      found.meta.total,
+      found.meta,
+    );
   }
 
   /**
    * Payments that settled any invoice of these students (the portal's
    * payment history), newest first, with their receipts.
    */
-  async paymentsForStudents(studentIds: string[]) {
+  async paymentsForStudents(
+    studentIds: string[],
+  ): Promise<StatementPaymentDto[]> {
     if (!studentIds.length) return [];
-    const rows = await this.paymentRepo.sql<{ payment_id: string }[]>(
-      `SELECT DISTINCT a."payment_id" FROM "payment_allocations" a
+    const rows = await this.paymentRepo.sql<
+      { payment_id: string; applied: string }[]
+    >(
+      `SELECT a."payment_id", SUM(a."amount")::text AS applied
+       FROM "payment_allocations" a
        JOIN "invoices" i ON i."id" = a."invoice_id"
-       WHERE a."org_id" = $1 AND i."student_id" = ANY($2::uuid[])`,
+       WHERE a."org_id" = $1 AND i."student_id" = ANY($2::uuid[])
+       GROUP BY a."payment_id"`,
       [this.paymentRepo.org, studentIds],
     );
+    const applied = new Map(rows.map((r) => [r.payment_id, Number(r.applied)]));
     const payments = (
       await this.paymentRepo.findByIds(rows.map((r) => r.payment_id))
     ).sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
-    const receipts = await this.receiptRepo.find({
-      where: payments.length
-        ? { paymentId: In(payments.map((p) => p.id)) }
-        : { id: In([]) },
-    });
+    const receipts = payments.length
+      ? await this.receiptRepo.find({
+          where: { paymentId: In(payments.map((p) => p.id)) },
+        })
+      : [];
     return payments.map((p) => {
       const r = receipts.find((x) => x.paymentId === p.id);
       return {
         id: p.id,
         amount: p.amount,
+        applied: applied.get(p.id) ?? 0,
         channel: p.channel,
         status: p.status,
         receivedAt: p.receivedAt,
@@ -347,7 +380,7 @@ export class PaymentService {
   }
 
   /** A receipt with its payment and what the payment settled. */
-  async receipt(id: string) {
+  async receipt(id: string): Promise<ReceiptViewDto> {
     const receipt = await this.receiptRepo.findOne({
       where: { id },
       relations: { payment: { student: true, payerGuardian: true } },
@@ -356,7 +389,7 @@ export class PaymentService {
     return this.receiptView(receipt);
   }
 
-  async receiptForPayment(paymentId: string) {
+  async receiptForPayment(paymentId: string): Promise<ReceiptViewDto> {
     const receipt = await this.receiptRepo.findOne({ where: { paymentId } });
     if (!receipt) throw new NotFoundException('Receipt not found');
     return this.receipt(receipt.id);
@@ -372,14 +405,20 @@ export class PaymentService {
     });
   }
 
-  private async receiptView(receipt: Receipt) {
+  private async receiptView(receipt: Receipt): Promise<ReceiptViewDto> {
     const allocations = await this.allocationRepo.find({
       where: { paymentId: receipt.paymentId },
       relations: { invoiceLine: true, invoice: { student: true } },
       order: { createdAt: 'ASC' },
     });
-    return {
-      ...receipt,
+    const names = await this.paymentRepo.memberNames([
+      receipt.issuedBy,
+      receipt.cancelledBy,
+    ]);
+    return Object.assign(receipt, {
+      issuedByName: (receipt.issuedBy && names.get(receipt.issuedBy)) || null,
+      cancelledByName:
+        (receipt.cancelledBy && names.get(receipt.cancelledBy)) || null,
       allocations: allocations.map((a) => ({
         id: a.id,
         amount: a.amount,
@@ -393,9 +432,10 @@ export class PaymentService {
         description: a.invoiceLine?.description ?? '',
         period: a.invoiceLine?.period ?? '',
       })),
-    };
+    });
   }
 
+  /** Names of this school's members, by user id. */
   /**
    * The students' lines on open invoices, row-locked (in id order, so
    * concurrent collections can't deadlock) until the transaction ends.

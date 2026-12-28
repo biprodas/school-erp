@@ -27,7 +27,7 @@ import {
 import { CancelDto } from '../dto/invoice.dto';
 import { PaymentService } from '../services/payment.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { Payment } from '../entities/payment.entity';
+import { PaymentListItemDto, ReceiptViewDto } from '../dto/receipt-view.dto';
 
 /**
  * Counter collection and receipts (PRD 6.10). Payments are never edited
@@ -51,11 +51,11 @@ export class PaymentController {
   @Idempotent()
   @RequirePermissions(PERMISSIONS.FEES_COLLECT)
   @ResponseMessage('Payment recorded')
-  collect(@Body() dto: CreatePaymentDto) {
+  collect(@Body() dto: CreatePaymentDto): Promise<ReceiptViewDto> {
     return this.payments.collect(dto);
   }
 
-  @ApiPaginatedResponse(Payment)
+  @ApiPaginatedResponse(PaymentListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Payments')
@@ -66,7 +66,7 @@ export class PaymentController {
   @Get(':id/receipt')
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Receipt')
-  receipt(@Param('id', ParseUUIDPipe) id: string) {
+  receipt(@Param('id', ParseUUIDPipe) id: string): Promise<ReceiptViewDto> {
     return this.payments.receiptForPayment(id);
   }
 }
@@ -87,7 +87,7 @@ export class ReceiptController {
   @Get(':id')
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Receipt')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ReceiptViewDto> {
     return this.payments.receipt(id);
   }
 
@@ -96,7 +96,10 @@ export class ReceiptController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_CANCEL_RECEIPT)
   @ResponseMessage('Receipt cancelled')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelDto) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelDto,
+  ): Promise<ReceiptViewDto> {
     return this.payments.cancelReceipt(id, dto.reason);
   }
 

@@ -21,9 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GeoDistricts200Item,
-  GeoDivisions200Item,
-  GeoUpazilas200Item
+  GeoUnitDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -58,9 +56,9 @@ export const getGeoDivisionsUrl = () => {
   return `/api/public/geo/divisions`
 }
 
-export const geoDivisions = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<GeoDivisions200Item[]> => {
+export const geoDivisions = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<GeoUnitDto[]> => {
 
-  return orvalFetch<GeoDivisions200Item[]>(getGeoDivisionsUrl(),
+  return orvalFetch<GeoUnitDto[]>(getGeoDivisionsUrl(),
   {
     ...options,
     method: 'GET'
@@ -152,9 +150,9 @@ export const getGeoDistrictsUrl = (id: number,) => {
   return `/api/public/geo/divisions/${id}/districts`
 }
 
-export const geoDistricts = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<GeoDistricts200Item[]> => {
+export const geoDistricts = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<GeoUnitDto[]> => {
 
-  return orvalFetch<GeoDistricts200Item[]>(getGeoDistrictsUrl(id),
+  return orvalFetch<GeoUnitDto[]>(getGeoDistrictsUrl(id),
   {
     ...options,
     method: 'GET'
@@ -246,9 +244,9 @@ export const getGeoUpazilasUrl = (id: number,) => {
   return `/api/public/geo/districts/${id}/upazilas`
 }
 
-export const geoUpazilas = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<GeoUpazilas200Item[]> => {
+export const geoUpazilas = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<GeoUnitDto[]> => {
 
-  return orvalFetch<GeoUpazilas200Item[]>(getGeoUpazilasUrl(id),
+  return orvalFetch<GeoUnitDto[]>(getGeoUpazilasUrl(id),
   {
     ...options,
     method: 'GET'

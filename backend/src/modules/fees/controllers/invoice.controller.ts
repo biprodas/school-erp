@@ -1,3 +1,9 @@
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import {
+  BillingPreviewDto,
+  FeeStatementDto,
+  InvoiceViewDto,
+} from '../dto/invoice-view.dto';
 import {
   Body,
   Controller,
@@ -51,6 +57,7 @@ export class InvoiceController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_READ)
+  @ApiPaginatedResponse(InvoiceViewDto)
   @ResponseMessage('Invoices')
   async findAll(@Query() filter: FilterInvoiceDto) {
     return this.invoices.findFiltered(filter, await this.allowed());
@@ -65,6 +72,15 @@ export class InvoiceController {
     return this.billing.start(dto);
   }
 
+  /** What `generate` would bill, per class; nothing is written. */
+  @Post('generate/preview')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(PERMISSIONS.FEES_BILL)
+  @ResponseMessage('Billing preview')
+  preview(@Body() dto: GenerateInvoicesDto): Promise<BillingPreviewDto> {
+    return this.billing.preview(dto);
+  }
+
   @Get('billing-runs')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Billing runs')
@@ -76,7 +92,9 @@ export class InvoiceController {
   @Get('statement/:studentId')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Fee statement')
-  async statement(@Param('studentId', ParseUUIDPipe) studentId: string) {
+  async statement(
+    @Param('studentId', ParseUUIDPipe) studentId: string,
+  ): Promise<FeeStatementDto> {
     await this.students.assert(PERMISSIONS.FEES_READ, studentId);
     return this.invoices.statement(studentId);
   }
@@ -85,14 +103,16 @@ export class InvoiceController {
   @Post()
   @RequirePermissions(PERMISSIONS.FEES_BILL)
   @ResponseMessage('Invoice created')
-  create(@Body() dto: CreateInvoiceDto) {
+  create(@Body() dto: CreateInvoiceDto): Promise<InvoiceViewDto> {
     return this.invoices.create(dto);
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Invoice')
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<InvoiceViewDto> {
     return this.invoices.findById(id, await this.allowed());
   }
 
@@ -101,7 +121,10 @@ export class InvoiceController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_BILL)
   @ResponseMessage('Invoice cancelled')
-  async cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelDto) {
+  async cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelDto,
+  ): Promise<InvoiceViewDto> {
     if ((await this.allowed()) !== null)
       throw new NotFoundException('Invoice not found');
     return this.invoices.cancel(id, dto.reason);

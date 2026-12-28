@@ -28,11 +28,9 @@ import type {
   CreatePromotionBatchDto,
   Job,
   PromotionBatchItem,
-  PromotionCreate201,
   PromotionFindAll200,
   PromotionFindAllParams,
-  PromotionPreview200,
-  PromotionRollback201,
+  PromotionPreviewDto,
   UpdatePromotionItemDto
 } from './model';
 
@@ -192,9 +190,9 @@ export const getPromotionCreateUrl = () => {
 /**
  * @summary Builds the draft and returns the preview.
  */
-export const promotionCreate = async (createPromotionBatchDto: CreatePromotionBatchDto, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionCreate201> => {
+export const promotionCreate = async (createPromotionBatchDto: CreatePromotionBatchDto, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionPreviewDto> => {
 
-  return orvalFetch<PromotionCreate201>(getPromotionCreateUrl(),
+  return orvalFetch<PromotionPreviewDto>(getPromotionCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -260,9 +258,9 @@ export const usePromotionCreate = <TError = ErrorType<unknown>,
   return `/api/promotions/batches/${id}`
 }
 
-export const promotionPreview = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionPreview200> => {
+export const promotionPreview = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionPreviewDto> => {
 
-  return orvalFetch<PromotionPreview200>(getPromotionPreviewUrl(id),
+  return orvalFetch<PromotionPreviewDto>(getPromotionPreviewUrl(id),
   {
     ...options,
     method: 'GET'
@@ -569,9 +567,9 @@ export const usePromotionCommit = <TError = ErrorType<unknown>,
 /**
  * @summary Within 24 hours of the commit, while nothing uses the new rows.
  */
-export const promotionRollback = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionRollback201> => {
+export const promotionRollback = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PromotionPreviewDto> => {
 
-  return orvalFetch<PromotionRollback201>(getPromotionRollbackUrl(id),
+  return orvalFetch<PromotionPreviewDto>(getPromotionRollbackUrl(id),
   {
     ...options,
     method: 'POST'

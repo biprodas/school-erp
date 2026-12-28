@@ -4,13 +4,22 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { In, IsNull, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import {
+  FindOptionsWhere,
+  In,
+  IsNull,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+} from 'typeorm';
+import { DEFAULT_PAGE_SIZE } from '~/common/dto/pagination-query.dto';
+import { Paginated } from '~/common/dto/paginated.dto';
 import { RequestContext } from '~/shared/request-context/request-context.service';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import { StudentService } from '~/modules/students/services/student.service';
+import { StudentDiscountListItemDto } from '../dto/approval.dto';
 import {
   DecisionDto,
   FilterStudentDiscountDto,
@@ -38,11 +47,48 @@ export class StudentDiscountService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  list(filter: FilterStudentDiscountDto): Promise<StudentDiscount[]> {
-    return this.discountRepo.find({
-      where: { studentId: filter.studentId, status: filter.status },
-      relations: { discountType: true, student: true },
-      order: { createdAt: 'DESC' },
+  /**
+   * Discounts newest first. Callers limited to some sections see only the
+   * student they name (checked by the controller).
+   */
+  async list(
+    filter: FilterStudentDiscountDto,
+    scoped = false,
+  ): Promise<Paginated<StudentDiscountListItemDto>> {
+    if (scoped && !filter.studentId) {
+      const { page = 1, limit = DEFAULT_PAGE_SIZE } = filter;
+      return new Paginated<StudentDiscountListItemDto>([], 0, { page, limit });
+    }
+    const where: FindOptionsWhere<StudentDiscount> = {};
+    if (filter.studentId) where.studentId = filter.studentId;
+    if (filter.status) where.status = filter.status;
+    const found = await this.discountRepo.findPage(
+      {
+        where,
+        relations: { discountType: true, student: true },
+        order: { createdAt: 'DESC' },
+      },
+      filter,
+    );
+    const names = await this.discountRepo.memberNames(
+      found.items.flatMap((d) => [d.requestedBy, d.decidedBy]),
+    );
+    const name = (id: string | null) => (id && names.get(id)) || null;
+    return new Paginated(
+      found.items.map((d) =>
+        Object.assign(d, {
+          requestedByName: name(d.requestedBy),
+          decidedByName: name(d.decidedBy),
+        }),
+      ),
+      found.meta.total,
+      found.meta,
+    );
+  }
+
+  pendingCount(): Promise<number> {
+    return this.discountRepo.count({
+      where: { status: ApprovalStatus.PENDING },
     });
   }
 

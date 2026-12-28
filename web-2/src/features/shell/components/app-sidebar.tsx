@@ -39,6 +39,8 @@ import { toPermissions } from "~/features/access/permissions"
 import { useLeaveGuard } from "~/components/forms/unsaved-changes"
 import { Badge } from "~/components/ui/badge"
 
+import { NavCount } from "./nav-count"
+
 /**
  * The staff sidebar: the menus this member's permission keys open, with
  * search over their labels. Icons only when collapsed on desktop (the
@@ -235,6 +237,7 @@ function NavMenuItem({
                 }
               >
                 <span>{t(item.id)}</span>
+                {item.count && <NavCount id={item.count} />}
                 {item.module && modules && !modules.includes(item.module) && (
                   <Badge variant="outline" className="ml-auto">
                     {tAccess("upgrade")}

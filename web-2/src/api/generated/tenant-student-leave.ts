@@ -25,9 +25,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApprovedLeaveDto,
   CreateStudentLeaveDto,
   DecideStudentLeaveDto,
-  StudentLeaveApprove200,
+  DownloadLinkDto,
+  StudentLeaveAttachBody,
   StudentLeaveFindAll200,
   StudentLeaveFindAllParams,
   StudentLeaveRequest
@@ -354,14 +356,17 @@ export const getStudentLeaveAttachUrl = (id: string,) => {
 /**
  * @summary Multipart `file` (image or PDF), e.g. a doctor's note.
  */
-export const studentLeaveAttach = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentLeaveRequest> => {
+export const studentLeaveAttach = async (id: string,
+    studentLeaveAttachBody: StudentLeaveAttachBody, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentLeaveRequest> => {
+    const formData = new FormData();
+formData.append(`file`, studentLeaveAttachBody.file);
 
   return orvalFetch<StudentLeaveRequest>(getStudentLeaveAttachUrl(id),
   {
     ...options,
     method: 'POST'
-
-
+    ,
+    body: formData
   }
 );}
 
@@ -386,9 +391,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof studentLeaveAttach>>, StudentLeaveAttachMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  studentLeaveAttach(id,requestOptions)
+          return  studentLeaveAttach(id,data,requestOptions)
         }
 
 
@@ -399,9 +404,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type StudentLeaveAttachMutationResult = NonNullable<Awaited<ReturnType<typeof studentLeaveAttach>>>
-
+    export type StudentLeaveAttachMutationBody = StudentLeaveAttachBody
     export type StudentLeaveAttachMutationError = ErrorType<unknown>
-    export type StudentLeaveAttachMutationVariables = {id: string}
+    export type StudentLeaveAttachMutationVariables = {id: string;data: StudentLeaveAttachBody}
 
     /** @summary Multipart `file` (image or PDF), e.g. a doctor's note. */
 export const useStudentLeaveAttach = <TError = ErrorType<unknown>,
@@ -422,9 +427,9 @@ export const useStudentLeaveAttach = <TError = ErrorType<unknown>,
   return `/api/student-leaves/${id}/attachment`
 }
 
-export const studentLeaveAttachment = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const studentLeaveAttachment = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DownloadLinkDto> => {
 
-  return orvalFetch<void>(getStudentLeaveAttachmentUrl(id),
+  return orvalFetch<DownloadLinkDto>(getStudentLeaveAttachmentUrl(id),
   {
     ...options,
     method: 'GET'
@@ -520,9 +525,9 @@ export const getStudentLeaveApproveUrl = (id: string,) => {
  * @summary Approves and sets Leave in registers already taken for those days.
  */
 export const studentLeaveApprove = async (id: string,
-    decideStudentLeaveDto: DecideStudentLeaveDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentLeaveApprove200> => {
+    decideStudentLeaveDto: DecideStudentLeaveDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ApprovedLeaveDto> => {
 
-  return orvalFetch<StudentLeaveApprove200>(getStudentLeaveApproveUrl(id),
+  return orvalFetch<ApprovedLeaveDto>(getStudentLeaveApproveUrl(id),
   {
     ...options,
     method: 'POST',

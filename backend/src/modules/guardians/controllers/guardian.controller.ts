@@ -26,6 +26,7 @@ import {
   ApiPaginatedResponse,
 } from '~/common/decorators/api-response.decorators';
 import { Guardian } from '../entities/guardian.entity';
+import { GuardianChildDto } from '../dto/guardian-child.dto';
 
 @ApiTags('Tenant / Guardians')
 @ApiBearerAuth('tenant-jwt')
@@ -67,6 +68,18 @@ export class GuardianController {
     const allowed = await this.scope.sections(PERMISSIONS.GUARDIANS_READ);
     await this.guardianService.assertReachable(id, allowed);
     return this.guardianService.findOneView(id, await this.sensitive());
+  }
+
+  /** The guardian's children the caller reaches, with their class. */
+  @Get(':id/students')
+  @RequirePermissions(PERMISSIONS.GUARDIANS_READ)
+  @ResponseMessage("Guardian's students")
+  async students(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<GuardianChildDto[]> {
+    const allowed = await this.scope.sections(PERMISSIONS.GUARDIANS_READ);
+    await this.guardianService.assertReachable(id, allowed);
+    return this.guardianService.children(id, allowed);
   }
 
   /** A one-time password for the guardian's portal login (printed slip). */

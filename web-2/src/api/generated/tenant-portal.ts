@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  FeeStatementDto,
   Job,
   PortalAttendanceParams,
   PortalChildren200Item,
@@ -36,6 +37,7 @@ import type {
   PortalReceiptPdfDto,
   PortalResult200,
   PortalResults200,
+  StatementPaymentDto,
   StudentLeaveRequest
 } from './model';
 
@@ -868,9 +870,9 @@ export const getPortalFeesUrl = (id: string,) => {
 /**
  * @summary Invoices and the balance.
  */
-export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<FeeStatementDto> => {
 
-  return orvalFetch<void>(getPortalFeesUrl(id),
+  return orvalFetch<FeeStatementDto>(getPortalFeesUrl(id),
   {
     ...options,
     method: 'GET'
@@ -1135,9 +1137,9 @@ export const usePortalApplyLeave = <TError = ErrorType<unknown>,
 /**
  * @summary Payments for any of the user's children, with receipts.
  */
-export const portalPayments = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const portalPayments = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<StatementPaymentDto[]> => {
 
-  return orvalFetch<void>(getPortalPaymentsUrl(),
+  return orvalFetch<StatementPaymentDto[]>(getPortalPaymentsUrl(),
   {
     ...options,
     method: 'GET'

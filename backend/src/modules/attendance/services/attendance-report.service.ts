@@ -1,3 +1,13 @@
+import {
+  AttendanceTallyDto,
+  DailyClassRowDto,
+  DailySectionRowDto,
+  DailySummaryDto,
+  DefaultersDto,
+  LateComersDto,
+  MonthlyRegisterDto,
+  StudentAttendanceRowDto,
+} from '../dto/attendance-report-view.dto';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { QUEUES } from '~/shared/queue';
 import { AcademicYearService } from '~/modules/academic-years/academic-year.service';
@@ -42,72 +52,11 @@ import { AttendanceStatusService } from './attendance-status.service';
 
 export const MONTHLY_REGISTER_JOB = 'attendance-monthly-register';
 
-export interface TallyView extends AttendanceTally {
-  percentage: number | null;
-}
-
-/** One student in a student list (defaulters, late-comers). */
-export interface StudentAttendanceRow extends TallyView {
-  enrollmentId: string;
-  studentId: string;
-  admissionNumber: string;
-  name: string;
-  nameBn: string | null;
-  rollNo: string | null;
-  classId: string;
-  className: string;
-  sectionId: string;
-  sectionName: string;
-}
-
-export interface DailySectionRow extends TallyView {
-  sectionId: string;
-  sectionName: string;
-  /** Active enrollments now. */
-  enrolled: number;
-  submitted: boolean;
-  holiday: string | null;
-}
-
-export interface DailyClassRow extends TallyView {
-  classId: string;
-  className: string;
-  enrolled: number;
-  /** Sections whose register is in. */
-  submitted: number;
-  sections: DailySectionRow[];
-}
-
-export interface MonthlyRegister {
-  section: { id: string; name: string; className: string; session: string };
-  month: string;
-  days: {
-    date: string;
-    day: number;
-    weekday: string;
-    /** No school that day. */
-    off: 'holiday' | 'weekend' | null;
-    offName: string | null;
-    taken: boolean;
-    /** Students attending that day (present, late, half-day). */
-    attended: number;
-  }[];
-  students: (TallyView & {
-    enrollmentId: string;
-    rollNo: string | null;
-    name: string;
-    nameBn: string | null;
-    admissionNumber: string;
-    /** One symbol per day (`''` = no record). */
-    cells: string[];
-  })[];
-  legend: {
-    symbol: string;
-    label: string;
-    labelBn: string;
-    countsAs: CountsAs;
-  }[];
-}
+export type TallyView = AttendanceTallyDto;
+export type StudentAttendanceRow = StudentAttendanceRowDto;
+export type DailySectionRow = DailySectionRowDto;
+export type DailyClassRow = DailyClassRowDto;
+export type MonthlyRegister = MonthlyRegisterDto;
 
 const withPercentage = (t: AttendanceTally): TallyView => ({
   ...t,
@@ -140,7 +89,10 @@ export class AttendanceReportService {
   ) {}
 
   /** Today's (or a day's) attendance by class and section. */
-  async daily(query: DailySummaryQueryDto, allowed: string[] | null) {
+  async daily(
+    query: DailySummaryQueryDto,
+    allowed: string[] | null,
+  ): Promise<DailySummaryDto> {
     const date = query.date ?? (await this.settings.today());
     const year = await this.year(query.academicYearId);
     const statuses = await this.statuses.byCode();
@@ -321,7 +273,10 @@ export class AttendanceReportService {
   }
 
   /** Students below `threshold` percent, lowest first. */
-  async defaulters(query: DefaultersQueryDto, allowed: string[] | null) {
+  async defaulters(
+    query: DefaultersQueryDto,
+    allowed: string[] | null,
+  ): Promise<DefaultersDto> {
     const threshold = query.threshold ?? 75;
     const { range, rows } = await this.studentRows(query, allowed);
     return {
@@ -334,7 +289,10 @@ export class AttendanceReportService {
   }
 
   /** Students late at least `minLate` days, most first. */
-  async lateComers(query: LateComersQueryDto, allowed: string[] | null) {
+  async lateComers(
+    query: LateComersQueryDto,
+    allowed: string[] | null,
+  ): Promise<LateComersDto> {
     const minLate = query.minLate ?? 1;
     const { range, rows } = await this.studentRows(query, allowed);
     return {

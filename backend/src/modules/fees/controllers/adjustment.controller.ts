@@ -22,6 +22,8 @@ import { FilterAdjustmentDto, RequestAdjustmentDto } from '../dto/payment.dto';
 import { AdjustmentService } from '../services/adjustment.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
 import { Adjustment } from '../entities/adjustment.entity';
+import { AdjustmentListItemDto } from '../dto/approval.dto';
+import { AccessScope } from '~/modules/access-scope/access-scope.service';
 
 /** Refunds, waivers and corrections; they apply once approved. */
 @ApiTags('Tenant / Fees')
@@ -35,20 +37,27 @@ import { Adjustment } from '../entities/adjustment.entity';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @RequireModule(PLAN_MODULES.FEES)
 export class AdjustmentController {
-  constructor(private readonly adjustments: AdjustmentService) {}
+  constructor(
+    private readonly adjustments: AdjustmentService,
+    private readonly scope: AccessScope,
+  ) {}
 
-  @ApiPaginatedResponse(Adjustment)
+  /** Newest first; limited to the caller's sections when they have some. */
+  @ApiPaginatedResponse(AdjustmentListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Adjustments')
-  findAll(@Query() filter: FilterAdjustmentDto) {
-    return this.adjustments.findFiltered(filter);
+  async findAll(@Query() filter: FilterAdjustmentDto) {
+    return this.adjustments.findFiltered(
+      filter,
+      await this.scope.sections(PERMISSIONS.FEES_READ),
+    );
   }
 
   @Post()
   @RequirePermissions(PERMISSIONS.FEES_ADJUST)
   @ResponseMessage('Adjustment requested')
-  request(@Body() dto: RequestAdjustmentDto) {
+  request(@Body() dto: RequestAdjustmentDto): Promise<Adjustment> {
     return this.adjustments.request(dto);
   }
 
@@ -56,7 +65,10 @@ export class AdjustmentController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_APPROVE_WAIVER)
   @ResponseMessage('Adjustment approved')
-  approve(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DecisionDto) {
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecisionDto,
+  ): Promise<Adjustment> {
     return this.adjustments.approve(id, dto);
   }
 
@@ -64,7 +76,10 @@ export class AdjustmentController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_APPROVE_WAIVER)
   @ResponseMessage('Adjustment rejected')
-  reject(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DecisionDto) {
+  reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecisionDto,
+  ): Promise<Adjustment> {
     return this.adjustments.reject(id, dto);
   }
 }

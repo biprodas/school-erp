@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { In } from 'typeorm';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
@@ -19,12 +19,32 @@ export class StudentGuardianRepository extends BaseTenantRepository<StudentGuard
     });
   }
 
+  /** One link with its guardian, 404 if missing. */
+  async findWithGuardian(id: string): Promise<StudentGuardian> {
+    const link = await this.repo.findOne({
+      where: { id },
+      relations: { guardian: true },
+    });
+    if (!link) {
+      throw new NotFoundException(`StudentGuardian with id "${id}" not found`);
+    }
+    return link;
+  }
+
   /** Links of many students, with their guardians. */
   findByStudents(studentIds: string[]): Promise<StudentGuardian[]> {
     if (!studentIds.length) return Promise.resolve([]);
     return this.repo.find({
       where: { studentId: In(studentIds) },
       relations: { guardian: true },
+    });
+  }
+
+  /** A guardian's links, oldest first. */
+  findByGuardian(guardianId: string): Promise<StudentGuardian[]> {
+    return this.repo.find({
+      where: { guardianId },
+      order: { createdAt: 'ASC' },
     });
   }
 
@@ -44,12 +64,12 @@ export class StudentGuardianRepository extends BaseTenantRepository<StudentGuard
     return this.repo.findOne({ where: { studentId, guardianId } });
   }
 
-  /** Clears the primary flag on every guardian link for a student. */
   /** Removes every link of a guardian (when the guardian is deleted). */
   async deleteByGuardian(guardianId: string): Promise<void> {
     await this.repo.delete({ guardianId });
   }
 
+  /** Clears the primary flag on every guardian link for a student. */
   async clearPrimary(studentId: string): Promise<void> {
     await this.repo.update(
       { studentId, isPrimary: true },

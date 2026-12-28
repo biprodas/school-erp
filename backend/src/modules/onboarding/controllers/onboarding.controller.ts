@@ -1,3 +1,4 @@
+import { HolidayTemplateResultDto } from '~/modules/holidays/dto/holiday-template-result.dto';
 import {
   Body,
   Controller,
@@ -129,7 +130,9 @@ export class OnboardingController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.ONBOARDING_MANAGE)
   @ResponseMessage('Template applied')
-  applyHolidays(@Body() dto: ApplyHolidayTemplateDto) {
+  applyHolidays(
+    @Body() dto: ApplyHolidayTemplateDto,
+  ): Promise<HolidayTemplateResultDto> {
     return this.holidays.applyBdTemplate(dto.year);
   }
 }

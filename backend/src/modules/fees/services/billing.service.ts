@@ -1,3 +1,8 @@
+import {
+  BillingPreviewClassDto,
+  BillingPreviewDto,
+  BillingPreviewTotalsDto,
+} from '../dto/invoice-view.dto';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { In } from 'typeorm';
 import { QUEUES } from '~/shared/queue';
@@ -118,8 +123,7 @@ export class BillingService {
     progress: (percent: number) => Promise<void> = () => Promise.resolve(),
   ): Promise<BillingSummary> {
     const { period, automatic } = data;
-    const classIds = data.classIds.length ? data.classIds : null;
-    const year = await this.sessionFor(period);
+    const plan = await this.plan(period, data.classIds);
     const run = await this.runRepo.saveNew({
       period,
       automatic,
@@ -129,63 +133,24 @@ export class BillingService {
       linesCreated: 0,
       finishedAt: null,
     });
-
-    const structures = (
-      await this.setup.structuresFor(year.id, classIds)
-    ).filter(
-      (s) =>
-        s.effectiveFrom <= `${period}-31` &&
-        (!s.effectiveTo || s.effectiveTo >= `${period}-01`),
-    );
-    const classSet = [...new Set(structures.map((s) => s.classId))];
-    const takers: StudentEnrollment[] = [];
-    for (const classId of classSet) {
-      takers.push(
-        ...(await this.enrollments.findActiveInClass(year.id, classId)),
-      );
-    }
-    const shiftOf = new Map(
-      (await this.sections.findInYear(year.id)).map((s) => [s.id, s.shiftId]),
-    );
-    const discountsByStudent = groupBy(
-      await this.discounts.approvedFor(
-        [...new Set(takers.map((e) => e.studentId))],
-        period,
-      ),
-      (d) => d.studentId,
-    );
     const { dueDay } = await this.settings.getSection('fees');
-    const session = {
-      startPeriod: year.startDate!.slice(0, 7),
-      endPeriod: year.endDate!.slice(0, 7),
-    };
 
     let invoicesCreated = 0;
     let linesCreated = 0;
-    for (const [index, e] of takers.entries()) {
-      const items = itemsFor(
-        e,
-        shiftOf.get(e.sectionId) ?? null,
-        structures,
-      ).filter(
-        ({ item }) =>
-          item.feeHead!.isActive &&
-          billsIn(item.feeHead!.frequency, item.months, period, session),
-      );
+    for (const [
+      index,
+      { enrollment, items, discounts },
+    ] of plan.students.entries()) {
       if (items.length) {
         const made = await this.ds.runInTransaction(() =>
-          this.billStudent(
-            e,
-            period,
-            items,
-            discountsByStudent.get(e.studentId) ?? [],
-            dueDay,
-          ),
+          this.billStudent(enrollment, period, items, discounts, dueDay),
         );
         invoicesCreated += made.invoiceCreated ? 1 : 0;
         linesCreated += made.lines;
       }
-      if (index % 25 === 24) await progress(((index + 1) / takers.length) * 95);
+      if (index % 25 === 24) {
+        await progress(((index + 1) / plan.students.length) * 95);
+      }
     }
 
     await this.runRepo.updateById(run.id, {
@@ -202,9 +167,148 @@ export class BillingService {
     return {
       billingRunId: run.id,
       period,
-      students: takers.length,
+      students: plan.students.length,
       invoicesCreated,
       linesCreated,
+    };
+  }
+
+  /**
+   * What a run for the period would bill, written nowhere: per class, the
+   * students, the new lines (heads already billed are skipped, as the run
+   * skips them) and their amounts after approved discounts.
+   */
+  async preview(dto: GenerateInvoicesDto): Promise<BillingPreviewDto> {
+    const period = dto.period ?? (await this.settings.today()).slice(0, 7);
+    const plan = await this.plan(period, dto.classIds ?? []);
+    const studentIds = [
+      ...new Set(plan.students.map((s) => s.enrollment.studentId)),
+    ];
+    const billed = new Set(
+      studentIds.length
+        ? (
+            await this.lineRepo.find({
+              where: {
+                studentId: In(studentIds),
+                period,
+                kind: InvoiceLineKind.FEE,
+                cancelled: false,
+              },
+              select: { id: true, studentId: true, feeHeadId: true },
+            })
+          ).map((l) => `${l.studentId}:${l.feeHeadId}`)
+        : [],
+    );
+    const empty = (): BillingPreviewTotalsDto => ({
+      students: 0,
+      studentsToBill: 0,
+      lines: 0,
+      amount: 0,
+      discount: 0,
+      net: 0,
+    });
+    const byClass = new Map<string, BillingPreviewClassDto>();
+    for (const { enrollment: e, items, discounts } of plan.students) {
+      if (!items.length) continue;
+      const row =
+        byClass.get(e.classId) ??
+        Object.assign(empty(), {
+          classId: e.classId,
+          className: plan.classNames.get(e.classId) ?? '',
+        });
+      byClass.set(e.classId, row);
+      row.students++;
+      const fresh = items.filter(
+        ({ item }) => !billed.has(`${e.studentId}:${item.feeHeadId}`),
+      );
+      if (!fresh.length) continue;
+      row.studentsToBill++;
+      for (const { item } of fresh) {
+        const line = priced(item, discounts);
+        row.lines++;
+        row.amount += line.amount;
+        row.discount += line.discount;
+        row.net += line.net;
+      }
+    }
+    const classes = [...byClass.values()].sort(
+      (a, b) =>
+        (plan.classOrder.get(a.classId) ?? 0) -
+          (plan.classOrder.get(b.classId) ?? 0) ||
+        a.className.localeCompare(b.className),
+    );
+    const totals = empty();
+    for (const c of classes) {
+      for (const key of Object.keys(
+        totals,
+      ) as (keyof BillingPreviewTotalsDto)[]) {
+        totals[key] += c[key];
+      }
+    }
+    return { period, academicYearId: plan.year.id, classes, totals };
+  }
+
+  /**
+   * The run's inputs: the current session (which must contain the
+   * period), the structures in effect, and each active student of their
+   * classes with the items that bill in the period and their approved
+   * discounts.
+   */
+  private async plan(period: string, classIdList: string[]) {
+    const classIds = classIdList.length ? classIdList : null;
+    const year = await this.sessionFor(period);
+    const structures = (
+      await this.setup.structuresFor(year.id, classIds)
+    ).filter(
+      (s) =>
+        s.effectiveFrom <= `${period}-31` &&
+        (!s.effectiveTo || s.effectiveTo >= `${period}-01`),
+    );
+    const classNames = new Map<string, string>();
+    const classOrder = new Map<string, number>();
+    for (const s of structures) {
+      if (s.schoolClass) {
+        classNames.set(s.classId, s.schoolClass.name);
+        classOrder.set(s.classId, s.schoolClass.level ?? 0);
+      }
+    }
+    const takers: StudentEnrollment[] = [];
+    for (const classId of new Set(structures.map((s) => s.classId))) {
+      takers.push(
+        ...(await this.enrollments.findActiveInClass(year.id, classId)),
+      );
+    }
+    const shiftOf = new Map(
+      (await this.sections.findInYear(year.id)).map((s) => [s.id, s.shiftId]),
+    );
+    const discountsByStudent = groupBy(
+      await this.discounts.approvedFor(
+        [...new Set(takers.map((e) => e.studentId))],
+        period,
+      ),
+      (d) => d.studentId,
+    );
+    const session = {
+      startPeriod: year.startDate!.slice(0, 7),
+      endPeriod: year.endDate!.slice(0, 7),
+    };
+    return {
+      year,
+      classNames,
+      classOrder,
+      students: takers.map((enrollment) => ({
+        enrollment,
+        items: itemsFor(
+          enrollment,
+          shiftOf.get(enrollment.sectionId) ?? null,
+          structures,
+        ).filter(
+          ({ item }) =>
+            item.feeHead!.isActive &&
+            billsIn(item.feeHead!.frequency, item.months, period, session),
+        ),
+        discounts: discountsByStudent.get(enrollment.studentId) ?? [],
+      })),
     };
   }
 
@@ -280,19 +384,7 @@ export class BillingService {
     }
     await this.lineRepo.insertMany(
       fresh.map(({ item }) => {
-        const rules: DiscountRule[] = discounts
-          .filter(
-            (d) =>
-              d.discountType!.isActive &&
-              (!d.discountType!.appliesToHeadIds.length ||
-                d.discountType!.appliesToHeadIds.includes(item.feeHeadId)),
-          )
-          .map((d) => ({
-            id: d.discountTypeId,
-            kind: d.discountType!.kind,
-            value: d.valueOverride ?? d.discountType!.value,
-          }));
-        const discount = discountsFor(item.amount, rules);
+        const line = priced(item, discounts);
         return {
           invoiceId: invoice.id,
           studentId: e.studentId,
@@ -301,13 +393,13 @@ export class BillingService {
           lateFineRuleId: null,
           period,
           description: item.feeHead!.name,
-          amount: item.amount,
-          discount: discount.total,
-          discounts: discount.parts.map((p) => ({
+          amount: line.amount,
+          discount: line.discount,
+          discounts: line.parts.map((p) => ({
             discountTypeId: p.id,
             amount: p.amount,
           })),
-          net: item.amount - discount.total,
+          net: line.net,
         };
       }),
     );
@@ -360,4 +452,27 @@ function groupBy<T>(rows: T[], key: (t: T) => string): Map<string, T[]> {
   const map = new Map<string, T[]>();
   for (const r of rows) map.set(key(r), [...(map.get(key(r)) ?? []), r]);
   return map;
+}
+
+/** A structure item's amount with the student's approved discounts. */
+function priced(item: FeeStructureItem, discounts: StudentDiscount[]) {
+  const rules: DiscountRule[] = discounts
+    .filter(
+      (d) =>
+        d.discountType!.isActive &&
+        (!d.discountType!.appliesToHeadIds.length ||
+          d.discountType!.appliesToHeadIds.includes(item.feeHeadId)),
+    )
+    .map((d) => ({
+      id: d.discountTypeId,
+      kind: d.discountType!.kind,
+      value: d.valueOverride ?? d.discountType!.value,
+    }));
+  const discount = discountsFor(item.amount, rules);
+  return {
+    amount: item.amount,
+    discount: discount.total,
+    parts: discount.parts,
+    net: item.amount - discount.total,
+  };
 }

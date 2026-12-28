@@ -8,6 +8,7 @@ import { StudentDocument } from '../entities/student-document.entity';
 import { DocumentVerification } from '../enums/document-verification.enum';
 import { StudentDocumentRepository } from '../repositories/student-document.repository';
 import { StudentService } from './student.service';
+import { DownloadLinkDto } from '~/common/dto/download-link.dto';
 
 /**
  * A student's documents (birth certificate, previous TC, …; PRD 6.6): an
@@ -83,7 +84,7 @@ export class StudentDocumentService {
   async downloadUrl(
     studentId: string,
     documentId: string,
-  ): Promise<{ url: string }> {
+  ): Promise<DownloadLinkDto> {
     const document = await this.getOrFail(studentId, documentId);
     if (!document.fileId) {
       throw new NotFoundException({

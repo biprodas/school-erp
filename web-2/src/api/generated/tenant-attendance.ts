@@ -25,24 +25,25 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AttendanceCorrectionDto,
   AttendanceCorrectionsParams,
   AttendanceReportDailyParams,
   AttendanceReportDefaultersParams,
   AttendanceReportLateComersParams,
-  AttendanceReportMonthly200,
   AttendanceReportMonthlyParams,
-  AttendanceRoster200,
   AttendanceRosterParams,
-  AttendanceStatusCreate201,
-  AttendanceStatusFindAll200Item,
-  AttendanceStatusUpdate200,
-  AttendanceSubmissionStatus200,
+  AttendanceStatusDto,
   AttendanceSubmissionStatusParams,
-  AttendanceSubmit200,
   AttendanceSubmitParams,
   CreateAttendanceStatusDto,
+  DailySummaryDto,
+  DefaultersDto,
   Job,
+  LateComersDto,
+  MonthlyRegisterDto,
   MonthlyRegisterPdfDto,
+  RosterViewDto,
+  SubmissionStatusDto,
   SubmitAttendanceDto,
   UpdateAttendanceStatusDto
 } from './model';
@@ -109,9 +110,9 @@ export const getAttendanceSubmissionStatusUrl = (params?: AttendanceSubmissionSt
 /**
  * @summary Sections of the session and whether today's register is in.
  */
-export const attendanceSubmissionStatus = async (params?: AttendanceSubmissionStatusParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceSubmissionStatus200> => {
+export const attendanceSubmissionStatus = async (params?: AttendanceSubmissionStatusParams, options?: Parameters<typeof orvalFetch>[1]): Promise<SubmissionStatusDto> => {
 
-  return orvalFetch<AttendanceSubmissionStatus200>(getAttendanceSubmissionStatusUrl(params),
+  return orvalFetch<SubmissionStatusDto>(getAttendanceSubmissionStatusUrl(params),
   {
     ...options,
     method: 'GET'
@@ -219,9 +220,9 @@ export const getAttendanceRosterUrl = (sectionId: string,
  * @summary The roster with saved statuses; Present (or Leave) by default.
  */
 export const attendanceRoster = async (sectionId: string,
-    params?: AttendanceRosterParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceRoster200> => {
+    params?: AttendanceRosterParams, options?: Parameters<typeof orvalFetch>[1]): Promise<RosterViewDto> => {
 
-  return orvalFetch<AttendanceRoster200>(getAttendanceRosterUrl(sectionId,params),
+  return orvalFetch<RosterViewDto>(getAttendanceRosterUrl(sectionId,params),
   {
     ...options,
     method: 'GET'
@@ -337,9 +338,9 @@ status needs `reason` and is kept as a correction.
  */
 export const attendanceSubmit = async (sectionId: string,
     submitAttendanceDto: SubmitAttendanceDto,
-    params?: AttendanceSubmitParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceSubmit200> => {
+    params?: AttendanceSubmitParams, options?: Parameters<typeof orvalFetch>[1]): Promise<RosterViewDto> => {
 
-  return orvalFetch<AttendanceSubmit200>(getAttendanceSubmitUrl(sectionId,params),
+  return orvalFetch<RosterViewDto>(getAttendanceSubmitUrl(sectionId,params),
   {
     ...options,
     method: 'PUT',
@@ -420,9 +421,9 @@ export const useAttendanceSubmit = <TError = ErrorType<unknown>,
  * @summary Who changed which status in the register, when and why.
  */
 export const attendanceCorrections = async (sectionId: string,
-    params?: AttendanceCorrectionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    params?: AttendanceCorrectionsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceCorrectionDto[]> => {
 
-  return orvalFetch<void>(getAttendanceCorrectionsUrl(sectionId,params),
+  return orvalFetch<AttendanceCorrectionDto[]>(getAttendanceCorrectionsUrl(sectionId,params),
   {
     ...options,
     method: 'GET'
@@ -524,9 +525,9 @@ export const getAttendanceStatusFindAllUrl = () => {
   return `/api/attendance/statuses`
 }
 
-export const attendanceStatusFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusFindAll200Item[]> => {
+export const attendanceStatusFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusDto[]> => {
 
-  return orvalFetch<AttendanceStatusFindAll200Item[]>(getAttendanceStatusFindAllUrl(),
+  return orvalFetch<AttendanceStatusDto[]>(getAttendanceStatusFindAllUrl(),
   {
     ...options,
     method: 'GET'
@@ -618,9 +619,9 @@ export const getAttendanceStatusCreateUrl = () => {
   return `/api/attendance/statuses`
 }
 
-export const attendanceStatusCreate = async (createAttendanceStatusDto: CreateAttendanceStatusDto, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusCreate201> => {
+export const attendanceStatusCreate = async (createAttendanceStatusDto: CreateAttendanceStatusDto, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusDto> => {
 
-  return orvalFetch<AttendanceStatusCreate201>(getAttendanceStatusCreateUrl(),
+  return orvalFetch<AttendanceStatusDto>(getAttendanceStatusCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -689,9 +690,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Custom statuses only; the code can't change.
  */
 export const attendanceStatusUpdate = async (id: string,
-    updateAttendanceStatusDto: UpdateAttendanceStatusDto, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusUpdate200> => {
+    updateAttendanceStatusDto: UpdateAttendanceStatusDto, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceStatusDto> => {
 
-  return orvalFetch<AttendanceStatusUpdate200>(getAttendanceStatusUpdateUrl(id),
+  return orvalFetch<AttendanceStatusDto>(getAttendanceStatusUpdateUrl(id),
   {
     ...options,
     method: 'PATCH',
@@ -838,9 +839,9 @@ export const useAttendanceStatusRemove = <TError = ErrorType<unknown>,
 /**
  * @summary A day's attendance by class and section, with percentages.
  */
-export const attendanceReportDaily = async (params?: AttendanceReportDailyParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const attendanceReportDaily = async (params?: AttendanceReportDailyParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DailySummaryDto> => {
 
-  return orvalFetch<void>(getAttendanceReportDailyUrl(params),
+  return orvalFetch<DailySummaryDto>(getAttendanceReportDailyUrl(params),
   {
     ...options,
     method: 'GET'
@@ -946,9 +947,9 @@ export const getAttendanceReportMonthlyUrl = (params: AttendanceReportMonthlyPar
 /**
  * @summary A section's month as the register grid.
  */
-export const attendanceReportMonthly = async (params: AttendanceReportMonthlyParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceReportMonthly200> => {
+export const attendanceReportMonthly = async (params: AttendanceReportMonthlyParams, options?: Parameters<typeof orvalFetch>[1]): Promise<MonthlyRegisterDto> => {
 
-  return orvalFetch<AttendanceReportMonthly200>(getAttendanceReportMonthlyUrl(params),
+  return orvalFetch<MonthlyRegisterDto>(getAttendanceReportMonthlyUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1125,9 +1126,9 @@ export const useAttendanceReportMonthlyPdf = <TError = ErrorType<unknown>,
 /**
  * @summary Students below a percentage (default 75) over a range.
  */
-export const attendanceReportDefaulters = async (params?: AttendanceReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const attendanceReportDefaulters = async (params?: AttendanceReportDefaultersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<DefaultersDto> => {
 
-  return orvalFetch<void>(getAttendanceReportDefaultersUrl(params),
+  return orvalFetch<DefaultersDto>(getAttendanceReportDefaultersUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1230,9 +1231,9 @@ export const getAttendanceReportLateComersUrl = (params?: AttendanceReportLateCo
   return stringifiedParams.length > 0 ? `/api/attendance/reports/late-comers?${stringifiedParams}` : `/api/attendance/reports/late-comers`
 }
 
-export const attendanceReportLateComers = async (params?: AttendanceReportLateComersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const attendanceReportLateComers = async (params?: AttendanceReportLateComersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<LateComersDto> => {
 
-  return orvalFetch<void>(getAttendanceReportLateComersUrl(params),
+  return orvalFetch<LateComersDto>(getAttendanceReportLateComersUrl(params),
   {
     ...options,
     method: 'GET'

@@ -32,6 +32,11 @@ export class StudentMedicalRecordService {
     return record;
   }
 
+  /** Whether a record exists; reads no health data, so it isn't audited. */
+  existsForStudent(studentId: string): Promise<boolean> {
+    return this.medicalRepo.existsForStudent(studentId);
+  }
+
   /** Creates the record on first write, updates it thereafter. */
   async upsert(
     studentId: string,

@@ -1,3 +1,4 @@
+import { AttendanceStatusDto } from '../dto/attendance-view.dto';
 import {
   Body,
   Controller,
@@ -38,14 +39,14 @@ export class AttendanceStatusController {
   @Get()
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Attendance statuses')
-  findAll() {
+  findAll(): Promise<AttendanceStatusDto[]> {
     return this.statuses.list();
   }
 
   @Post()
   @RequirePermissions(PERMISSIONS.ATTENDANCE_STATUSES_CREATE)
   @ResponseMessage('Attendance status created')
-  create(@Body() dto: CreateAttendanceStatusDto) {
+  create(@Body() dto: CreateAttendanceStatusDto): Promise<AttendanceStatusDto> {
     return this.statuses.create(dto);
   }
 
@@ -56,7 +57,7 @@ export class AttendanceStatusController {
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateAttendanceStatusDto,
-  ) {
+  ): Promise<AttendanceStatusDto> {
     return this.statuses.update(id, dto);
   }
 

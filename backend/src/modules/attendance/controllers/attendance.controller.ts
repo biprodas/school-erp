@@ -25,6 +25,11 @@ import {
   SubmissionStatusQueryDto,
   SubmitAttendanceDto,
 } from '../dto/attendance.dto';
+import {
+  AttendanceCorrectionDto,
+  RosterViewDto,
+  SubmissionStatusDto,
+} from '../dto/attendance-view.dto';
 import { AttendanceService } from '../services/attendance.service';
 
 /** Taking a section's attendance (PRD 6.7, workflow 7.2). */
@@ -47,7 +52,9 @@ export class AttendanceController {
   @Get('submission-status')
   @RequirePermissions(PERMISSIONS.ATTENDANCE_READ)
   @ResponseMessage('Attendance submission status')
-  async submissionStatus(@Query() query: SubmissionStatusQueryDto) {
+  async submissionStatus(
+    @Query() query: SubmissionStatusQueryDto,
+  ): Promise<SubmissionStatusDto> {
     return this.attendance.submissionStatus(
       query,
       await this.scope.sections(PERMISSIONS.ATTENDANCE_READ),
@@ -61,7 +68,7 @@ export class AttendanceController {
   async roster(
     @Param('sectionId', ParseUUIDPipe) sectionId: string,
     @Query() query: RegisterQueryDto,
-  ) {
+  ): Promise<RosterViewDto> {
     await this.assertSection(PERMISSIONS.ATTENDANCE_READ, sectionId);
     return this.attendance.roster(sectionId, query);
   }
@@ -78,7 +85,7 @@ export class AttendanceController {
     @Param('sectionId', ParseUUIDPipe) sectionId: string,
     @Query() query: RegisterQueryDto,
     @Body() dto: SubmitAttendanceDto,
-  ) {
+  ): Promise<RosterViewDto> {
     await this.assertSection(PERMISSIONS.ATTENDANCE_TAKE, sectionId);
     return this.attendance.submit(sectionId, query, dto, {
       canEditLocked: await this.scope.can(PERMISSIONS.ATTENDANCE_EDIT_LOCKED),
@@ -92,7 +99,7 @@ export class AttendanceController {
   async corrections(
     @Param('sectionId', ParseUUIDPipe) sectionId: string,
     @Query() query: RegisterQueryDto,
-  ) {
+  ): Promise<AttendanceCorrectionDto[]> {
     await this.assertSection(PERMISSIONS.ATTENDANCE_READ, sectionId);
     return this.attendance.corrections(sectionId, query);
   }

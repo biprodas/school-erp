@@ -1,3 +1,5 @@
+import type { AttendanceStatusDto } from '../dto/attendance-view.dto';
+
 /** What a status means for counts and percentages. */
 export enum CountsAs {
   PRESENT = 'present',
@@ -26,19 +28,7 @@ export enum StudentLeaveStatus {
 }
 
 /** A status as the API shows it: the system ones plus the school's own. */
-export interface AttendanceStatusView {
-  code: string;
-  labelEn: string;
-  labelBn: string;
-  countsAs: CountsAs;
-  /** Shown in the monthly register grid, e.g. `P`. */
-  symbol: string;
-  sortOrder: number;
-  isSystem: boolean;
-  isActive: boolean;
-  /** Set on custom statuses only. */
-  id?: string;
-}
+export type AttendanceStatusView = AttendanceStatusDto;
 
 export const PRESENT = 'present';
 export const LEAVE = 'leave';

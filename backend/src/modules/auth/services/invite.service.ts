@@ -29,6 +29,7 @@ import { InviteUserDto } from '../dto/invite-user.dto';
 import { AuthTokenRepository } from '../repositories/auth-token.repository';
 import { CredentialService } from './credential.service';
 import { SessionService } from './session.service';
+import { PortalSlipDto } from '~/common/dto/portal-slip.dto';
 
 /** No 0/O, 1/l/I: the password is read off a printed slip. */
 const SLIP_ALPHABET =
@@ -241,8 +242,9 @@ export class InviteService {
    * yet (phone-only guardians and students), for a printed slip. Refused
    * once they have chosen one: the school never resets that here.
    */
-  async issueSlip(userId: string): Promise<{ temporaryPassword: string }> {
-    if (!(await this.members.findByUserId(userId))) {
+  async issueSlip(userId: string): Promise<PortalSlipDto> {
+    const [account] = await this.accounts.findByIds([userId]);
+    if (!account || !(await this.members.findByUserId(userId))) {
       throw new NotFoundException('Member not found');
     }
     if (await this.credentials.hasOwnPassword(userId)) {
@@ -265,7 +267,10 @@ export class InviteService {
     });
     // Whoever held an older slip is out.
     await this.sessions.revokeAllForUser(userId);
-    return { temporaryPassword: password };
+    return {
+      signInWith: account.phone ?? account.email ?? '',
+      temporaryPassword: password,
+    };
   }
 
   /**

@@ -28,8 +28,10 @@ import type {
   AttachGuardianDto,
   CreateGuardianDto,
   Guardian,
+  GuardianChildDto,
   GuardianFindAll200,
   GuardianFindAllParams,
+  PortalSlipDto,
   StudentGuardian,
   UpdateGuardianDto,
   UpdateLinkDto
@@ -483,7 +485,108 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getGuardianRemoveMutationOptions(options), queryClient);
     }
-    export const getGuardianPortalSlipUrl = (id: string,) => {
+    export const getGuardianStudentsUrl = (id: string,) => {
+
+
+
+
+  return `/api/guardians/${id}/students`
+}
+
+/**
+ * @summary The guardian's children the caller reaches, with their class.
+ */
+export const guardianStudents = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<GuardianChildDto[]> => {
+
+  return orvalFetch<GuardianChildDto[]>(getGuardianStudentsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGuardianStudentsQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/guardians/${id}/students`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof guardianStudents>>, ErrorType<unknown>>;
+    }
+
+
+export const getGuardianStudentsQueryOptions = <TData = Awaited<ReturnType<typeof guardianStudents>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGuardianStudentsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof guardianStudents>>> = ({ signal }) => guardianStudents(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> }
+}
+
+export type GuardianStudentsQueryResult = NonNullable<Awaited<ReturnType<typeof guardianStudents>>>
+export type GuardianStudentsQueryError = ErrorType<unknown>
+
+
+/** @summary The guardian's children the caller reaches, with their class. */
+export function useGuardianStudents<TData = Awaited<ReturnType<typeof guardianStudents>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof guardianStudents>>,
+          TError,
+          Awaited<ReturnType<typeof guardianStudents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> }
+/** @summary The guardian's children the caller reaches, with their class. */
+export function useGuardianStudents<TData = Awaited<ReturnType<typeof guardianStudents>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof guardianStudents>>,
+          TError,
+          Awaited<ReturnType<typeof guardianStudents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> }
+/** @summary The guardian's children the caller reaches, with their class. */
+export function useGuardianStudents<TData = Awaited<ReturnType<typeof guardianStudents>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> }
+/** @summary The guardian's children the caller reaches, with their class. */
+export function useGuardianStudents<TData = Awaited<ReturnType<typeof guardianStudents>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof guardianStudents>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> } {
+
+  const queryOptions = getGuardianStudentsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof guardianStudents>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGuardianPortalSlipUrl = (id: string,) => {
 
 
 
@@ -494,9 +597,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary A one-time password for the guardian's portal login (printed slip).
  */
-export const guardianPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const guardianPortalSlip = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalSlipDto> => {
 
-  return orvalFetch<void>(getGuardianPortalSlipUrl(id),
+  return orvalFetch<PortalSlipDto>(getGuardianPortalSlipUrl(id),
   {
     ...options,
     method: 'POST'

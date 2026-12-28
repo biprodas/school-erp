@@ -5,12 +5,9 @@ import {
   BD_UPAZILAS,
   type GeoRow,
 } from '~/shared/geo/bd-geo.data';
+import { GeoUnitDto } from './dto/geo-unit.dto';
 
-export interface GeoUnit {
-  id: number;
-  name: string;
-  nameBn: string;
-}
+export type GeoUnit = GeoUnitDto;
 
 /** Division / district / upazila ids of an address; any may be missing. */
 export interface GeoRef {

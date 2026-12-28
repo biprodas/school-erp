@@ -10,4 +10,15 @@ import type { StudentDiscountFindAllStatus } from './studentDiscountFindAllStatu
 export type StudentDiscountFindAllParams = {
   studentId?: string;
   status?: StudentDiscountFindAllStatus;
+  /**
+   * 1-based page number.
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Items per page (max 100).
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };

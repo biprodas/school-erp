@@ -6,4 +6,37 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CertificateData = { [key: string]: unknown };
+export interface CertificateData {
+  studentName: string;
+  /** @nullable */
+  studentNameBn: string | null;
+  admissionNumber: string;
+  /** @nullable */
+  dob: string | null;
+  /** @nullable */
+  fatherName: string | null;
+  /** @nullable */
+  motherName: string | null;
+  /** @nullable */
+  className: string | null;
+  /** @nullable */
+  sectionName: string | null;
+  /** @nullable */
+  rollNo: string | null;
+  /** @nullable */
+  sessionName: string | null;
+  schoolName: string;
+  /** @nullable */
+  schoolNameBn: string | null;
+  /** Where the QR code points. */
+  verifyUrl: string;
+  /**
+     * Free text the issuer adds (reason for leaving, conduct, …).
+     * @nullable
+     */
+  remarks: string | null;
+  /** @nullable */
+  conduct: string | null;
+  /** @nullable */
+  leavingReason: string | null;
+}
