@@ -228,8 +228,6 @@ jobs:
       HEALTH_DISK_PATH: /
       # Every test signs up its own school from the same address.
       RATE_LIMIT_ENABLED: 'false'
-      # No PDFs in these suites.
-      PUPPETEER_SKIP_DOWNLOAD: 'true'
       # Web-2 (NEXT_PUBLIC_* are inlined at build time).
       API_URL: http://localhost:3900
       SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
@@ -254,6 +252,13 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             web-2/package-lock.json
+
+      # Chrome for the receipt and register PDFs, downloaded by Puppeteer's
+      # postinstall (the backend renders them in its pdf queue).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/puppeteer
+          key: puppeteer-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
 
       - name: Build and start the backend
         working-directory: backend

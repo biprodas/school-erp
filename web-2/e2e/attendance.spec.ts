@@ -225,7 +225,9 @@ test("the registers show the day, the month and its PDF", async ({ page }) => {
   )
   await expectAccessible(page)
   await page.getByRole("button", { name: "Make PDF" }).click()
-  await expect(page.getByRole("button", { name: "Download" })).toBeVisible({
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toBeVisible({
     timeout: 60_000,
   })
 

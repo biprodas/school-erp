@@ -177,7 +177,9 @@ test("a partial payment is collected at the counter and its receipt printed", as
   // Found by name; ৳1,000 of the ৳1,500 owed is paid in cash.
   await page.goto(school.url("/app/fees/collect"))
   await settle(page)
-  await page.getByRole("combobox", { name: "Student" }).fill("Nusrat")
+  await page
+    .getByRole("combobox", { name: "Student", exact: true })
+    .fill("Nusrat")
   await page.getByRole("option", { name: /Nusrat Jahan/ }).click()
   const dues = page.getByRole("table", { name: "What Nusrat Jahan owes" })
   await expect(dues).toContainText("৳1,500.00")
@@ -196,7 +198,9 @@ test("a partial payment is collected at the counter and its receipt printed", as
   await expect(page.getByText("Still owes ৳500.00.")).toBeVisible()
   await expectAccessible(page)
   await page.getByRole("button", { name: "Print receipt" }).click()
-  await expect(page.getByRole("button", { name: "Download" })).toBeVisible({
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toBeVisible({
     timeout: 60_000,
   })
 
