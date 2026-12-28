@@ -228,6 +228,9 @@ jobs:
       HEALTH_DISK_PATH: /
       # Every test signs up its own school from the same address.
       RATE_LIMIT_ENABLED: 'false'
+      # Ubuntu 24.04 blocks Chrome's sandbox (AppArmor user namespaces);
+      # the PDFs rendered here are throwaway test data.
+      PDF_NO_SANDBOX: 'true'
       # Web-2 (NEXT_PUBLIC_* are inlined at build time).
       API_URL: http://localhost:3900
       SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
@@ -293,6 +296,12 @@ jobs:
       - name: Playwright
         working-directory: web-2
         run: npm run test:e2e
+
+      # Background jobs (PDFs, imports) fail in the backend, not the page:
+      # show why in the run log instead of only in the artifact.
+      - name: Backend errors
+        if: failure()
+        run: grep -E '"level":(40|50)|ERROR|WARN|failed' backend-e2e.log | tail -60 || true
 
       - uses: actions/upload-artifact@v4
         if: always()
