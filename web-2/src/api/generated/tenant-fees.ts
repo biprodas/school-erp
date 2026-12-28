@@ -65,12 +65,14 @@ import type {
   LedgerBookParams,
   PaymentFindAll200,
   PaymentFindAllParams,
+  PendingApprovalsDto,
   ReceiptPdfDto,
   ReceiptViewDto,
   RequestAdjustmentDto,
   RequestStudentDiscountDto,
   StoredFileDto,
   StudentDiscount,
+  StudentDiscountFindAll200,
   StudentDiscountFindAllParams,
   UpdateDiscountTypeDto,
   UpdateFeeHeadDto,
@@ -1075,9 +1077,13 @@ export const useDiscountTypeUpdate = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/student-discounts?${stringifiedParams}` : `/api/student-discounts`
 }
 
-export const studentDiscountFindAll = async (params?: StudentDiscountFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDiscount[]> => {
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
+export const studentDiscountFindAll = async (params?: StudentDiscountFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentDiscountFindAll200> => {
 
-  return orvalFetch<StudentDiscount[]>(getStudentDiscountFindAllUrl(params),
+  return orvalFetch<StudentDiscountFindAll200>(getStudentDiscountFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1120,6 +1126,10 @@ export type StudentDiscountFindAllQueryResult = NonNullable<Awaited<ReturnType<t
 export type StudentDiscountFindAllQueryError = ErrorType<unknown>
 
 
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  StudentDiscountFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1130,6 +1140,10 @@ export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof stud
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1140,10 +1154,18 @@ export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof stud
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof studentDiscountFindAll>>, TError> }
+/**
+ * @summary Newest first. Callers limited to some sections must name one of their
+students.
+ */
 export function useStudentDiscountFindAll<TData = Awaited<ReturnType<typeof studentDiscountFindAll>>, TError = ErrorType<unknown>>(
  params?: StudentDiscountFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof studentDiscountFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -2858,6 +2880,9 @@ export const useReceiptPdf = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/fee-adjustments?${stringifiedParams}` : `/api/fee-adjustments`
 }
 
+/**
+ * @summary Newest first; limited to the caller's sections when they have some.
+ */
 export const adjustmentFindAll = async (params?: AdjustmentFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<AdjustmentFindAll200> => {
 
   return orvalFetch<AdjustmentFindAll200>(getAdjustmentFindAllUrl(params),
@@ -2903,6 +2928,7 @@ export type AdjustmentFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type AdjustmentFindAllQueryError = ErrorType<unknown>
 
 
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  AdjustmentFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2913,6 +2939,7 @@ export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmen
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2923,10 +2950,12 @@ export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmen
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adjustmentFindAll>>, TError> }
+/** @summary Newest first; limited to the caller's sections when they have some. */
 export function useAdjustmentFindAll<TData = Awaited<ReturnType<typeof adjustmentFindAll>>, TError = ErrorType<unknown>>(
  params?: AdjustmentFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adjustmentFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -3147,7 +3176,101 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAdjustmentRejectMutationOptions(options), queryClient);
     }
-    export const getFeeReportDuesUrl = (params?: FeeReportDuesParams,) => {
+    export const getFeeApprovalPendingUrl = () => {
+
+
+
+
+  return `/api/fee-approvals/pending`
+}
+
+export const feeApprovalPending = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<PendingApprovalsDto> => {
+
+  return orvalFetch<PendingApprovalsDto>(getFeeApprovalPendingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getFeeApprovalPendingQueryKey = () => {
+    const queryKey = [
+    `/api/fee-approvals/pending`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof feeApprovalPending>>, ErrorType<unknown>>;
+    }
+
+
+export const getFeeApprovalPendingQueryOptions = <TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFeeApprovalPendingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof feeApprovalPending>>> = ({ signal }) => feeApprovalPending({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+}
+
+export type FeeApprovalPendingQueryResult = NonNullable<Awaited<ReturnType<typeof feeApprovalPending>>>
+export type FeeApprovalPendingQueryError = ErrorType<unknown>
+
+
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feeApprovalPending>>,
+          TError,
+          Awaited<ReturnType<typeof feeApprovalPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof feeApprovalPending>>,
+          TError,
+          Awaited<ReturnType<typeof feeApprovalPending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> }
+export function useFeeApprovalPending<TData = Awaited<ReturnType<typeof feeApprovalPending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof feeApprovalPending>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> } {
+
+  const queryOptions = getFeeApprovalPendingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof feeApprovalPending>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getFeeReportDuesUrl = (params?: FeeReportDuesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {

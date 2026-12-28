@@ -23,6 +23,11 @@ import {
   RequestStudentDiscountDto,
 } from '../dto/fee-setup.dto';
 import { StudentDiscountService } from '../services/student-discount.service';
+import { StudentDiscountListItemDto } from '../dto/approval.dto';
+import { StudentDiscount } from '../entities/discount.entity';
+import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
+import { AccessScope } from '~/modules/access-scope/access-scope.service';
+import { StudentScope } from '~/modules/students/services/student-scope.service';
 
 /** Discounts for students; they apply once approved. */
 @ApiTags('Tenant / Fees')
@@ -36,19 +41,35 @@ import { StudentDiscountService } from '../services/student-discount.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @RequireModule(PLAN_MODULES.FEES)
 export class StudentDiscountController {
-  constructor(private readonly discounts: StudentDiscountService) {}
+  constructor(
+    private readonly discounts: StudentDiscountService,
+    private readonly scope: AccessScope,
+    private readonly students: StudentScope,
+  ) {}
 
+  /**
+   * Newest first. Callers limited to some sections must name one of their
+   * students.
+   */
+  @ApiPaginatedResponse(StudentDiscountListItemDto)
   @Get()
   @RequirePermissions(PERMISSIONS.FEES_READ)
   @ResponseMessage('Student discounts')
-  findAll(@Query() filter: FilterStudentDiscountDto) {
-    return this.discounts.list(filter);
+  async findAll(@Query() filter: FilterStudentDiscountDto) {
+    if (filter.studentId) {
+      await this.students.assert(PERMISSIONS.FEES_READ, filter.studentId);
+    }
+    const scoped = (await this.scope.sections(PERMISSIONS.FEES_READ)) !== null;
+    return this.discounts.list(filter, scoped);
   }
 
   @Post()
   @RequirePermissions(PERMISSIONS.FEES_ADJUST)
   @ResponseMessage('Discount requested')
-  request(@Body() dto: RequestStudentDiscountDto) {
+  async request(
+    @Body() dto: RequestStudentDiscountDto,
+  ): Promise<StudentDiscount> {
+    await this.students.assert(PERMISSIONS.FEES_ADJUST, dto.studentId);
     return this.discounts.request(dto);
   }
 
@@ -56,7 +77,10 @@ export class StudentDiscountController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_APPROVE_WAIVER)
   @ResponseMessage('Discount approved')
-  approve(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DecisionDto) {
+  approve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecisionDto,
+  ): Promise<StudentDiscount> {
     return this.discounts.approve(id, dto);
   }
 
@@ -64,7 +88,10 @@ export class StudentDiscountController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_APPROVE_WAIVER)
   @ResponseMessage('Discount rejected')
-  reject(@Param('id', ParseUUIDPipe) id: string, @Body() dto: DecisionDto) {
+  reject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DecisionDto,
+  ): Promise<StudentDiscount> {
     return this.discounts.reject(id, dto);
   }
 }

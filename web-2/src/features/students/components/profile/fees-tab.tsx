@@ -1,12 +1,16 @@
 "use client"
 
-import { BanknoteIcon } from "lucide-react"
+import { BanknoteIcon, BadgePercentIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 
-import { useInvoiceStatement } from "~/api/generated/tenant-fees"
+import {
+  useInvoiceStatement,
+  useStudentDiscountFindAll,
+} from "~/api/generated/tenant-fees"
 import { Badge } from "~/components/ui/badge"
-import { buttonVariants } from "~/components/ui/button"
+import { Button, buttonVariants } from "~/components/ui/button"
 import { Skeleton } from "~/components/ui/skeleton"
 import {
   Table,
@@ -17,6 +21,12 @@ import {
   TableRow,
 } from "~/components/ui/table"
 import { allows } from "~/features/access/permissions"
+import {
+  APPROVAL_VARIANT,
+  DiscountRequestSheet,
+  useDiscountPeriod,
+  useDiscountValue,
+} from "~/features/fees/components/adjustment-requests"
 import { usePermissions } from "~/features/access/use-permissions"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
@@ -34,9 +44,16 @@ const INVOICE_VARIANT = {
  * adjusted and paid, what is owed, every invoice, and the payments that
  * settled them, including the student's part of a guardian's payment for
  * several children. Newest first. Opens an invoice or payment on its own
- * page, and collecting goes to the counter with the student chosen.
+ * page, and collecting goes to the counter with the student chosen. Lists
+ * the student's discounts, and asks for one (`fees:adjust`).
  */
-export function FeesTab({ studentId }: { studentId: string }) {
+export function FeesTab({
+  studentId,
+  studentName,
+}: {
+  studentId: string
+  studentName: string
+}) {
   const t = useTranslations("students.profile.fees")
   const ti = useTranslations("fees.invoices")
   const tr = useTranslations("fees.receipt")
@@ -47,6 +64,8 @@ export function FeesTab({ studentId }: { studentId: string }) {
   const mayOpenPayments = allows(permissions, {
     permission: ["fees:collect", "ledger:read"],
   })
+  const mayAdjust = allows(permissions, { permission: "fees:adjust" })
+  const [requesting, setRequesting] = useState(false)
   const query = useInvoiceStatement(studentId)
   const statement = query.data
 
@@ -102,8 +121,16 @@ export function FeesTab({ studentId }: { studentId: string }) {
               {t("collect")}
             </Link>
           )}
+          {mayAdjust && (
+            <Button variant="outline" onClick={() => setRequesting(true)}>
+              <BadgePercentIcon data-icon="inline-start" />
+              {t("requestDiscount")}
+            </Button>
+          )}
         </div>
       </section>
+
+      <Discounts studentId={studentId} />
 
       <section aria-labelledby="fees-invoices" className="flex flex-col gap-2">
         <h3 id="fees-invoices" className="font-medium">
@@ -225,6 +252,56 @@ export function FeesTab({ studentId }: { studentId: string }) {
           </Table>
         )}
       </section>
+      {mayAdjust && (
+        <DiscountRequestSheet
+          open={requesting}
+          onOpenChange={setRequesting}
+          studentId={studentId}
+          studentName={studentName}
+        />
+      )}
     </div>
+  )
+}
+
+/** The student's discounts, newest first, with where each stands. */
+function Discounts({ studentId }: { studentId: string }) {
+  const t = useTranslations("students.profile.fees")
+  const ta = useTranslations("fees.approvals")
+  const value = useDiscountValue()
+  const period = useDiscountPeriod()
+  const items =
+    useStudentDiscountFindAll({ studentId, limit: 100 }).data?.items ?? []
+  if (items.length === 0) return null
+
+  return (
+    <section aria-labelledby="fees-discounts" className="flex flex-col gap-2">
+      <h3 id="fees-discounts" className="font-medium">
+        {t("studentDiscounts")}
+      </h3>
+      <ul className="flex flex-col divide-y rounded-lg border text-sm">
+        {items.map((d) => (
+          <li
+            key={d.id}
+            className="flex flex-wrap items-center justify-between gap-2 p-3"
+          >
+            <span className="flex flex-col">
+              <span className="font-medium">
+                {d.discountType?.name ?? "–"}
+                {" · "}
+                {value(d.discountType, d.valueOverride)}
+              </span>
+              <span className="text-muted-foreground">{period(d)}</span>
+              {d.decisionNote && (
+                <span className="text-muted-foreground">{d.decisionNote}</span>
+              )}
+            </span>
+            <Badge variant={APPROVAL_VARIANT[d.status]}>
+              {ta(`statuses.${d.status}`)}
+            </Badge>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

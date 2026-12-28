@@ -293,7 +293,9 @@ export function StudentProfile({ id }: { id: string }) {
         )}
         {tabs.includes("fees") && (
           <TabsContent value="fees" className="pt-4">
-            {tab === "fees" && <FeesTab studentId={id} />}
+            {tab === "fees" && (
+              <FeesTab studentId={id} studentName={student.fullName} />
+            )}
           </TabsContent>
         )}
         <TabsContent value="addresses" className="pt-4">

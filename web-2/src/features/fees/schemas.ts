@@ -190,3 +190,70 @@ export function reminderDays(text: string): number[] | null {
   }
   return [...new Set(parts.map(Number))].sort((a, b) => a - b)
 }
+
+export const ADJUSTMENT_TYPES = ["waiver", "correction", "refund"] as const
+export const LEDGER_ACCOUNTS = ["cash", "bank"] as const
+
+/**
+ * A refund, waiver or correction on one invoice line
+ * (`RequestAdjustmentDto`). A correction lowers or raises what is owed;
+ * the API takes it signed. The line's limits are checked by the API.
+ */
+export const adjustmentSchema = z
+  .object({
+    invoiceLineId: z.string().check(z.minLength(1, message("required"))),
+    type: z.enum(ADJUSTMENT_TYPES, message("invalidChoice")),
+    direction: z.enum(["lower", "raise"], message("invalidChoice")),
+    amount: money,
+    paidFrom: z.enum(LEDGER_ACCOUNTS, message("invalidChoice")),
+    reason: name(500),
+  })
+  .check(
+    z.refine((a) => parseMoney(a.amount) !== 0, {
+      ...message("invalidAmount"),
+      path: ["amount"],
+    })
+  )
+export type AdjustmentForm = z.input<typeof adjustmentSchema>
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+
+/**
+ * A discount for one student (`RequestStudentDiscountDto`): a discount
+ * type from a month, open-ended or to a month, optionally with its own
+ * value (percent or taka, as the type's `kind`).
+ */
+export const studentDiscountSchema = z
+  .object({
+    discountTypeId: z.string().check(z.minLength(1, message("required"))),
+    kind: z.enum(DISCOUNT_KINDS),
+    value: z.string().check(z.trim()),
+    fromPeriod: z
+      .string()
+      .check(
+        z.minLength(1, message("required")),
+        z.regex(MONTH, message("invalidDate"))
+      ),
+    toPeriod: z
+      .string()
+      .check(
+        z.refine((v) => v === "" || MONTH.test(v), message("invalidDate"))
+      ),
+    reason: z.string().check(z.trim(), z.maxLength(500, message("tooLong"))),
+  })
+  .check(
+    z.refine(
+      (d) => {
+        if (d.value === "") return true
+        const n =
+          d.kind === "percent" ? parsePercent(d.value) : parseMoney(d.value)
+        return n !== null && n > 0
+      },
+      { ...message("invalidAmount"), path: ["value"] }
+    ),
+    z.refine((d) => d.toPeriod === "" || d.toPeriod >= d.fromPeriod, {
+      ...message("endBeforeStart"),
+      path: ["toPeriod"],
+    })
+  )
+export type StudentDiscountForm = z.input<typeof studentDiscountSchema>

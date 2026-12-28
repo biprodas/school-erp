@@ -58,6 +58,10 @@ import { invalidateApi } from "~/lib/api/invalidate"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
 import { cn } from "~/lib/utils"
 
+import {
+  AdjustmentRequestSheet,
+  InvoiceAdjustments,
+} from "./adjustment-requests"
 import { BillingRunSheet } from "./billing-run"
 
 export const INVOICE_STATUSES = [
@@ -310,7 +314,9 @@ function InvoiceSheet({
     query: { enabled: !!invoiceId },
   })
   const invoice = query.data
+  const permissions = usePermissions()
   const [cancelling, setCancelling] = useState(false)
+  const [adjusting, setAdjusting] = useState(false)
   const cancel = useMutation({
     mutationFn: (reason: string) => invoiceCancel(invoiceId!, { reason }),
     onSuccess: async () => {
@@ -331,6 +337,10 @@ function InvoiceSheet({
     !!invoice &&
     invoice.status !== "cancelled" &&
     invoice.allocatedTotal === 0
+  const canAdjust =
+    !!invoice &&
+    invoice.status !== "cancelled" &&
+    allows(permissions, { permission: "fees:adjust" })
 
   return (
     <Sheet
@@ -467,23 +477,39 @@ function InvoiceSheet({
                   </div>
                 </dl>
               )}
+
+              <InvoiceAdjustments invoiceId={invoice.id} />
             </>
           )}
         </div>
-        {canCancel && (
-          <SheetFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                cancel.reset()
-                setCancelling(true)
-              }}
-            >
-              {t("cancel")}
-            </Button>
+        {(canCancel || canAdjust) && (
+          <SheetFooter className="flex-row flex-wrap justify-end">
+            {canAdjust && (
+              <Button variant="outline" onClick={() => setAdjusting(true)}>
+                {t("adjust")}
+              </Button>
+            )}
+            {canCancel && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  cancel.reset()
+                  setCancelling(true)
+                }}
+              >
+                {t("cancel")}
+              </Button>
+            )}
           </SheetFooter>
         )}
       </SheetContent>
+      {invoice && canAdjust && (
+        <AdjustmentRequestSheet
+          open={adjusting}
+          onOpenChange={setAdjusting}
+          invoice={invoice}
+        />
+      )}
       <ConfirmDialog
         open={cancelling}
         onOpenChange={setCancelling}

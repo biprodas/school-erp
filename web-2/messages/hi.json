@@ -447,6 +447,9 @@
       "domains": "डोमेन",
       "dataExport": "डेटा निर्यात",
       "account": "खाता"
+    },
+    "counts": {
+      "feeApprovals": "{count, plural, one {अनुरोध प्रतीक्षा में} other {अनुरोध प्रतीक्षा में}}"
     }
   },
   "shell": {
@@ -2398,7 +2401,9 @@
         "method": "माध्यम",
         "amount": "राशि",
         "cancelled": "रद्द",
-        "partOf": "{amount} में से"
+        "partOf": "{amount} में से",
+        "requestDiscount": "छूट माँगें",
+        "studentDiscounts": "दी गई छूट"
       }
     },
     "slip": {
@@ -3080,7 +3085,8 @@
       "cancelDescription": "इनवॉइस सूची में रद्द के रूप में रहेगा और छात्र को इसे नहीं देना होगा। महीना फिर से चलाने पर नया बिल बनेगा।",
       "cancelReason": "कारण",
       "cancelled": "इनवॉइस रद्द किया गया",
-      "hasPayments": "इस इनवॉइस पर भुगतान दर्ज हैं। पहले वे रसीदें रद्द करें।"
+      "hasPayments": "इस इनवॉइस पर भुगतान दर्ज हैं। पहले वे रसीदें रद्द करें।",
+      "adjust": "समायोजन माँगें"
     },
     "collect": {
       "title": "शुल्क वसूली",
@@ -3168,6 +3174,120 @@
     "paymentsPage": {
       "title": "भुगतान",
       "description": "काउंटर पर लिए गए भुगतान और उनकी रसीदें। किसी को खोलकर देखें कि क्या चुका, रसीद फिर से छापें या रद्द करें।"
+    },
+    "adjustments": {
+      "title": "समायोजन",
+      "line": "चालान की पंक्ति",
+      "lineOption": "{name} (बकाया {owed})",
+      "type": "प्रकार",
+      "types": {
+        "waiver": "माफ़ी",
+        "correction": "सुधार",
+        "refund": "वापसी"
+      },
+      "typeHints": {
+        "waiver": "इस पंक्ति के बकाये का कुछ हिस्सा माफ़ करें।",
+        "correction": "बिल की गलती ठीक करें: इस पंक्ति का बकाया घटाएँ या बढ़ाएँ।",
+        "refund": "इस पंक्ति के लिए चुकाया पैसा लौटाएँ, जैसे ज़्यादा लिया गया हो। बकाया वही रहता है।"
+      },
+      "direction": "बदलाव",
+      "lower": "बकाया घटाएँ",
+      "raise": "बकाया बढ़ाएँ",
+      "amount": "राशि (৳)",
+      "paidFrom": "कहाँ से लौटाया",
+      "accounts": {
+        "cash": "नकद",
+        "bank": "बैंक"
+      },
+      "upTo": "अधिकतम {amount}।",
+      "nothingOwed": "इस पंक्ति पर कुछ बकाया नहीं।",
+      "nothingToRefund": "इस पंक्ति पर लौटाने लायक कोई भुगतान नहीं।",
+      "reason": "कारण",
+      "request": "मंज़ूरी के लिए भेजें",
+      "requestTitle": "चालान {number} का समायोजन",
+      "requestDescription": "माफ़ी मंज़ूर करने वाला मंज़ूर करे, तब तक कुछ नहीं बदलता।",
+      "requested": "मंज़ूरी के लिए भेजा गया",
+      "requestedDescription": "मंज़ूरी के बाद चालान बदलेगा।",
+      "tooMuch": "यह इस पंक्ति की अभी की सीमा से ज़्यादा है। राशि जाँचें।",
+      "effect": {
+        "lower": "{amount} कम बकाया",
+        "raise": "{amount} ज़्यादा बकाया",
+        "refund": "{account} से {amount} लौटाए"
+      },
+      "statuses": {
+        "pending": "प्रतीक्षा में",
+        "approved": "मंज़ूर",
+        "rejected": "अस्वीकृत"
+      },
+      "askedBy": "{name} ने माँगा, {date}",
+      "note": "टिप्पणी: {note}"
+    },
+    "discounts": {
+      "between": "{from} से {to}",
+      "onwards": "{from} से",
+      "requestTitle": "{name} के लिए छूट",
+      "requestDescription": "माफ़ी मंज़ूर करने वाला मंज़ूर करे, तब तक कुछ नहीं बदलता।",
+      "request": "मंज़ूरी के लिए भेजें",
+      "type": "छूट",
+      "typeOption": "{name} ({value})",
+      "noTypes": "अभी कोई छूट नहीं बनी। शुल्क सेटअप में जोड़ें।",
+      "ownPercentValue": "इस छात्र का प्रतिशत (वैकल्पिक)",
+      "ownFixedValue": "इस छात्र की राशि ৳ में (वैकल्पिक)",
+      "from": "शुरुआती महीना",
+      "toOptional": "आख़िरी महीना (वैकल्पिक)",
+      "reasonOptional": "कारण (वैकल्पिक)",
+      "appliesLater": "मंज़ूरी के बाद बनने वाले बिलों पर लागू होगी। पहले बने बिल को बदलने के लिए चालान पर समायोजन माँगें।",
+      "requested": "मंज़ूरी के लिए भेजा गया",
+      "requestedDescription": "मंज़ूरी के बाद लागू होगी।",
+      "inactive": "यह छूट अब उपयोग में नहीं है।",
+      "endBeforeStart": "आख़िरी महीना शुरुआती महीने से पहले नहीं हो सकता।"
+    },
+    "approvals": {
+      "tabs": {
+        "adjustments": "चालान समायोजन",
+        "discounts": "छात्र छूट"
+      },
+      "waiting": "प्रतीक्षा में",
+      "status": "स्थिति",
+      "statuses": {
+        "pending": "प्रतीक्षा में",
+        "approved": "मंज़ूर",
+        "rejected": "अस्वीकृत",
+        "all": "कोई भी स्थिति"
+      },
+      "student": "छात्र",
+      "request": "अनुरोध",
+      "reason": "कारण",
+      "trail": "अनुरोध और फ़ैसला",
+      "actions": "कार्य",
+      "approve": "मंज़ूर करें",
+      "reject": "अस्वीकार करें",
+      "approveOf": "{what} मंज़ूर करें",
+      "rejectOf": "{what} अस्वीकार करें",
+      "approveTitle": "{what} मंज़ूर करें?",
+      "approveDescription": "यह अभी लागू होगा और आपके नाम से दर्ज होगा।",
+      "rejectTitle": "{what} अस्वीकार करें?",
+      "rejectDescription": "कुछ नहीं बदलता। अनुरोध के साथ आपका कारण दिखेगा।",
+      "rejectReason": "आप इसे क्यों अस्वीकार कर रहे हैं?",
+      "approved": "मंज़ूर",
+      "rejected": "अस्वीकृत",
+      "notPending": "इस पर पहले ही फ़ैसला हो चुका है।",
+      "noLongerFits": "अनुरोध के बाद चालान बदल गया है, इसलिए यह अब फ़िट नहीं होता। अस्वीकार करके फिर से माँगें।",
+      "askedBy": "अनुरोध: {name}, {date}",
+      "decidedBy": "फ़ैसला: {name}, {date}",
+      "adjustmentLabel": "{name} के लिए {type}",
+      "discountLabel": "{name} के लिए {type} छूट",
+      "instead": "({value} की जगह)",
+      "adjustmentsCaption": "चालान समायोजन",
+      "discountsCaption": "छात्र छूट",
+      "noAdjustments": "कुछ प्रतीक्षा में नहीं",
+      "noAdjustmentsDescription": "चालानों पर माँगी गई माफ़ी, सुधार और वापसी यहाँ दिखेंगी।",
+      "noDiscounts": "कुछ प्रतीक्षा में नहीं",
+      "noDiscountsDescription": "छात्रों के शुल्क पेज पर माँगी गई छूट यहाँ दिखेंगी।"
+    },
+    "approvalsPage": {
+      "title": "मंज़ूरियाँ",
+      "description": "फ़ैसले की प्रतीक्षा में माफ़ी, सुधार, वापसी और छात्र छूट।"
     }
   }
 }

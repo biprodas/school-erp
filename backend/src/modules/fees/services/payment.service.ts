@@ -304,7 +304,9 @@ export class PaymentService {
       ? await this.receiptRepo.find({ where: { paymentId: In(ids) } })
       : [];
     const receiptOf = new Map(receipts.map((r) => [r.paymentId, r]));
-    const names = await this.userNames(found.items.map((p) => p.receivedBy));
+    const names = await this.paymentRepo.memberNames(
+      found.items.map((p) => p.receivedBy),
+    );
     return new Paginated(
       found.items.map((p) => {
         const r = receiptOf.get(p.id);
@@ -409,7 +411,10 @@ export class PaymentService {
       relations: { invoiceLine: true, invoice: { student: true } },
       order: { createdAt: 'ASC' },
     });
-    const names = await this.userNames([receipt.issuedBy, receipt.cancelledBy]);
+    const names = await this.paymentRepo.memberNames([
+      receipt.issuedBy,
+      receipt.cancelledBy,
+    ]);
     return Object.assign(receipt, {
       issuedByName: (receipt.issuedBy && names.get(receipt.issuedBy)) || null,
       cancelledByName:
@@ -431,20 +436,6 @@ export class PaymentService {
   }
 
   /** Names of this school's members, by user id. */
-  private async userNames(
-    ids: (string | null)[],
-  ): Promise<Map<string, string>> {
-    const wanted = [...new Set(ids.filter((id): id is string => !!id))];
-    if (!wanted.length) return new Map();
-    const rows = await this.paymentRepo.sql<{ id: string; name: string }[]>(
-      `SELECT u."id", u."name" FROM "users" u
-       JOIN "memberships" m ON m."user_id" = u."id" AND m."org_id" = $1
-       WHERE u."id" = ANY($2::uuid[])`,
-      [this.paymentRepo.org, wanted],
-    );
-    return new Map(rows.map((r) => [r.id, r.name]));
-  }
-
   /**
    * The students' lines on open invoices, row-locked (in id order, so
    * concurrent collections can't deadlock) until the transaction ends.

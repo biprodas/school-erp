@@ -6,9 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AdjustmentFindAllStatus } from './adjustmentFindAllStatus';
+import type { AdjustmentFindAllType } from './adjustmentFindAllType';
 
 export type AdjustmentFindAllParams = {
   status?: AdjustmentFindAllStatus;
+  type?: AdjustmentFindAllType;
+  studentId?: string;
   invoiceId?: string;
   /**
    * 1-based page number.

@@ -31,7 +31,12 @@ export interface NavItem extends Requirement {
   exact?: boolean
   /** The plan module behind the screen: badged when the plan lacks it. */
   module?: PlanModule
+  /** A count of things waiting there, badged when not zero. */
+  count?: NavCount
 }
+
+/** Counts the sidebar can show (`nav-counts.tsx`). */
+export type NavCount = "feeApprovals"
 
 /** A sidebar entry: a link of its own (`href`) or a group of `items`. */
 export interface NavMenu extends Requirement {
@@ -265,6 +270,7 @@ export const NAV: NavCategory[] = [
             id: "approvals",
             href: "/app/fees/approvals",
             permission: "fees:approve_waiver",
+            count: "feeApprovals",
           },
         ],
       },

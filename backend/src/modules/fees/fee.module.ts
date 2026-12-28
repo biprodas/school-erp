@@ -19,6 +19,7 @@ import { StudentModule } from '~/modules/students/student.module';
 import { SubjectGroupModule } from '~/modules/subject-groups/subject-group.module';
 import { AdjustmentController } from './controllers/adjustment.controller';
 import { DiscountTypeController } from './controllers/discount-type.controller';
+import { FeeApprovalController } from './controllers/fee-approval.controller';
 import {
   ExpenseController,
   LedgerController,
@@ -84,6 +85,7 @@ import { StudentDiscountService } from './services/student-discount.service';
     PaymentController,
     ReceiptController,
     AdjustmentController,
+    FeeApprovalController,
     FeeReportController,
     ExpenseController,
     LedgerController,

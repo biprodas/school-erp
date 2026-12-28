@@ -4,7 +4,8 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { FindOptionsWhere } from 'typeorm';
+import { FindOptionsWhere, In } from 'typeorm';
+import { DEFAULT_PAGE_SIZE } from '~/common/dto/pagination-query.dto';
 import { Paginated } from '~/common/dto/paginated.dto';
 import { RequestContext } from '~/shared/request-context/request-context.service';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
@@ -13,6 +14,7 @@ import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
 import { lineOutstanding } from '../domain/fee-math';
+import { AdjustmentListItemDto } from '../dto/approval.dto';
 import { DecisionDto } from '../dto/fee-setup.dto';
 import { FilterAdjustmentDto, RequestAdjustmentDto } from '../dto/payment.dto';
 import type { Adjustment } from '../entities/adjustment.entity';
@@ -52,14 +54,61 @@ export class AdjustmentService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  findFiltered(filter: FilterAdjustmentDto): Promise<Paginated<Adjustment>> {
+  /**
+   * Adjustments newest first, with the student and invoice each is for.
+   * `allowed` limits them to students of those sections (null = all).
+   */
+  async findFiltered(
+    filter: FilterAdjustmentDto,
+    allowed: string[] | null = null,
+  ): Promise<Paginated<AdjustmentListItemDto>> {
+    if (allowed?.length === 0) {
+      const { page = 1, limit = DEFAULT_PAGE_SIZE } = filter;
+      return new Paginated<AdjustmentListItemDto>([], 0, { page, limit });
+    }
     const where: FindOptionsWhere<Adjustment> = {};
     if (filter.status) where.status = filter.status;
+    if (filter.type) where.type = filter.type;
     if (filter.invoiceId) where.invoiceId = filter.invoiceId;
-    return this.adjustmentRepo.findPage(
-      { where, relations: { invoiceLine: true }, order: { createdAt: 'DESC' } },
+    const line: FindOptionsWhere<InvoiceLine> = {};
+    if (filter.studentId) line.studentId = filter.studentId;
+    if (allowed !== null) {
+      line.invoice = { enrollment: { sectionId: In(allowed) } };
+    }
+    if (Object.keys(line).length) where.invoiceLine = line;
+    const found = await this.adjustmentRepo.findPage(
+      {
+        where,
+        relations: { invoiceLine: { invoice: { student: true } } },
+        order: { createdAt: 'DESC' },
+      },
       filter,
     );
+    const names = await this.adjustmentRepo.memberNames(
+      found.items.flatMap((a) => [a.requestedBy, a.decidedBy]),
+    );
+    const name = (id: string | null) => (id && names.get(id)) || null;
+    return new Paginated(
+      found.items.map((a) => {
+        const invoice = a.invoiceLine?.invoice;
+        return Object.assign(a, {
+          studentId: invoice?.studentId ?? '',
+          studentName: invoice?.student?.fullName ?? '',
+          admissionNumber: invoice?.student?.admissionNumber ?? '',
+          invoiceNumber: invoice?.number ?? '',
+          requestedByName: name(a.requestedBy),
+          decidedByName: name(a.decidedBy),
+        });
+      }),
+      found.meta.total,
+      found.meta,
+    );
+  }
+
+  pendingCount(): Promise<number> {
+    return this.adjustmentRepo.count({
+      where: { status: ApprovalStatus.PENDING },
+    });
   }
 
   async request(dto: RequestAdjustmentDto): Promise<Adjustment> {

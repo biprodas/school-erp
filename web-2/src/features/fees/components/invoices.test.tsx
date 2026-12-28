@@ -105,6 +105,79 @@ describe("Invoices", () => {
     expect(api.writes()[0].body).toEqual({ reason: "Left school" })
   })
 
+  it("lists an invoice's adjustments and asks for a correction", async () => {
+    const api = mockApi(({ method, path, query }) => {
+      if (path === "/api/invoices/i1") return ok(invoice({ lines }))
+      if (method === "GET" && path === "/api/fee-adjustments") {
+        expect(query.get("invoiceId")).toBe("i1")
+        return pageOf([
+          {
+            id: "a1",
+            type: "waiver",
+            invoiceId: "i1",
+            invoiceLine: { id: "l1", description: "Tuition" },
+            amount: 10000,
+            paidFrom: null,
+            reason: "Hardship",
+            status: "rejected",
+            requestedByName: "Front Desk",
+            decisionNote: "Not this term",
+            createdAt: "2026-12-20T04:00:00.000Z",
+          },
+        ])
+      }
+      if (method === "POST" && path === "/api/fee-adjustments") {
+        return ok({ id: "a2", status: "pending" }, undefined, 201)
+      }
+      return undefined
+    })
+    renderApp(<Invoices />, "?invoice=i1")
+
+    const sheet = await screen.findByRole("dialog", {
+      name: "Invoice INV-0001",
+    })
+    const adjustments = await within(sheet).findByRole("region", {
+      name: "Adjustments",
+    })
+    expect(adjustments.textContent).toContain("Owes ৳100.00 less")
+    expect(adjustments.textContent).toContain("Rejected")
+    expect(adjustments.textContent).toContain("Note: Not this term")
+
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: "Request adjustment" })
+    )
+    const form = await screen.findByRole("dialog", {
+      name: "Adjust invoice INV-0001",
+    })
+    await userEvent.selectOptions(
+      within(form).getByLabelText("Invoice line"),
+      "l2"
+    )
+    await userEvent.selectOptions(
+      within(form).getByLabelText("Kind"),
+      "correction"
+    )
+    await userEvent.selectOptions(
+      within(form).getByLabelText("Change"),
+      "raise"
+    )
+    await userEvent.type(within(form).getByLabelText("Amount (৳)"), "50")
+    await userEvent.type(
+      within(form).getByLabelText("Reason"),
+      "Lab fee left off"
+    )
+    await userEvent.click(
+      within(form).getByRole("button", { name: "Send for approval" })
+    )
+    await waitFor(() => expect(api.writes()).toHaveLength(1))
+    expect(api.writes()[0].body).toEqual({
+      type: "correction",
+      invoiceLineId: "l2",
+      amount: -5000,
+      reason: "Lab fee left off",
+    })
+  })
+
   it("says why an invoice with payments can't be cancelled", async () => {
     mockApi(({ method, path }) => {
       if (path === "/api/invoices") return pageOf([invoice()])

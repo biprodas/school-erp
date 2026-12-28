@@ -1,7 +1,8 @@
-import { screen, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { mockApi, ok, renderApp } from "~/test/api"
+import { mockApi, ok, page, renderApp } from "~/test/api"
 
 import { FeesTab } from "./fees-tab"
 
@@ -67,7 +68,7 @@ describe("FeesTab", () => {
     mockApi(({ path }) =>
       path === "/api/invoices/statement/st1" ? ok(STATEMENT) : undefined
     )
-    renderApp(<FeesTab studentId="st1" />)
+    renderApp(<FeesTab studentId="st1" studentName="Rina Akter" />)
 
     const invoices = await screen.findByRole("table", { name: "Invoices" })
     const rows = within(invoices).getAllByRole("row")
@@ -98,5 +99,87 @@ describe("FeesTab", () => {
     expect(
       screen.getByRole("link", { name: "Collect fees" }).getAttribute("href")
     ).toBe("/app/fees/collect?student=st1")
+  })
+
+  it("lists the student's discounts and asks for one", async () => {
+    const api = mockApi(({ method, path, query }) => {
+      if (path === "/api/invoices/statement/st1") return ok(STATEMENT)
+      if (method === "GET" && path === "/api/student-discounts") {
+        expect(query.get("studentId")).toBe("st1")
+        return page([
+          {
+            id: "d1",
+            discountType: {
+              id: "t1",
+              name: "Sibling",
+              kind: "percent",
+              value: 2500,
+            },
+            valueOverride: null,
+            fromPeriod: "2026-01",
+            toPeriod: "2026-06",
+            status: "approved",
+            decisionNote: null,
+          },
+        ])
+      }
+      if (path === "/api/discount-types") {
+        return ok([
+          {
+            id: "t1",
+            name: "Sibling",
+            kind: "percent",
+            value: 2500,
+            isActive: true,
+          },
+          {
+            id: "t2",
+            name: "Staff child",
+            kind: "fixed",
+            value: 50000,
+            isActive: true,
+          },
+          { id: "t3", name: "Old", kind: "fixed", value: 100, isActive: false },
+        ])
+      }
+      if (method === "POST" && path === "/api/student-discounts") {
+        return ok({ id: "d2", status: "pending" }, undefined, 201)
+      }
+      return undefined
+    })
+    renderApp(<FeesTab studentId="st1" studentName="Rina Akter" />)
+
+    const discounts = await screen.findByRole("region", {
+      name: "Discounts given",
+    })
+    expect(discounts.textContent).toContain("Sibling · 25%")
+    expect(discounts.textContent).toContain("January 2026 to June 2026")
+    expect(discounts.textContent).toContain("Approved")
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Request discount" })
+    )
+    const form = await screen.findByRole("dialog", {
+      name: "Discount for Rina Akter",
+    })
+    const type = within(form).getByLabelText("Discount")
+    await waitFor(() =>
+      expect(within(type).getAllByRole("option")).toHaveLength(2)
+    )
+    await userEvent.selectOptions(type, "t2")
+    await userEvent.type(
+      within(form).getByLabelText("This student's amount in ৳ (optional)"),
+      "250"
+    )
+    await userEvent.click(
+      within(form).getByRole("button", { name: "Send for approval" })
+    )
+    await waitFor(() => expect(api.writes()).toHaveLength(1))
+    expect(api.writes()[0].body).toEqual({
+      studentId: "st1",
+      discountTypeId: "t2",
+      valueOverride: 25000,
+      fromPeriod: expect.stringMatching(/^\d{4}-\d{2}$/),
+    })
   })
 })

@@ -279,3 +279,57 @@ test("a student's fees tab shows the statement and payments", async ({
   await page.getByRole("link", { name: "Collect fees" }).click()
   await expect(page).toHaveURL(/\/app\/fees\/collect\?student=/)
 })
+
+test("a waiver is asked for on an invoice and approved from the badge", async ({
+  page,
+}) => {
+  const { school, studentId } = await billedSchool(page, "approvals")
+  const statement = await bff<{ invoices: { id: string; number: string }[] }>(
+    page,
+    `/invoices/statement/${studentId}`
+  )
+  const invoice = statement.invoices[0]
+
+  await page.goto(school.url(`/app/fees/invoices?invoice=${invoice.id}`))
+  await settle(page)
+  const sheet = page.getByRole("dialog", { name: `Invoice ${invoice.number}` })
+  await sheet.getByRole("button", { name: "Request adjustment" }).click()
+  const form = page.getByRole("dialog", {
+    name: `Adjust invoice ${invoice.number}`,
+  })
+  await form.getByLabel("Kind").selectOption("waiver")
+  await form.getByLabel("Amount (৳)").fill("100")
+  await form.getByLabel("Reason").fill("Flood in the family")
+  await expectAccessible(page)
+  await form.getByRole("button", { name: "Send for approval" }).click()
+  await expect(form).toBeHidden()
+  await expect(
+    sheet.getByRole("region", { name: "Adjustments" })
+  ).toContainText("Waiting")
+
+  await page.goto(school.url("/app/fees/approvals"))
+  await settle(page)
+  // The sidebar counts what waits for approval.
+  await expect(
+    page.getByRole("link", { name: /Approvals\s*1\s*request waiting/ })
+  ).toBeVisible()
+  const row = page
+    .locator("tr:visible")
+    .filter({ hasText: "Flood in the family" })
+  await expect(row).toContainText("Owes ৳100.00 less")
+  await expectAccessible(page)
+  await row.getByRole("button", { name: /^Approve/ }).click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Approve" })
+    .click()
+  await expect(page.getByRole("link", { name: /request waiting/ })).toHaveCount(
+    0
+  )
+
+  await page.goto(school.url(`/app/students/${studentId}?tab=fees`))
+  await settle(page)
+  await expect(page.getByRole("region", { name: "Fee summary" })).toContainText(
+    "Owed৳1,400.00"
+  )
+})

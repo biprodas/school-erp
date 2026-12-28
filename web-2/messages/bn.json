@@ -447,6 +447,9 @@
       "domains": "ডোমেইন",
       "dataExport": "ডেটা এক্সপোর্ট",
       "account": "অ্যাকাউন্ট"
+    },
+    "counts": {
+      "feeApprovals": "{count, plural, other {টি অনুরোধ অপেক্ষমাণ}}"
     }
   },
   "shell": {
@@ -2398,7 +2401,9 @@
         "method": "মাধ্যম",
         "amount": "পরিমাণ",
         "cancelled": "বাতিল",
-        "partOf": "{amount}-এর অংশ"
+        "partOf": "{amount}-এর অংশ",
+        "requestDiscount": "ছাড়ের অনুরোধ",
+        "studentDiscounts": "দেওয়া ছাড়"
       }
     },
     "slip": {
@@ -3080,7 +3085,8 @@
       "cancelDescription": "ইনভয়েসটি বাতিল হিসেবে তালিকায় থাকবে, শিক্ষার্থীর আর এটি দিতে হবে না। মাসটি আবার চালালে নতুন করে বিল হবে।",
       "cancelReason": "কারণ",
       "cancelled": "ইনভয়েস বাতিল হয়েছে",
-      "hasPayments": "এই ইনভয়েসে পেমেন্ট আছে। আগে সেই রসিদগুলো বাতিল করুন।"
+      "hasPayments": "এই ইনভয়েসে পেমেন্ট আছে। আগে সেই রসিদগুলো বাতিল করুন।",
+      "adjust": "সমন্বয়ের অনুরোধ"
     },
     "collect": {
       "title": "ফি আদায়",
@@ -3168,6 +3174,120 @@
     "paymentsPage": {
       "title": "পেমেন্ট",
       "description": "কাউন্টারে নেওয়া পেমেন্ট ও তাদের রসিদ। কোনটি খুলে দেখুন কী পরিশোধ হয়েছে, রসিদ আবার প্রিন্ট করুন বা বাতিল করুন।"
+    },
+    "adjustments": {
+      "title": "সমন্বয়",
+      "line": "ইনভয়েসের লাইন",
+      "lineOption": "{name} (বাকি {owed})",
+      "type": "ধরন",
+      "types": {
+        "waiver": "মওকুফ",
+        "correction": "সংশোধন",
+        "refund": "ফেরত"
+      },
+      "typeHints": {
+        "waiver": "এই লাইনের বাকির একাংশ মাফ করুন।",
+        "correction": "বিলের ভুল ঠিক করুন: এই লাইনের বাকি কমান বা বাড়ান।",
+        "refund": "এই লাইনের জন্য দেওয়া টাকা ফেরত দিন, যেমন বেশি নেওয়া হলে। বাকি একই থাকে।"
+      },
+      "direction": "পরিবর্তন",
+      "lower": "বাকি কমান",
+      "raise": "বাকি বাড়ান",
+      "amount": "পরিমাণ (৳)",
+      "paidFrom": "যেখান থেকে ফেরত",
+      "accounts": {
+        "cash": "নগদ",
+        "bank": "ব্যাংক"
+      },
+      "upTo": "সর্বোচ্চ {amount}।",
+      "nothingOwed": "এই লাইনে কোনো বাকি নেই।",
+      "nothingToRefund": "এই লাইনে ফেরতযোগ্য কোনো পরিশোধ নেই।",
+      "reason": "কারণ",
+      "request": "অনুমোদনের জন্য পাঠান",
+      "requestTitle": "ইনভয়েস {number} সমন্বয়",
+      "requestDescription": "মওকুফ অনুমোদনকারী অনুমোদন না করা পর্যন্ত কিছু বদলাবে না।",
+      "requested": "অনুমোদনের জন্য পাঠানো হয়েছে",
+      "requestedDescription": "অনুমোদনের পর ইনভয়েস বদলাবে।",
+      "tooMuch": "এই লাইনে এখন এত দেওয়া যায় না। পরিমাণটি দেখুন।",
+      "effect": {
+        "lower": "{amount} কম বাকি",
+        "raise": "{amount} বেশি বাকি",
+        "refund": "{account} থেকে {amount} ফেরত"
+      },
+      "statuses": {
+        "pending": "অপেক্ষমাণ",
+        "approved": "অনুমোদিত",
+        "rejected": "প্রত্যাখ্যাত"
+      },
+      "askedBy": "{name} চেয়েছেন, {date}",
+      "note": "মন্তব্য: {note}"
+    },
+    "discounts": {
+      "between": "{from} থেকে {to}",
+      "onwards": "{from} থেকে",
+      "requestTitle": "{name}-এর জন্য ছাড়",
+      "requestDescription": "মওকুফ অনুমোদনকারী অনুমোদন না করা পর্যন্ত কিছু বদলাবে না।",
+      "request": "অনুমোদনের জন্য পাঠান",
+      "type": "ছাড়",
+      "typeOption": "{name} ({value})",
+      "noTypes": "এখনো কোনো ছাড় তৈরি হয়নি। ফি সেটআপে যোগ করুন।",
+      "ownPercentValue": "এই শিক্ষার্থীর শতাংশ (ঐচ্ছিক)",
+      "ownFixedValue": "এই শিক্ষার্থীর পরিমাণ ৳ (ঐচ্ছিক)",
+      "from": "শুরুর মাস",
+      "toOptional": "শেষ মাস (ঐচ্ছিক)",
+      "reasonOptional": "কারণ (ঐচ্ছিক)",
+      "appliesLater": "অনুমোদনের পর থেকে তৈরি বিলে এটি প্রযোজ্য হবে। আগের বিল বদলাতে ইনভয়েসে সমন্বয়ের অনুরোধ করুন।",
+      "requested": "অনুমোদনের জন্য পাঠানো হয়েছে",
+      "requestedDescription": "অনুমোদনের পর প্রযোজ্য হবে।",
+      "inactive": "এই ছাড় আর ব্যবহার হয় না।",
+      "endBeforeStart": "শেষ মাস শুরুর মাসের আগে হতে পারে না।"
+    },
+    "approvals": {
+      "tabs": {
+        "adjustments": "ইনভয়েস সমন্বয়",
+        "discounts": "শিক্ষার্থীর ছাড়"
+      },
+      "waiting": "অপেক্ষমাণ",
+      "status": "অবস্থা",
+      "statuses": {
+        "pending": "অপেক্ষমাণ",
+        "approved": "অনুমোদিত",
+        "rejected": "প্রত্যাখ্যাত",
+        "all": "যেকোনো অবস্থা"
+      },
+      "student": "শিক্ষার্থী",
+      "request": "অনুরোধ",
+      "reason": "কারণ",
+      "trail": "অনুরোধ ও সিদ্ধান্ত",
+      "actions": "কাজ",
+      "approve": "অনুমোদন",
+      "reject": "প্রত্যাখ্যান",
+      "approveOf": "{what} অনুমোদন",
+      "rejectOf": "{what} প্রত্যাখ্যান",
+      "approveTitle": "{what} অনুমোদন করবেন?",
+      "approveDescription": "এটি এখনই কার্যকর হবে এবং আপনার নামে লেখা থাকবে।",
+      "rejectTitle": "{what} প্রত্যাখ্যান করবেন?",
+      "rejectDescription": "কিছু বদলাবে না। অনুরোধের সাথে আপনার কারণ দেখানো হবে।",
+      "rejectReason": "কেন প্রত্যাখ্যান করছেন?",
+      "approved": "অনুমোদিত",
+      "rejected": "প্রত্যাখ্যাত",
+      "notPending": "এ বিষয়ে আগেই সিদ্ধান্ত হয়েছে।",
+      "noLongerFits": "অনুরোধের পর ইনভয়েস বদলেছে, তাই এটি আর মেলে না। প্রত্যাখ্যান করে আবার অনুরোধ করুন।",
+      "askedBy": "অনুরোধ: {name}, {date}",
+      "decidedBy": "সিদ্ধান্ত: {name}, {date}",
+      "adjustmentLabel": "{name}-এর {type}",
+      "discountLabel": "{name}-এর {type} ছাড়",
+      "instead": "({value}-এর বদলে)",
+      "adjustmentsCaption": "ইনভয়েস সমন্বয়",
+      "discountsCaption": "শিক্ষার্থীর ছাড়",
+      "noAdjustments": "অপেক্ষমাণ কিছু নেই",
+      "noAdjustmentsDescription": "ইনভয়েসে চাওয়া মওকুফ, সংশোধন ও ফেরত এখানে দেখা যাবে।",
+      "noDiscounts": "অপেক্ষমাণ কিছু নেই",
+      "noDiscountsDescription": "শিক্ষার্থীর ফি পাতায় চাওয়া ছাড় এখানে দেখা যাবে।"
+    },
+    "approvalsPage": {
+      "title": "অনুমোদন",
+      "description": "সিদ্ধান্তের অপেক্ষায় থাকা মওকুফ, সংশোধন, ফেরত ও শিক্ষার্থীর ছাড়।"
     }
   }
 }

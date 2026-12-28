@@ -29,6 +29,7 @@ interface Line {
 }
 interface InvoiceView {
   id: string;
+  number: string;
   studentId: string;
   status: string;
   netTotal: number;
@@ -462,15 +463,22 @@ describe('Fees (e2e)', () => {
     expect(receipt.allocations.reduce((n, a) => n + a.amount, 0)).toBe(300_000);
     const [s1, s2] = [await statement('s1'), await statement('s2')];
     expect(s1.outstanding + s2.outstanding).toBe(62_500);
-    // Each child's statement shows the payment with its own part of it.
+    // Each child's statement shows the payment with its own part of it
+    // (which child comes first is a tie: both invoices fall due together).
+    const paid = (s: typeof s1) =>
+      s.invoices.reduce((n, i) => n + i.netTotal - i.outstanding, 0);
     expect(s1.payments).toEqual([
       expect.objectContaining({
         receiptNumber: receipt.number,
         amount: 300_000,
-        applied: 200_000,
+        applied: paid(s1),
       }),
     ]);
-    expect(s2.payments[0]).toMatchObject({ amount: 300_000, applied: 100_000 });
+    expect(s2.payments[0]).toMatchObject({
+      amount: 300_000,
+      applied: paid(s2),
+    });
+    expect(paid(s1) + paid(s2)).toBe(300_000);
     ids.guardianReceipt = receipt.id;
     await assertInvariant();
   });
@@ -584,8 +592,47 @@ describe('Fees (e2e)', () => {
         .expect(201),
     );
     expect((await statement('s1')).outstanding).toBe(200_000);
+    // The approver's badge counts it; others can't read the count.
+    expect(
+      data(await admin().get('/api/fee-approvals/pending').expect(200)),
+    ).toEqual({ adjustments: 1, discounts: 0 });
+    await reception().get('/api/fee-approvals/pending').expect(403);
     await admin().post(`/api/fee-adjustments/${waiver}/approve`).expect(200);
     expect((await statement('s1')).outstanding).toBe(180_000);
+    expect(
+      data(await admin().get('/api/fee-approvals/pending').expect(200)),
+    ).toEqual({ adjustments: 0, discounts: 0 });
+    // The list says whose invoice it was and who asked and decided.
+    const listed = (
+      await admin()
+        .get(`/api/fee-adjustments?studentId=${students.s1}&type=waiver`)
+        .expect(200)
+    ).body as { data: Row[]; meta: { total: number } };
+    expect(listed.meta.total).toBe(1);
+    expect(listed.data[0]).toMatchObject({
+      id: waiver,
+      status: 'approved',
+      studentId: students.s1,
+      invoiceNumber: s1.number,
+    });
+    expect(listed.data[0].requestedByName).toEqual(expect.any(String));
+    expect(listed.data[0].decidedByName).toEqual(expect.any(String));
+    expect(
+      data<Row[]>(
+        await admin()
+          .get(`/api/fee-adjustments?studentId=${students.s2}`)
+          .expect(200),
+      ),
+    ).toEqual([]);
+    const discounts = (
+      await admin()
+        .get(`/api/student-discounts?studentId=${students.s2}`)
+        .expect(200)
+    ).body as { data: Row[]; meta: { total: number } };
+    expect(discounts.meta.total).toBe(1);
+    expect(discounts.data[0]).toMatchObject({ status: 'approved' });
+    expect(discounts.data[0].requestedByName).toEqual(expect.any(String));
+    expect(discounts.data[0].decidedByName).toEqual(expect.any(String));
 
     // Pay the exam fee, then refund part of it as an overcharge.
     const exam = s1.lines.find((l) => l.description === 'Exam Fee')!;

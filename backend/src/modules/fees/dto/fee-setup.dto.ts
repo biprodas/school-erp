@@ -19,6 +19,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { IsDateOnly } from '~/common/decorators/is-date-only.decorator';
+import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 import {
   ApprovalStatus,
   DiscountCode,
@@ -205,7 +206,7 @@ export class RequestStudentDiscountDto {
   reason?: string;
 }
 
-export class FilterStudentDiscountDto {
+export class FilterStudentDiscountDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   studentId?: string;

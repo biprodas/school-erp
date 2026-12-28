@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { Adjustment } from './adjustment';
+import type { AdjustmentListItemDto } from './adjustmentListItemDto';
 import type { PaginationMeta } from './paginationMeta';
 
 export type AdjustmentFindAll200 = {
-  items: Adjustment[];
+  items: AdjustmentListItemDto[];
   meta: PaginationMeta;
 };

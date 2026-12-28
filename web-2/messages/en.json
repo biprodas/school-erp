@@ -447,6 +447,9 @@
       "domains": "Domains",
       "dataExport": "Data export",
       "account": "Account"
+    },
+    "counts": {
+      "feeApprovals": "{count, plural, one {request waiting} other {requests waiting}}"
     }
   },
   "shell": {
@@ -2398,7 +2401,9 @@
         "method": "Method",
         "amount": "Amount",
         "cancelled": "Cancelled",
-        "partOf": "of {amount}"
+        "partOf": "of {amount}",
+        "requestDiscount": "Request discount",
+        "studentDiscounts": "Discounts given"
       }
     },
     "slip": {
@@ -3080,7 +3085,8 @@
       "cancelDescription": "The invoice stays in the list as cancelled, and the student no longer owes it. Running the month again bills it afresh.",
       "cancelReason": "Reason",
       "cancelled": "Invoice cancelled",
-      "hasPayments": "Payments are recorded against this invoice. Cancel those receipts first."
+      "hasPayments": "Payments are recorded against this invoice. Cancel those receipts first.",
+      "adjust": "Request adjustment"
     },
     "collect": {
       "title": "Collect fees",
@@ -3168,6 +3174,120 @@
     "paymentsPage": {
       "title": "Payments",
       "description": "Payments taken at the counter with their receipts. Open one to see what it settled, print the receipt again or cancel it."
+    },
+    "adjustments": {
+      "title": "Adjustments",
+      "line": "Invoice line",
+      "lineOption": "{name} (owes {owed})",
+      "type": "Kind",
+      "types": {
+        "waiver": "Waiver",
+        "correction": "Correction",
+        "refund": "Refund"
+      },
+      "typeHints": {
+        "waiver": "Forgive part of what this line owes.",
+        "correction": "Fix a billing mistake: lower or raise what this line owes.",
+        "refund": "Give back money paid for this line, for example an overcharge. What it owes stays the same."
+      },
+      "direction": "Change",
+      "lower": "Lower what is owed",
+      "raise": "Raise what is owed",
+      "amount": "Amount (৳)",
+      "paidFrom": "Paid back from",
+      "accounts": {
+        "cash": "Cash",
+        "bank": "Bank"
+      },
+      "upTo": "Up to {amount}.",
+      "nothingOwed": "This line owes nothing.",
+      "nothingToRefund": "Nothing paid on this line can be refunded.",
+      "reason": "Reason",
+      "request": "Send for approval",
+      "requestTitle": "Adjust invoice {number}",
+      "requestDescription": "Nothing changes until someone who approves waivers approves it.",
+      "requested": "Sent for approval",
+      "requestedDescription": "The invoice changes once it is approved.",
+      "tooMuch": "That is more than this line allows now. Check the amount.",
+      "effect": {
+        "lower": "Owes {amount} less",
+        "raise": "Owes {amount} more",
+        "refund": "{amount} paid back from {account}"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "askedBy": "Asked by {name} on {date}",
+      "note": "Note: {note}"
+    },
+    "discounts": {
+      "between": "{from} to {to}",
+      "onwards": "From {from}",
+      "requestTitle": "Discount for {name}",
+      "requestDescription": "Nothing changes until someone who approves waivers approves it.",
+      "request": "Send for approval",
+      "type": "Discount",
+      "typeOption": "{name} ({value})",
+      "noTypes": "No discounts are set up yet. Add them under Fee setup.",
+      "ownPercentValue": "This student's percentage (optional)",
+      "ownFixedValue": "This student's amount in ৳ (optional)",
+      "from": "From month",
+      "toOptional": "To month (optional)",
+      "reasonOptional": "Reason (optional)",
+      "appliesLater": "Once approved, it applies to bills made from then on. To change a bill already made, request an adjustment on the invoice.",
+      "requested": "Sent for approval",
+      "requestedDescription": "It applies once approved.",
+      "inactive": "This discount is no longer in use.",
+      "endBeforeStart": "The last month can't be before the first."
+    },
+    "approvals": {
+      "tabs": {
+        "adjustments": "Invoice adjustments",
+        "discounts": "Student discounts"
+      },
+      "waiting": "waiting",
+      "status": "Status",
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "all": "Any status"
+      },
+      "student": "Student",
+      "request": "Request",
+      "reason": "Reason",
+      "trail": "Asked and decided",
+      "actions": "Actions",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveOf": "Approve {what}",
+      "rejectOf": "Reject {what}",
+      "approveTitle": "Approve {what}?",
+      "approveDescription": "It takes effect now and is recorded with your name.",
+      "rejectTitle": "Reject {what}?",
+      "rejectDescription": "Nothing changes. Your reason is shown with the request.",
+      "rejectReason": "Why are you rejecting it?",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "notPending": "Someone has already decided this.",
+      "noLongerFits": "The invoice has changed since this was asked, so it no longer fits. Reject it and ask again.",
+      "askedBy": "Asked by {name}, {date}",
+      "decidedBy": "Decided by {name}, {date}",
+      "adjustmentLabel": "{type} for {name}",
+      "discountLabel": "{type} discount for {name}",
+      "instead": "(instead of {value})",
+      "adjustmentsCaption": "Invoice adjustments",
+      "discountsCaption": "Student discounts",
+      "noAdjustments": "Nothing waiting",
+      "noAdjustmentsDescription": "Waivers, corrections and refunds asked for on invoices appear here.",
+      "noDiscounts": "Nothing waiting",
+      "noDiscountsDescription": "Discounts asked for on students' fee pages appear here."
+    },
+    "approvalsPage": {
+      "title": "Approvals",
+      "description": "Waivers, corrections, refunds and student discounts waiting for a decision."
     }
   }
 }

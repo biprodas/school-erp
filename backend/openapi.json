@@ -16203,17 +16203,52 @@
                 "rejected"
               ]
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page: `data` holds the items, `meta` the page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StudentDiscount"
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentDiscountListItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -16226,6 +16261,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Newest first. Callers limited to some sections must name one of their\nstudents.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -17217,6 +17253,28 @@
             }
           },
           {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "refund",
+                "waiver",
+                "correction"
+              ]
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "invoiceId",
             "required": false,
             "in": "query",
@@ -17264,7 +17322,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Adjustment"
+                        "$ref": "#/components/schemas/AdjustmentListItemDto"
                       }
                     },
                     "meta": {
@@ -17282,6 +17340,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Newest first; limited to the caller's sections when they have some.",
         "tags": [
           "Tenant / Fees"
         ]
@@ -17398,6 +17457,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Adjustment"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Fees"
+        ]
+      }
+    },
+    "/api/fee-approvals/pending": {
+      "get": {
+        "operationId": "feeApprovalPending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingApprovalsDto"
                 }
               }
             }
@@ -32448,6 +32534,145 @@
           }
         }
       },
+      "StudentDiscountListItemDto": {
+        "type": "object",
+        "properties": {
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/Student"
+          },
+          "discountTypeId": {
+            "type": "string"
+          },
+          "discountType": {
+            "$ref": "#/components/schemas/DiscountType"
+          },
+          "valueOverride": {
+            "type": "number",
+            "nullable": true,
+            "description": "Replaces the type's value for this student."
+          },
+          "fromPeriod": {
+            "type": "string",
+            "description": "First period (`YYYY-MM`) it applies to."
+          },
+          "toPeriod": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last period; null = open-ended."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "requestedByName",
+          "decidedByName",
+          "id",
+          "studentId",
+          "discountTypeId",
+          "valueOverride",
+          "fromPeriod",
+          "toPeriod",
+          "status",
+          "reason",
+          "requestedBy",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "RequestStudentDiscountDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discountTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueOverride": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 100000000000
+          },
+          "fromPeriod": {
+            "type": "string"
+          },
+          "toPeriod": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "studentId",
+          "discountTypeId",
+          "fromPeriod"
+        ]
+      },
       "StudentDiscount": {
         "type": "object",
         "properties": {
@@ -32540,41 +32765,6 @@
           "createdAt",
           "updatedAt",
           "orgId"
-        ]
-      },
-      "RequestStudentDiscountDto": {
-        "type": "object",
-        "properties": {
-          "studentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "discountTypeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "valueOverride": {
-            "type": "number",
-            "nullable": true,
-            "minimum": 1,
-            "maximum": 100000000000
-          },
-          "fromPeriod": {
-            "type": "string"
-          },
-          "toPeriod": {
-            "type": "string",
-            "nullable": true
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "studentId",
-          "discountTypeId",
-          "fromPeriod"
         ]
       },
       "DecisionDto": {
@@ -34173,6 +34363,170 @@
           }
         }
       },
+      "AdjustmentListItemDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "invoiceNumber": {
+            "type": "string"
+          },
+          "requestedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "waiver",
+              "correction"
+            ]
+          },
+          "invoiceLineId": {
+            "type": "string"
+          },
+          "invoiceLine": {
+            "$ref": "#/components/schemas/InvoiceLine"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Refunds and waivers are positive; a correction may be negative."
+          },
+          "paidFrom": {
+            "type": "string",
+            "nullable": true,
+            "description": "Refunds: where the money is paid back from.",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "requestedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "admissionNumber",
+          "invoiceNumber",
+          "requestedByName",
+          "decidedByName",
+          "id",
+          "type",
+          "invoiceLineId",
+          "invoiceId",
+          "amount",
+          "paidFrom",
+          "reason",
+          "status",
+          "requestedBy",
+          "decidedBy",
+          "decidedAt",
+          "decisionNote",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
+      "RequestAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "waiver",
+              "correction"
+            ]
+          },
+          "invoiceLineId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Positive; a correction may be negative (raises what is due).",
+            "minimum": -100000000000,
+            "maximum": 100000000000
+          },
+          "paidFrom": {
+            "type": "string",
+            "description": "Refunds: cash or bank (default cash).",
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "type",
+          "invoiceLineId",
+          "amount",
+          "reason"
+        ]
+      },
       "Adjustment": {
         "type": "object",
         "properties": {
@@ -34270,38 +34624,19 @@
           "orgId"
         ]
       },
-      "RequestAdjustmentDto": {
+      "PendingApprovalsDto": {
         "type": "object",
         "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "refund",
-              "waiver",
-              "correction"
-            ]
+          "adjustments": {
+            "type": "number"
           },
-          "invoiceLineId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "paidFrom": {
-            "type": "string",
-            "description": "Refunds: cash or bank (default cash).",
-            "enum": [
-              "cash",
-              "bank"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 500
+          "discounts": {
+            "type": "number"
           }
         },
         "required": [
-          "type",
-          "invoiceLineId",
-          "reason"
+          "adjustments",
+          "discounts"
         ]
       },
       "ExpenseCategory": {
