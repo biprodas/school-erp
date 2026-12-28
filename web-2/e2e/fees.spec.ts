@@ -5,6 +5,7 @@ import {
   ownerPage,
   seedSchool,
   settle,
+  waitForJob,
 } from "./support/school"
 import { expect, expectAccessible, test } from "./support/test"
 
@@ -135,4 +136,64 @@ test("a month is previewed, billed, and an invoice cancelled", async ({
   await expect(dialog).toBeHidden()
   await expect(invoice).toContainText("Cancelled")
   await expect(invoice).toContainText("Billed by mistake")
+})
+
+test("a partial payment is collected at the counter and its receipt printed", async ({
+  page,
+}) => {
+  const school = await createSchool("counter")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  const seeded = await seedSchool(page, [["Class 6", 6, [["Nusrat", "Jahan"]]]])
+  const head = await bff<{ id: string }>(page, "/fee-heads", {
+    method: "POST",
+    body: { name: "Tuition", frequency: "monthly" },
+  })
+  await bff(page, "/fee-structures", {
+    method: "POST",
+    body: {
+      name: "Class 6 fees",
+      academicYearId: seeded.yearId,
+      classId: seeded.classes["Class 6"],
+      items: [{ feeHeadId: head.id, amount: 150_000 }],
+    },
+  })
+  const run = await bff<{ id: string }>(page, "/invoices/generate", {
+    method: "POST",
+    body: {},
+  })
+  await waitForJob(page, run.id)
+
+  // Found by name; ৳1,000 of the ৳1,500 owed is paid in cash.
+  await page.goto(school.url("/app/fees/collect"))
+  await settle(page)
+  await page.getByRole("combobox", { name: "Student" }).fill("Nusrat")
+  await page.getByRole("option", { name: /Nusrat Jahan/ }).click()
+  const dues = page.getByRole("table", { name: "What Nusrat Jahan owes" })
+  await expect(dues).toContainText("৳1,500.00")
+  await page.getByLabel("Amount received (৳)").fill("1000")
+  await expect(
+    page.getByText(
+      "Settles 1 line, oldest first. ৳500.00 still owed after this."
+    )
+  ).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole("button", { name: "Collect ৳1,000.00" }).click()
+
+  await expect(
+    page.getByRole("heading", { name: /^Receipt .+ saved$/ })
+  ).toBeVisible()
+  await expect(page.getByText("Still owes ৳500.00.")).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole("button", { name: "Print receipt" }).click()
+  await expect(page.getByRole("button", { name: "Download" })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  // The invoice shows the part payment.
+  await page.goto(school.url("/app/fees/invoices?status=partially_paid"))
+  await settle(page)
+  await expect(
+    page.locator("tr, li").filter({ hasText: "Nusrat Jahan", visible: true })
+  ).toContainText("৳500.00")
 })

@@ -1,3 +1,4 @@
+import { ReceiptViewDto } from '../dto/receipt-view.dto';
 import {
   Body,
   Controller,
@@ -51,7 +52,7 @@ export class PaymentController {
   @Idempotent()
   @RequirePermissions(PERMISSIONS.FEES_COLLECT)
   @ResponseMessage('Payment recorded')
-  collect(@Body() dto: CreatePaymentDto) {
+  collect(@Body() dto: CreatePaymentDto): Promise<ReceiptViewDto> {
     return this.payments.collect(dto);
   }
 
@@ -66,7 +67,7 @@ export class PaymentController {
   @Get(':id/receipt')
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Receipt')
-  receipt(@Param('id', ParseUUIDPipe) id: string) {
+  receipt(@Param('id', ParseUUIDPipe) id: string): Promise<ReceiptViewDto> {
     return this.payments.receiptForPayment(id);
   }
 }
@@ -87,7 +88,7 @@ export class ReceiptController {
   @Get(':id')
   @RequirePermissions(PERMISSIONS.FEES_COLLECT, PERMISSIONS.LEDGER_READ)
   @ResponseMessage('Receipt')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ReceiptViewDto> {
     return this.payments.receipt(id);
   }
 
@@ -96,7 +97,10 @@ export class ReceiptController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.FEES_CANCEL_RECEIPT)
   @ResponseMessage('Receipt cancelled')
-  cancel(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CancelDto) {
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CancelDto,
+  ): Promise<ReceiptViewDto> {
     return this.payments.cancelReceipt(id, dto.reason);
   }
 

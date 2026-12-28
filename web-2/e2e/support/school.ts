@@ -258,3 +258,15 @@ export async function inviteByPhone(
   )
   return { phone, temporaryPassword: invite.temporaryPassword }
 }
+
+/** Polls `GET /jobs/:id` until the job is done; fails on a failed job. */
+export async function waitForJob(page: Page, jobId: string, timeout = 60_000) {
+  const until = Date.now() + timeout
+  while (Date.now() < until) {
+    const job = await bff<{ status: string }>(page, `/jobs/${jobId}`)
+    if (job.status === "succeeded") return job
+    if (job.status === "failed") throw new Error(`Job ${jobId} failed`)
+    await page.waitForTimeout(500)
+  }
+  throw new Error(`Job ${jobId} did not finish in ${timeout} ms`)
+}

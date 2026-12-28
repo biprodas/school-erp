@@ -1,3 +1,4 @@
+import { ReceiptViewDto } from '../dto/receipt-view.dto';
 import {
   BadRequestException,
   ConflictException,
@@ -74,7 +75,7 @@ export class PaymentService {
   ) {}
 
   /** Records a payment, allocates it and issues the receipt. */
-  collect(dto: CreatePaymentDto) {
+  collect(dto: CreatePaymentDto): Promise<ReceiptViewDto> {
     return this.ds.runInTransaction(async () => {
       if (!!dto.studentId === !!dto.guardianId) {
         throw new BadRequestException({
@@ -196,7 +197,7 @@ export class PaymentService {
   }
 
   /** Cancels a receipt: reverses its payment and releases the allocations. */
-  cancelReceipt(id: string, reason: string) {
+  cancelReceipt(id: string, reason: string): Promise<ReceiptViewDto> {
     return this.ds.runInTransaction(async () => {
       const receipt = await this.receiptRepo.findOne({
         where: { id },
@@ -347,7 +348,7 @@ export class PaymentService {
   }
 
   /** A receipt with its payment and what the payment settled. */
-  async receipt(id: string) {
+  async receipt(id: string): Promise<ReceiptViewDto> {
     const receipt = await this.receiptRepo.findOne({
       where: { id },
       relations: { payment: { student: true, payerGuardian: true } },
@@ -356,7 +357,7 @@ export class PaymentService {
     return this.receiptView(receipt);
   }
 
-  async receiptForPayment(paymentId: string) {
+  async receiptForPayment(paymentId: string): Promise<ReceiptViewDto> {
     const receipt = await this.receiptRepo.findOne({ where: { paymentId } });
     if (!receipt) throw new NotFoundException('Receipt not found');
     return this.receipt(receipt.id);
@@ -372,14 +373,13 @@ export class PaymentService {
     });
   }
 
-  private async receiptView(receipt: Receipt) {
+  private async receiptView(receipt: Receipt): Promise<ReceiptViewDto> {
     const allocations = await this.allocationRepo.find({
       where: { paymentId: receipt.paymentId },
       relations: { invoiceLine: true, invoice: { student: true } },
       order: { createdAt: 'ASC' },
     });
-    return {
-      ...receipt,
+    return Object.assign(receipt, {
       allocations: allocations.map((a) => ({
         id: a.id,
         amount: a.amount,
@@ -393,7 +393,7 @@ export class PaymentService {
         description: a.invoiceLine?.description ?? '',
         period: a.invoiceLine?.period ?? '',
       })),
-    };
+    });
   }
 
   /**

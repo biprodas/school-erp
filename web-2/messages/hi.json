@@ -3058,6 +3058,52 @@
       "cancelReason": "कारण",
       "cancelled": "इनवॉइस रद्द किया गया",
       "hasPayments": "इस इनवॉइस पर भुगतान दर्ज हैं। पहले वे रसीदें रद्द करें।"
+    },
+    "collect": {
+      "title": "शुल्क वसूली",
+      "description": "छात्र खोजें, कितना बाकी है देखें और भुगतान लें। रसीद 80 मिमी या A4 कागज़ पर छपती है।",
+      "findStudent": "छात्र",
+      "findHint": "नाम, छात्र आईडी या अभिभावक के फ़ोन से खोजें।",
+      "placement": "{className} – {section}",
+      "nothingDue": "{name} पर अभी कुछ बाकी नहीं है।",
+      "duesCaption": "{name} पर बाकी",
+      "fee": "शुल्क",
+      "dueDate": "देय",
+      "owed": "बाकी",
+      "thisPayment": "यह भुगतान",
+      "total": "कुल",
+      "overdue": "अतिदेय",
+      "amount": "प्राप्त राशि (৳)",
+      "payAll": "पूरा भुगतान",
+      "method": "माध्यम",
+      "channels": {
+        "cash": "नकद",
+        "cheque": "चेक",
+        "card": "कार्ड",
+        "bank_slip": "बैंक जमा पर्ची"
+      },
+      "referenceOptional": "चेक, कार्ड या पर्ची संख्या (वैकल्पिक)",
+      "amountRequired": "प्राप्त राशि लिखें।",
+      "amountInvalid": "एक राशि लिखें, जैसे 1500 या 1500.50।",
+      "moreThanDue": "केवल {amount} बाकी है।",
+      "settles": "पुराने पहले, {count, plural, one {# पंक्ति} other {# पंक्तियाँ}} चुकेंगी। इसके बाद भी {left} बाकी रहेगा।",
+      "settlesHint": "कौन सी पंक्तियाँ चुकेंगी देखने के लिए राशि लिखें, पुराने पहले।",
+      "duesChanged": "पेज खुलने के बाद इस छात्र का बकाया बदल गया (शायद किसी और काउंटर से)। सूची अपडेट हो गई है: जाँचें और फिर से वसूलें।",
+      "collect": "वसूलें",
+      "collectAmount": "{amount} वसूलें",
+      "receiptSaved": "रसीद {number} सहेजी गई",
+      "receiptLine": "{when}, {method} से {amount}",
+      "stillOwes": "अभी भी {amount} बाकी।",
+      "allPaid": "अब कुछ बाकी नहीं।",
+      "paper": "कागज़",
+      "papers": {
+        "80mm": "रसीद प्रिंटर (80 मिमी)",
+        "A4": "A4"
+      },
+      "print": "रसीद छापें",
+      "makingReceipt": "रसीद बन रही है",
+      "collectMore": "और वसूलें",
+      "nextStudent": "अगला छात्र"
     }
   }
 }

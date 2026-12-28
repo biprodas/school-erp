@@ -3058,6 +3058,52 @@
       "cancelReason": "Reason",
       "cancelled": "Invoice cancelled",
       "hasPayments": "Payments are recorded against this invoice. Cancel those receipts first."
+    },
+    "collect": {
+      "title": "Collect fees",
+      "description": "Find a student, see what they owe, and take a payment. The receipt prints on 80 mm or A4 paper.",
+      "findStudent": "Student",
+      "findHint": "Search by name, student ID or a guardian's phone.",
+      "placement": "{className} – {section}",
+      "nothingDue": "{name} owes nothing right now.",
+      "duesCaption": "What {name} owes",
+      "fee": "Fee",
+      "dueDate": "Due",
+      "owed": "Owed",
+      "thisPayment": "This payment",
+      "total": "Total",
+      "overdue": "Overdue",
+      "amount": "Amount received (৳)",
+      "payAll": "Pay all",
+      "method": "Method",
+      "channels": {
+        "cash": "Cash",
+        "cheque": "Cheque",
+        "card": "Card",
+        "bank_slip": "Bank deposit slip"
+      },
+      "referenceOptional": "Cheque, card or slip number (optional)",
+      "amountRequired": "Enter the amount received.",
+      "amountInvalid": "Enter an amount, such as 1500 or 1500.50.",
+      "moreThanDue": "Only {amount} is owed.",
+      "settles": "Settles {count, plural, one {# line} other {# lines}}, oldest first. {left} still owed after this.",
+      "settlesHint": "Type the amount to see which lines it settles, oldest first.",
+      "duesChanged": "What this student owes changed since the page loaded (perhaps another counter). The list is updated: check it and collect again.",
+      "collect": "Collect",
+      "collectAmount": "Collect {amount}",
+      "receiptSaved": "Receipt {number} saved",
+      "receiptLine": "{amount} by {method}, {when}",
+      "stillOwes": "Still owes {amount}.",
+      "allPaid": "Nothing more is owed.",
+      "paper": "Paper",
+      "papers": {
+        "80mm": "Receipt printer (80 mm)",
+        "A4": "A4"
+      },
+      "print": "Print receipt",
+      "makingReceipt": "Making the receipt",
+      "collectMore": "Collect more",
+      "nextStudent": "Next student"
     }
   }
 }

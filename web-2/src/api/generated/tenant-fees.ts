@@ -66,6 +66,7 @@ import type {
   PaymentFindAll200,
   PaymentFindAllParams,
   ReceiptPdfDto,
+  ReceiptViewDto,
   RequestAdjustmentDto,
   RequestStudentDiscountDto,
   StoredFileDto,
@@ -2349,9 +2350,9 @@ export const useInvoiceCancel = <TError = ErrorType<unknown>,
 /**
  * @summary Records, allocates and issues the receipt (returned).
  */
-export const paymentCollect = async (createPaymentDto: CreatePaymentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const paymentCollect = async (createPaymentDto: CreatePaymentDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getPaymentCollectUrl(),
+  return orvalFetch<ReceiptViewDto>(getPaymentCollectUrl(),
   {
     ...options,
     method: 'POST',
@@ -2518,9 +2519,9 @@ export const getPaymentReceiptUrl = (id: string,) => {
   return `/api/payments/${id}/receipt`
 }
 
-export const paymentReceipt = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const paymentReceipt = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getPaymentReceiptUrl(id),
+  return orvalFetch<ReceiptViewDto>(getPaymentReceiptUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2612,9 +2613,9 @@ export const getReceiptFindOneUrl = (id: string,) => {
   return `/api/receipts/${id}`
 }
 
-export const receiptFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const receiptFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getReceiptFindOneUrl(id),
+  return orvalFetch<ReceiptViewDto>(getReceiptFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -2710,9 +2711,9 @@ export const getReceiptCancelUrl = (id: string,) => {
  * @summary Needs a reason; the receipt stays, marked cancelled.
  */
 export const receiptCancel = async (id: string,
-    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    cancelDto: CancelDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ReceiptViewDto> => {
 
-  return orvalFetch<void>(getReceiptCancelUrl(id),
+  return orvalFetch<ReceiptViewDto>(getReceiptCancelUrl(id),
   {
     ...options,
     method: 'POST',
