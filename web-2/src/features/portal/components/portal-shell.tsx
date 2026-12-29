@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
+import { NotificationBell } from "~/features/notifications/components/notification-bell"
 import { childName } from "~/features/portal/api"
 import { displayName, displaySettingsQuery } from "~/features/settings/api"
 import { LanguageSwitch } from "~/components/common/language-switch"
@@ -55,7 +56,8 @@ export function PortalShell({
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">
             {name}
           </span>
-          <LanguageSwitch />
+          <NotificationBell area="portal" />
+          <LanguageSwitch compact />
           <ThemeToggle />
           <PortalMenu fallbackUser={user} />
         </div>

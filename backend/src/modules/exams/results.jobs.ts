@@ -18,7 +18,8 @@ import {
 } from './services/result-document.service';
 import { TABULATION_JOB } from './services/result-definition.service';
 import { ResultDefinitionService } from './services/result-definition.service';
-import { type ResultRow, ResultService } from './services/result.service';
+import type { ResultRowDto } from './dto/result-view.dto';
+import { ResultService } from './services/result.service';
 import { TabulationService } from './services/tabulation.service';
 
 const LABELS = {
@@ -75,6 +76,13 @@ const LABELS = {
     exempt: 'অব্যাহতি',
   },
 } as const;
+
+/** The default signature labels; ones a school wrote itself stay as typed. */
+const SIGNATURES_BN: Partial<Record<string, string>> = {
+  'Class teacher': 'শ্রেণি শিক্ষক',
+  Guardian: 'অভিভাবক',
+  'Head teacher': 'প্রধান শিক্ষক',
+};
 
 const CARD_CSS = `
 body{font-size:10pt}
@@ -149,6 +157,7 @@ export class ResultJobs {
       const attendance = await resolve(AttendanceReportService);
       const files = await resolve(FileService);
       const { resultDefinitionId, sectionId, language } = payload.data;
+      const readAt = new Date();
       const definition = await definitions.findById(resultDefinitionId);
       const options = (await settings.getSection('results')).reportCard;
       const school = await settings.getDisplay();
@@ -180,14 +189,17 @@ export class ResultJobs {
         l,
         schoolName: school.name,
         schoolNameBn: school.nameBn,
-        logo: null,
+        logo: await settings.logoImage(),
         resultName: definition.name,
         session: definition.academicYear?.name ?? '',
         className: definition.schoolClass?.name ?? '',
         showPoint: rows.some((r) => r.gpa !== null),
         signatures: options.signatures.map((label, i) => {
           const signer = options.signatureSigners[i] ?? null;
-          return { label, image: signer ? images.get(signer) : undefined };
+          return {
+            label: language === 'bn' ? (SIGNATURES_BN[label] ?? label) : label,
+            image: signer ? images.get(signer) : undefined,
+          };
         }),
       };
       const render = (list: typeof cards) =>
@@ -206,7 +218,11 @@ export class ResultJobs {
             buffer,
             originalName: `report-card-${r.admissionNumber || r.enrollmentId}.pdf`,
           });
-          await results.setReportCard(r.id, stored.id);
+          await results.setReportCard(r.id, {
+            fileId: stored.id,
+            computedAt: definition.computedAt!,
+            readAt,
+          });
           done++;
           await scope.progress((done / Math.max(rows.length, 1)) * 90);
           return buffer;
@@ -273,7 +289,7 @@ export class ResultJobs {
 type Labels = (typeof LABELS)[keyof typeof LABELS];
 
 function card(
-  r: ResultRow,
+  r: ResultRowDto,
   l: Labels,
   options: { showPosition: boolean; showRemarks: boolean; numerals: Numerals },
   attendance: {

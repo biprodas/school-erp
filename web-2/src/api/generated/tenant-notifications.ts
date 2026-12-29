@@ -29,8 +29,10 @@ import type {
   CommunicationLogParams,
   NotificationFindAll200,
   NotificationFindAllParams,
-  NotificationTemplate,
-  SaveTemplateDto
+  NotificationTemplateDto,
+  ReadAllDto,
+  SaveTemplateDto,
+  UnreadCountDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -186,9 +188,9 @@ export const getNotificationUnreadUrl = () => {
   return `/api/notifications/unread-count`
 }
 
-export const notificationUnread = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const notificationUnread = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<UnreadCountDto> => {
 
-  return orvalFetch<void>(getNotificationUnreadUrl(),
+  return orvalFetch<UnreadCountDto>(getNotificationUnreadUrl(),
   {
     ...options,
     method: 'GET'
@@ -280,9 +282,9 @@ export const getNotificationReadAllUrl = () => {
   return `/api/notifications/read-all`
 }
 
-export const notificationReadAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const notificationReadAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<ReadAllDto> => {
 
-  return orvalFetch<void>(getNotificationReadAllUrl(),
+  return orvalFetch<ReadAllDto>(getNotificationReadAllUrl(),
   {
     ...options,
     method: 'POST'
@@ -417,9 +419,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Every key, channel and language, the school's wording or the default.
  */
-export const communicationTemplates = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const communicationTemplates = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<NotificationTemplateDto[]> => {
 
-  return orvalFetch<void>(getCommunicationTemplatesUrl(),
+  return orvalFetch<NotificationTemplateDto[]>(getCommunicationTemplatesUrl(),
   {
     ...options,
     method: 'GET'
@@ -515,9 +517,9 @@ export const getCommunicationSaveUrl = () => {
   return `/api/notification-templates`
 }
 
-export const communicationSave = async (saveTemplateDto: SaveTemplateDto, options?: Parameters<typeof orvalFetch>[1]): Promise<NotificationTemplate> => {
+export const communicationSave = async (saveTemplateDto: SaveTemplateDto, options?: Parameters<typeof orvalFetch>[1]): Promise<NotificationTemplateDto> => {
 
-  return orvalFetch<NotificationTemplate>(getCommunicationSaveUrl(),
+  return orvalFetch<NotificationTemplateDto>(getCommunicationSaveUrl(),
   {
     ...options,
     method: 'PUT',

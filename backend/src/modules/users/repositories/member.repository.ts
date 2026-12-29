@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { FindOptionsWhere, In } from 'typeorm';
+import { FindOptionsWhere, ILike, In } from 'typeorm';
+import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { BaseTenantRepository } from '~/tenancy/base-tenant.repository';
@@ -25,6 +26,20 @@ export class MemberRepository extends BaseTenantRepository<Membership> {
 
   findByUserId(userId: string): Promise<Membership | null> {
     return this.repo.findOne({ where: { userId }, relations: { user: true } });
+  }
+
+  /** Active members whose name contains `text`, by name. */
+  searchActive(text: string, limit: number): Promise<Membership[]> {
+    const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+    return this.repo.find({
+      where: {
+        status: MembershipStatus.ACTIVE,
+        user: { name: ILike(pattern) },
+      },
+      relations: { user: true },
+      order: { user: { name: 'ASC' }, id: 'ASC' },
+      take: limit,
+    });
   }
 
   findFiltered(filters: MemberFilters = {}): Promise<Membership[]> {

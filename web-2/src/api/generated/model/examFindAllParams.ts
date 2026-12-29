@@ -11,6 +11,8 @@ export type ExamFindAllParams = {
   academicYearId?: string;
   termId?: string;
   status?: ExamFindAllStatus;
+  /** Only exams this class sits. */
+  classId?: string;
   /**
    * 1-based page number.
    * @minimum 1

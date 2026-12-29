@@ -16,6 +16,7 @@ import { CurrentUser } from '~/common/decorators/current-user.decorator';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
+import { NoticeFeedItemDto } from '~/modules/notices/dto/notice-view.dto';
 import { NoticeService } from '~/modules/notices/services/notice.service';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
@@ -159,6 +160,7 @@ export class PortalController {
     return this.portal.receiptPdf(id, dto.paper ?? 'A4');
   }
 
+  @ApiPaginatedResponse(NoticeFeedItemDto)
   @Get('notices')
   @ResponseMessage('Notices')
   noticesFeed(
@@ -173,7 +175,7 @@ export class PortalController {
   notice(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  ): Promise<NoticeFeedItemDto> {
     return this.notices.findForViewer(id, user.userId);
   }
 }

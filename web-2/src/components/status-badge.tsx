@@ -18,6 +18,7 @@ const TONES = {
   verified: "secondary",
   running: "secondary",
   partial: "secondary",
+  open: "default",
   approved: "default",
   published: "default",
   active: "default",

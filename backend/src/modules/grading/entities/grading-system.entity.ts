@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   Column,
   CreateDateColumn,
@@ -8,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { OrgScopedEntity } from '~/tenancy/org-scoped.entity';
+import { GradingRulesViewDto } from '../dto/grading-view.dto';
 import type { GradingKind, GradingRules } from '../engine/types';
 import { GradeScaleItem } from './grade-scale-item.entity';
 
@@ -32,6 +34,7 @@ export class GradingSystem extends OrgScopedEntity {
   @Column({ type: 'varchar', length: 16 })
   kind: GradingKind;
 
+  @ApiProperty({ type: () => GradingRulesViewDto })
   @Column({ type: 'jsonb' })
   rules: GradingRules;
 

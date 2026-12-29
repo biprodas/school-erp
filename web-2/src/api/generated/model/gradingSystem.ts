@@ -6,15 +6,15 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { GradeScaleItem } from './gradeScaleItem';
+import type { GradingRulesViewDto } from './gradingRulesViewDto';
 import type { GradingSystemKind } from './gradingSystemKind';
-import type { GradingSystemRules } from './gradingSystemRules';
 import type { Organization } from './organization';
 
 export interface GradingSystem {
+  rules: GradingRulesViewDto;
   id: string;
   name: string;
   kind: GradingSystemKind;
-  rules: GradingSystemRules;
   /**
      * The template it was made from, if any (`bd-gpa-5`, …).
      * @nullable

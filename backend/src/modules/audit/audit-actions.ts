@@ -37,6 +37,8 @@ export const AUDIT_ACTIONS = {
   // Settings
   SETTINGS_UPDATED: 'settings.updated',
   SLUG_CHANGED: 'settings.slug_changed',
+  NOTIFICATION_TEMPLATE_UPDATED: 'notification_template.updated',
+  NOTIFICATION_TEMPLATE_RESET: 'notification_template.reset',
 
   // Onboarding (PRD 6.2)
   ONBOARDING_COMPLETED: 'onboarding.completed',

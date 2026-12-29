@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { Notice } from './notice';
+import type { ManagedNoticeDto } from './managedNoticeDto';
 import type { PaginationMeta } from './paginationMeta';
 
 export type NoticeFindAll200 = {
-  items: Notice[];
+  items: ManagedNoticeDto[];
   meta: PaginationMeta;
 };

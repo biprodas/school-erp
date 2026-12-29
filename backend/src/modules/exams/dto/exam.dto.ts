@@ -95,6 +95,11 @@ export class FilterExamDto extends PaginationQueryDto {
   @IsOptional()
   @IsEnum(ExamStatus)
   status?: ExamStatus;
+
+  /** Only exams this class sits. */
+  @IsOptional()
+  @IsUUID('4')
+  classId?: string;
 }
 
 /** Attach every subject of some classes, or chosen class subjects. */

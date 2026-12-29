@@ -15,7 +15,8 @@ import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { AccessScope } from '~/modules/access-scope/access-scope.service';
 import { RemarksDto } from '../dto/result.dto';
-import { ResultService } from '../services/result.service';
+import { ReportCardLinkDto, ResultViewDto } from '../dto/result-view.dto';
+import { ResultService, withCanRemark } from '../services/result.service';
 
 /** One student's result. */
 @ApiTags('Tenant / Results')
@@ -36,10 +37,15 @@ export class ResultController {
   @Get(':id')
   @RequirePermissions(PERMISSIONS.RESULTS_READ)
   @ResponseMessage('Result')
-  async findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.results.row(
-      id,
-      await this.scope.sections(PERMISSIONS.RESULTS_READ),
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ResultViewDto> {
+    return withCanRemark(
+      await this.results.row(
+        id,
+        await this.scope.sections(PERMISSIONS.RESULTS_READ),
+      ),
+      await this.scope.homeSections(PERMISSIONS.RESULTS_REMARKS),
     );
   }
 
@@ -50,11 +56,11 @@ export class ResultController {
   async remarks(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RemarksDto,
-  ) {
-    return this.results.setRemarks(
-      id,
-      dto.remarks,
-      await this.scope.homeSections(PERMISSIONS.RESULTS_REMARKS),
+  ): Promise<ResultViewDto> {
+    const home = await this.scope.homeSections(PERMISSIONS.RESULTS_REMARKS);
+    return withCanRemark(
+      await this.results.setRemarks(id, dto.remarks, home),
+      home,
     );
   }
 
@@ -62,7 +68,9 @@ export class ResultController {
   @Get(':id/report-card')
   @RequirePermissions(PERMISSIONS.RESULTS_READ)
   @ResponseMessage('Download link')
-  async reportCard(@Param('id', ParseUUIDPipe) id: string) {
+  async reportCard(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ReportCardLinkDto> {
     return this.results.reportCardUrl(
       id,
       await this.scope.sections(PERMISSIONS.RESULTS_READ),

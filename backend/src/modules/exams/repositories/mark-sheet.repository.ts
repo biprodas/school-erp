@@ -37,7 +37,7 @@ export class MarkSheetRepository extends BaseTenantRepository<MarkSheet> {
       where,
       relations: {
         examSubject: { classSubject: { subject: true } },
-        section: true,
+        section: { schoolClass: true },
       },
       order: { examSubject: { sortOrder: 'ASC' }, createdAt: 'ASC' },
     });

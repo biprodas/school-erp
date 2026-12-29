@@ -30,7 +30,7 @@ import type {
   CreateFromTemplateDto,
   CreateGradingSystemDto,
   GradingSystem,
-  GradingSystemTemplates200Item,
+  GradingTemplateDto,
   ReplaceScaleDto,
   SetClassGradingDto,
   UpdateGradingSystemDto
@@ -252,9 +252,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary BD GPA 5.0, GPA 4.0, Cambridge, percentage/division, Alia madrasa.
  */
-export const gradingSystemTemplates = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<GradingSystemTemplates200Item[]> => {
+export const gradingSystemTemplates = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<GradingTemplateDto[]> => {
 
-  return orvalFetch<GradingSystemTemplates200Item[]>(getGradingSystemTemplatesUrl(),
+  return orvalFetch<GradingTemplateDto[]>(getGradingSystemTemplatesUrl(),
   {
     ...options,
     method: 'GET'

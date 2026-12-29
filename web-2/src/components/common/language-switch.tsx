@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select"
 import { isLocale, LOCALE_COOKIE, LOCALES } from "~/i18n/config"
+import { cn } from "~/lib/utils"
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
@@ -24,7 +25,12 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
  * select keeps its normal padding and its own text is transparent; the
  * icon and the language name are drawn over it instead.
  */
-export function LanguageSwitch() {
+export function LanguageSwitch({
+  compact = false,
+}: {
+  /** Only the icon on phones, for headers with little room. */
+  compact?: boolean
+}) {
   const locale = useLocale()
   const t = useTranslations("common")
   const router = useRouter()
@@ -36,7 +42,13 @@ export function LanguageSwitch() {
   }
 
   return (
-    <div className="inline-grid items-center">
+    <div
+      className={cn(
+        "inline-grid items-center",
+        compact &&
+          "max-sm:w-10 max-sm:grid-cols-1 max-sm:[&_[data-slot=native-select-icon]]:hidden max-sm:[&_select]:min-w-0 max-sm:[&_select]:pr-0"
+      )}
+    >
       <NativeSelect
         aria-label={t("language")}
         className="col-start-1 row-start-1 w-full [&_select]:cursor-pointer [&_select]:border-transparent [&_select]:bg-transparent [&_select]:text-transparent [&_select]:hover:bg-muted dark:[&_select]:bg-transparent dark:[&_select]:hover:bg-muted/50"
@@ -51,10 +63,15 @@ export function LanguageSwitch() {
       </NativeSelect>
       <span
         aria-hidden
-        className="pointer-events-none relative z-10 col-start-1 row-start-1 flex items-center gap-2 pr-9 pl-3 text-sm font-medium"
+        className={cn(
+          "pointer-events-none relative z-10 col-start-1 row-start-1 flex items-center gap-2 pr-9 pl-3 text-sm font-medium",
+          compact && "max-sm:pr-3"
+        )}
       >
         <LanguagesIcon className="size-4 shrink-0 text-muted-foreground" />
-        <span lang={locale}>{t(`languages.${locale}`)}</span>
+        <span lang={locale} className={cn(compact && "max-sm:hidden")}>
+          {t(`languages.${locale}`)}
+        </span>
       </span>
     </div>
   )

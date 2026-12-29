@@ -39,6 +39,33 @@ export class MarkRepository extends BaseTenantRepository<Mark> {
     });
   }
 
+  /** Which of the exam subjects have marks. */
+  async examSubjectsWithMarks(examSubjectIds: string[]): Promise<Set<string>> {
+    if (!examSubjectIds.length) return new Set();
+    const rows = await this.repo
+      .createQueryBuilder('m')
+      .innerJoin('m.markSheet', 's')
+      .select('s.examSubjectId', 'id')
+      .distinct(true)
+      .where('m.orgId = :orgId', { orgId: this.orgId })
+      .andWhere('s.examSubjectId IN (:...examSubjectIds)', { examSubjectIds })
+      .getRawMany<{ id: string }>();
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /** Which of the sheets have marks. */
+  async sheetsWithMarks(markSheetIds: string[]): Promise<Set<string>> {
+    if (!markSheetIds.length) return new Set();
+    const rows = await this.repo
+      .createQueryBuilder('m')
+      .select('m.markSheetId', 'id')
+      .distinct(true)
+      .where('m.orgId = :orgId', { orgId: this.orgId })
+      .andWhere('m.markSheetId IN (:...markSheetIds)', { markSheetIds })
+      .getRawMany<{ id: string }>();
+    return new Set(rows.map((r) => r.id));
+  }
+
   countForEnrollments(enrollmentIds: string[]): Promise<number> {
     if (!enrollmentIds.length) return Promise.resolve(0);
     return this.repo.count({ where: { enrollmentId: In(enrollmentIds) } });

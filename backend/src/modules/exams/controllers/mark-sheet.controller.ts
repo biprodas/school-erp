@@ -20,11 +20,13 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import type { PermissionKey } from '~/modules/rbac/permissions.catalog';
 import { AccessScope } from '~/modules/access-scope/access-scope.service';
 import { Idempotent } from '~/modules/idempotency/idempotent.decorator';
+import { MarkGridViewDto } from '../dto/mark-grid.dto';
 import {
   BulkApproveDto,
   ReopenMarkSheetDto,
   SaveMarksDto,
 } from '../dto/mark-sheet.dto';
+import { sheetAccess } from '../services/mark-sheet-actions';
 import { MarkSheetService } from '../services/mark-sheet.service';
 
 /**
@@ -51,9 +53,10 @@ export class MarkSheetController {
   @Get(':id/marks')
   @RequirePermissions(PERMISSIONS.RESULTS_READ)
   @ResponseMessage('Mark sheet')
-  async grid(@Param('id', ParseUUIDPipe) id: string) {
+  async grid(@Param('id', ParseUUIDPipe) id: string): Promise<MarkGridViewDto> {
     await this.assertSection(PERMISSIONS.RESULTS_READ, id);
-    return this.sheets.grid(id);
+    const grid = await this.sheets.grid(id);
+    return this.sheets.gridFor(grid, await sheetAccess(this.scope));
   }
 
   /** Saves cells of a draft sheet; returns the grid. */
@@ -64,9 +67,10 @@ export class MarkSheetController {
   async save(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SaveMarksDto,
-  ) {
+  ): Promise<MarkGridViewDto> {
     await this.assertSubject(id);
-    return this.sheets.saveMarks(id, dto);
+    const grid = await this.sheets.saveMarks(id, dto);
+    return this.sheets.gridFor(grid, await sheetAccess(this.scope));
   }
 
   @Post(':id/submit')

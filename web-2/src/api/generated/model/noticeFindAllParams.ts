@@ -5,6 +5,7 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { NoticeFindAllStatus } from './noticeFindAllStatus';
 
 export type NoticeFindAllParams = {
   /**
@@ -18,6 +19,10 @@ export type NoticeFindAllParams = {
    * @maximum 100
    */
   limit?: number;
-  /** Include ones not published yet and expired ones (managers). */
-  all?: boolean;
+  status?: NoticeFindAllStatus;
+  /**
+   * Part of the title.
+   * @maxLength 100
+   */
+  q?: string;
 };

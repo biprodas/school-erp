@@ -173,7 +173,7 @@ function SectionsDetail() {
 
 function GradingDetail() {
   const t = useTranslations("onboarding.finish.details")
-  const tg = useTranslations("onboarding.grading")
+  const tg = useTranslations("grading.scale")
   const f = useSchoolFormat()
   const { data } = useQuery(gradingSystemsQuery())
   const main = data?.find((s) => s.isDefault) ?? data?.[0]

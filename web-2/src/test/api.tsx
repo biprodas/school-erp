@@ -74,15 +74,19 @@ export function mockApi(answer: (call: ApiCall) => Response | undefined) {
 /**
  * Renders inside the query client, English messages and a URL state
  * adapter (starting at `searchParams`, keeping what the page writes to it),
- * as a school admin.
+ * as a school admin, or as staff holding only `permissions`.
  */
-export function renderApp(node: ReactNode, searchParams = "") {
+export function renderApp(
+  node: ReactNode,
+  searchParams = "",
+  permissions?: string[]
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   client.setQueryData(authKeys.me, {
-    isAdmin: true,
-    permissions: [],
+    isAdmin: !permissions,
+    permissions: permissions ?? [],
     plan: { modules: [] },
   })
   const Nuqs = withNuqsTestingAdapter({ searchParams, hasMemory: true })

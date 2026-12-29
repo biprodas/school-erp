@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { AudienceDtoType } from './audienceDtoType';
+import type { NoticeAudienceType } from './noticeAudienceType';
 
 export interface AudienceDto {
-  type: AudienceDtoType;
+  type: NoticeAudienceType;
   /**
      * Required for role, class, section, group and users.
      * @maxItems 500

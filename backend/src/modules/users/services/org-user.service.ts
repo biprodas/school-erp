@@ -179,6 +179,22 @@ export class OrgUserService {
     });
   }
 
+  /** Active members by name, with what tells namesakes apart. */
+  async searchContacts(text: string, limit = 20) {
+    const members = await this.memberRepo.searchActive(text, limit);
+    const assignments = await this.roleService.findAssignments(
+      members.map((m) => m.userId),
+    );
+    return members.map((m) => ({
+      userId: m.userId,
+      name: m.user.name,
+      roles: assignments
+        .filter((a) => a.userId === m.userId && a.role)
+        .map((a) => a.role.name),
+      phoneEnding: m.user.phone?.slice(-4) ?? null,
+    }));
+  }
+
   /** Members of this school, any status. */
   countMembers(): Promise<number> {
     return this.memberRepo.count();

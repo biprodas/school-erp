@@ -22,6 +22,7 @@ import {
   ReplaceScaleDto,
   UpdateGradingSystemDto,
 } from '../dto/grading-system.dto';
+import { GradingTemplateDto } from '../dto/grading-view.dto';
 import { GradingService } from '../services/grading.service';
 import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
@@ -49,7 +50,7 @@ export class GradingSystemController {
   @Get('templates')
   @RequirePermissions(PERMISSIONS.GRADING_SYSTEMS_READ)
   @ResponseMessage('Grading templates')
-  templates() {
+  templates(): GradingTemplateDto[] {
     return this.grading.templates();
   }
 

@@ -14,6 +14,21 @@ export enum MarkSheetStatus {
   PUBLISHED = 'published',
 }
 
+/** A workflow step on a mark sheet. */
+export enum MarkSheetAction {
+  SUBMIT = 'submit',
+  VERIFY = 'verify',
+  APPROVE = 'approve',
+  REOPEN = 'reopen',
+}
+
+/** What can be done with a result definition. */
+export enum ResultDefinitionAction {
+  TABULATE = 'tabulate',
+  PUBLISH = 'publish',
+  DELETE = 'delete',
+}
+
 /** Sheets whose marks are final for tabulation. */
 export const FINAL_SHEET_STATUSES: readonly MarkSheetStatus[] = [
   MarkSheetStatus.APPROVED,

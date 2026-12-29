@@ -25,12 +25,21 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AudienceDto,
   CreateNoticeDto,
-  Notice,
+  ManagedNoticeDto,
+  NoticeAttachmentLinkDto,
+  NoticeAudienceOptionsDto,
+  NoticeFeed200,
+  NoticeFeedItemDto,
   NoticeFeedParams,
   NoticeFindAll200,
   NoticeFindAllParams,
-  NoticeFindOne200,
+  NoticePeopleParams,
+  NoticePersonDto,
+  NoticeReachDto,
+  NoticeReadsDto,
+  NoticeUploadBody,
   StoredFileDto,
   UpdateNoticeDto
 } from './model';
@@ -97,9 +106,9 @@ export const getNoticeFeedUrl = (params?: NoticeFeedParams,) => {
 /**
  * @summary The notices the signed-in user's audience reaches.
  */
-export const noticeFeed = async (params?: NoticeFeedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const noticeFeed = async (params?: NoticeFeedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeFeed200> => {
 
-  return orvalFetch<void>(getNoticeFeedUrl(params),
+  return orvalFetch<NoticeFeed200>(getNoticeFeedUrl(params),
   {
     ...options,
     method: 'GET'
@@ -202,6 +211,9 @@ export const getNoticeFindAllUrl = (params?: NoticeFindAllParams,) => {
   return stringifiedParams.length > 0 ? `/api/notices?${stringifiedParams}` : `/api/notices`
 }
 
+/**
+ * @summary For writers and checkers (a teacher: only their own).
+ */
 export const noticeFindAll = async (params?: NoticeFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeFindAll200> => {
 
   return orvalFetch<NoticeFindAll200>(getNoticeFindAllUrl(params),
@@ -247,6 +259,7 @@ export type NoticeFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof not
 export type NoticeFindAllQueryError = ErrorType<unknown>
 
 
+/** @summary For writers and checkers (a teacher: only their own). */
 export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  NoticeFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -257,6 +270,7 @@ export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeFindAll>>, TError> }
+/** @summary For writers and checkers (a teacher: only their own). */
 export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll>>, TError = ErrorType<unknown>>(
  params?: NoticeFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -267,10 +281,12 @@ export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeFindAll>>, TError> }
+/** @summary For writers and checkers (a teacher: only their own). */
 export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll>>, TError = ErrorType<unknown>>(
  params?: NoticeFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeFindAll>>, TError> }
+/** @summary For writers and checkers (a teacher: only their own). */
 export function useNoticeFindAll<TData = Awaited<ReturnType<typeof noticeFindAll>>, TError = ErrorType<unknown>>(
  params?: NoticeFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -296,9 +312,9 @@ export const getNoticeCreateUrl = () => {
   return `/api/notices`
 }
 
-export const noticeCreate = async (createNoticeDto: CreateNoticeDto, options?: Parameters<typeof orvalFetch>[1]): Promise<Notice> => {
+export const noticeCreate = async (createNoticeDto: CreateNoticeDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ManagedNoticeDto> => {
 
-  return orvalFetch<Notice>(getNoticeCreateUrl(),
+  return orvalFetch<ManagedNoticeDto>(getNoticeCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -355,6 +371,279 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getNoticeCreateMutationOptions(options), queryClient);
     }
+    export const getNoticeAudiencesUrl = () => {
+
+
+
+
+  return `/api/notices/audiences`
+}
+
+/**
+ * @summary What the caller may address a notice to.
+ */
+export const noticeAudiences = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeAudienceOptionsDto> => {
+
+  return orvalFetch<NoticeAudienceOptionsDto>(getNoticeAudiencesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getNoticeAudiencesQueryKey = () => {
+    const queryKey = [
+    `/api/notices/audiences`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof noticeAudiences>>, ErrorType<unknown>>;
+    }
+
+
+export const getNoticeAudiencesQueryOptions = <TData = Awaited<ReturnType<typeof noticeAudiences>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getNoticeAudiencesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof noticeAudiences>>> = ({ signal }) => noticeAudiences({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> }
+}
+
+export type NoticeAudiencesQueryResult = NonNullable<Awaited<ReturnType<typeof noticeAudiences>>>
+export type NoticeAudiencesQueryError = ErrorType<unknown>
+
+
+/** @summary What the caller may address a notice to. */
+export function useNoticeAudiences<TData = Awaited<ReturnType<typeof noticeAudiences>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeAudiences>>,
+          TError,
+          Awaited<ReturnType<typeof noticeAudiences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> }
+/** @summary What the caller may address a notice to. */
+export function useNoticeAudiences<TData = Awaited<ReturnType<typeof noticeAudiences>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeAudiences>>,
+          TError,
+          Awaited<ReturnType<typeof noticeAudiences>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> }
+/** @summary What the caller may address a notice to. */
+export function useNoticeAudiences<TData = Awaited<ReturnType<typeof noticeAudiences>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> }
+/** @summary What the caller may address a notice to. */
+export function useNoticeAudiences<TData = Awaited<ReturnType<typeof noticeAudiences>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeAudiences>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> } {
+
+  const queryOptions = getNoticeAudiencesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeAudiences>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getNoticePeopleUrl = (params: NoticePeopleParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/notices/people?${stringifiedParams}` : `/api/notices/people`
+}
+
+export const noticePeople = async (params: NoticePeopleParams, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticePersonDto[]> => {
+
+  return orvalFetch<NoticePersonDto[]>(getNoticePeopleUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getNoticePeopleQueryKey = (params?: NoticePeopleParams,) => {
+    const queryKey = [
+    `/api/notices/people`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof noticePeople>>, ErrorType<unknown>>;
+    }
+
+
+export const getNoticePeopleQueryOptions = <TData = Awaited<ReturnType<typeof noticePeople>>, TError = ErrorType<unknown>>(params: NoticePeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getNoticePeopleQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof noticePeople>>> = ({ signal }) => noticePeople(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> }
+}
+
+export type NoticePeopleQueryResult = NonNullable<Awaited<ReturnType<typeof noticePeople>>>
+export type NoticePeopleQueryError = ErrorType<unknown>
+
+
+export function useNoticePeople<TData = Awaited<ReturnType<typeof noticePeople>>, TError = ErrorType<unknown>>(
+ params: NoticePeopleParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticePeople>>,
+          TError,
+          Awaited<ReturnType<typeof noticePeople>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> }
+export function useNoticePeople<TData = Awaited<ReturnType<typeof noticePeople>>, TError = ErrorType<unknown>>(
+ params: NoticePeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticePeople>>,
+          TError,
+          Awaited<ReturnType<typeof noticePeople>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> }
+export function useNoticePeople<TData = Awaited<ReturnType<typeof noticePeople>>, TError = ErrorType<unknown>>(
+ params: NoticePeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> }
+export function useNoticePeople<TData = Awaited<ReturnType<typeof noticePeople>>, TError = ErrorType<unknown>>(
+ params: NoticePeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticePeople>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> } {
+
+  const queryOptions = getNoticePeopleQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticePeople>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getNoticeCountReachUrl = () => {
+
+
+
+
+  return `/api/notices/reach`
+}
+
+/**
+ * @summary How many people an audience reaches (nothing is sent).
+ */
+export const noticeCountReach = async (audienceDto: AudienceDto, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeReachDto> => {
+
+  return orvalFetch<NoticeReachDto>(getNoticeCountReachUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(audienceDto)
+  }
+);}
+
+
+
+
+
+export const getNoticeCountReachMutationKey = () => ['noticeCountReach'] as const;
+
+export const getNoticeCountReachMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeCountReach>>, TError,NoticeCountReachMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof noticeCountReach>>, TError,NoticeCountReachMutationVariables, TContext> => {
+
+const mutationKey = getNoticeCountReachMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof noticeCountReach>>, NoticeCountReachMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  noticeCountReach(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NoticeCountReachMutationResult = NonNullable<Awaited<ReturnType<typeof noticeCountReach>>>
+    export type NoticeCountReachMutationBody = AudienceDto
+    export type NoticeCountReachMutationError = ErrorType<unknown>
+    export type NoticeCountReachMutationVariables = {data: AudienceDto}
+
+    /** @summary How many people an audience reaches (nothing is sent). */
+export const useNoticeCountReach = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeCountReach>>, TError,NoticeCountReachMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof noticeCountReach>>,
+        TError,
+        NoticeCountReachMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNoticeCountReachMutationOptions(options), queryClient);
+    }
     export const getNoticeUploadUrl = () => {
 
 
@@ -366,14 +655,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Multipart `file`; pass its id in `attachmentFileIds`.
  */
-export const noticeUpload = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<StoredFileDto> => {
+export const noticeUpload = async (noticeUploadBody: NoticeUploadBody, options?: Parameters<typeof orvalFetch>[1]): Promise<StoredFileDto> => {
+    const formData = new FormData();
+formData.append(`file`, noticeUploadBody.file);
 
   return orvalFetch<StoredFileDto>(getNoticeUploadUrl(),
   {
     ...options,
     method: 'POST'
-
-
+    ,
+    body: formData
   }
 );}
 
@@ -384,8 +675,8 @@ export const noticeUpload = async ( options?: Parameters<typeof orvalFetch>[1]):
 export const getNoticeUploadMutationKey = () => ['noticeUpload'] as const;
 
 export const getNoticeUploadMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,void, TContext>, request?: SecondParameter<typeof orvalFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,NoticeUploadMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,NoticeUploadMutationVariables, TContext> => {
 
 const mutationKey = getNoticeUploadMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -397,10 +688,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof noticeUpload>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof noticeUpload>>, NoticeUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  noticeUpload(requestOptions)
+          return  noticeUpload(data,requestOptions)
         }
 
 
@@ -411,17 +702,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type NoticeUploadMutationResult = NonNullable<Awaited<ReturnType<typeof noticeUpload>>>
-
+    export type NoticeUploadMutationBody = NoticeUploadBody
     export type NoticeUploadMutationError = ErrorType<unknown>
-
+    export type NoticeUploadMutationVariables = {data: NoticeUploadBody}
 
     /** @summary Multipart `file`; pass its id in `attachmentFileIds`. */
 export const useNoticeUpload = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,void, TContext>, request?: SecondParameter<typeof orvalFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof noticeUpload>>, TError,NoticeUploadMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof noticeUpload>>,
         TError,
-        void,
+        NoticeUploadMutationVariables,
         TContext
       > => {
       return useMutation(getNoticeUploadMutationOptions(options), queryClient);
@@ -437,9 +728,9 @@ export const useNoticeUpload = <TError = ErrorType<unknown>,
 /**
  * @summary A notice the viewer can see.
  */
-export const noticeFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeFindOne200> => {
+export const noticeFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeFeedItemDto> => {
 
-  return orvalFetch<NoticeFindOne200>(getNoticeFindOneUrl(id),
+  return orvalFetch<NoticeFeedItemDto>(getNoticeFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -536,9 +827,9 @@ export const getNoticeUpdateUrl = (id: string,) => {
 }
 
 export const noticeUpdate = async (id: string,
-    updateNoticeDto: UpdateNoticeDto, options?: Parameters<typeof orvalFetch>[1]): Promise<Notice> => {
+    updateNoticeDto: UpdateNoticeDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ManagedNoticeDto> => {
 
-  return orvalFetch<Notice>(getNoticeUpdateUrl(id),
+  return orvalFetch<ManagedNoticeDto>(getNoticeUpdateUrl(id),
   {
     ...options,
     method: 'PATCH',
@@ -662,7 +953,210 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getNoticeRemoveMutationOptions(options), queryClient);
     }
-    export const getNoticeReadUrl = (id: string,) => {
+    export const getNoticeDetailsUrl = (id: string,) => {
+
+
+
+
+  return `/api/notices/${id}/details`
+}
+
+/**
+ * @summary With its audience and status, before it is published too.
+ */
+export const noticeDetails = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ManagedNoticeDto> => {
+
+  return orvalFetch<ManagedNoticeDto>(getNoticeDetailsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getNoticeDetailsQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/notices/${id}/details`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof noticeDetails>>, ErrorType<unknown>>;
+    }
+
+
+export const getNoticeDetailsQueryOptions = <TData = Awaited<ReturnType<typeof noticeDetails>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getNoticeDetailsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof noticeDetails>>> = ({ signal }) => noticeDetails(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> }
+}
+
+export type NoticeDetailsQueryResult = NonNullable<Awaited<ReturnType<typeof noticeDetails>>>
+export type NoticeDetailsQueryError = ErrorType<unknown>
+
+
+/** @summary With its audience and status, before it is published too. */
+export function useNoticeDetails<TData = Awaited<ReturnType<typeof noticeDetails>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeDetails>>,
+          TError,
+          Awaited<ReturnType<typeof noticeDetails>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> }
+/** @summary With its audience and status, before it is published too. */
+export function useNoticeDetails<TData = Awaited<ReturnType<typeof noticeDetails>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeDetails>>,
+          TError,
+          Awaited<ReturnType<typeof noticeDetails>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> }
+/** @summary With its audience and status, before it is published too. */
+export function useNoticeDetails<TData = Awaited<ReturnType<typeof noticeDetails>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> }
+/** @summary With its audience and status, before it is published too. */
+export function useNoticeDetails<TData = Awaited<ReturnType<typeof noticeDetails>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeDetails>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> } {
+
+  const queryOptions = getNoticeDetailsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeDetails>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getNoticeManagedAttachmentUrl = (id: string,
+    fileId: string,) => {
+
+
+
+
+  return `/api/notices/${id}/details/attachments/${fileId}`
+}
+
+export const noticeManagedAttachment = async (id: string,
+    fileId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeAttachmentLinkDto> => {
+
+  return orvalFetch<NoticeAttachmentLinkDto>(getNoticeManagedAttachmentUrl(id,fileId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getNoticeManagedAttachmentQueryKey = (id: string,
+    fileId: string,) => {
+    const queryKey = [
+    `/api/notices/${id}/details/attachments/${fileId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, ErrorType<unknown>>;
+    }
+
+
+export const getNoticeManagedAttachmentQueryOptions = <TData = Awaited<ReturnType<typeof noticeManagedAttachment>>, TError = ErrorType<unknown>>(id: string,
+    fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getNoticeManagedAttachmentQueryKey(id,fileId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof noticeManagedAttachment>>> = ({ signal }) => noticeManagedAttachment(id,fileId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && fileId !== null && fileId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> }
+}
+
+export type NoticeManagedAttachmentQueryResult = NonNullable<Awaited<ReturnType<typeof noticeManagedAttachment>>>
+export type NoticeManagedAttachmentQueryError = ErrorType<unknown>
+
+
+export function useNoticeManagedAttachment<TData = Awaited<ReturnType<typeof noticeManagedAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    fileId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeManagedAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof noticeManagedAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> }
+export function useNoticeManagedAttachment<TData = Awaited<ReturnType<typeof noticeManagedAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof noticeManagedAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof noticeManagedAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> }
+export function useNoticeManagedAttachment<TData = Awaited<ReturnType<typeof noticeManagedAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> }
+export function useNoticeManagedAttachment<TData = Awaited<ReturnType<typeof noticeManagedAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    fileId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof noticeManagedAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> } {
+
+  const queryOptions = getNoticeManagedAttachmentQueryOptions(id,fileId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof noticeManagedAttachment>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getNoticeReadUrl = (id: string,) => {
 
 
 
@@ -739,9 +1233,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 }
 
 export const noticeAttachment = async (id: string,
-    fileId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    fileId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeAttachmentLinkDto> => {
 
-  return orvalFetch<void>(getNoticeAttachmentUrl(id,fileId),
+  return orvalFetch<NoticeAttachmentLinkDto>(getNoticeAttachmentUrl(id,fileId),
   {
     ...options,
     method: 'GET'
@@ -842,9 +1336,9 @@ export const getNoticeReadsUrl = (id: string,) => {
 /**
  * @summary Read receipts: the audience's size and who has read it.
  */
-export const noticeReads = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const noticeReads = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeReadsDto> => {
 
-  return orvalFetch<void>(getNoticeReadsUrl(id),
+  return orvalFetch<NoticeReadsDto>(getNoticeReadsUrl(id),
   {
     ...options,
     method: 'GET'

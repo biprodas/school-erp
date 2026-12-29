@@ -149,7 +149,12 @@ export const NAV: NavCategory[] = [
           {
             id: "markEntry",
             href: "/app/exams/marks",
-            permission: "results:enter",
+            permission: [
+              "results:enter",
+              "results:verify",
+              "results:approve",
+              "results:reopen",
+            ],
           },
           {
             id: "results",

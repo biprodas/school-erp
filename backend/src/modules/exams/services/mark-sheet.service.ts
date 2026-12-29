@@ -13,13 +13,16 @@ import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import type { StudentEnrollment } from '~/modules/enrollments/entities/student-enrollment.entity';
 import { EnrollmentService } from '~/modules/enrollments/services/enrollment.service';
-import {
-  gradeSubject,
-  type SubjectInput,
-  type SubjectResult,
-} from '~/modules/grading/engine';
+import { gradeSubject, type SubjectInput } from '~/modules/grading/engine';
 import { GradingService } from '~/modules/grading/services/grading.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
+import type {
+  MarkCellDto,
+  MarkGridDto,
+  MarkGridViewDto,
+  MarkGridStudentDto,
+  MarkSheetListItemDto,
+} from '../dto/mark-grid.dto';
 import { MarkEntryDto, SaveMarksDto } from '../dto/mark-sheet.dto';
 import type { ExamSubject } from '../entities/exam-subject.entity';
 import type { Mark } from '../entities/mark.entity';
@@ -28,35 +31,20 @@ import { ExamStatus, MarkSheetStatus } from '../enums/exam.enum';
 import { MarkRepository } from '../repositories/mark.repository';
 import { MarkSheetRepository } from '../repositories/mark-sheet.repository';
 import { ResultDefinitionService } from './result-definition.service';
+import {
+  approvableStatuses,
+  canEnterSheet,
+  sheetActions,
+  type SheetAccess,
+} from './mark-sheet-actions';
 import { takesSubject } from './subject-takers';
-
-export interface GridCell {
-  value: number | null;
-  absent: boolean;
-  exempt: boolean;
-}
-
-export interface GridRow {
-  enrollmentId: string;
-  studentId: string;
-  admissionNumber: string;
-  name: string;
-  rollNo: string | null;
-  isFourth: boolean;
-  /** Still enrolled in the section. */
-  active: boolean;
-  /** Component id → cell (missing = not entered). */
-  marks: Record<string, GridCell>;
-  /** Every component entered (a value, absent or exempt). */
-  complete: boolean;
-  /** The engine's grade for what is entered so far. */
-  computed: SubjectResult;
-}
 
 /** A sheet's student list: who sits the subject in the section. */
 export interface Roster {
   enrollments: StudentEnrollment[];
   fourth: Set<string>;
+  /** The enrollments that sit the subject (not just hold old marks). */
+  sitting: Set<string>;
 }
 
 const byRoll = (a: string | null, b: string | null) => {
@@ -88,12 +76,16 @@ export class MarkSheetService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  /** An exam's sheets, filtered to `allowed` sections (null = all). */
+  /**
+   * An exam's sheets, filtered to `allowed` sections (null = all), and
+   * what the caller may do with each.
+   */
   async listForExam(
     examId: string,
     filter: { classId?: string; sectionId?: string },
     allowed: string[] | null,
-  ) {
+    access: SheetAccess,
+  ): Promise<MarkSheetListItemDto[]> {
     // Nested where values aren't dropped when undefined: build it up.
     const where: FindOptionsWhere<MarkSheet> = {
       examSubject: filter.classId
@@ -101,21 +93,55 @@ export class MarkSheetService {
         : { examId },
     };
     if (filter.sectionId) where.sectionId = filter.sectionId;
-    const sheets = await this.sheetRepo.findMany(where);
-    return sheets
-      .filter((s) => allowed === null || allowed.includes(s.sectionId))
-      .map((s) => ({
+    const sheets = (await this.sheetRepo.findMany(where)).filter(
+      (s) => allowed === null || allowed.includes(s.sectionId),
+    );
+    const started = await this.markRepo.sheetsWithMarks(
+      sheets.map((s) => s.id),
+    );
+    const { verifyStep } = await this.settings.getSection('results');
+    return sheets.map((s) => {
+      const ref = {
+        status: s.status,
+        sectionId: s.sectionId,
+        classSubjectId: s.examSubject!.classSubjectId,
+      };
+      return {
         id: s.id,
         examSubjectId: s.examSubjectId,
         classSubjectId: s.examSubject!.classSubjectId,
         classId: s.examSubject!.classId,
+        className: s.section?.schoolClass?.name ?? '',
         subjectName: s.examSubject!.classSubject?.subject?.name ?? '',
         sectionId: s.sectionId,
         sectionName: s.section?.name ?? '',
         status: s.status,
         submittedAt: s.submittedAt,
         approvedAt: s.approvedAt,
-      }));
+        reopenReason: s.reopenReason,
+        started: started.has(s.id),
+        canEnter: canEnterSheet(ref, access),
+        actions: sheetActions(ref, access, verifyStep),
+      };
+    });
+  }
+
+  /** The grid with what the caller may do with the sheet. */
+  async gridFor(
+    grid: MarkGridDto,
+    access: SheetAccess,
+  ): Promise<MarkGridViewDto> {
+    const ref = {
+      status: grid.sheet.status,
+      sectionId: grid.sheet.sectionId,
+      classSubjectId: grid.subject.classSubjectId,
+    };
+    const { verifyStep } = await this.settings.getSection('results');
+    return {
+      ...grid,
+      canEnter: canEnterSheet(ref, access),
+      actions: sheetActions(ref, access, verifyStep),
+    };
   }
 
   /**
@@ -267,12 +293,15 @@ export class MarkSheetService {
     });
   }
 
-  /** Draft → Submitted, once every student has every component. */
+  /**
+   * Draft → Submitted, once every student who sits the subject has every
+   * component. One who left keeps the marks they had: nobody can add more.
+   */
   submit(id: string) {
     return this.transition(id, async (sheet) => {
       assertStatus(sheet, [MarkSheetStatus.DRAFT], 'MARK_SHEET_WRONG_STATUS');
       const grid = await this.buildGrid(sheet);
-      const missing = grid.students.filter((r) => !r.complete);
+      const missing = grid.students.filter((r) => r.sits && !r.complete);
       if (missing.length) {
         throw new ConflictException({
           message: 'Enter every mark (or absent/exempt) before submitting',
@@ -324,9 +353,7 @@ export class MarkSheetService {
   async approveMany(ids: string[]) {
     const sheets = await this.ds.runInTransaction(async () => {
       const { verifyStep } = await this.settings.getSection('results');
-      const ready = verifyStep
-        ? [MarkSheetStatus.VERIFIED]
-        : [MarkSheetStatus.SUBMITTED, MarkSheetStatus.VERIFIED];
+      const ready = approvableStatuses(verifyStep);
       const sheets: MarkSheet[] = [];
       for (const id of [...new Set(ids)]) {
         const sheet = await this.lockSheet(id);
@@ -411,10 +438,10 @@ export class MarkSheetService {
       ...new Set((marks ?? []).map((m) => m.enrollmentId)),
     ].filter((id) => !known.has(id));
     const extra = others.length ? await this.enrollments.findByIds(others) : [];
-    return { enrollments: [...takers, ...extra], fourth };
+    return { enrollments: [...takers, ...extra], fourth, sitting: known };
   }
 
-  async buildGrid(sheet: MarkSheet) {
+  async buildGrid(sheet: MarkSheet): Promise<MarkGridDto> {
     const es = sheet.examSubject!;
     const marks = await this.markRepo.findBySheet(sheet.id);
     const roster = await this.roster(sheet, marks);
@@ -434,9 +461,9 @@ export class MarkSheetService {
         m,
       ]);
     }
-    const students: GridRow[] = roster.enrollments.map((e) => {
+    const students: MarkGridStudentDto[] = roster.enrollments.map((e) => {
       const own = byEnrollment.get(e.id) ?? [];
-      const cells: Record<string, GridCell> = {};
+      const cells: Record<string, MarkCellDto> = {};
       for (const m of own) {
         cells[m.componentId] = {
           value: m.value,
@@ -453,6 +480,7 @@ export class MarkSheetService {
         rollNo: e.rollNo,
         isFourth,
         active: activeIds.has(e.id),
+        sits: roster.sitting.has(e.id),
         marks: cells,
         complete: es.components!.every((c) => isEntered(cells[c.id])),
         computed: gradeSubject(subjectInput(es, cells, isFourth), scheme),
@@ -526,7 +554,7 @@ export class MarkSheetService {
 /** The engine input for one student's cells of an exam subject. */
 export function subjectInput(
   es: ExamSubject,
-  cells: Record<string, GridCell | undefined>,
+  cells: Record<string, MarkCellDto | undefined>,
   isFourth: boolean,
   compulsory = !isFourth,
 ): SubjectInput {
@@ -551,13 +579,13 @@ export function subjectInput(
 }
 
 /** A value, absent or exempt (a cleared cell isn't entered). */
-const isEntered = (c: GridCell | undefined) =>
+const isEntered = (c: MarkCellDto | undefined) =>
   !!c && (c.value !== null || c.absent || c.exempt);
 
 const cellKey = (m: { enrollmentId: string; componentId: string }) =>
   `${m.enrollmentId}:${m.componentId}`;
 
-function normalize(entry: MarkEntryDto): GridCell {
+function normalize(entry: MarkEntryDto): MarkCellDto {
   const absent = entry.absent ?? false;
   const exempt = !absent && (entry.exempt ?? false);
   return {
@@ -567,7 +595,7 @@ function normalize(entry: MarkEntryDto): GridCell {
   };
 }
 
-const describe = (c: GridCell) =>
+const describe = (c: MarkCellDto) =>
   c.absent ? 'absent' : c.exempt ? 'exempt' : c.value;
 
 function badEntry(entry: MarkEntryDto, code: string, message: string) {

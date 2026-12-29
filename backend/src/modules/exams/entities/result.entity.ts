@@ -94,9 +94,16 @@ export class Result extends OrgScopedEntity {
   @Column({ name: 'remarks_by', type: 'uuid', nullable: true })
   remarksBy: string | null;
 
-  /** The student's last report card PDF. */
+  @Column({ name: 'remarks_at', type: 'timestamptz', nullable: true })
+  remarksAt: Date | null;
+
+  /** The student's last report card PDF; working out again removes it. */
   @Column({ name: 'report_card_file_id', type: 'uuid', nullable: true })
   reportCardFileId: string | null;
+
+  /** When the card's marks and remarks were read. */
+  @Column({ name: 'report_card_at', type: 'timestamptz', nullable: true })
+  reportCardAt: Date | null;
 
   @Column({ name: 'computed_at', type: 'timestamptz' })
   computedAt: Date;

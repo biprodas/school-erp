@@ -1,20 +1,34 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { Between, FindOptionsWhere, IsNull } from 'typeorm';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { FindOptionsWhere, IsNull } from 'typeorm';
 import { Paginated } from '~/common/dto/paginated.dto';
 import { JobQueue, QUEUES } from '~/shared/queue';
 import { RequestContext } from '~/shared/request-context/request-context.service';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
-import type { NotificationEvent } from '~/modules/settings/settings.types';
+import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
+import { AuditService } from '~/modules/audit/services/audit.service';
+import {
+  NOTIFICATION_EVENTS,
+  type NotificationEvent,
+} from '~/modules/settings/settings.types';
+import { LOCALES } from '~/shared/locale/locales';
 import { SettingsService } from '~/modules/settings/services/settings.service';
 import { OrgUserService } from '~/modules/users/services/org-user.service';
 import {
+  DeliveryLogEntryDto,
   FilterDeliveryLogDto,
   FilterNotificationDto,
+  NotificationTemplateDto,
+  ReadAllDto,
   SaveTemplateDto,
+  UnreadCountDto,
 } from '../dto/notification.dto';
 import type {
-  DeliveryLog,
   Notification,
   NotificationTemplate,
 } from '../entities/notification.entity';
@@ -24,6 +38,9 @@ import {
   type TemplateChannel,
   type TemplateLocale,
   type TemplateText,
+  TEMPLATE_VARIABLES,
+  unknownVariables,
+  UPCOMING_NOTIFICATIONS,
 } from '../notification-templates';
 import {
   DeliveryLogRepository,
@@ -34,6 +51,31 @@ import {
 export const EMAIL_DELIVERY_JOB = 'deliver-email';
 
 export type TemplateVars = Record<string, string | number>;
+
+const present = (
+  {
+    key,
+    channel,
+    locale,
+  }: Pick<NotificationTemplateDto, 'key' | 'channel' | 'locale'>,
+  own: NotificationTemplate | undefined,
+  enabled: boolean,
+): NotificationTemplateDto => {
+  const text = DEFAULT_TEMPLATES[key][locale];
+  return {
+    id: own?.id ?? null,
+    key,
+    channel,
+    locale,
+    subject: own?.subject ?? text.subject,
+    body: own?.body ?? text.body,
+    defaultSubject: text.subject,
+    defaultBody: text.body,
+    variables: [...TEMPLATE_VARIABLES[key]],
+    enabled,
+    upcoming: UPCOMING_NOTIFICATIONS.has(key),
+  };
+};
 
 export interface NotifyInput {
   userIds: string[];
@@ -64,6 +106,7 @@ export class NotificationService {
     private readonly settings: SettingsService,
     private readonly queue: JobQueue,
     private readonly context: RequestContext,
+    private readonly audit: AuditService,
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
@@ -101,7 +144,7 @@ export class NotificationService {
           recipient: r.userId,
           templateKey: input.key,
           subject: r.title,
-          body: null,
+          body: r.body,
           link: r.link,
           status: 'sent',
           providerMessageId: null,
@@ -162,12 +205,12 @@ export class NotificationService {
     const where: FindOptionsWhere<Notification> = { userId };
     if (filter.unreadOnly) where.readAt = IsNull();
     return this.notificationRepo.findPage(
-      { where, order: { createdAt: 'DESC' } },
+      { where, order: { createdAt: 'DESC', id: 'DESC' } },
       filter,
     );
   }
 
-  async unreadCount(userId: string): Promise<{ unread: number }> {
+  async unreadCount(userId: string): Promise<UnreadCountDto> {
     return {
       unread: await this.notificationRepo.count({
         where: { userId, readAt: IsNull() },
@@ -181,7 +224,12 @@ export class NotificationService {
     if (!n.readAt) await this.notificationRepo.markRead({ id, userId });
   }
 
-  async markAllRead(userId: string): Promise<{ updated: number }> {
+  /** Marks the user's notifications that open `link` read. */
+  async markLinkRead(userId: string, link: string): Promise<void> {
+    await this.notificationRepo.markRead({ userId, link, readAt: IsNull() });
+  }
+
+  async markAllRead(userId: string): Promise<ReadAllDto> {
     return {
       updated: await this.notificationRepo.markRead({
         userId,
@@ -193,61 +241,81 @@ export class NotificationService {
   // --- Templates and the communication log ------------------------------------
 
   /** Every key, channel and language: the school's text or the default. */
-  async templates() {
+  async templates(): Promise<NotificationTemplateDto[]> {
     const own = await this.templateRepo.find();
-    return Object.entries(DEFAULT_TEMPLATES).flatMap(([key, locales]) =>
-      (['inApp', 'email'] as TemplateChannel[]).flatMap((channel) =>
-        (Object.keys(locales) as TemplateLocale[]).map((locale) => {
-          const custom = own.find(
-            (t) =>
-              t.key === key && t.channel === channel && t.locale === locale,
-          );
-          return {
-            key,
-            channel,
-            locale,
-            subject: custom?.subject ?? locales[locale].subject,
-            body: custom?.body ?? locales[locale].body,
-            custom: !!custom,
-          };
-        }),
+    const { events } = await this.settings.getSection('notifications');
+    return NOTIFICATION_EVENTS.flatMap((key) =>
+      (['inApp', 'email'] as const).flatMap((channel) =>
+        LOCALES.map((locale) =>
+          present(
+            { key, channel, locale },
+            own.find(
+              (t) =>
+                t.key === key && t.channel === channel && t.locale === locale,
+            ),
+            events[key][channel],
+          ),
+        ),
       ),
     );
   }
 
-  async saveTemplate(dto: SaveTemplateDto) {
-    const existing = await this.templateRepo.findOne({
-      where: { key: dto.key, channel: dto.channel, locale: dto.locale },
+  /** Refuses placeholders that would reach people unfilled. */
+  async saveTemplate(dto: SaveTemplateDto): Promise<NotificationTemplateDto> {
+    const unknown = unknownVariables(dto.key, `${dto.subject} ${dto.body}`);
+    if (unknown.length) {
+      throw new BadRequestException({
+        message: `Unknown placeholders: ${unknown.map((n) => `{${n}}`).join(', ')}`,
+        code: 'UNKNOWN_PLACEHOLDER',
+      });
+    }
+    const { key, channel, locale, subject, body } = dto;
+    const saved = await this.ds.runInTransaction(async () => {
+      const existing = await this.templateRepo.findOne({
+        where: { key, channel, locale },
+      });
+      const before = existing
+        ? { subject: existing.subject, body: existing.body }
+        : null;
+      const row = existing
+        ? await this.templateRepo.save(Object.assign(existing, dto))
+        : await this.templateRepo.saveNew(dto);
+      await this.audit.record({
+        action: AUDIT_ACTIONS.NOTIFICATION_TEMPLATE_UPDATED,
+        entityType: 'notification_template',
+        entityId: row.id,
+        before,
+        after: { key, channel, locale, subject, body },
+      });
+      return row;
     });
-    const saved = existing
-      ? await this.templateRepo.save(Object.assign(existing, dto))
-      : await this.templateRepo.saveNew(dto);
     this.templateCache = undefined;
-    return saved;
+    const { events } = await this.settings.getSection('notifications');
+    return present({ key, channel, locale }, saved, events[key][channel]);
   }
 
   /** Back to the code default. */
   async resetTemplate(id: string): Promise<void> {
-    await this.templateRepo.findByIdOrFail(id);
-    await this.templateRepo.deleteById(id);
+    await this.ds.runInTransaction(async () => {
+      const { key, channel, locale, subject, body } =
+        await this.templateRepo.findByIdOrFail(id);
+      await this.templateRepo.deleteById(id);
+      await this.audit.record({
+        action: AUDIT_ACTIONS.NOTIFICATION_TEMPLATE_RESET,
+        entityType: 'notification_template',
+        entityId: id,
+        before: { key, channel, locale, subject, body },
+        after: null,
+      });
+    });
     this.templateCache = undefined;
   }
 
-  log(filter: FilterDeliveryLogDto): Promise<Paginated<DeliveryLog>> {
-    const where: FindOptionsWhere<DeliveryLog> = {};
-    if (filter.channel) where.channel = filter.channel;
-    if (filter.status) where.status = filter.status;
-    if (filter.templateKey) where.templateKey = filter.templateKey;
-    if (filter.from || filter.to) {
-      where.createdAt = Between(
-        new Date(`${filter.from ?? '0001-01-01'}T00:00:00Z`),
-        new Date(`${filter.to ?? '9999-12-31'}T23:59:59Z`),
-      );
-    }
-    return this.logRepo.findPage(
-      { where, order: { createdAt: 'DESC' } },
-      filter,
-    );
+  async log(
+    filter: FilterDeliveryLogDto,
+  ): Promise<Paginated<DeliveryLogEntryDto>> {
+    const { timeZone } = await this.settings.getSection('locale');
+    return this.logRepo.search(filter, timeZone);
   }
 
   private async text(
