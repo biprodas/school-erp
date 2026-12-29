@@ -13,6 +13,12 @@ export type CommunicationLogParams = {
   channel?: CommunicationLogChannel;
   status?: CommunicationLogStatus;
   templateKey?: CommunicationLogTemplateKey;
+  /**
+   * Part of the recipient's name or address, or of the subject.
+   * @maxLength 100
+   */
+  q?: string;
+  /** First and last day, in the school's time zone. */
   from?: string;
   to?: string;
   /**

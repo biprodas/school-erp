@@ -16,6 +16,10 @@ export const DISPATCHED_EVENTS = [
   DOMAIN_EVENTS.FEES_DUE_REMINDER,
 ] as const;
 
+/** A page of the family portal (`/student/*` in web-2), on one child. */
+const portalLink = (page: 'results' | 'fees', studentId?: string) =>
+  studentId ? `/student/${page}?child=${studentId}` : `/student/${page}`;
+
 /**
  * Reads the domain event outbox and notifies families (PRD 6.13
  * automated notices, Phase 1a channels): results published, payment
@@ -70,7 +74,7 @@ export class EventDispatcherService {
             student_name: s.fullName,
             result_name: text('resultName'),
           }),
-          (studentId) => `/portal/children/${studentId}/results`,
+          (studentId) => portalLink('results', studentId),
         );
         return;
       }
@@ -89,7 +93,7 @@ export class EventDispatcherService {
             receipt_number: text('receiptNumber'),
             student_name: names.join(', '),
           },
-          link: '/portal/payments',
+          link: portalLink('fees', studentIds[0]),
           data: { receiptId: p.receiptId },
         });
         return;
@@ -105,7 +109,7 @@ export class EventDispatcherService {
             amount: formatMoney(Number(p.outstanding), { currency, numerals }),
             due_date: text('dueDate'),
           }),
-          (studentId) => `/portal/children/${studentId}/fees`,
+          (studentId) => portalLink('fees', studentId),
         );
         return;
       }

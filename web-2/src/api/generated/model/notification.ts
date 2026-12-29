@@ -18,7 +18,7 @@ export interface Notification {
   title: string;
   body: string;
   /**
-     * Frontend path to open, e.g. `/portal/children/<id>/results`.
+     * Frontend path to open, e.g. `/student/results?child=<id>`.
      * @nullable
      */
   link: string | null;

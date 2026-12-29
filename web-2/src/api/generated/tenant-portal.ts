@@ -27,12 +27,13 @@ import type {
 import type {
   FeeStatementDto,
   Job,
+  NoticeFeedItemDto,
   PortalAttendanceParams,
   PortalChildren200Item,
   PortalHandoffDto,
   PortalLeaveDto,
   PortalLeaves200,
-  PortalNotice200,
+  PortalNoticesFeed200,
   PortalNoticesFeedParams,
   PortalReceiptPdfDto,
   PortalResults200,
@@ -1315,9 +1316,9 @@ export const usePortalReceiptPdf = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/portal/notices?${stringifiedParams}` : `/api/portal/notices`
 }
 
-export const portalNoticesFeed = async (params?: PortalNoticesFeedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const portalNoticesFeed = async (params?: PortalNoticesFeedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalNoticesFeed200> => {
 
-  return orvalFetch<void>(getPortalNoticesFeedUrl(params),
+  return orvalFetch<PortalNoticesFeed200>(getPortalNoticesFeedUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1409,9 +1410,9 @@ export const getPortalNoticeUrl = (id: string,) => {
   return `/api/portal/notices/${id}`
 }
 
-export const portalNotice = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalNotice200> => {
+export const portalNotice = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<NoticeFeedItemDto> => {
 
-  return orvalFetch<PortalNotice200>(getPortalNoticeUrl(id),
+  return orvalFetch<NoticeFeedItemDto>(getPortalNoticeUrl(id),
   {
     ...options,
     method: 'GET'

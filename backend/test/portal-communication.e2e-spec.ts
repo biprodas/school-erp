@@ -14,6 +14,12 @@ import { MemoryStorage, withMemoryStorage } from './support/storage';
 
 jest.setTimeout(240_000);
 
+/** A 1×1 PNG. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 interface Row {
   id: string;
   [key: string]: unknown;
@@ -56,7 +62,10 @@ describe('Portal, notices and notifications (e2e)', () => {
   const tokens: Record<string, string> = {};
 
   const as = (token: string, org: Organization) => {
-    const req = (method: 'get' | 'post' | 'patch' | 'put', url: string) =>
+    const req = (
+      method: 'get' | 'post' | 'patch' | 'put' | 'delete',
+      url: string,
+    ) =>
       e
         .http()
         [method](url)
@@ -67,6 +76,7 @@ describe('Portal, notices and notifications (e2e)', () => {
       post: (url: string, body: object = {}) => req('post', url).send(body),
       patch: (url: string, body: object) => req('patch', url).send(body),
       put: (url: string, body: object) => req('put', url).send(body),
+      delete: (url: string) => req('delete', url),
     };
   };
   const admin = (k: Key = 'a') => as(schools[k].token, schools[k].org);
@@ -334,7 +344,25 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(await titles(other)).toEqual(['Admission open']);
     await other().get(`/api/portal/notices/${sectionNotice}`).expect(404);
 
+    await drain();
+    // Reading a notice clears its notification, and no other.
+    const unread = async () =>
+      data<NotificationRow[]>(
+        await guardian()
+          .get('/api/notifications?limit=100&unreadOnly=true')
+          .expect(200),
+      ).map((n) => n.link);
+    const link = `/notices/${sectionNotice}`;
+    const before = await unread();
+    expect(before).toContain(link);
     await guardian().post(`/api/notices/${sectionNotice}/read`).expect(200);
+    expect(await unread()).toEqual(before.filter((l) => l !== link));
+    const all = data<NotificationRow[]>(
+      await guardian()
+        .get('/api/notifications?limit=100&unreadOnly=false')
+        .expect(200),
+    );
+    expect(all.map((n) => n.link)).toContain(link);
     const reads = data<{ audience: number; read: number }>(
       await admin().get(`/api/notices/${sectionNotice}/reads`).expect(200),
     );
@@ -416,6 +444,203 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(off).not.toHaveProperty('contact');
   });
 
+  it('lets managers follow a notice from draft to expiry, and says whom it reaches', async () => {
+    const options = data<{
+      schoolWide: boolean;
+      roles: Row[];
+      sections: { id: string; name: string; className: string }[];
+    }>(await admin().get('/api/notices/audiences').expect(200));
+    expect(options.schoolWide).toBe(true);
+    expect(options.roles.map((r) => r.name)).toContain('teacher');
+    expect(options.sections).toEqual([
+      { id: ids.aA, name: 'A', className: 'Class 6' },
+      { id: ids.aB, name: 'B', className: 'Class 6' },
+    ]);
+    const reach = data<{ people: number }>(
+      await admin()
+        .post('/api/notices/reach', { type: 'section', ids: [ids.aA] })
+        .expect(200),
+    );
+    expect(reach.people).toBe(1);
+    const people = data<{ userId: string; phoneEnding: string }[]>(
+      await admin().get('/api/notices/people?q=rAhI').expect(200),
+    );
+    expect(people).toMatchObject([
+      { userId: ids.guardianUser, phoneEnding: phone(1).slice(-4) },
+    ]);
+    expect(
+      data<Row[]>(await admin().get('/api/notices/people?q=%25%25')),
+    ).toEqual([]);
+
+    const { fileId } = data<{ fileId: string }>(
+      await e
+        .http()
+        .post('/api/notices/attachments')
+        .set('x-tenant-id', schools.a.org.slug)
+        .set('Authorization', `Bearer ${schools.a.token}`)
+        .attach('file', PNG, 'routine.png')
+        .expect(201),
+    );
+    const later = new Date(Date.now() + 86_400_000);
+    const body = {
+      title: 'Exam routine',
+      body: 'See the attached routine.',
+      audience: { type: 'section', ids: [ids.aA] },
+      publishAt: later.toISOString(),
+      attachmentFileIds: [fileId],
+    };
+    const early = await admin()
+      .post('/api/notices', { ...body, expiresAt: new Date().toISOString() })
+      .expect(400);
+    expect(error(early).code).toBe('NOTICE_EXPIRES_TOO_EARLY');
+    const badFile = await admin()
+      .post('/api/notices', { ...body, attachmentFileIds: [randomUUID()] })
+      .expect(400);
+    expect(error(badFile).code).toBe('INVALID_ATTACHMENT');
+
+    // Scheduled: its manager opens it and its file, its audience doesn't.
+    const id = await created(admin().post('/api/notices', body).expect(201));
+    const details = () => admin().get(`/api/notices/${id}/details`).expect(200);
+    expect(data<Row>(await details())).toMatchObject({
+      status: 'scheduled',
+      audienceTargets: [{ id: ids.aA, name: 'Class 6 A' }],
+      authorName: 'Owner a',
+      canEdit: true,
+      attachments: [{ fileId, name: 'routine.png', mime: 'image/png' }],
+    });
+    await admin()
+      .get(`/api/notices/${id}/details/attachments/${fileId}`)
+      .expect(200);
+    await guardian().get(`/api/notices/${id}`).expect(404);
+    await guardian().get(`/api/notices/${id}/details`).expect(403);
+    const listed = async (query: string) =>
+      data<Row[]>(await admin().get(`/api/notices?${query}`).expect(200)).map(
+        (n) => n.title,
+      );
+    expect(await listed('status=scheduled')).toEqual(
+      expect.arrayContaining(['Exam routine', 'Later']),
+    );
+    expect(await listed('status=live&q=ROUTINE')).toEqual([]);
+
+    // Published now: read by its audience, without naming the audience.
+    await admin()
+      .patch(`/api/notices/${id}`, { publishAt: new Date().toISOString() })
+      .expect(200);
+    expect(await listed('status=live&q=ROUTINE')).toEqual(['Exam routine']);
+    const seen = data<Row>(
+      await guardian().get(`/api/notices/${id}`).expect(200),
+    );
+    expect(seen).toMatchObject({
+      read: false,
+      attachments: [{ name: 'routine.png' }],
+    });
+    expect(seen).not.toHaveProperty('audience');
+    await guardian()
+      .get(`/api/notices/${id}/attachments/${fileId}`)
+      .expect(200);
+    const again = await admin()
+      .patch(`/api/notices/${id}`, { publishAt: later.toISOString() })
+      .expect(409);
+    expect(error(again).code).toBe('NOTICE_PUBLISHED');
+
+    const reads = async () =>
+      data<{ read: number; readers: Row[]; unread: Row[] }>(
+        await admin().get(`/api/notices/${id}/reads`).expect(200),
+      );
+    expect(await reads()).toMatchObject({
+      read: 0,
+      readers: [],
+      unread: [{ userId: ids.guardianUser, name: 'Rahim' }],
+    });
+    await guardian().post(`/api/notices/${id}/read`).expect(200);
+    expect(await reads()).toMatchObject({
+      read: 1,
+      readers: [{ userId: ids.guardianUser }],
+      unread: [],
+    });
+  });
+
+  it('[tenant-isolation] keeps a teacher to their sections and their own notices', async () => {
+    const employee = await created(
+      admin()
+        .post('/api/employees', {
+          firstName: 'Salma',
+          lastName: 'Khatun',
+          phone: phone(9),
+        })
+        .expect(201),
+    );
+    await admin()
+      .post('/api/class-teachers', {
+        sectionId: ids.aB,
+        employeeId: employee,
+        isPrimary: true,
+      })
+      .expect(201);
+    const role = data<Row[]>(
+      await admin().get('/api/roles?limit=100').expect(200),
+    ).find((r) => r.name === 'teacher')!;
+    const { userId } = data<{ userId: string }>(
+      await admin()
+        .post(`/api/employees/${employee}/invite`, { roleIds: [role.id] })
+        .expect(201),
+    );
+    const token = await signIn(userId, 'a');
+    const teacher = () => as(token, schools.a.org);
+
+    expect(
+      data<Row>(await teacher().get('/api/notices/audiences').expect(200)),
+    ).toEqual({
+      schoolWide: false,
+      roles: [],
+      classes: [],
+      groups: [],
+      sections: [{ id: ids.aB, name: 'B', className: 'Class 6' }],
+    });
+    expect(
+      data<Row[]>(await teacher().get('/api/notices/people?q=Rahim')),
+    ).toEqual([]);
+    const send = (extra: object) =>
+      teacher().post('/api/notices', {
+        title: 'Homework',
+        body: 'Page 12.',
+        audience: { type: 'section', ids: [ids.aB] },
+        ...extra,
+      });
+    for (const audience of [
+      { type: 'all' },
+      { type: 'section', ids: [ids.aA] },
+    ]) {
+      expect(error(await send({ audience }).expect(403)).code).toBe(
+        'AUDIENCE_OUT_OF_SCOPE',
+      );
+      await teacher().post('/api/notices/reach', audience).expect(403);
+    }
+    expect(error(await send({ isPublic: true }).expect(403)).code).toBe(
+      'NOTICE_PUBLIC_SCHOOL_WIDE',
+    );
+    const mine = await created(send({}).expect(201));
+
+    const managed = data<Row[]>(
+      await teacher().get('/api/notices').expect(200),
+    );
+    expect(managed.map((n) => n.id)).toEqual([mine]);
+    const [theirs] = data<Row[]>(
+      await admin().get('/api/notices?q=Class 6A picnic').expect(200),
+    );
+    await teacher().get(`/api/notices/${theirs.id}/details`).expect(404);
+    await teacher().get(`/api/notices/${theirs.id}/reads`).expect(404);
+    await teacher()
+      .patch(`/api/notices/${theirs.id}`, { title: 'Changed' })
+      .expect(404);
+    // Another school sees neither.
+    await admin('b').get(`/api/notices/${mine}/details`).expect(404);
+    await admin('b').get(`/api/notices/${mine}/reads`).expect(404);
+    expect(
+      data<Row[]>(await admin('b').get('/api/notices?limit=100').expect(200)),
+    ).toEqual([]);
+  });
+
   it('notifies each family when results are published, and dues hold them back', async () => {
     await admin().post('/api/grading-systems/templates/bd-gpa-5').expect(201);
     const subject = await created(
@@ -482,7 +707,11 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(results.map((n) => n.data.studentId).sort()).toEqual(
       [students.s1, students.s2].sort(),
     );
-    expect(results[0].link).toMatch(/^\/portal\/children\/.+\/results$/);
+    expect(results.map((n) => n.link).sort()).toEqual(
+      [students.s1, students.s2]
+        .map((id) => `/student/results?child=${id}`)
+        .sort(),
+    );
     expect(
       (await notificationsOf(other)).filter(
         (n) => n.type === 'resultPublished',
@@ -552,6 +781,7 @@ describe('Portal, notices and notifications (e2e)', () => {
       (n) => n.type === 'paymentReceived',
     );
     expect(paid?.title).toBe('Payment received: 500.00 BDT');
+    expect(paid?.link).toBe(`/student/fees?child=${students.s1}`);
 
     const payments = data<{ receiptId: string; amount: number }[]>(
       await guardian().get('/api/portal/payments').expect(200),
@@ -612,7 +842,7 @@ describe('Portal, notices and notifications (e2e)', () => {
     const log = data<
       {
         channel: string;
-        recipient: string;
+        address: string;
         status: string;
         templateKey: string;
       }[]
@@ -621,7 +851,7 @@ describe('Portal, notices and notifications (e2e)', () => {
         .get('/api/communication-log?channel=email&limit=100')
         .expect(200),
     );
-    const toGuardian = log.filter((l) => l.recipient === guardianEmail);
+    const toGuardian = log.filter((l) => l.address === guardianEmail);
     expect(toGuardian.length).toBeGreaterThan(0);
     expect(toGuardian.every((l) => l.status === 'sent')).toBe(true);
     expect(toGuardian.map((l) => l.templateKey)).toEqual(
@@ -634,6 +864,149 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(e.mail.to(guardianEmail, 'deliverNotification').length).toBe(
       toGuardian.length,
     );
+  });
+
+  it('finds messages in the log by person, subject and school day [tenant-isolation]', async () => {
+    interface Entry {
+      id: string;
+      channel: string;
+      recipientName: string | null;
+      address: string | null;
+      subject: string;
+      body: string | null;
+      createdAt: string;
+    }
+    const log = async (query: string) =>
+      data<Entry[]>(
+        await admin()
+          .get(`/api/communication-log?limit=100&${query}`)
+          .expect(200),
+      );
+    const inApp = await log('channel=in_app&templateKey=paymentReceived');
+    expect(inApp.length).toBeGreaterThan(0);
+    // A name rather than the account's id, and the text that was shown.
+    expect(inApp[0].recipientName).toBeTruthy();
+    expect(inApp[0].address).toBeNull();
+    expect(inApp[0].body).toContain('500.00 BDT');
+
+    const byAddress = await log(`q=${encodeURIComponent(guardianEmail)}`);
+    expect(byAddress.length).toBeGreaterThan(0);
+    expect(byAddress.every((l) => l.address === guardianEmail)).toBe(true);
+    const name = inApp[0].recipientName!;
+    const byName = await log(`q=${encodeURIComponent(name.toUpperCase())}`);
+    expect(byName.map((l) => l.id)).toContain(inApp[0].id);
+    const bySubject = await log('q=6a%20picnic');
+    expect(bySubject.length).toBeGreaterThan(0);
+    expect(bySubject.every((l) => l.subject.includes('6A picnic'))).toBe(true);
+    // Wildcards are plain characters.
+    expect(await log('q=%25%25')).toEqual([]);
+
+    // 23:30 on 9 March in Dhaka is 17:30 UTC; 00:30 on the 10th is still
+    // the 9th in UTC.
+    const [late, early] = byAddress;
+    await e.rootDs.query(
+      `UPDATE delivery_logs SET created_at = CASE id WHEN $1::uuid THEN '2020-03-09T17:30:00Z'::timestamptz ELSE '2020-03-09T18:30:00Z'::timestamptz END WHERE id IN ($1, $2)`,
+      [late.id, early.id],
+    );
+    const day = async (date: string) =>
+      (await log(`from=${date}&to=${date}`)).map((l) => l.id);
+    expect(await day('2020-03-09')).toEqual([late.id]);
+    expect(await day('2020-03-10')).toEqual([early.id]);
+
+    // Pages don't overlap, and another school sees none of it.
+    const first = await admin()
+      .get('/api/communication-log?limit=2')
+      .expect(200);
+    const second = await admin()
+      .get('/api/communication-log?limit=2&page=2')
+      .expect(200);
+    const seen = [...data<Entry[]>(first), ...data<Entry[]>(second)];
+    expect(new Set(seen.map((l) => l.id)).size).toBe(4);
+    const elsewhere = data<Entry[]>(
+      await admin('b').get('/api/communication-log?limit=100').expect(200),
+    ).map((l) => l.id);
+    expect(seen.filter((l) => elsewhere.includes(l.id))).toEqual([]);
+    await guardian().get('/api/communication-log').expect(403);
+  });
+
+  it("sends a school's own wording, and the default again once reset", async () => {
+    interface Template {
+      id: string | null;
+      key: string;
+      channel: string;
+      locale: string;
+      subject: string;
+      defaultSubject: string;
+      variables: string[];
+    }
+    const template = async (k: Key = 'a') =>
+      data<Template[]>(
+        await admin(k).get('/api/notification-templates').expect(200),
+      ).find(
+        (t) =>
+          t.key === 'noticePublished' &&
+          t.channel === 'inApp' &&
+          t.locale === 'en',
+      )!;
+    const publish = async (title: string) => {
+      await admin()
+        .post('/api/notices', {
+          title,
+          body: 'Bring a pen.',
+          audience: { type: 'guardians' },
+        })
+        .expect(201);
+      await drain();
+      return (await notificationsOf(guardian)).find((n) =>
+        n.title.includes(title),
+      )?.title;
+    };
+    const wording = {
+      key: 'noticePublished',
+      channel: 'inApp',
+      locale: 'en',
+      subject: 'From the head: {title}',
+      body: '{summary}',
+    };
+    expect(await template()).toMatchObject({
+      id: null,
+      subject: 'Notice: {title}',
+      variables: ['title', 'summary'],
+    });
+    const refused = await admin()
+      .put('/api/notification-templates', { ...wording, body: '{sumary}' })
+      .expect(400);
+    expect(error(refused).code).toBe('UNKNOWN_PLACEHOLDER');
+
+    await admin().put('/api/notification-templates', wording).expect(200);
+    const own = await template();
+    expect(own).toMatchObject({
+      subject: 'From the head: {title}',
+      defaultSubject: 'Notice: {title}',
+    });
+    expect((await template('b')).id).toBeNull();
+    expect(await publish('Pen day')).toBe('From the head: Pen day');
+
+    await admin('b')
+      .delete(`/api/notification-templates/${own.id}`)
+      .expect(404);
+    await guardian()
+      .delete(`/api/notification-templates/${own.id}`)
+      .expect(403);
+    await admin().delete(`/api/notification-templates/${own.id}`).expect(200);
+    expect(await template()).toMatchObject({
+      id: null,
+      subject: 'Notice: {title}',
+    });
+    expect(await publish('Ink day')).toBe('Notice: Ink day');
+    const audited = await e.rootDs.query<{ action: string }[]>(
+      `SELECT action FROM audit_logs WHERE org_id = $1 AND entity_type = 'notification_template' ORDER BY seq`,
+      [schools.a.org.id],
+    );
+    expect(audited.map((a) => a.action)).toEqual([
+      'notification_template.updated',
+      'notification_template.reset',
+    ]);
   });
 
   it('switches a guardian to their other school through a handoff', async () => {

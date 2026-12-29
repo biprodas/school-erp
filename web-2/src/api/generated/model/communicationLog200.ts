@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { DeliveryLog } from './deliveryLog';
+import type { DeliveryLogEntryDto } from './deliveryLogEntryDto';
 import type { PaginationMeta } from './paginationMeta';
 
 export type CommunicationLog200 = {
-  items: DeliveryLog[];
+  items: DeliveryLogEntryDto[];
   meta: PaginationMeta;
 };

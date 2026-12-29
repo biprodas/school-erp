@@ -65,6 +65,11 @@ export class FileService {
     return this.fileRepo.findByIdOrFail(id);
   }
 
+  /** Stored files by id; ones that don't exist are left out. */
+  findByIds(ids: string[]): Promise<StoredFile[]> {
+    return this.fileRepo.findByIds(ids);
+  }
+
   /** The file's bytes (server-side rendering, e.g. photos on ID cards). */
   async read(id: string): Promise<{ buffer: Buffer; mime: string }> {
     const file = await this.fileRepo.findByIdOrFail(id);

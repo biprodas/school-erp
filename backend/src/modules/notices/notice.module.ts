@@ -10,6 +10,8 @@ import { GuardianModule } from '~/modules/guardians/guardian.module';
 import { NotificationModule } from '~/modules/notifications/notification.module';
 import { Organization } from '~/modules/organizations/entities/organization.entity';
 import { SectionModule } from '~/modules/sections/section.module';
+import { ClassModule } from '~/modules/classes/class.module';
+import { SubjectGroupModule } from '~/modules/subject-groups/subject-group.module';
 import { SettingsModule } from '~/modules/settings/settings.module';
 import { StudentModule } from '~/modules/students/student.module';
 import { TeachingModule } from '~/modules/teaching/teaching.module';
@@ -38,7 +40,9 @@ import { NoticeService } from './services/notice.service';
     AccessScopeModule,
     UserModule,
     AcademicYearModule,
+    ClassModule,
     SectionModule,
+    SubjectGroupModule,
     TeachingModule,
     StudentModule,
     GuardianModule,

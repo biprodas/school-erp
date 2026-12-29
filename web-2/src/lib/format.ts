@@ -210,3 +210,18 @@ export function formatMonth(
   if (!y || !m) return ""
   return render(new Date(y, m - 1, 1), "MMMM yyyy", options)
 }
+
+/** A timestamp as a `datetime-local` value (`2026-12-29T18:30`) there. */
+export const toLocalInput = (value: string | Date, timeZone?: string) => {
+  const date = toZonedDate(value, timeZone)
+  return date ? formatWithPattern(date, "yyyy-MM-dd'T'HH:mm") : ""
+}
+
+/** A `datetime-local` value, read in a time zone, as an ISO timestamp. */
+export function fromLocalInput(
+  value: string,
+  timeZone = DEFAULT_TIME_ZONE
+): string {
+  const [y, m, d, h, min] = value.split(/[-T:]/).map(Number)
+  return new Date(+new TZDate(y, m - 1, d, h, min, timeZone)).toISOString()
+}

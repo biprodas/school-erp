@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type AudienceDtoType = typeof AudienceDtoType[keyof typeof AudienceDtoType];
+export type NoticeAudienceType = typeof NoticeAudienceType[keyof typeof NoticeAudienceType];
 
 
-export const AudienceDtoType = {
+export const NoticeAudienceType = {
   all: 'all',
   staff: 'staff',
   guardians: 'guardians',

@@ -6,4 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type NoticeFindOne200 = { [key: string]: unknown };
+export interface NoticeSectionOptionDto {
+  id: string;
+  name: string;
+  className: string;
+}

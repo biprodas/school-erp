@@ -5,15 +5,29 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { NoticeAudience } from './noticeAudience';
+import type { NoticeAttachmentDto } from './noticeAttachmentDto';
+import type { NoticeAudienceDto } from './noticeAudienceDto';
+import type { NoticeOptionDto } from './noticeOptionDto';
+import type { NoticeStatus } from './noticeStatus';
 import type { Organization } from './organization';
 
-export interface Notice {
+export interface ManagedNoticeDto {
+  status: NoticeStatus;
+  /** @nullable */
+  authorName: string | null;
+  attachments: NoticeAttachmentDto[];
+  audience: NoticeAudienceDto;
+  /**
+     * The audience's roles, classes, sections, groups or people; ones that
+     * no longer exist are left out.
+     */
+  audienceTargets: NoticeOptionDto[];
+  /** The caller may change and delete it. */
+  canEdit: boolean;
   id: string;
   title: string;
   body: string;
   attachmentFileIds: string[];
-  audience: NoticeAudience;
   publishAt: string;
   /** @nullable */
   expiresAt: string | null;

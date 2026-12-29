@@ -275,7 +275,17 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `AUDIENCE_IDS_REQUIRED` | A ${dto.type} audience needs ids |
 | `AUDIENCE_OUT_OF_SCOPE` | You can send notices only to the sections you teach |
+| `INVALID_ATTACHMENT` | An attachment must be uploaded first |
 | `NOT_YOUR_NOTICE` | You can only change your own notices |
+| `NOTICE_EXPIRES_TOO_EARLY` | A notice must expire after it is published |
+| `NOTICE_PUBLIC_SCHOOL_WIDE` | Only school-wide managers can put a notice on the home page |
+| `NOTICE_PUBLISHED` | A published notice can’t be scheduled again |
+
+## notifications
+
+| Code | Message (English) |
+| ---- | ----------------- |
+| `UNKNOWN_PLACEHOLDER` | Unknown placeholders: ${unknown.map((n) => |
 
 ## oauth
 

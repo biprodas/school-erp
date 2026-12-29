@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PortalNotice200 = { [key: string]: unknown };
+export interface NoticeOptionDto {
+  id: string;
+  name: string;
+}

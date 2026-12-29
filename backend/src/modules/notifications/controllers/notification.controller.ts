@@ -20,9 +20,13 @@ import { RequirePermissions } from '~/modules/rbac/decorators/require-permission
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import {
+  DeliveryLogEntryDto,
   FilterDeliveryLogDto,
   FilterNotificationDto,
+  NotificationTemplateDto,
+  ReadAllDto,
   SaveTemplateDto,
+  UnreadCountDto,
 } from '../dto/notification.dto';
 import { NotificationService } from '../services/notification.service';
 import {
@@ -30,7 +34,6 @@ import {
   ApiPaginatedResponse,
 } from '~/common/decorators/api-response.decorators';
 import { Notification } from '../entities/notification.entity';
-import { DeliveryLog } from '../entities/notification.entity';
 
 /** The signed-in user's in-app notifications (staff and portal alike). */
 @ApiTags('Tenant / Notifications')
@@ -57,14 +60,14 @@ export class NotificationController {
 
   @Get('unread-count')
   @ResponseMessage('Unread notifications')
-  unread(@CurrentUser() user: AuthUser) {
+  unread(@CurrentUser() user: AuthUser): Promise<UnreadCountDto> {
     return this.notifications.unreadCount(user.userId);
   }
 
   @Post('read-all')
   @HttpCode(200)
   @ResponseMessage('All read')
-  readAll(@CurrentUser() user: AuthUser) {
+  readAll(@CurrentUser() user: AuthUser): Promise<ReadAllDto> {
     return this.notifications.markAllRead(user.userId);
   }
 
@@ -97,14 +100,14 @@ export class CommunicationController {
   @Get('notification-templates')
   @RequirePermissions(PERMISSIONS.COMMUNICATION_MANAGE)
   @ResponseMessage('Notification templates')
-  templates() {
+  templates(): Promise<NotificationTemplateDto[]> {
     return this.notifications.templates();
   }
 
   @Put('notification-templates')
   @RequirePermissions(PERMISSIONS.COMMUNICATION_MANAGE)
   @ResponseMessage('Template saved')
-  save(@Body() dto: SaveTemplateDto) {
+  save(@Body() dto: SaveTemplateDto): Promise<NotificationTemplateDto> {
     return this.notifications.saveTemplate(dto);
   }
 
@@ -118,7 +121,7 @@ export class CommunicationController {
   }
 
   /** What was sent to whom, when, on which channel, and its status. */
-  @ApiPaginatedResponse(DeliveryLog)
+  @ApiPaginatedResponse(DeliveryLogEntryDto)
   @Get('communication-log')
   @RequirePermissions(PERMISSIONS.COMMUNICATION_READ)
   @ResponseMessage('Communication log')

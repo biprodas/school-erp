@@ -36,7 +36,7 @@ The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds 
 | F3 | Attendance and leave | F2 | 1.5 weeks | ☑ |
 | F4 | Fees and finance | F2 | 2.5 weeks | ☐ |
 | F5 | Exams and results | F2 | 2.5 weeks | ☑ |
-| F6 | Notices and communication | F0 | 1 week | ☐ |
+| F6 | Notices and communication | F0 | 1 week | ☑ |
 | F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☐ |
 | F8 | Administration, settings and reports | F0 | 1.5 weeks | ☐ |
 | F9 | Platform console | F0 | 1 week | ☐ |
@@ -222,10 +222,10 @@ PRD 6.9, workflow 7.4.
 
 PRD 6.13.
 
-- [ ] Notices (`/app/notices`): list and feed, compose with audience (whole school, classes, sections, roles, guardians), attachments, publish, and read counts (`/notices/:id/reads`).
-- [ ] Notification bell in the top bar: unread count, list, mark one or all read, links into the app (`/notifications`). Check what `features/notifications` already has before adding to it.
-- [ ] Communication log (`/app/communication/log`): delivery logs with status and filters.
-- [ ] Notification templates (`/app/communication/templates`): per-school text over the code defaults, with placeholders listed and a reset to default.
+- [x] Notices (`/app/notices`, `features/notices`): the member's feed (opening one marks it read) and, for those who write or check notices, the sent, scheduled and expired ones (`?view=sent`; a teacher sees only their own). The form takes the audience (everyone, guardians, students, staff, classes, sections, groups, roles or people by name; teachers only their sections), says how many people it reaches before it goes out, and has files, scheduling, a last day, pinning and the public home page. Read counts list who has and hasn't read it, counting only people it reaches. Backend: `GET /notices/:id/details` for managers, `/notices/audiences`, `/notices/people`, `/notices/reach`. Notification links (`/notices/<id>`) open the notice for staff and the portal home for families until F7 builds `/student/notices`.
+- [x] Notification bell (`features/notifications`) in the staff app and the family portal: unread count (polled each minute and on focus), the notifications with "Show older", mark one or all read. Each opens its page (`notificationLink`: notices in the area's own page, `/app/*` for staff, `/student/*` for families), asking first when a form has unsaved changes. Backend: result, fee and payment notifications link to `/student/results|fees?child=<id>` (they pointed at `/portal/*`, which no page serves), and reading a notice clears its notification. The list loads when the bell is first opened, for the portal's JS budget.
+- [x] Communication log (`/app/communication/log`, `features/communication`): every message with its recipient, channel, kind and status, by person or subject (`?q=`), channel, status, kind and day; one opens with its text and, when it failed, the mail server's reason. Waiting emails refresh by themselves. Backend: `GET /communication-log` answers `DeliveryLogEntryDto` (the recipient's name instead of an id), searches, and counts days in the school's time zone; in-app messages keep their text too.
+- [x] Notification templates (`/app/communication/templates`): each notification's text in the app and by email, in one language at a time (the school's at first, since messages go out in it), with its placeholders as buttons, a preview with made-up details, and a reset to the default. Shows what the settings turn off and that absence alerts aren't sent before Phase 1b. Backend: templates carry their id, default text, placeholders and whether they are sent; an unknown placeholder is refused (`UNKNOWN_PLACEHOLDER`); changes are audited.
 
 **Done when:** a notice to one class reaches its guardians' portal feed and the bell, and its read count updates.
 
@@ -238,8 +238,8 @@ PRD 6.14. The portal shell, child switcher and home already exist; these are the
 - [ ] Attendance (`/student/attendance`): month calendar with statuses and the monthly percentage.
 - [ ] Results (`/student/results`): published results, subject marks and GPA, report card PDF.
 - [ ] Fees (`/student/fees`): dues and invoices, payment history, receipt PDFs. Online payment is Phase 1b, so the page leaves a slot for it.
-- [ ] Notices (`/student/notices`): feed and detail with attachments.
-- [ ] Leave: apply for a child with dates, reason and an attachment; see status.
+- [ ] Notices (`/student/notices`): feed and detail with attachments. Send the portal's notice links there (`notificationLink`).
+- [ ] Leave: apply for a child with dates, reason and an attachment; see status. Mount `UnsavedChangesDialog` in the portal shell with it (the bell already asks through `useLeaveGuard`).
 - [ ] Every page reads `?child=` and goes through the portal endpoints only (`/portal/children/:id/*`), which answer 404 for children not linked to the user.
 
 **Done when:** a guardian with two children switches between them and sees each one's attendance, results, dues and notices, and applies for leave that the class teacher sees in F3.

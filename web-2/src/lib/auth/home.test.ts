@@ -62,6 +62,8 @@ describe("gate", () => {
     expect(gate(null, "/student/attendance?child=1")).toBe(
       "/login?next=%2Fstudent%2Fattendance%3Fchild%3D1"
     )
+    // Notification links (`/notices/<id>`), from emails too.
+    expect(gate(null, "/notices/n1")).toBe("/login?next=%2Fnotices%2Fn1")
     expect(gate(null, "/onboarding")).not.toBeNull()
     expect(gate(null, "/change-password")).not.toBeNull()
     expect(gate(null, "/setting-up")).not.toBeNull()

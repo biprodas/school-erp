@@ -38,7 +38,7 @@ export class Notification extends OrgScopedEntity {
   @Column({ type: 'text' })
   body: string;
 
-  /** Frontend path to open, e.g. `/portal/children/<id>/results`. */
+  /** Frontend path to open, e.g. `/student/results?child=<id>`. */
   @Column({ type: 'varchar', length: 300, nullable: true })
   link: string | null;
 
@@ -108,7 +108,7 @@ export class DeliveryLog extends OrgScopedEntity {
   @Column({ type: 'varchar', length: 200 })
   subject: string;
 
-  /** Email body as rendered (sent by the delivery job). */
+  /** The text as rendered (the delivery job sends it for emails). */
   @Column({ type: 'text', nullable: true })
   body: string | null;
 

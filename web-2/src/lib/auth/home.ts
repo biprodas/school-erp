@@ -12,6 +12,7 @@ const PROTECTED_PATHS = [
   "/onboarding",
   "/change-password",
   "/setting-up",
+  "/notices",
 ]
 
 /** Staff-only paths, closed to portal users and while onboarding is open. */

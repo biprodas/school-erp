@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 
+import { NotificationBell } from "~/features/notifications/components/notification-bell"
 import { displaySettingsQuery } from "~/features/settings/api"
 import { LanguageSwitch } from "~/components/common/language-switch"
 import { ThemeToggle } from "~/components/common/theme-toggle"
@@ -16,7 +17,6 @@ import type { SessionUser } from "~/lib/auth/types"
 
 import { AppSidebar } from "./app-sidebar"
 import { NavBreadcrumb } from "./nav-breadcrumb"
-import { NotificationBell } from "./notification-bell"
 import { UserMenu } from "./user-menu"
 import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes"
 import { JobWatcher } from "~/features/jobs/jobs"
@@ -56,8 +56,8 @@ export function DashboardShell({
           />
           <NavBreadcrumb />
           <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <NotificationBell />
-            <LanguageSwitch />
+            <NotificationBell area="staff" />
+            <LanguageSwitch compact />
             <ThemeToggle />
             <UserMenu fallbackUser={user} />
           </div>

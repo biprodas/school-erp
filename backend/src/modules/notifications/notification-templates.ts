@@ -10,6 +10,35 @@ export interface TemplateText {
 }
 
 /**
+ * The variables each notification fills in: what `notify` is given for it,
+ * and all a school's own wording may use.
+ */
+export const TEMPLATE_VARIABLES: Record<NotificationEvent, readonly string[]> =
+  {
+    absent: ['student_name', 'class_name', 'date'],
+    feeDue: ['student_name', 'invoice_number', 'amount', 'due_date'],
+    paymentReceived: ['amount', 'receipt_number', 'student_name'],
+    resultPublished: ['student_name', 'result_name'],
+    noticePublished: ['title', 'summary'],
+  };
+
+/** Notifications nothing sends yet: absence alerts come in Phase 1b. */
+export const UPCOMING_NOTIFICATIONS: ReadonlySet<NotificationEvent> = new Set([
+  'absent',
+]);
+
+/** Placeholders in `text` that `key` doesn't fill in. */
+export function unknownVariables(
+  key: NotificationEvent,
+  text: string,
+): string[] {
+  const names = [...text.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]);
+  return [...new Set(names)].filter(
+    (name) => !TEMPLATE_VARIABLES[key].includes(name),
+  );
+}
+
+/**
  * The code defaults for each notification (PRD 6.13), in every language
  * of `LOCALES`. Variables are `{name}`; a school overrides any of them per
  * channel and language in `notification_templates`.

@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/swagger';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -6,6 +6,7 @@ import {
   IsBoolean,
   IsDateString,
   IsDefined,
+  IsEnum,
   IsIn,
   IsNotEmpty,
   IsObject,
@@ -13,12 +14,15 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
+import { NoticeStatus } from '../enums/notice.enum';
 import { AUDIENCE_TYPES, type AudienceType } from '../audience';
 
 export class AudienceDto {
+  @ApiProperty({ enum: [...AUDIENCE_TYPES], enumName: 'NoticeAudienceType' })
   @IsDefined()
   @IsIn(AUDIENCE_TYPES)
   type: AudienceType;
@@ -78,9 +82,22 @@ export class CreateNoticeDto {
 export class UpdateNoticeDto extends PartialType(CreateNoticeDto) {}
 
 export class FilterNoticeDto extends PaginationQueryDto {
-  /** Include ones not published yet and expired ones (managers). */
   @IsOptional()
-  @Type(() => Boolean)
-  @IsBoolean()
-  all?: boolean;
+  @IsEnum(NoticeStatus)
+  status?: NoticeStatus;
+
+  /** Part of the title. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+}
+
+export class SearchNoticePeopleDto {
+  /** Part of the name. */
+  @IsDefined()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  q: string;
 }

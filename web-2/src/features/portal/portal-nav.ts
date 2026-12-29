@@ -1,7 +1,7 @@
 import {
-  BellIcon,
   CalendarCheckIcon,
   HouseIcon,
+  MegaphoneIcon,
   ReceiptTextIcon,
   TrophyIcon,
   type LucideIcon,
@@ -26,7 +26,7 @@ export const PORTAL_NAV: PortalNavItem[] = [
   { id: "attendance", href: "/student/attendance", icon: CalendarCheckIcon },
   { id: "results", href: "/student/results", icon: TrophyIcon },
   { id: "fees", href: "/student/fees", icon: ReceiptTextIcon },
-  { id: "notices", href: "/student/notices", icon: BellIcon },
+  { id: "notices", href: "/student/notices", icon: MegaphoneIcon },
 ]
 
 /** The nav item a path belongs to (Home only for `/student` itself). */

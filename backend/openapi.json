@@ -18472,7 +18472,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18492,7 +18499,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadAllDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18542,7 +18556,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationTemplateDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18575,7 +18599,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotificationTemplate"
+                  "$ref": "#/components/schemas/NotificationTemplateDto"
                 }
               }
             }
@@ -18668,9 +18692,20 @@
             }
           },
           {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the recipient's name or address, or of the subject.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
             "name": "from",
             "required": false,
             "in": "query",
+            "description": "First and last day, in the school's time zone.",
             "schema": {
               "type": "string"
             }
@@ -18722,7 +18757,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/DeliveryLog"
+                        "$ref": "#/components/schemas/DeliveryLogEntryDto"
                       }
                     },
                     "meta": {
@@ -18776,7 +18811,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "One page: `data` holds the items, `meta` the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NoticeFeedItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18819,12 +18876,26 @@
             }
           },
           {
-            "name": "all",
+            "name": "status",
             "required": false,
             "in": "query",
-            "description": "Include ones not published yet and expired ones (managers).",
             "schema": {
-              "type": "boolean"
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "live",
+                "expired"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the title.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
             }
           }
         ],
@@ -18843,7 +18914,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Notice"
+                        "$ref": "#/components/schemas/ManagedNoticeDto"
                       }
                     },
                     "meta": {
@@ -18861,6 +18932,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "For writers and checkers (a teacher: only their own).",
         "tags": [
           "Tenant / Notices"
         ]
@@ -18884,7 +18956,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Notice"
+                  "$ref": "#/components/schemas/ManagedNoticeDto"
                 }
               }
             }
@@ -18901,10 +18973,137 @@
         ]
       }
     },
+    "/api/notices/audiences": {
+      "get": {
+        "operationId": "noticeAudiences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeAudienceOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "What the caller may address a notice to.",
+        "tags": [
+          "Tenant / Notices"
+        ]
+      }
+    },
+    "/api/notices/people": {
+      "get": {
+        "operationId": "noticePeople",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "Part of the name.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoticePersonDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Notices"
+        ]
+      }
+    },
+    "/api/notices/reach": {
+      "post": {
+        "operationId": "noticeCountReach",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudienceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeReachDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "How many people an audience reaches (nothing is sent).",
+        "tags": [
+          "Tenant / Notices"
+        ]
+      }
+    },
     "/api/notices/attachments": {
       "post": {
         "operationId": "noticeUpload",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -18948,7 +19147,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/NoticeFeedItemDto"
                 }
               }
             }
@@ -18993,7 +19192,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Notice"
+                  "$ref": "#/components/schemas/ManagedNoticeDto"
                 }
               }
             }
@@ -19036,6 +19235,87 @@
           "Tenant / Notices"
         ],
         "x-empty-response": true
+      }
+    },
+    "/api/notices/{id}/details": {
+      "get": {
+        "operationId": "noticeDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedNoticeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "With its audience and status, before it is published too.",
+        "tags": [
+          "Tenant / Notices"
+        ]
+      }
+    },
+    "/api/notices/{id}/details/attachments/{fileId}": {
+      "get": {
+        "operationId": "noticeManagedAttachment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeAttachmentLinkDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Notices"
+        ]
       }
     },
     "/api/notices/{id}/read": {
@@ -19091,7 +19371,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeAttachmentLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19120,7 +19407,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeReadsDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19681,7 +19975,29 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "One page: `data` holds the items, `meta` the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/NoticeFeedItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19714,7 +20030,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/NoticeFeedItemDto"
                 }
               }
             }
@@ -37408,7 +37724,7 @@
           "link": {
             "type": "string",
             "nullable": true,
-            "description": "Frontend path to open, e.g. `/portal/children/<id>/results`."
+            "description": "Frontend path to open, e.g. `/student/results?child=<id>`."
           },
           "data": {
             "type": "object",
@@ -37443,33 +37759,131 @@
           "orgId"
         ]
       },
-      "SaveTemplateDto": {
+      "UnreadCountDto": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "unread"
+        ]
+      },
+      "ReadAllDto": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "number",
+            "description": "How many were unread."
+          }
+        },
+        "required": [
+          "updated"
+        ]
+      },
+      "NotificationTemplateDto": {
         "type": "object",
         "properties": {
           "key": {
-            "type": "string",
             "enum": [
               "absent",
               "feeDue",
               "paymentReceived",
               "resultPublished",
               "noticePublished"
-            ]
+            ],
+            "type": "string"
           },
           "channel": {
-            "type": "string",
             "enum": [
               "inApp",
               "email"
-            ]
+            ],
+            "type": "string"
           },
           "locale": {
-            "type": "string",
             "enum": [
               "en",
               "bn",
               "hi"
-            ]
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The school's own wording; null while the default is used."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "defaultSubject": {
+            "type": "string"
+          },
+          "defaultBody": {
+            "type": "string"
+          },
+          "variables": {
+            "description": "The `{name}` placeholders it may use.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the school's settings send it on this channel."
+          },
+          "upcoming": {
+            "type": "boolean",
+            "description": "True while nothing sends it yet (absence alerts, Phase 1b)."
+          }
+        },
+        "required": [
+          "key",
+          "channel",
+          "locale",
+          "id",
+          "subject",
+          "body",
+          "defaultSubject",
+          "defaultBody",
+          "variables",
+          "enabled",
+          "upcoming"
+        ]
+      },
+      "SaveTemplateDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "enum": [
+              "absent",
+              "feeDue",
+              "paymentReceived",
+              "resultPublished",
+              "noticePublished"
+            ],
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "inApp",
+              "email"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "en",
+              "bn",
+              "hi"
+            ],
+            "type": "string"
           },
           "subject": {
             "type": "string",
@@ -37488,75 +37902,46 @@
           "body"
         ]
       },
-      "NotificationTemplate": {
+      "DeliveryLogEntryDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "key": {
-            "type": "string"
-          },
           "channel": {
-            "type": "string",
-            "description": "`inApp` or `email`."
-          },
-          "locale": {
+            "enum": [
+              "in_app",
+              "email"
+            ],
             "type": "string"
           },
-          "subject": {
+          "status": {
+            "enum": [
+              "queued",
+              "sent",
+              "failed"
+            ],
             "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "orgId": {
-            "type": "string"
-          },
-          "org": {
-            "$ref": "#/components/schemas/Organization"
-          }
-        },
-        "required": [
-          "id",
-          "key",
-          "channel",
-          "locale",
-          "subject",
-          "body",
-          "createdAt",
-          "updatedAt",
-          "orgId"
-        ]
-      },
-      "DeliveryLog": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "channel": {
-            "type": "string",
-            "description": "`in_app` or `email` (SMS and push in 1b)."
-          },
-          "userId": {
-            "type": "string",
-            "nullable": true
-          },
-          "recipient": {
-            "type": "string",
-            "description": "The email address, or the user id for in-app."
           },
           "templateKey": {
+            "enum": [
+              "absent",
+              "feeDue",
+              "paymentReceived",
+              "resultPublished",
+              "noticePublished"
+            ],
             "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the account no longer exists."
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where an email went; null in the app."
           },
           "subject": {
             "type": "string"
@@ -37564,69 +37949,204 @@
           "body": {
             "type": "string",
             "nullable": true,
-            "description": "Email body as rendered (sent by the delivery job)."
-          },
-          "link": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "description": "`queued`, `sent` or `failed`."
-          },
-          "providerMessageId": {
-            "type": "string",
-            "nullable": true
+            "description": "Null for in-app messages from before their text was kept."
           },
           "error": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "Why the last try failed; a queued message is tried again."
           },
           "attempts": {
             "type": "number"
-          },
-          "sentAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
           },
           "createdAt": {
             "format": "date-time",
             "type": "string"
           },
-          "updatedAt": {
+          "sentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "templateKey",
+          "id",
+          "recipientName",
+          "address",
+          "subject",
+          "body",
+          "error",
+          "attempts",
+          "createdAt",
+          "sentAt"
+        ]
+      },
+      "NoticeAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fileId",
+          "name",
+          "mime",
+          "size"
+        ]
+      },
+      "NoticeFeedItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "publishAt": {
             "format": "date-time",
             "type": "string"
           },
-          "orgId": {
-            "type": "string"
+          "authorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who wrote it; null when they left the school."
           },
-          "org": {
-            "$ref": "#/components/schemas/Organization"
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeAttachmentDto"
+            }
+          },
+          "read": {
+            "type": "boolean",
+            "description": "The viewer has read it."
           }
         },
         "required": [
           "id",
-          "channel",
-          "userId",
-          "recipient",
-          "templateKey",
-          "subject",
+          "title",
           "body",
-          "link",
-          "status",
-          "providerMessageId",
-          "error",
-          "attempts",
-          "sentAt",
-          "createdAt",
-          "updatedAt",
-          "orgId"
+          "pinned",
+          "publishAt",
+          "authorName",
+          "attachments",
+          "read"
         ]
       },
-      "Notice": {
+      "NoticeStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "live",
+          "expired"
+        ]
+      },
+      "NoticeAudienceType": {
+        "type": "string",
+        "enum": [
+          "all",
+          "staff",
+          "guardians",
+          "students",
+          "role",
+          "class",
+          "section",
+          "group",
+          "users"
+        ]
+      },
+      "NoticeAudienceDto": {
         "type": "object",
         "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoticeAudienceType"
+              }
+            ]
+          },
+          "ids": {
+            "description": "Empty for the types that name nobody (`all`, `staff`…).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "ids"
+        ]
+      },
+      "NoticeOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "ManagedNoticeDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoticeStatus"
+              }
+            ]
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeAttachmentDto"
+            }
+          },
+          "audience": {
+            "$ref": "#/components/schemas/NoticeAudienceDto"
+          },
+          "audienceTargets": {
+            "description": "The audience's roles, classes, sections, groups or people; ones that\nno longer exist are left out.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeOptionDto"
+            }
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "The caller may change and delete it."
+          },
           "id": {
             "type": "string"
           },
@@ -37641,9 +38161,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "audience": {
-            "type": "object"
           },
           "publishAt": {
             "format": "date-time",
@@ -37687,11 +38204,16 @@
           }
         },
         "required": [
+          "status",
+          "authorName",
+          "attachments",
+          "audience",
+          "audienceTargets",
+          "canEdit",
           "id",
           "title",
           "body",
           "attachmentFileIds",
-          "audience",
           "publishAt",
           "expiresAt",
           "pinned",
@@ -37703,21 +38225,102 @@
           "orgId"
         ]
       },
+      "NoticeSectionOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "className"
+        ]
+      },
+      "NoticeAudienceOptionsDto": {
+        "type": "object",
+        "properties": {
+          "schoolWide": {
+            "type": "boolean",
+            "description": "Everyone, roles, classes, people…; else only `sections`."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeOptionDto"
+            }
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeOptionDto"
+            }
+          },
+          "sections": {
+            "description": "Of the current session.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeSectionOptionDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeOptionDto"
+            }
+          }
+        },
+        "required": [
+          "schoolWide",
+          "roles",
+          "classes",
+          "sections",
+          "groups"
+        ]
+      },
+      "NoticePersonDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "phoneEnding": {
+            "type": "string",
+            "nullable": true,
+            "description": "The phone number's last four digits, to tell namesakes apart."
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "roles",
+          "phoneEnding"
+        ]
+      },
       "AudienceDto": {
         "type": "object",
         "properties": {
           "type": {
-            "type": "string",
-            "enum": [
-              "all",
-              "staff",
-              "guardians",
-              "students",
-              "role",
-              "class",
-              "section",
-              "group",
-              "users"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoticeAudienceType"
+              }
             ]
           },
           "ids": {
@@ -37732,6 +38335,18 @@
         },
         "required": [
           "type"
+        ]
+      },
+      "NoticeReachDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "number",
+            "description": "People with an active account the audience includes."
+          }
+        },
+        "required": [
+          "people"
         ]
       },
       "CreateNoticeDto": {
@@ -37776,6 +38391,89 @@
           "title",
           "body",
           "audience"
+        ]
+      },
+      "NoticeAttachmentLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "A signed URL that works for a short time."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "NoticeReaderDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "readAt"
+        ]
+      },
+      "NoticeRecipientDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name"
+        ]
+      },
+      "NoticeReadsDto": {
+        "type": "object",
+        "properties": {
+          "noticeId": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "number",
+            "description": "People it reaches now."
+          },
+          "read": {
+            "type": "number",
+            "description": "Of those, how many have read it."
+          },
+          "readers": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeReaderDto"
+            }
+          },
+          "unread": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoticeRecipientDto"
+            }
+          }
+        },
+        "required": [
+          "noticeId",
+          "audience",
+          "read",
+          "readers",
+          "unread"
         ]
       },
       "UpdateNoticeDto": {

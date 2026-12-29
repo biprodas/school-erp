@@ -5,6 +5,7 @@ import { useLocale } from "next-intl"
 
 import { displaySettingsQuery } from "~/features/settings/api"
 import {
+  DEFAULT_TIME_ZONE,
   formatDate,
   formatDateTime,
   formatMoney,
@@ -31,6 +32,7 @@ export function useSchoolFormat() {
 
   return {
     numerals,
+    timeZone: timeZone ?? DEFAULT_TIME_ZONE,
     money: (minor: number, options: MoneyOptions = {}) =>
       formatMoney(minor, { numerals, ...options }),
     /** Whole taka, no `.00`: for tiles. */
