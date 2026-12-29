@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { FindOptionsWhere } from 'typeorm';
+import { FindOptionsWhere, In } from 'typeorm';
 import { Paginated } from '~/common/dto/paginated.dto';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
@@ -22,6 +22,7 @@ import {
   UpdateExamDto,
   UpdateExamSubjectDto,
 } from '../dto/exam.dto';
+import type { ExamSubjectViewDto } from '../dto/exam-view.dto';
 import type { ExamSubject } from '../entities/exam-subject.entity';
 import type { Exam } from '../entities/exam.entity';
 import { ExamStatus } from '../enums/exam.enum';
@@ -55,11 +56,14 @@ export class ExamService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  findFiltered(filter: FilterExamDto): Promise<Paginated<Exam>> {
+  async findFiltered(filter: FilterExamDto): Promise<Paginated<Exam>> {
     const where: FindOptionsWhere<Exam> = {};
     if (filter.academicYearId) where.academicYearId = filter.academicYearId;
     if (filter.termId) where.termId = filter.termId;
     if (filter.status) where.status = filter.status;
+    if (filter.classId) {
+      where.id = In(await this.subjectRepo.examIdsOf(filter.classId));
+    }
     return this.examRepo.findFiltered(where, filter);
   }
 
@@ -138,9 +142,18 @@ export class ExamService {
 
   // --- Subjects ------------------------------------------------------------
 
-  async subjects(examId: string, classId?: string): Promise<ExamSubject[]> {
+  async subjects(
+    examId: string,
+    classId?: string,
+  ): Promise<ExamSubjectViewDto[]> {
     await this.findById(examId);
-    return this.subjectRepo.findForExam(examId, classId);
+    const subjects = await this.subjectRepo.findForExam(examId, classId);
+    const marked = await this.markRepo.examSubjectsWithMarks(
+      subjects.map((s) => s.id),
+    );
+    return subjects.map((s) =>
+      Object.assign(s, { hasMarks: marked.has(s.id) }),
+    );
   }
 
   /**

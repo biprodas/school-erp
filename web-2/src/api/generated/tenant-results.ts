@@ -26,24 +26,22 @@ import type {
 
 import type {
   CreateResultDefinitionDto,
+  FailedResultDto,
   Job,
   RemarksDto,
+  ReportCardLinkDto,
   ReportCardsDto,
-  ResultDefinitionAnalysis200Item,
+  ReportCardsStatusDto,
   ResultDefinitionAnalysisParams,
-  ResultDefinitionCreate201,
   ResultDefinitionFailedParams,
-  ResultDefinitionFindAll200Item,
   ResultDefinitionFindAllParams,
-  ResultDefinitionFindOne200,
-  ResultDefinitionMerit200Item,
   ResultDefinitionMeritParams,
-  ResultDefinitionPublish200,
-  ResultDefinitionRows200Item,
   ResultDefinitionRowsParams,
+  ResultDefinitionViewDto,
   ResultExportDto,
-  ResultFindOne200,
-  ResultRemarks200
+  ResultRowDto,
+  ResultViewDto,
+  SubjectAnalysisDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -108,9 +106,9 @@ export const getResultDefinitionFindAllUrl = (params?: ResultDefinitionFindAllPa
 /**
  * @summary With each one's status (sheets approved, current, published).
  */
-export const resultDefinitionFindAll = async (params?: ResultDefinitionFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionFindAll200Item[]> => {
+export const resultDefinitionFindAll = async (params?: ResultDefinitionFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionViewDto[]> => {
 
-  return orvalFetch<ResultDefinitionFindAll200Item[]>(getResultDefinitionFindAllUrl(params),
+  return orvalFetch<ResultDefinitionViewDto[]>(getResultDefinitionFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -209,9 +207,9 @@ export const getResultDefinitionCreateUrl = () => {
 /**
  * @summary A combined result, e.g. 30% half-yearly + 70% annual.
  */
-export const resultDefinitionCreate = async (createResultDefinitionDto: CreateResultDefinitionDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionCreate201> => {
+export const resultDefinitionCreate = async (createResultDefinitionDto: CreateResultDefinitionDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionViewDto> => {
 
-  return orvalFetch<ResultDefinitionCreate201>(getResultDefinitionCreateUrl(),
+  return orvalFetch<ResultDefinitionViewDto>(getResultDefinitionCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -277,9 +275,9 @@ export const useResultDefinitionCreate = <TError = ErrorType<unknown>,
   return `/api/result-definitions/${id}`
 }
 
-export const resultDefinitionFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionFindOne200> => {
+export const resultDefinitionFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionViewDto> => {
 
-  return orvalFetch<ResultDefinitionFindOne200>(getResultDefinitionFindOneUrl(id),
+  return orvalFetch<ResultDefinitionViewDto>(getResultDefinitionFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -512,9 +510,9 @@ export const useResultDefinitionTabulate = <TError = ErrorType<unknown>,
 /**
  * @summary Only while results are current (`RESULTS_NOT_CURRENT`).
  */
-export const resultDefinitionPublish = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionPublish200> => {
+export const resultDefinitionPublish = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionViewDto> => {
 
-  return orvalFetch<ResultDefinitionPublish200>(getResultDefinitionPublishUrl(id),
+  return orvalFetch<ResultDefinitionViewDto>(getResultDefinitionPublishUrl(id),
   {
     ...options,
     method: 'POST'
@@ -592,9 +590,9 @@ export const useResultDefinitionPublish = <TError = ErrorType<unknown>,
  * @summary The tabulation sheet (class merit order).
  */
 export const resultDefinitionRows = async (id: string,
-    params?: ResultDefinitionRowsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionRows200Item[]> => {
+    params?: ResultDefinitionRowsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultViewDto[]> => {
 
-  return orvalFetch<ResultDefinitionRows200Item[]>(getResultDefinitionRowsUrl(id,params),
+  return orvalFetch<ResultViewDto[]>(getResultDefinitionRowsUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -705,9 +703,9 @@ export const getResultDefinitionMeritUrl = (id: string,
 }
 
 export const resultDefinitionMerit = async (id: string,
-    params?: ResultDefinitionMeritParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionMerit200Item[]> => {
+    params?: ResultDefinitionMeritParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultRowDto[]> => {
 
-  return orvalFetch<ResultDefinitionMerit200Item[]>(getResultDefinitionMeritUrl(id,params),
+  return orvalFetch<ResultRowDto[]>(getResultDefinitionMeritUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -814,9 +812,9 @@ export const getResultDefinitionFailedUrl = (id: string,
 }
 
 export const resultDefinitionFailed = async (id: string,
-    params?: ResultDefinitionFailedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    params?: ResultDefinitionFailedParams, options?: Parameters<typeof orvalFetch>[1]): Promise<FailedResultDto[]> => {
 
-  return orvalFetch<void>(getResultDefinitionFailedUrl(id,params),
+  return orvalFetch<FailedResultDto[]>(getResultDefinitionFailedUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -923,9 +921,9 @@ export const getResultDefinitionAnalysisUrl = (id: string,
 }
 
 export const resultDefinitionAnalysis = async (id: string,
-    params?: ResultDefinitionAnalysisParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultDefinitionAnalysis200Item[]> => {
+    params?: ResultDefinitionAnalysisParams, options?: Parameters<typeof orvalFetch>[1]): Promise<SubjectAnalysisDto[]> => {
 
-  return orvalFetch<ResultDefinitionAnalysis200Item[]>(getResultDefinitionAnalysisUrl(id,params),
+  return orvalFetch<SubjectAnalysisDto[]>(getResultDefinitionAnalysisUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -1087,7 +1085,108 @@ export const useResultDefinitionExport = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getResultDefinitionExportMutationOptions(options), queryClient);
     }
-    export const getResultDefinitionReportCardsUrl = (id: string,) => {
+    export const getResultDefinitionReportCardStatusUrl = (id: string,) => {
+
+
+
+
+  return `/api/result-definitions/${id}/report-cards`
+}
+
+/**
+ * @summary How far each section's report cards are (the caller's sections).
+ */
+export const resultDefinitionReportCardStatus = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReportCardsStatusDto> => {
+
+  return orvalFetch<ReportCardsStatusDto>(getResultDefinitionReportCardStatusUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getResultDefinitionReportCardStatusQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/result-definitions/${id}/report-cards`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, ErrorType<unknown>>;
+    }
+
+
+export const getResultDefinitionReportCardStatusQueryOptions = <TData = Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getResultDefinitionReportCardStatusQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>> = ({ signal }) => resultDefinitionReportCardStatus(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> }
+}
+
+export type ResultDefinitionReportCardStatusQueryResult = NonNullable<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>>
+export type ResultDefinitionReportCardStatusQueryError = ErrorType<unknown>
+
+
+/** @summary How far each section's report cards are (the caller's sections). */
+export function useResultDefinitionReportCardStatus<TData = Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>,
+          TError,
+          Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> }
+/** @summary How far each section's report cards are (the caller's sections). */
+export function useResultDefinitionReportCardStatus<TData = Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>,
+          TError,
+          Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> }
+/** @summary How far each section's report cards are (the caller's sections). */
+export function useResultDefinitionReportCardStatus<TData = Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> }
+/** @summary How far each section's report cards are (the caller's sections). */
+export function useResultDefinitionReportCardStatus<TData = Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> } {
+
+  const queryOptions = getResultDefinitionReportCardStatusQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resultDefinitionReportCardStatus>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getResultDefinitionReportCardsUrl = (id: string,) => {
 
 
 
@@ -1167,9 +1266,9 @@ export const useResultDefinitionReportCards = <TError = ErrorType<unknown>,
   return `/api/results/${id}`
 }
 
-export const resultFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultFindOne200> => {
+export const resultFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultViewDto> => {
 
-  return orvalFetch<ResultFindOne200>(getResultFindOneUrl(id),
+  return orvalFetch<ResultViewDto>(getResultFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -1265,9 +1364,9 @@ export const getResultRemarksUrl = (id: string,) => {
  * @summary The class teacher's remarks (their own sections).
  */
 export const resultRemarks = async (id: string,
-    remarksDto: RemarksDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultRemarks200> => {
+    remarksDto: RemarksDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultViewDto> => {
 
-  return orvalFetch<ResultRemarks200>(getResultRemarksUrl(id),
+  return orvalFetch<ResultViewDto>(getResultRemarksUrl(id),
   {
     ...options,
     method: 'PUT',
@@ -1336,9 +1435,9 @@ export const useResultRemarks = <TError = ErrorType<unknown>,
 /**
  * @summary A signed link to the student's last report card.
  */
-export const resultReportCard = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const resultReportCard = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReportCardLinkDto> => {
 
-  return orvalFetch<void>(getResultReportCardUrl(id),
+  return orvalFetch<ReportCardLinkDto>(getResultReportCardUrl(id),
   {
     ...options,
     method: 'GET'

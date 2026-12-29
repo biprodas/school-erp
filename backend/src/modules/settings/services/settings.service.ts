@@ -373,15 +373,22 @@ export class SettingsService {
     for (const role of new Set(roles)) {
       const fileId = role ? profile[SIGNATURE_FIELD[role]] : null;
       if (!role || !fileId) continue;
-      const read = await this.files.read(fileId).catch(() => null);
-      if (read) {
-        images.set(
-          role,
-          `data:${read.mime};base64,${read.buffer.toString('base64')}`,
-        );
-      }
+      const image = await this.dataUri(fileId);
+      if (image) images.set(role, image);
     }
     return images;
+  }
+
+  /** The school's logo as a data URI, for PDFs (null when not set). */
+  async logoImage(): Promise<string | null> {
+    return this.dataUri((await this.findOrganization()).logoFileId);
+  }
+
+  /** Null when there is no file, or it can't be read. */
+  private async dataUri(fileId: string | null): Promise<string | null> {
+    if (!fileId) return null;
+    const read = await this.files.read(fileId).catch(() => null);
+    return read && `data:${read.mime};base64,${read.buffer.toString('base64')}`;
   }
 
   /** Ids inside a section must point at this school's own records. */

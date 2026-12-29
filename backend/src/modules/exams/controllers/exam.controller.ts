@@ -26,6 +26,9 @@ import {
   UpdateExamDto,
   UpdateExamSubjectDto,
 } from '../dto/exam.dto';
+import { ExamSubjectViewDto } from '../dto/exam-view.dto';
+import { sheetAccess } from '../services/mark-sheet-actions';
+import { MarkSheetListItemDto } from '../dto/mark-grid.dto';
 import { FilterMarkSheetDto } from '../dto/mark-sheet.dto';
 import { ExamService } from '../services/exam.service';
 import { MarkSheetService } from '../services/mark-sheet.service';
@@ -90,13 +93,14 @@ export class ExamController {
     await this.exams.remove(id);
   }
 
+  /** Each with whether marks were entered (its scheme is then fixed). */
   @Get(':id/subjects')
   @RequirePermissions(PERMISSIONS.EXAMS_READ)
   @ResponseMessage('Exam subjects')
   subjects(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() filter: FilterExamSubjectDto,
-  ) {
+  ): Promise<ExamSubjectViewDto[]> {
     return this.exams.subjects(id, filter.classId);
   }
 
@@ -151,12 +155,13 @@ export class ExamController {
   async markSheets(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() filter: FilterMarkSheetDto,
-  ) {
+  ): Promise<MarkSheetListItemDto[]> {
     await this.exams.findById(id);
     return this.sheets.listForExam(
       id,
       filter,
       await this.scope.sections(PERMISSIONS.RESULTS_READ),
+      await sheetAccess(this.scope),
     );
   }
 }

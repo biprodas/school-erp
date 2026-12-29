@@ -13294,6 +13294,16 @@
             }
           },
           {
+            "name": "classId",
+            "required": false,
+            "in": "query",
+            "description": "Only exams this class sits.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -13529,7 +13539,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ExamSubject"
+                    "$ref": "#/components/schemas/ExamSubjectViewDto"
                   }
                 }
               }
@@ -13542,6 +13552,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Each with whether marks were entered (its scheme is then fixed).",
         "tags": [
           "Tenant / Exams"
         ]
@@ -13756,7 +13767,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarkSheetListItemDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -13786,7 +13807,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkGridViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -13833,7 +13861,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkGridViewDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14085,7 +14120,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/ResultDefinitionViewDto"
                   }
                 }
               }
@@ -14122,7 +14157,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultDefinitionViewDto"
                 }
               }
             }
@@ -14159,7 +14194,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultDefinitionViewDto"
                 }
               }
             }
@@ -14260,7 +14295,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultDefinitionViewDto"
                 }
               }
             }
@@ -14308,7 +14343,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/ResultViewDto"
                   }
                 }
               }
@@ -14368,7 +14403,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/ResultRowDto"
                   }
                 }
               }
@@ -14410,7 +14445,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FailedResultDto"
+                  }
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14454,7 +14499,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/SubjectAnalysisDto"
                   }
                 }
               }
@@ -14520,6 +14565,41 @@
       }
     },
     "/api/result-definitions/{id}/report-cards": {
+      "get": {
+        "operationId": "resultDefinitionReportCardStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCardsStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "How far each section's report cards are (the caller's sections).",
+        "tags": [
+          "Tenant / Results"
+        ]
+      },
       "post": {
         "operationId": "resultDefinitionReportCards",
         "parameters": [
@@ -14585,7 +14665,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultViewDto"
                 }
               }
             }
@@ -14631,7 +14711,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultViewDto"
                 }
               }
             }
@@ -14664,7 +14744,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCardLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14756,7 +14843,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/GradingTemplateDto"
                   }
                 }
               }
@@ -19292,7 +19379,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultRowDto"
                 }
               }
             }
@@ -19332,7 +19419,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCardLinkDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -30533,6 +30627,80 @@
           "orgId"
         ]
       },
+      "ExamSubjectViewDto": {
+        "type": "object",
+        "properties": {
+          "hasMarks": {
+            "type": "boolean",
+            "description": "Marks have been entered: its scheme is fixed and it stays in the exam."
+          },
+          "id": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "exam": {
+            "$ref": "#/components/schemas/Exam"
+          },
+          "classSubjectId": {
+            "type": "string",
+            "description": "A class subject sat in an exam can't be deleted."
+          },
+          "classSubject": {
+            "$ref": "#/components/schemas/ClassSubject"
+          },
+          "classId": {
+            "type": "string",
+            "description": "The class subject's class, for per-class queries."
+          },
+          "fullMarks": {
+            "type": "number",
+            "description": "Sum of the components' full marks."
+          },
+          "passMarks": {
+            "type": "number",
+            "nullable": true,
+            "description": "Pass mark on the total; null = the grade scale's pass band."
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectComponent"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "hasMarks",
+          "id",
+          "examId",
+          "classSubjectId",
+          "classId",
+          "fullMarks",
+          "passMarks",
+          "sortOrder",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
       "AddExamSubjectsDto": {
         "type": "object",
         "properties": {
@@ -30605,6 +30773,487 @@
             "minimum": 0
           }
         }
+      },
+      "MarkSheetAction": {
+        "type": "string",
+        "enum": [
+          "submit",
+          "verify",
+          "approve",
+          "reopen"
+        ],
+        "description": "The workflow steps the caller may take now."
+      },
+      "MarkSheetListItemDto": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "description": "The workflow steps the caller may take now.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkSheetAction"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "examSubjectId": {
+            "type": "string"
+          },
+          "classSubjectId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "verified",
+              "approved",
+              "published"
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reopenReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it went back to draft; null when it never did."
+          },
+          "started": {
+            "type": "boolean",
+            "description": "Any mark is entered."
+          },
+          "canEnter": {
+            "type": "boolean",
+            "description": "The caller may enter this subject's marks in this section."
+          }
+        },
+        "required": [
+          "actions",
+          "id",
+          "examSubjectId",
+          "classSubjectId",
+          "classId",
+          "className",
+          "subjectName",
+          "sectionId",
+          "sectionName",
+          "status",
+          "submittedAt",
+          "approvedAt",
+          "reopenReason",
+          "started",
+          "canEnter"
+        ]
+      },
+      "MarkGridSheetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "verified",
+              "approved",
+              "published"
+            ]
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "examName": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "firstSubmittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reopenedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reopenReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "sectionId",
+          "sectionName",
+          "className",
+          "examId",
+          "examName",
+          "subjectName",
+          "firstSubmittedAt",
+          "submittedAt",
+          "verifiedAt",
+          "approvedAt",
+          "reopenedAt",
+          "reopenReason"
+        ]
+      },
+      "MarkGridComponentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "passMarks": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "component",
+          "fullMarks",
+          "passMarks"
+        ]
+      },
+      "MarkGridSubjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "classSubjectId": {
+            "type": "string"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "passMarks": {
+            "type": "number",
+            "nullable": true
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkGridComponentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "classSubjectId",
+          "fullMarks",
+          "passMarks",
+          "components"
+        ]
+      },
+      "MarkGridSystemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "MarkCellDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "absent": {
+            "type": "boolean"
+          },
+          "exempt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "absent",
+          "exempt"
+        ]
+      },
+      "ComponentGradeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The component (`cq`, `mcq`, …)."
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "absent": {
+            "type": "boolean"
+          },
+          "exempt": {
+            "type": "boolean"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "fullMarks",
+          "value",
+          "absent",
+          "exempt",
+          "passed"
+        ]
+      },
+      "SubjectGradeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "marks": {
+            "type": "number",
+            "description": "After rounding and grace."
+          },
+          "rawMarks": {
+            "type": "number",
+            "description": "As entered (sum of components)."
+          },
+          "fullMarks": {
+            "type": "number",
+            "description": "Full marks of the components not exempt."
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "letter": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when exempt."
+          },
+          "point": {
+            "type": "number",
+            "nullable": true
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "absent": {
+            "type": "boolean",
+            "description": "Absent in every component."
+          },
+          "exempt": {
+            "type": "boolean",
+            "description": "Exempt in every component."
+          },
+          "grace": {
+            "type": "number"
+          },
+          "failedComponents": {
+            "description": "Components below their own pass mark.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentGradeDto"
+            }
+          },
+          "isFourth": {
+            "type": "boolean"
+          },
+          "compulsory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "marks",
+          "rawMarks",
+          "fullMarks",
+          "percentage",
+          "letter",
+          "point",
+          "passed",
+          "absent",
+          "exempt",
+          "grace",
+          "failedComponents",
+          "components",
+          "isFourth",
+          "compulsory"
+        ]
+      },
+      "MarkGridStudentDto": {
+        "type": "object",
+        "properties": {
+          "marks": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MarkCellDto"
+            },
+            "description": "Component id → cell (missing = not entered)."
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFourth": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Still enrolled in the section."
+          },
+          "sits": {
+            "type": "boolean",
+            "description": "Sits the subject here. False for a student kept in the grid only because\nmarks exist (they left, or dropped the subject): those can't change."
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "Every component entered (a value, absent or exempt)."
+          },
+          "computed": {
+            "$ref": "#/components/schemas/SubjectGradeDto"
+          }
+        },
+        "required": [
+          "marks",
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "rollNo",
+          "isFourth",
+          "active",
+          "sits",
+          "complete",
+          "computed"
+        ]
+      },
+      "MarkGridViewDto": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "description": "The workflow steps the caller may take now.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkSheetAction"
+            }
+          },
+          "canEnter": {
+            "type": "boolean",
+            "description": "The caller teaches the subject here, or enters marks school-wide."
+          },
+          "sheet": {
+            "$ref": "#/components/schemas/MarkGridSheetDto"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/MarkGridSubjectDto"
+          },
+          "gradingSystem": {
+            "$ref": "#/components/schemas/MarkGridSystemDto"
+          },
+          "students": {
+            "description": "By roll number.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkGridStudentDto"
+            }
+          }
+        },
+        "required": [
+          "actions",
+          "canEnter",
+          "sheet",
+          "subject",
+          "gradingSystem",
+          "students"
+        ]
       },
       "MarkEntryDto": {
         "type": "object",
@@ -30795,6 +31444,211 @@
           "reason"
         ]
       },
+      "ResultDefinitionAction": {
+        "type": "string",
+        "enum": [
+          "tabulate",
+          "publish",
+          "delete"
+        ],
+        "description": "What the caller may do with it now."
+      },
+      "ResultDefinitionStatusDto": {
+        "type": "object",
+        "properties": {
+          "sheets": {
+            "type": "number"
+          },
+          "approved": {
+            "type": "number",
+            "description": "Approved or published."
+          },
+          "allApproved": {
+            "type": "boolean",
+            "description": "Every exam has its mark sheets, and all of them are approved."
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Tabulated after the last approval, so publishing shows these numbers."
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sheets",
+          "approved",
+          "allApproved",
+          "current",
+          "published"
+        ]
+      },
+      "ExamStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "open"
+        ]
+      },
+      "ResultDefinitionExamDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamStatus"
+              }
+            ]
+          },
+          "examId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the exam was deleted."
+          },
+          "weight": {
+            "type": "number"
+          },
+          "sheets": {
+            "type": "number"
+          },
+          "approved": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "examId",
+          "name",
+          "weight",
+          "sheets",
+          "approved"
+        ]
+      },
+      "ResultDefinitionItem": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "description": "Share of the combined result (weights are normalized)."
+          }
+        },
+        "required": [
+          "examId",
+          "weight"
+        ]
+      },
+      "ResultDefinitionViewDto": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "description": "What the caller may do with it now.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultDefinitionAction"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultDefinitionStatusDto"
+          },
+          "exams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultDefinitionExamDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "academicYear": {
+            "$ref": "#/components/schemas/AcademicYear"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "schoolClass": {
+            "$ref": "#/components/schemas/Class"
+          },
+          "name": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultDefinitionItem"
+            }
+          },
+          "examId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set on a single exam's own definition."
+          },
+          "exam": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Exam"
+              }
+            ]
+          },
+          "computedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the last tabulation started."
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "publishedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "actions",
+          "status",
+          "exams",
+          "id",
+          "academicYearId",
+          "classId",
+          "name",
+          "items",
+          "examId",
+          "computedAt",
+          "publishedAt",
+          "publishedBy",
+          "createdAt",
+          "updatedAt",
+          "orgId"
+        ]
+      },
       "ResultItemDto": {
         "type": "object",
         "properties": {
@@ -30844,6 +31698,502 @@
           "items"
         ]
       },
+      "ResultSubjectRowDto": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "subjectCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "marks": {
+            "type": "number"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "grade": {
+            "type": "string",
+            "nullable": true
+          },
+          "point": {
+            "type": "number",
+            "nullable": true
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "absent": {
+            "type": "boolean"
+          },
+          "exempt": {
+            "type": "boolean"
+          },
+          "isFourth": {
+            "type": "boolean"
+          },
+          "grace": {
+            "type": "number"
+          },
+          "parts": {
+            "type": "string",
+            "description": "Component marks, e.g. `CQ 55 · MCQ 22` (one-component subjects: '')."
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComponentGradeDto"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "subjectName",
+          "subjectCode",
+          "marks",
+          "fullMarks",
+          "grade",
+          "point",
+          "passed",
+          "absent",
+          "exempt",
+          "isFourth",
+          "grace",
+          "parts",
+          "components"
+        ]
+      },
+      "ResultViewDto": {
+        "type": "object",
+        "properties": {
+          "canRemark": {
+            "type": "boolean",
+            "description": "The caller writes this student's remarks (their class teacher)."
+          },
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "failedCount": {
+            "type": "number"
+          },
+          "graceUsed": {
+            "type": "number"
+          },
+          "positionSection": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionClass": {
+            "type": "number",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reportCardAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the student's report card was made; null without one."
+          },
+          "reportCardOutdated": {
+            "type": "boolean",
+            "description": "The remarks changed after the card was made."
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultSubjectRowDto"
+            }
+          }
+        },
+        "required": [
+          "canRemark",
+          "id",
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "sectionId",
+          "sectionName",
+          "total",
+          "fullMarks",
+          "percentage",
+          "gpa",
+          "grade",
+          "passed",
+          "failedCount",
+          "graceUsed",
+          "positionSection",
+          "positionClass",
+          "remarks",
+          "publishedAt",
+          "reportCardAt",
+          "reportCardOutdated",
+          "subjects"
+        ]
+      },
+      "ResultRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "failedCount": {
+            "type": "number"
+          },
+          "graceUsed": {
+            "type": "number"
+          },
+          "positionSection": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionClass": {
+            "type": "number",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reportCardAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the student's report card was made; null without one."
+          },
+          "reportCardOutdated": {
+            "type": "boolean",
+            "description": "The remarks changed after the card was made."
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultSubjectRowDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "sectionId",
+          "sectionName",
+          "total",
+          "fullMarks",
+          "percentage",
+          "gpa",
+          "grade",
+          "passed",
+          "failedCount",
+          "graceUsed",
+          "positionSection",
+          "positionClass",
+          "remarks",
+          "publishedAt",
+          "reportCardAt",
+          "reportCardOutdated",
+          "subjects"
+        ]
+      },
+      "FailedResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "admissionNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "rollNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "fullMarks": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "failedCount": {
+            "type": "number"
+          },
+          "graceUsed": {
+            "type": "number"
+          },
+          "positionSection": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionClass": {
+            "type": "number",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reportCardAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the student's report card was made; null without one."
+          },
+          "reportCardOutdated": {
+            "type": "boolean",
+            "description": "The remarks changed after the card was made."
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultSubjectRowDto"
+            }
+          },
+          "failedSubjects": {
+            "description": "Names of the subjects failed, the 4th left out.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "enrollmentId",
+          "studentId",
+          "admissionNumber",
+          "name",
+          "nameBn",
+          "rollNo",
+          "sectionId",
+          "sectionName",
+          "total",
+          "fullMarks",
+          "percentage",
+          "gpa",
+          "grade",
+          "passed",
+          "failedCount",
+          "graceUsed",
+          "positionSection",
+          "positionClass",
+          "remarks",
+          "publishedAt",
+          "reportCardAt",
+          "reportCardOutdated",
+          "subjects",
+          "failedSubjects"
+        ]
+      },
+      "SubjectAnalysisDto": {
+        "type": "object",
+        "properties": {
+          "grades": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Grade → how many students got it."
+          },
+          "classSubjectId": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "sat": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "passed": {
+            "type": "number"
+          },
+          "failed": {
+            "type": "number"
+          },
+          "passRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "average": {
+            "type": "number",
+            "nullable": true
+          },
+          "highest": {
+            "type": "number",
+            "nullable": true
+          },
+          "lowest": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "grades",
+          "classSubjectId",
+          "subjectName",
+          "sat",
+          "absent",
+          "passed",
+          "failed",
+          "passRate",
+          "average",
+          "highest",
+          "lowest"
+        ]
+      },
       "ResultExportDto": {
         "type": "object",
         "properties": {
@@ -30871,6 +32221,70 @@
         "required": [
           "type",
           "format"
+        ]
+      },
+      "SectionReportCardsDto": {
+        "type": "object",
+        "properties": {
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          },
+          "students": {
+            "type": "number"
+          },
+          "made": {
+            "type": "number",
+            "description": "Students who have a card."
+          },
+          "outdated": {
+            "type": "number",
+            "description": "Of those, cards whose remarks changed since."
+          },
+          "withoutRemarks": {
+            "type": "number",
+            "description": "Students without remarks (0 when cards don't print remarks)."
+          },
+          "lastMadeAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When the latest card was made."
+          }
+        },
+        "required": [
+          "sectionId",
+          "sectionName",
+          "students",
+          "made",
+          "outdated",
+          "withoutRemarks",
+          "lastMadeAt"
+        ]
+      },
+      "ReportCardsStatusDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "description": "The school's language for cards, used unless another is asked for.",
+            "enum": [
+              "en",
+              "bn"
+            ],
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionReportCardsDto"
+            }
+          }
+        },
+        "required": [
+          "language",
+          "sections"
         ]
       },
       "ReportCardsDto": {
@@ -30905,9 +32319,138 @@
           "remarks"
         ]
       },
+      "ReportCardLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "A signed URL that works for a short time."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "FourthSubjectViewDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "threshold": {
+            "type": "number",
+            "description": "Only the points above this are added."
+          }
+        },
+        "required": [
+          "enabled",
+          "threshold"
+        ]
+      },
+      "GraceViewDto": {
+        "type": "object",
+        "properties": {
+          "perSubject": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "perSubject",
+          "total"
+        ]
+      },
+      "DivisionViewDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "minPercent": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "minPercent"
+        ]
+      },
+      "GradingRulesViewDto": {
+        "type": "object",
+        "properties": {
+          "markRounding": {
+            "type": "string",
+            "enum": [
+              "none",
+              "up",
+              "nearest"
+            ]
+          },
+          "componentPass": {
+            "type": "boolean",
+            "description": "Every component must reach its own pass mark."
+          },
+          "failedSubjectFailsResult": {
+            "type": "boolean",
+            "description": "Failing a subject other than the 4th fails the result."
+          },
+          "fourthSubject": {
+            "$ref": "#/components/schemas/FourthSubjectViewDto"
+          },
+          "gpaCap": {
+            "type": "number",
+            "nullable": true,
+            "description": "Highest GPA; null for no cap."
+          },
+          "gpaRounding": {
+            "type": "string",
+            "enum": [
+              "round",
+              "truncate"
+            ]
+          },
+          "grace": {
+            "nullable": true,
+            "description": "Marks added only to reach a pass; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GraceViewDto"
+              }
+            ]
+          },
+          "divisions": {
+            "description": "Percentage systems only.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DivisionViewDto"
+            }
+          },
+          "failGrade": {
+            "type": "string",
+            "description": "Overall grade of a failed result."
+          }
+        },
+        "required": [
+          "markRounding",
+          "componentPass",
+          "failedSubjectFailsResult",
+          "fourthSubject",
+          "gpaCap",
+          "gpaRounding",
+          "grace",
+          "divisions",
+          "failGrade"
+        ]
+      },
       "GradingSystem": {
         "type": "object",
         "properties": {
+          "rules": {
+            "$ref": "#/components/schemas/GradingRulesViewDto"
+          },
           "id": {
             "type": "string"
           },
@@ -30921,9 +32464,6 @@
               "letter"
             ],
             "type": "string"
-          },
-          "rules": {
-            "type": "object"
           },
           "templateCode": {
             "type": "string",
@@ -30956,10 +32496,10 @@
           }
         },
         "required": [
+          "rules",
           "id",
           "name",
           "kind",
-          "rules",
           "templateCode",
           "isDefault",
           "createdAt",
@@ -31014,6 +32554,78 @@
           "isFail",
           "sortOrder",
           "orgId"
+        ]
+      },
+      "GradeBandViewDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string"
+          },
+          "minPercent": {
+            "type": "number"
+          },
+          "maxPercent": {
+            "type": "number",
+            "description": "Shown on scales; grading looks up by `minPercent`."
+          },
+          "point": {
+            "type": "number"
+          },
+          "isFail": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "letter",
+          "minPercent",
+          "maxPercent",
+          "point",
+          "isFail"
+        ]
+      },
+      "GradingTemplateDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "gpa",
+              "percentage",
+              "letter"
+            ]
+          },
+          "scale": {
+            "type": "number",
+            "description": "Highest grade point (0 for percentage systems)."
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GradeBandViewDto"
+            }
+          },
+          "rules": {
+            "$ref": "#/components/schemas/GradingRulesViewDto"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "description",
+          "kind",
+          "scale",
+          "bands",
+          "rules"
         ]
       },
       "CreateFromTemplateDto": {

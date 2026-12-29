@@ -52,6 +52,15 @@ export class ExamSubjectRepository extends BaseTenantRepository<ExamSubject> {
     });
   }
 
+  /** Ids only: which exam and class each subject is for. */
+  findRefs(examIds: string[]): Promise<ExamSubject[]> {
+    if (!examIds.length) return Promise.resolve([]);
+    return this.repo.find({
+      where: { examId: In(examIds) },
+      select: { id: true, examId: true, classId: true },
+    });
+  }
+
   findClassSubjectIds(examId: string): Promise<ExamSubject[]> {
     return this.repo.find({
       where: { examId },
@@ -62,6 +71,15 @@ export class ExamSubjectRepository extends BaseTenantRepository<ExamSubject> {
   async classIdsOf(examId: string): Promise<string[]> {
     const rows = await this.findClassSubjectIds(examId);
     return [...new Set(rows.map((r) => r.classId))];
+  }
+
+  /** The exams a class sits. */
+  async examIdsOf(classId: string): Promise<string[]> {
+    const rows = await this.repo.find({
+      where: { classId },
+      select: { id: true, examId: true },
+    });
+    return [...new Set(rows.map((r) => r.examId))];
   }
 
   async updateMarks(

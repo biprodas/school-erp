@@ -34,9 +34,12 @@ import type {
   ExamFindAllParams,
   ExamMarkSheetsParams,
   ExamSubject,
+  ExamSubjectViewDto,
   ExamSubjectsParams,
   ExamType,
+  MarkGridViewDto,
   MarkSheet,
+  MarkSheetListItemDto,
   ReopenMarkSheetDto,
   SaveMarksDto,
   UpdateExamDto,
@@ -801,10 +804,13 @@ export const useExamRemove = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/exams/${id}/subjects?${stringifiedParams}` : `/api/exams/${id}/subjects`
 }
 
+/**
+ * @summary Each with whether marks were entered (its scheme is then fixed).
+ */
 export const examSubjects = async (id: string,
-    params?: ExamSubjectsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ExamSubject[]> => {
+    params?: ExamSubjectsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<ExamSubjectViewDto[]> => {
 
-  return orvalFetch<ExamSubject[]>(getExamSubjectsUrl(id,params),
+  return orvalFetch<ExamSubjectViewDto[]>(getExamSubjectsUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -849,6 +855,7 @@ export type ExamSubjectsQueryResult = NonNullable<Awaited<ReturnType<typeof exam
 export type ExamSubjectsQueryError = ErrorType<unknown>
 
 
+/** @summary Each with whether marks were entered (its scheme is then fixed). */
 export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>, TError = ErrorType<unknown>>(
  id: string,
     params: undefined |  ExamSubjectsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof examSubjects>>, TError, TData>> & Pick<
@@ -860,6 +867,7 @@ export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof examSubjects>>, TError> }
+/** @summary Each with whether marks were entered (its scheme is then fixed). */
 export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>, TError = ErrorType<unknown>>(
  id: string,
     params?: ExamSubjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof examSubjects>>, TError, TData>> & Pick<
@@ -871,11 +879,13 @@ export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof examSubjects>>, TError> }
+/** @summary Each with whether marks were entered (its scheme is then fixed). */
 export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>, TError = ErrorType<unknown>>(
  id: string,
     params?: ExamSubjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof examSubjects>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof examSubjects>>, TError> }
+/** @summary Each with whether marks were entered (its scheme is then fixed). */
 export function useExamSubjects<TData = Awaited<ReturnType<typeof examSubjects>>, TError = ErrorType<unknown>>(
  id: string,
     params?: ExamSubjectsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof examSubjects>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
@@ -1200,9 +1210,9 @@ export const useExamOpen = <TError = ErrorType<unknown>,
  * @summary The exam's mark sheets in the caller's sections.
  */
 export const examMarkSheets = async (id: string,
-    params?: ExamMarkSheetsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    params?: ExamMarkSheetsParams, options?: Parameters<typeof orvalFetch>[1]): Promise<MarkSheetListItemDto[]> => {
 
-  return orvalFetch<void>(getExamMarkSheetsUrl(id,params),
+  return orvalFetch<MarkSheetListItemDto[]>(getExamMarkSheetsUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -1307,9 +1317,9 @@ export const getMarkSheetGridUrl = (id: string,) => {
 /**
  * @summary The grid: students, cells and the grade computed for each.
  */
-export const markSheetGrid = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const markSheetGrid = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<MarkGridViewDto> => {
 
-  return orvalFetch<void>(getMarkSheetGridUrl(id),
+  return orvalFetch<MarkGridViewDto>(getMarkSheetGridUrl(id),
   {
     ...options,
     method: 'GET'
@@ -1409,9 +1419,9 @@ export const getMarkSheetSaveUrl = (id: string,) => {
  * @summary Saves cells of a draft sheet; returns the grid.
  */
 export const markSheetSave = async (id: string,
-    saveMarksDto: SaveMarksDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    saveMarksDto: SaveMarksDto, options?: Parameters<typeof orvalFetch>[1]): Promise<MarkGridViewDto> => {
 
-  return orvalFetch<void>(getMarkSheetSaveUrl(id),
+  return orvalFetch<MarkGridViewDto>(getMarkSheetSaveUrl(id),
   {
     ...options,
     method: 'PUT',

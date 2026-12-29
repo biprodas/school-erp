@@ -35,8 +35,9 @@ import type {
   PortalNotice200,
   PortalNoticesFeedParams,
   PortalReceiptPdfDto,
-  PortalResult200,
   PortalResults200,
+  ReportCardLinkDto,
+  ResultRowDto,
   StatementPaymentDto,
   StudentLeaveRequest
 } from './model';
@@ -665,9 +666,9 @@ export const getPortalResultUrl = (id: string,
 }
 
 export const portalResult = async (id: string,
-    resultId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalResult200> => {
+    resultId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultRowDto> => {
 
-  return orvalFetch<PortalResult200>(getPortalResultUrl(id,resultId),
+  return orvalFetch<ResultRowDto>(getPortalResultUrl(id,resultId),
   {
     ...options,
     method: 'GET'
@@ -767,9 +768,9 @@ export const getPortalReportCardUrl = (id: string,
 }
 
 export const portalReportCard = async (id: string,
-    resultId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    resultId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<ReportCardLinkDto> => {
 
-  return orvalFetch<void>(getPortalReportCardUrl(id,resultId),
+  return orvalFetch<ReportCardLinkDto>(getPortalReportCardUrl(id,resultId),
   {
     ...options,
     method: 'GET'

@@ -13,6 +13,7 @@ import {
 } from '~/modules/grading/engine';
 import { GradingService } from '~/modules/grading/services/grading.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
+import type { MarkCellDto } from '../dto/mark-grid.dto';
 import type { ExamSubject } from '../entities/exam-subject.entity';
 import { FINAL_SHEET_STATUSES } from '../enums/exam.enum';
 import { ExamSubjectRepository } from '../repositories/exam-subject.repository';
@@ -20,7 +21,7 @@ import { MarkRepository } from '../repositories/mark.repository';
 import { MarkSheetRepository } from '../repositories/mark-sheet.repository';
 import { ResultDefinitionRepository } from '../repositories/result-definition.repository';
 import { ResultRepository } from '../repositories/result.repository';
-import { type GridCell, subjectInput } from './mark-sheet.service';
+import { subjectInput } from './mark-sheet.service';
 import { takesSubject } from './subject-takers';
 
 export interface TabulationSummary {
@@ -64,8 +65,13 @@ export class TabulationService {
       const sheets = await this.sheetRepo.findForExamSubjects(
         subjects.map((s) => s.id),
       );
+      const withSheets = new Set(sheets.map((s) => s.examSubjectId));
       if (
-        !sheets.length ||
+        // Every exam of the definition needs its marks, not only some.
+        examIds.some(
+          (id) =>
+            !subjects.some((s) => s.examId === id && withSheets.has(s.id)),
+        ) ||
         sheets.some((s) => !FINAL_SHEET_STATUSES.includes(s.status))
       ) {
         return { students: 0, passed: 0, failed: 0, skipped: true };
@@ -73,7 +79,7 @@ export class TabulationService {
 
       // examSubjectId → enrollmentId → componentId → cell
       const sheetSubject = new Map(sheets.map((s) => [s.id, s.examSubjectId]));
-      const cells = new Map<string, Map<string, Record<string, GridCell>>>();
+      const cells = new Map<string, Map<string, Record<string, MarkCellDto>>>();
       for (const m of await this.markRepo.findBySheets(
         sheets.map((s) => s.id),
       )) {
@@ -122,7 +128,7 @@ export class TabulationService {
               if (!t.takes) return [];
               const own = cells.get(es.id)?.get(e.id);
               // No marks at all for a subject they sit: absent.
-              const entered: Record<string, GridCell> =
+              const entered: Record<string, MarkCellDto> =
                 own ??
                 Object.fromEntries(
                   es.components!.map((c) => [
@@ -195,6 +201,9 @@ export class TabulationService {
           positionClass: classPositions.get(g.enrollmentId) ?? null,
           computedAt: started,
           publishedAt: null,
+          // The last card shows the old marks.
+          reportCardFileId: null,
+          reportCardAt: null,
         };
         const old = existing.get(g.enrollmentId);
         const resultId = old
@@ -204,7 +213,6 @@ export class TabulationService {
               enrollmentId: g.enrollmentId,
               remarks: null,
               remarksBy: null,
-              reportCardFileId: null,
               ...fields,
             });
         await this.resultRepo.replaceSubjects(

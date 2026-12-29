@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AcademicYear } from './academicYear';
-import type { ExamStatus } from './examStatus';
+import type { ExamStatusProperty } from './examStatusProperty';
 import type { ExamType } from './examType';
 import type { Organization } from './organization';
 import type { Term } from './term';
@@ -30,7 +30,7 @@ export interface Exam {
   startDate: string | null;
   /** @nullable */
   endDate: string | null;
-  status: ExamStatus;
+  status: ExamStatusProperty;
   createdAt: string;
   updatedAt: string;
   orgId: string;

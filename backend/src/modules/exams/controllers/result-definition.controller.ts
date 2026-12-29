@@ -31,9 +31,21 @@ import {
   ResultExportDto,
   ResultsQueryDto,
 } from '../dto/result.dto';
-import { ResultDefinitionService } from '../services/result-definition.service';
+import {
+  FailedResultDto,
+  ReportCardsStatusDto,
+  ResultDefinitionDetailDto,
+  ResultDefinitionViewDto,
+  ResultRowDto,
+  ResultViewDto,
+  SubjectAnalysisDto,
+} from '../dto/result-view.dto';
+import {
+  definitionActions,
+  ResultDefinitionService,
+} from '../services/result-definition.service';
 import { ResultDocumentService } from '../services/result-document.service';
-import { ResultService } from '../services/result.service';
+import { ResultService, withCanRemark } from '../services/result.service';
 import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
 /** Tabulation, publishing and result sheets per definition (PRD 6.9). */
@@ -58,24 +70,30 @@ export class ResultDefinitionController {
   @Get()
   @RequirePermissions(PERMISSIONS.RESULTS_READ)
   @ResponseMessage('Result definitions')
-  findAll(@Query() filter: FilterResultDefinitionDto) {
-    return this.definitions.findFiltered(filter);
+  async findAll(
+    @Query() filter: FilterResultDefinitionDto,
+  ): Promise<ResultDefinitionViewDto[]> {
+    return this.view(await this.definitions.findFiltered(filter));
   }
 
   /** A combined result, e.g. 30% half-yearly + 70% annual. */
   @Post()
   @RequirePermissions(PERMISSIONS.RESULTS_PUBLISH)
   @ResponseMessage('Result definition created')
-  async create(@Body() dto: CreateResultDefinitionDto) {
+  async create(
+    @Body() dto: CreateResultDefinitionDto,
+  ): Promise<ResultDefinitionViewDto> {
     await this.assertSchoolWide(PERMISSIONS.RESULTS_PUBLISH);
-    return this.definitions.create(dto);
+    return this.viewOne(await this.definitions.create(dto));
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.RESULTS_READ)
   @ResponseMessage('Result definition')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.definitions.findById(id);
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ResultDefinitionViewDto> {
+    return this.viewOne(await this.definitions.findById(id));
   }
 
   @ApiEmptyResponse()
@@ -102,9 +120,11 @@ export class ResultDefinitionController {
   @HttpCode(200)
   @RequirePermissions(PERMISSIONS.RESULTS_PUBLISH)
   @ResponseMessage('Results published')
-  async publish(@Param('id', ParseUUIDPipe) id: string) {
+  async publish(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ResultDefinitionViewDto> {
     await this.assertSchoolWide(PERMISSIONS.RESULTS_PUBLISH);
-    return this.definitions.publish(id);
+    return this.viewOne(await this.definitions.publish(id));
   }
 
   /** The tabulation sheet (class merit order). */
@@ -114,8 +134,11 @@ export class ResultDefinitionController {
   async rows(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() q: ResultsQueryDto,
-  ) {
-    return this.results.rows(id, q.sectionId, await this.allowed());
+  ): Promise<ResultViewDto[]> {
+    const home = await this.scope.homeSections(PERMISSIONS.RESULTS_REMARKS);
+    return (await this.results.rows(id, q.sectionId, await this.allowed())).map(
+      (r) => withCanRemark(r, home),
+    );
   }
 
   @Get(':id/merit-list')
@@ -124,7 +147,7 @@ export class ResultDefinitionController {
   async merit(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() q: MeritQueryDto,
-  ) {
+  ): Promise<ResultRowDto[]> {
     return this.results.merit(id, q.sectionId, await this.allowed(), q.limit);
   }
 
@@ -134,7 +157,7 @@ export class ResultDefinitionController {
   async failed(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() q: ResultsQueryDto,
-  ) {
+  ): Promise<FailedResultDto[]> {
     return this.results.failed(id, q.sectionId, await this.allowed());
   }
 
@@ -144,7 +167,7 @@ export class ResultDefinitionController {
   async analysis(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() q: ResultsQueryDto,
-  ) {
+  ): Promise<SubjectAnalysisDto[]> {
     return this.results.analysis(id, q.sectionId, await this.allowed());
   }
 
@@ -158,6 +181,20 @@ export class ResultDefinitionController {
     @Body() dto: ResultExportDto,
   ) {
     return this.documents.startExport(id, dto, await this.allowed());
+  }
+
+  /** How far each section's report cards are (the caller's sections). */
+  @Get(':id/report-cards')
+  @RequirePermissions(PERMISSIONS.REPORT_CARDS_PRINT)
+  @RequireModule(PLAN_MODULES.REPORT_CARDS)
+  @ResponseMessage('Report cards')
+  async reportCardStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ReportCardsStatusDto> {
+    return this.documents.reportCards(
+      id,
+      await this.scope.sections(PERMISSIONS.REPORT_CARDS_PRINT),
+    );
   }
 
   /** Report cards for a section: one PDF each plus the whole section. */
@@ -183,6 +220,25 @@ export class ResultDefinitionController {
 
   private allowed() {
     return this.scope.sections(PERMISSIONS.RESULTS_READ);
+  }
+
+  /** Adds what the caller may do with each. */
+  private async view(
+    definitions: ResultDefinitionDetailDto[],
+  ): Promise<ResultDefinitionViewDto[]> {
+    const wide = async (key: PermissionKey) =>
+      (await this.scope.sections(key)) === null;
+    const may = {
+      approve: await wide(PERMISSIONS.RESULTS_APPROVE),
+      publish: await wide(PERMISSIONS.RESULTS_PUBLISH),
+    };
+    return definitions.map((d) =>
+      Object.assign(d, { actions: definitionActions(d, may) }),
+    );
+  }
+
+  private async viewOne(definition: ResultDefinitionDetailDto) {
+    return (await this.view([definition]))[0];
   }
 
   /** Class-wide actions need the key school-wide, not per section. */

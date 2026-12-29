@@ -13,7 +13,7 @@ import { AcademicYear } from '~/modules/academic-years/entities/academic-year.en
 import { Class } from '~/modules/classes/entities/class.entity';
 import { Exam } from './exam.entity';
 
-export interface ResultDefinitionItem {
+export class ResultDefinitionItem {
   examId: string;
   /** Share of the combined result (weights are normalized). */
   weight: number;

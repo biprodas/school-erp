@@ -65,6 +65,29 @@ export class ResultRepository extends BaseTenantRepository<Result> {
     await this.repo.update({ id }, patch);
   }
 
+  /** Results with only their section, for counting report cards. */
+  findForCards(
+    resultDefinitionId: string,
+    sectionIds: string[] | null,
+  ): Promise<Result[]> {
+    const where: FindOptionsWhere<Result> = { resultDefinitionId };
+    if (sectionIds) where.sectionId = In(sectionIds);
+    return this.repo.find({
+      where,
+      relations: { enrollment: { section: true } },
+    });
+  }
+
+  /** False when the result was worked out again since `computedAt`. */
+  async saveCard(
+    id: string,
+    computedAt: Date,
+    card: { reportCardFileId: string; reportCardAt: Date },
+  ): Promise<boolean> {
+    const { affected } = await this.repo.update({ id, computedAt }, card);
+    return !!affected;
+  }
+
   async publishAll(resultDefinitionId: string, at: Date): Promise<void> {
     await this.repo.update({ resultDefinitionId }, { publishedAt: at });
   }

@@ -1,10 +1,9 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { PlusIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
-import { Controller, useFieldArray, useWatch } from "react-hook-form"
+import { Controller, useWatch } from "react-hook-form"
 
 import type { ClassSubject } from "~/api/generated/model"
 import {
@@ -16,7 +15,6 @@ import { ariaFor, FormField } from "~/components/forms/form-field"
 import { FormSelect } from "~/components/forms/form-select"
 import { FormSheet } from "~/components/forms/form-sheet"
 import { useMutationForm } from "~/components/forms/use-mutation-form"
-import { Button } from "~/components/ui/button"
 import { Input } from "~/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select"
 import { toast } from "~/components/ui/toast"
@@ -26,11 +24,11 @@ import { invalidateApi } from "~/lib/api/invalidate"
 import {
   CLASS_SUBJECT_TYPES,
   classSubjectSchema,
-  COMPONENTS,
   optionalNumber,
   totalMarks,
   type ClassSubjectForm,
 } from "../schemas"
+import { MarkParts } from "./mark-parts"
 
 const text = (value: number | null | undefined) =>
   value != null ? String(value) : ""
@@ -132,11 +130,8 @@ export function ClassSubjectSheet({
   }, [open, classSubject])
 
   const { register, control } = sheet.form
-  const parts = useFieldArray({ control, name: "components" })
   const watched = useWatch({ control }) as ClassSubjectForm
   const total = totalMarks({ ...formValues(null), ...watched })
-  const usedParts = new Set((watched.components ?? []).map((c) => c.component))
-  const nextPart = COMPONENTS.find((c) => !usedParts.has(c))
 
   return (
     <FormSheet
@@ -206,96 +201,15 @@ export function ClassSubjectSheet({
         />
       </FormField>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 text-sm font-medium">{t("parts")}</legend>
-        <p className="text-sm text-muted-foreground">{t("partsHint")}</p>
-        {parts.fields.map((part, index) => {
-          const base = `components.${index}` as const
-          const fullError = sheet.errorOf(`${base}.fullMarks`)
-          const passError = sheet.errorOf(`${base}.passMarks`)
-          const kindError = sheet.errorOf(`${base}.component`)
-          return (
-            <div
-              key={part.id}
-              className="grid grid-cols-[1fr_5rem_5rem_auto] items-end gap-2"
-            >
-              <FormField
-                id={`cs-part-${index}`}
-                label={t("part", { n: index + 1 })}
-                error={kindError}
-              >
-                <NativeSelect
-                  id={`cs-part-${index}`}
-                  {...register(`${base}.component`)}
-                  {...ariaFor(`cs-part-${index}`, kindError)}
-                >
-                  {COMPONENTS.map((kind) => (
-                    <NativeSelectOption key={kind} value={kind}>
-                      {t(`components.${kind}`)}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </FormField>
-              <FormField
-                id={`cs-part-${index}-full`}
-                label={t("full")}
-                error={fullError}
-              >
-                <Input
-                  id={`cs-part-${index}-full`}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  {...register(`${base}.fullMarks`)}
-                  {...ariaFor(`cs-part-${index}-full`, fullError)}
-                />
-              </FormField>
-              <FormField
-                id={`cs-part-${index}-pass`}
-                label={t("pass")}
-                error={passError}
-              >
-                <Input
-                  id={`cs-part-${index}-pass`}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  {...register(`${base}.passMarks`)}
-                  {...ariaFor(`cs-part-${index}-pass`, passError)}
-                />
-              </FormField>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t("removePart", { n: index + 1 })}
-                onClick={() => parts.remove(index)}
-              >
-                <Trash2Icon />
-              </Button>
-            </div>
-          )
-        })}
-        {nextPart && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="self-start"
-            onClick={() =>
-              parts.append({
-                component: nextPart,
-                fullMarks: "",
-                passMarks: "",
-              })
-            }
-          >
-            <PlusIcon data-icon="inline-start" />
-            {t("addPart")}
-          </Button>
-        )}
-      </fieldset>
+      <MarkParts
+        id="cs"
+        form={sheet.form}
+        errorOf={sheet.errorOf}
+        hint={t("partsHint")}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {parts.fields.length === 0 ? (
+        {!watched.components?.length ? (
           <FormField
             id="cs-full"
             label={t("fullMarksOptional")}

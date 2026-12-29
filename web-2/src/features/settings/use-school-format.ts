@@ -40,6 +40,8 @@ export function useSchoolFormat() {
     /** A year or code: digits only, no grouping. */
     plain: (value: number) =>
       formatNumber(value, { numerals, grouping: "none" }),
+    /** Always two decimals, e.g. a GPA: `5.00`. */
+    fixed: (value: number) => formatNumber(value.toFixed(2), { numerals }),
     percent: (value: number) => `${formatNumber(value, { numerals })}%`,
     /** `08:00:00` → `08:00`. */
     time: (value: string) => formatTimeOfDay(value, { numerals }),

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { QUEUES } from '~/shared/queue';
 import type { Job } from '~/modules/jobs/entities/job.entity';
 import { JobService } from '~/modules/jobs/services/job.service';
@@ -7,7 +11,11 @@ import { SettingsService } from '~/modules/settings/services/settings.service';
 import { ResultExportDto, ReportCardsDto } from '../dto/result.dto';
 import { ResultSheetType } from '../enums/exam.enum';
 import { ResultDefinitionService } from './result-definition.service';
-import { type ResultRow, ResultService } from './result.service';
+import type {
+  ReportCardsStatusDto,
+  ResultRowDto,
+} from '../dto/result-view.dto';
+import { ResultService } from './result.service';
 
 export const REPORT_CARDS_JOB = 'report-cards';
 export const RESULT_EXPORT_JOB = 'result-export';
@@ -50,6 +58,22 @@ export class ResultDocumentService {
     private readonly jobs: JobService,
   ) {}
 
+  async reportCards(
+    definitionId: string,
+    allowed: string[] | null,
+  ): Promise<ReportCardsStatusDto> {
+    const { reportCard } = await this.settings.getSection('results');
+    return {
+      language: reportCard.language,
+      sections: await this.results.reportCardSections(
+        definitionId,
+        allowed,
+        reportCard.showRemarks,
+      ),
+    };
+  }
+
+  /** Only while results are current: cards must not carry old marks. */
   async startReportCards(
     definitionId: string,
     dto: ReportCardsDto,
@@ -61,6 +85,12 @@ export class ResultDocumentService {
       section.academicYearId !== definition.academicYearId
     ) {
       throw new NotFoundException('Section not found');
+    }
+    if (!definition.status.current) {
+      throw new ConflictException({
+        message: 'Results are not current: approve every sheet and tabulate',
+        code: 'RESULTS_NOT_CURRENT',
+      });
     }
     const language =
       dto.language ??
@@ -251,7 +281,7 @@ export class ResultDocumentService {
   }
 }
 
-function subjectColumns(rows: ResultRow[]) {
+function subjectColumns(rows: ResultRowDto[]) {
   const seen = new Map<string, string>();
   for (const r of rows) {
     for (const s of r.subjects)

@@ -65,7 +65,7 @@ export const rolloverSchema = z
 export type RolloverForm = z.input<typeof rolloverSchema>
 
 /** Digits only, or empty for none (`<input inputMode="numeric">`). */
-const wholeNumber = z
+export const wholeNumber = z
   .string()
   .check(z.trim(), z.regex(/^\d*$/, message("invalidNumber")))
 
@@ -156,6 +156,53 @@ const fullMark = z
     z.regex(/^[1-9]\d*$/, message("invalidNumber"))
   )
 
+/** One assessed part: its kind, full marks and pass marks no higher. */
+export const markPart = z
+  .object({
+    component: z.enum(COMPONENTS),
+    fullMarks: fullMark,
+    passMarks: wholeNumber,
+  })
+  .check(
+    z.refine(
+      (c) =>
+        c.passMarks === "" ||
+        c.fullMarks === "" ||
+        Number(c.passMarks) <= Number(c.fullMarks),
+      { ...message("passAboveFull"), path: ["passMarks"] }
+    )
+  )
+
+export type MarkPartForm = z.input<typeof markPart>
+
+/** What a marks scheme gets wrong: a part twice, or a pass above the total. */
+export function markSchemeIssues(
+  parts: MarkPartForm[],
+  total: number | null,
+  passMarks: string
+): { message: FieldMessage; path: (string | number)[] }[] {
+  const issues: { message: FieldMessage; path: (string | number)[] }[] = []
+  const seen = new Set<string>()
+  parts.forEach((part, index) => {
+    if (seen.has(part.component)) {
+      issues.push({
+        message: "partRepeated",
+        path: ["components", index, "component"],
+      })
+    }
+    seen.add(part.component)
+  })
+  const pass = toNumber(passMarks)
+  if (pass !== null && total !== null && pass > total) {
+    issues.push({ message: "passAboveFull", path: ["passMarks"] })
+  }
+  return issues
+}
+
+/** The parts' full marks together. */
+export const partsTotal = (parts: Pick<MarkPartForm, "fullMarks">[]) =>
+  parts.reduce((n, c) => n + (toNumber(c.fullMarks) ?? 0), 0)
+
 /**
  * A subject in a class's curriculum for a session (`CreateClassSubjectDto`
  * and its parts). Parts are CQ, MCQ, practical, written or oral, each once,
@@ -170,47 +217,19 @@ export const classSubjectSchema = z
     weeklyClasses: wholeNumber,
     fullMarks: wholeNumber,
     passMarks: wholeNumber,
-    components: z.array(
-      z
-        .object({
-          component: z.enum(COMPONENTS),
-          fullMarks: fullMark,
-          passMarks: wholeNumber,
-        })
-        .check(
-          z.refine(
-            (c) =>
-              c.passMarks === "" ||
-              c.fullMarks === "" ||
-              Number(c.passMarks) <= Number(c.fullMarks),
-            { ...message("passAboveFull"), path: ["passMarks"] }
-          )
-        )
-    ),
+    components: z.array(markPart),
   })
   .check(
     z.superRefine((value, ctx) => {
-      const seen = new Set<string>()
-      value.components.forEach((part, index) => {
-        if (seen.has(part.component)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "partRepeated",
-            path: ["components", index, "component"],
-          })
-        }
-        seen.add(part.component)
-      })
       const total = value.components.length
-        ? value.components.reduce((n, c) => n + (toNumber(c.fullMarks) ?? 0), 0)
+        ? partsTotal(value.components)
         : toNumber(value.fullMarks)
-      const pass = toNumber(value.passMarks)
-      if (pass !== null && total !== null && pass > total) {
-        ctx.addIssue({
-          code: "custom",
-          message: "passAboveFull",
-          path: ["passMarks"],
-        })
+      for (const issue of markSchemeIssues(
+        value.components,
+        total,
+        value.passMarks
+      )) {
+        ctx.addIssue({ code: "custom", ...issue })
       }
     })
   )
@@ -220,7 +239,7 @@ export type ClassSubjectForm = z.input<typeof classSubjectSchema>
 /** The subject's total: its parts' sum, else its own full marks. */
 export const totalMarks = (form: ClassSubjectForm): number | null =>
   form.components.length
-    ? form.components.reduce((n, c) => n + (toNumber(c.fullMarks) ?? 0), 0)
+    ? partsTotal(form.components)
     : toNumber(form.fullMarks)
 
 /** `HH:mm`, as `<input type="time">` gives it. */

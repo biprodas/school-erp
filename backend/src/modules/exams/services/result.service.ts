@@ -1,66 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { RequestContext } from '~/shared/request-context/request-context.service';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import { FileService } from '~/modules/files/file.service';
 import type { Result } from '../entities/result.entity';
+import type {
+  FailedResultDto,
+  ReportCardLinkDto,
+  ResultRowDto,
+  ResultViewDto,
+  SectionReportCardsDto,
+  SubjectAnalysisDto,
+} from '../dto/result-view.dto';
 import { ResultRepository } from '../repositories/result.repository';
 import { ResultDefinitionService } from './result-definition.service';
-
-/** One student's row on the tabulation sheet. */
-export interface ResultRow {
-  id: string;
-  enrollmentId: string;
-  studentId: string;
-  admissionNumber: string;
-  name: string;
-  nameBn: string | null;
-  rollNo: string | null;
-  sectionId: string;
-  sectionName: string;
-  total: number;
-  fullMarks: number;
-  percentage: number;
-  gpa: number | null;
-  grade: string;
-  passed: boolean;
-  failedCount: number;
-  graceUsed: number;
-  positionSection: number | null;
-  positionClass: number | null;
-  remarks: string | null;
-  publishedAt: Date | null;
-  subjects: {
-    classSubjectId: string;
-    subjectName: string;
-    subjectCode: string | null;
-    marks: number;
-    fullMarks: number;
-    grade: string | null;
-    point: number | null;
-    passed: boolean;
-    absent: boolean;
-    exempt: boolean;
-    isFourth: boolean;
-    grace: number;
-    /** Component marks, e.g. `CQ 55 · MCQ 22` (one-component subjects: ''). */
-    parts: string;
-  }[];
-}
-
-export interface SubjectAnalysis {
-  classSubjectId: string;
-  subjectName: string;
-  sat: number;
-  absent: number;
-  passed: number;
-  failed: number;
-  passRate: number | null;
-  average: number | null;
-  highest: number | null;
-  lowest: number | null;
-  grades: Record<string, number>;
-}
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -85,7 +42,7 @@ export class ResultService {
     definitionId: string,
     sectionId: string | undefined,
     allowed: string[] | null,
-  ): Promise<ResultRow[]> {
+  ): Promise<ResultRowDto[]> {
     await this.definitions.findById(definitionId);
     let sections = sectionId ? [sectionId] : null;
     if (allowed !== null) {
@@ -113,7 +70,7 @@ export class ResultService {
     sectionId: string | undefined,
     allowed: string[] | null,
     limit?: number,
-  ): Promise<ResultRow[]> {
+  ): Promise<ResultRowDto[]> {
     const rows = await this.rows(definitionId, sectionId, allowed);
     const key = sectionId ? 'positionSection' : 'positionClass';
     rows.sort((a, b) => (a[key] ?? 1e9) - (b[key] ?? 1e9));
@@ -125,7 +82,7 @@ export class ResultService {
     definitionId: string,
     sectionId: string | undefined,
     allowed: string[] | null,
-  ) {
+  ): Promise<FailedResultDto[]> {
     return (await this.rows(definitionId, sectionId, allowed))
       .filter((r) => !r.passed)
       .map((r) => ({
@@ -141,9 +98,9 @@ export class ResultService {
     definitionId: string,
     sectionId: string | undefined,
     allowed: string[] | null,
-  ): Promise<SubjectAnalysis[]> {
+  ): Promise<SubjectAnalysisDto[]> {
     const rows = await this.rows(definitionId, sectionId, allowed);
-    const bySubject = new Map<string, SubjectAnalysis & { sum: number }>();
+    const bySubject = new Map<string, SubjectAnalysisDto & { sum: number }>();
     for (const row of rows) {
       for (const s of row.subjects) {
         if (s.exempt) continue;
@@ -194,7 +151,7 @@ export class ResultService {
     return result;
   }
 
-  async row(id: string, allowed: string[] | null): Promise<ResultRow> {
+  async row(id: string, allowed: string[] | null): Promise<ResultRowDto> {
     return toRow(await this.findById(id, allowed));
   }
 
@@ -203,6 +160,7 @@ export class ResultService {
     await this.resultRepo.updateFields(id, {
       remarks: remarks.trim() || null,
       remarksBy: this.context.current().userId,
+      remarksAt: new Date(),
     });
     await this.audit.record({
       action: AUDIT_ACTIONS.RESULT_REMARKS_UPDATED,
@@ -214,7 +172,10 @@ export class ResultService {
     return this.row(id, null);
   }
 
-  async reportCardUrl(id: string, allowed: string[] | null) {
+  async reportCardUrl(
+    id: string,
+    allowed: string[] | null,
+  ): Promise<ReportCardLinkDto> {
     const result = await this.findById(id, allowed);
     if (!result.reportCardFileId) {
       throw new NotFoundException({
@@ -278,13 +239,74 @@ export class ResultService {
     };
   }
 
-  /** Records attached to a report card (the PDF job). */
-  async setReportCard(id: string, fileId: string): Promise<void> {
-    await this.resultRepo.updateFields(id, { reportCardFileId: fileId });
+  /** Per section: how many cards are made, and which need making again. */
+  async reportCardSections(
+    definitionId: string,
+    allowed: string[] | null,
+    showRemarks: boolean,
+  ): Promise<SectionReportCardsDto[]> {
+    await this.definitions.findById(definitionId);
+    if (allowed !== null && !allowed.length) return [];
+    const sections = new Map<string, SectionReportCardsDto>();
+    for (const r of await this.resultRepo.findForCards(definitionId, allowed)) {
+      const s = sections.get(r.sectionId) ?? {
+        sectionId: r.sectionId,
+        sectionName: r.enrollment?.section?.name ?? '',
+        students: 0,
+        made: 0,
+        outdated: 0,
+        withoutRemarks: 0,
+        lastMadeAt: null,
+      };
+      s.students++;
+      if (r.reportCardAt) {
+        s.made++;
+        if (cardOutdated(r)) s.outdated++;
+        if (!s.lastMadeAt || r.reportCardAt > s.lastMadeAt)
+          s.lastMadeAt = r.reportCardAt;
+      }
+      if (showRemarks && !r.remarks) s.withoutRemarks++;
+      sections.set(r.sectionId, s);
+    }
+    return [...sections.values()].sort((a, b) =>
+      a.sectionName.localeCompare(b.sectionName),
+    );
+  }
+
+  /**
+   * Puts a card on its result (the PDF job). Throws when the results were
+   * worked out again meanwhile, so no card shows marks that changed.
+   */
+  async setReportCard(
+    id: string,
+    card: { fileId: string; computedAt: Date; readAt: Date },
+  ): Promise<void> {
+    const saved = await this.resultRepo.saveCard(id, card.computedAt, {
+      reportCardFileId: card.fileId,
+      reportCardAt: card.readAt,
+    });
+    if (!saved) {
+      throw new ConflictException({
+        message: 'The results changed while the cards were being made',
+        code: 'RESULTS_NOT_CURRENT',
+      });
+    }
   }
 }
 
-export function toRow(r: Result): ResultRow {
+const cardOutdated = (r: Pick<Result, 'remarksAt' | 'reportCardAt'>) =>
+  !!r.reportCardAt && !!r.remarksAt && r.remarksAt > r.reportCardAt;
+
+/** `home`: the sections the caller writes remarks for (null = all). */
+export const withCanRemark = (
+  row: ResultRowDto,
+  home: string[] | null,
+): ResultViewDto => ({
+  ...row,
+  canRemark: home === null || home.includes(row.sectionId),
+});
+
+export function toRow(r: Result): ResultRowDto {
   const e = r.enrollment;
   return {
     id: r.id,
@@ -308,6 +330,8 @@ export function toRow(r: Result): ResultRow {
     positionClass: r.positionClass,
     remarks: r.remarks,
     publishedAt: r.publishedAt,
+    reportCardAt: r.reportCardAt,
+    reportCardOutdated: cardOutdated(r),
     subjects: (r.subjects ?? [])
       .map((s) => ({
         classSubjectId: s.classSubjectId,
@@ -322,6 +346,7 @@ export function toRow(r: Result): ResultRow {
         exempt: s.exempt,
         isFourth: s.isFourth,
         grace: s.grace,
+        components: s.components,
         parts:
           s.components.length > 1
             ? s.components

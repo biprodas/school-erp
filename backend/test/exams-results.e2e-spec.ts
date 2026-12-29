@@ -27,6 +27,9 @@ interface Grid {
   subject: { components: { id: string; component: string }[] };
   students: {
     enrollmentId: string;
+    studentId: string;
+    active: boolean;
+    sits: boolean;
     complete: boolean;
     computed: { letter: string; passed: boolean; failedComponents: string[] };
   }[];
@@ -431,6 +434,29 @@ describe('Exams and results (e2e)', () => {
       b1: { cq: 40 },
     }).expect(404);
     await enter(teacher, physicsA, { s1: { cq: 80 } }).expect(400);
+
+    // The list and the grid say which sheets the teacher may fill in.
+    const rows = data<
+      {
+        id: string;
+        canEnter: boolean;
+        started: boolean;
+        actions: string[];
+      }[]
+    >(await teacher().get(`/api/exams/${ids.annual}/mark-sheets`).expect(200));
+    expect(rows.filter((r) => r.canEnter).map((r) => r.id)).toEqual([physicsA]);
+    expect(rows.find((r) => r.id === physicsA)).toMatchObject({
+      started: false,
+      actions: ['submit'],
+    });
+    expect(rows.flatMap((r) => r.actions)).toEqual(['submit']);
+    expect(rows.length).toBeGreaterThan(1);
+    const canEnter = async (sheet: string) =>
+      data<{ canEnter: boolean }>(
+        await teacher().get(`/api/mark-sheets/${sheet}/marks`).expect(200),
+      ).canEnter;
+    expect(await canEnter(physicsA)).toBe(true);
+    expect(await canEnter(sheets['annual:Bangla:A'])).toBe(false);
   });
 
   it('grades as marks are entered and refuses an incomplete submit', async () => {
@@ -458,6 +484,22 @@ describe('Exams and results (e2e)', () => {
     });
     await enter(teacher, physicsA, { s3: { cq: 'AB', mcq: 'AB' } }).expect(200);
     await teacher().post(`/api/mark-sheets/${physicsA}/submit`).expect(200);
+  });
+
+  it('says which subjects have marks; their scheme is fixed', async () => {
+    const subjects = data<
+      { id: string; classSubjectId: string; hasMarks: boolean }[]
+    >(await admin().get(`/api/exams/${ids.annual}/subjects`).expect(200));
+    const physics = subjects.find((s) => s.classSubjectId === ids.Physics)!;
+    const bangla = subjects.find((s) => s.classSubjectId === ids.Bangla)!;
+    expect(physics.hasMarks).toBe(true);
+    expect(bangla.hasMarks).toBe(false);
+    const res = await admin()
+      .patch(`/api/exams/${ids.annual}/subjects/${physics.id}`, {
+        passMarks: 40,
+      })
+      .expect(409);
+    expect(error(res)).toMatchObject({ code: 'MARKS_EXIST' });
   });
 
   it('imports a sheet’s marks from its prefilled template', async () => {
@@ -699,6 +741,74 @@ describe('Exams and results (e2e)', () => {
     });
   });
 
+  it('keeps a combined result waiting for an exam not opened yet', async () => {
+    const final = await created(
+      admin()
+        .post('/api/exams', { academicYearId: ids.year, name: 'Final' })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/exams/${final}/subjects`, { classIds: [ids.class9] })
+      .expect(200);
+    const sits = async (classId: string) =>
+      data<{ name: string }[]>(
+        await admin().get(`/api/exams?classId=${classId}`).expect(200),
+      ).map((x) => x.name);
+    expect((await sits(ids.class9)).sort()).toEqual([
+      'Annual',
+      'Final',
+      'Half-yearly',
+    ]);
+    expect(await sits(ids.year)).toEqual([]);
+    type View = DefinitionView & {
+      actions: string[];
+      exams: { name: string; sheets: number }[];
+    };
+    const waiting = data<View>(
+      await admin()
+        .post('/api/result-definitions', {
+          academicYearId: ids.year,
+          classId: ids.class9,
+          name: 'With the final',
+          items: [
+            { examId: ids.half, weight: 30 },
+            { examId: final, weight: 70 },
+          ],
+        })
+        .expect(201),
+    );
+    expect(waiting.status).toMatchObject({ allApproved: false });
+    expect(waiting.exams[1]).toMatchObject({ name: 'Final', sheets: 0 });
+    expect(waiting.actions).toEqual(['delete']);
+    const early = await admin()
+      .post(`/api/result-definitions/${waiting.id}/tabulate`)
+      .expect(409);
+    expect(error(early).code).toBe('SHEETS_NOT_APPROVED');
+
+    // A subject teacher reads their section's results, without the remarks.
+    const asTeacher = data<View>(
+      await teacher()
+        .get(`/api/result-definitions/${ids.combined}`)
+        .expect(200),
+    );
+    expect(asTeacher.actions).toEqual([]);
+    const own = data<(ResultRow & { canRemark: boolean })[]>(
+      await teacher()
+        .get(`/api/result-definitions/${ids.combined}/results`)
+        .expect(200),
+    );
+    expect(own).toHaveLength(3);
+    expect(own.every((r) => !r.canRemark)).toBe(true);
+    await admin().delete(`/api/result-definitions/${waiting.id}`).expect(200);
+  });
+
+  const cardsOf = async (definition: string) =>
+    data<{ language: string; sections: Record<string, unknown>[] }>(
+      await admin()
+        .get(`/api/result-definitions/${definition}/report-cards`)
+        .expect(200),
+    );
+
   it('prints report cards and exports result sheets', async () => {
     const rows = data<ResultRow[]>(
       await admin()
@@ -725,6 +835,25 @@ describe('Exams and results (e2e)', () => {
       await admin().get(`/api/results/${rows[0].id}/report-card`).expect(200),
     );
     expect(link.url).toBeTruthy();
+    expect(await cardsOf(ids.combined)).toMatchObject({
+      language: 'en',
+      sections: [
+        { sectionName: 'A', students: 3, made: 3, outdated: 0 },
+        { sectionName: 'B', made: 0, lastMadeAt: null },
+      ],
+    });
+    // Remarks changed after printing: the card stays, marked as outdated.
+    await admin()
+      .put(`/api/results/${rows[0].id}/remarks`, { remarks: 'Outstanding' })
+      .expect(200)
+      .expect((r) =>
+        expect(data(r)).toMatchObject({ reportCardOutdated: true }),
+      );
+    expect((await cardsOf(ids.combined)).sections[0]).toMatchObject({
+      made: 3,
+      outdated: 1,
+      withoutRemarks: 2,
+    });
 
     for (const body of [
       { type: 'merit', format: 'xlsx' },
@@ -739,6 +868,23 @@ describe('Exams and results (e2e)', () => {
       );
       expect((await job(exp.id)).status).toBe('succeeded');
     }
+
+    // Working out again takes the cards away: they carry the old marks.
+    const again = data<Row>(
+      await admin()
+        .post(`/api/result-definitions/${ids.combined}/tabulate`)
+        .expect(202),
+    );
+    expect((await job(again.id)).status).toBe('succeeded');
+    expect((await cardsOf(ids.combined)).sections[0]).toMatchObject({
+      made: 0,
+      outdated: 0,
+      withoutRemarks: 2,
+    });
+    await admin().get(`/api/results/${rows[0].id}/report-card`).expect(404);
+    await admin()
+      .post(`/api/result-definitions/${ids.combined}/publish`)
+      .expect(200);
 
     const overview = data<{ results: { name: string }[] }>(
       await admin().get(`/api/students/${students.s1}/overview`).expect(200),
@@ -760,5 +906,53 @@ describe('Exams and results (e2e)', () => {
     expect(
       data<unknown[]>(await other.get('/api/result-definitions').expect(200)),
     ).toEqual([]);
+  });
+
+  it('submits without the missing marks of a student who left', async () => {
+    const physicsA = sheets['annual:Physics:A'];
+    const view = async (who: typeof admin) =>
+      data<Grid & { actions: string[] }>(
+        await who().get(`/api/mark-sheets/${physicsA}/marks`).expect(200),
+      );
+    const s1 = async () =>
+      (await view(admin)).students.find(
+        (s) => s.enrollmentId === enrollments.s1,
+      )!;
+    await admin()
+      .post(`/api/mark-sheets/${physicsA}/reopen`, { reason: 'Re-check' })
+      .expect(200);
+    // Reopened marks: no new cards until the results are worked out again.
+    await admin()
+      .post(`/api/result-definitions/${ids.combined}/report-cards`, {
+        sectionId: ids.A,
+      })
+      .expect(409);
+    const { mcq } = await parts(physicsA);
+    await teacher()
+      .put(`/api/mark-sheets/${physicsA}/marks`, {
+        entries: [
+          { enrollmentId: enrollments.s1, componentId: mcq, value: null },
+        ],
+      })
+      .expect(200);
+    const before = await s1();
+    expect(before).toMatchObject({ active: true, sits: true, complete: false });
+    await teacher().post(`/api/mark-sheets/${physicsA}/submit`).expect(409);
+
+    await admin()
+      .post(`/api/students/${before.studentId}/status`, {
+        status: 'left',
+        reason: 'Moved away',
+      })
+      .expect((r) => expect(r.status).toBeLessThan(300));
+    expect(await s1()).toMatchObject({
+      active: false,
+      sits: false,
+      complete: false,
+    });
+    await teacher().post(`/api/mark-sheets/${physicsA}/submit`).expect(200);
+    // The verify step is on: approval comes after it.
+    expect((await view(admin)).actions).toEqual(['verify', 'reopen']);
+    expect((await view(teacher)).actions).toEqual([]);
   });
 });

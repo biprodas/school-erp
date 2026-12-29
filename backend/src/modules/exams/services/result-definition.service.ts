@@ -21,10 +21,19 @@ import {
   CreateResultDefinitionDto,
   FilterResultDefinitionDto,
 } from '../dto/result.dto';
+import type {
+  ResultDefinitionDetailDto,
+  ResultDefinitionExamDto,
+  ResultDefinitionStatusDto,
+} from '../dto/result-view.dto';
 import type { Exam } from '../entities/exam.entity';
 import type { MarkSheet } from '../entities/mark-sheet.entity';
 import { ResultDefinition } from '../entities/result-definition.entity';
-import { FINAL_SHEET_STATUSES, MarkSheetStatus } from '../enums/exam.enum';
+import {
+  FINAL_SHEET_STATUSES,
+  MarkSheetStatus,
+  ResultDefinitionAction,
+} from '../enums/exam.enum';
 import { ExamRepository } from '../repositories/exam.repository';
 import { ExamSubjectRepository } from '../repositories/exam-subject.repository';
 import { MarkSheetRepository } from '../repositories/mark-sheet.repository';
@@ -32,19 +41,6 @@ import { ResultRepository } from '../repositories/result.repository';
 import { ResultDefinitionRepository } from '../repositories/result-definition.repository';
 
 export const TABULATION_JOB = 'results-tabulate';
-
-/** Where a definition's results stand. */
-export interface DefinitionStatus {
-  sheets: number;
-  /** Approved or published. */
-  approved: number;
-  allApproved: boolean;
-  /** Tabulated after the last approval, so publishing shows these numbers. */
-  current: boolean;
-  published: boolean;
-}
-
-export type DefinitionView = ResultDefinition & { status: DefinitionStatus };
 
 /**
  * Result definitions (PRD 6.9 tabulation): which exams make up a class's
@@ -71,24 +67,20 @@ export class ResultDefinitionService {
 
   async findFiltered(
     filter: FilterResultDefinitionDto,
-  ): Promise<DefinitionView[]> {
+  ): Promise<ResultDefinitionDetailDto[]> {
     const where: FindOptionsWhere<ResultDefinition> = {
       academicYearId: filter.academicYearId,
       classId: filter.classId,
       examId: filter.examId,
     };
-    const rows = await this.definitionRepo.findMany(where);
-    const views: DefinitionView[] = [];
-    for (const d of rows)
-      views.push(Object.assign(d, { status: await this.status(d) }));
-    return views;
+    return this.withStatus(await this.definitionRepo.findMany(where));
   }
 
-  async findById(id: string): Promise<DefinitionView> {
+  async findById(id: string): Promise<ResultDefinitionDetailDto> {
     const definition = await this.definitionRepo.findWithRelations(id);
     if (!definition)
       throw new NotFoundException(`Result definition "${id}" not found`);
-    return Object.assign(definition, { status: await this.status(definition) });
+    return (await this.withStatus([definition]))[0];
   }
 
   /** The exam's own definition for a class (made when the exam opens). */
@@ -113,7 +105,9 @@ export class ResultDefinitionService {
   }
 
   /** A combined result over exams the class sits in the session. */
-  async create(dto: CreateResultDefinitionDto): Promise<DefinitionView> {
+  async create(
+    dto: CreateResultDefinitionDto,
+  ): Promise<ResultDefinitionDetailDto> {
     await this.classes.findById(dto.classId);
     const examIds = dto.items.map((i) => i.examId);
     if (new Set(examIds).size !== examIds.length) {
@@ -192,27 +186,52 @@ export class ResultDefinitionService {
     return this.sheetRepo.findForExamSubjects(subjects.map((s) => s.id));
   }
 
-  async status(definition: ResultDefinition): Promise<DefinitionStatus> {
-    const sheets = await this.sheetsOf(definition);
-    const approved = sheets.filter((s) =>
-      FINAL_SHEET_STATUSES.includes(s.status),
+  /**
+   * Adds how far each definition's marks and results are. An exam without
+   * mark sheets for the class (not opened yet) keeps its definition
+   * waiting: a combined result must not come from only some of its exams.
+   */
+  private async withStatus(
+    definitions: ResultDefinition[],
+  ): Promise<ResultDefinitionDetailDto[]> {
+    const examIds = [
+      ...new Set(definitions.flatMap((d) => d.items.map((i) => i.examId))),
+    ];
+    const exams = new Map(
+      (await this.examRepo.findByIds(examIds)).map((e) => [e.id, e]),
     );
-    const allApproved = sheets.length > 0 && approved.length === sheets.length;
-    const lastApproval = Math.max(
-      0,
-      ...approved.map((s) => s.approvedAt?.getTime() ?? 0),
+    const subjects = await this.subjectRepo.findRefs(examIds);
+    const sheets = await this.sheetRepo.findForExamSubjects(
+      subjects.map((s) => s.id),
     );
-    const current =
-      allApproved &&
-      !!definition.computedAt &&
-      definition.computedAt.getTime() >= lastApproval;
-    return {
-      sheets: sheets.length,
-      approved: approved.length,
-      allApproved,
-      current,
-      published: !!definition.publishedAt,
-    };
+    return definitions.map((d) => {
+      const approvals: Date[] = [];
+      const parts = d.items.map((item): ResultDefinitionExamDto => {
+        const own = new Set(
+          subjects
+            .filter((s) => s.examId === item.examId && s.classId === d.classId)
+            .map((s) => s.id),
+        );
+        const mine = sheets.filter((s) => own.has(s.examSubjectId));
+        const approved = mine.filter((s) =>
+          FINAL_SHEET_STATUSES.includes(s.status),
+        );
+        approvals.push(...approved.flatMap((s) => s.approvedAt ?? []));
+        const exam = exams.get(item.examId);
+        return {
+          examId: item.examId,
+          name: exam?.name ?? null,
+          status: exam?.status ?? null,
+          weight: item.weight,
+          sheets: mine.length,
+          approved: approved.length,
+        };
+      });
+      return Object.assign(d, {
+        exams: parts,
+        status: definitionStatus(d, parts, approvals),
+      });
+    });
   }
 
   /**
@@ -233,7 +252,7 @@ export class ResultDefinitionService {
       for (const d of definitions) {
         if (seen.has(d.id)) continue;
         seen.add(d.id);
-        const status = await this.status(d);
+        const [{ status }] = await this.withStatus([d]);
         if (status.allApproved && !status.current)
           await this.queueTabulation(d.id);
       }
@@ -255,7 +274,7 @@ export class ResultDefinitionService {
   }
 
   /** Publishes current results (portal, guardians notified from M7). */
-  publish(id: string): Promise<DefinitionView> {
+  publish(id: string): Promise<ResultDefinitionDetailDto> {
     return this.ds.runInTransaction(async () => {
       const definition = await this.findById(id);
       if (!definition.status.current) {
@@ -302,4 +321,48 @@ export class ResultDefinitionService {
       options: { attempts: 1 },
     });
   }
+}
+
+/** Pure part of a definition's status (see `withStatus`). */
+export function definitionStatus(
+  definition: Pick<ResultDefinition, 'computedAt' | 'publishedAt'>,
+  exams: Pick<ResultDefinitionExamDto, 'sheets' | 'approved'>[],
+  approvals: Date[],
+): ResultDefinitionStatusDto {
+  const allApproved =
+    exams.length > 0 &&
+    exams.every((e) => e.sheets > 0 && e.approved === e.sheets);
+  const lastApproval = Math.max(0, ...approvals.map((at) => at.getTime()));
+  return {
+    sheets: exams.reduce((n, e) => n + e.sheets, 0),
+    approved: exams.reduce((n, e) => n + e.approved, 0),
+    allApproved,
+    current:
+      allApproved &&
+      !!definition.computedAt &&
+      definition.computedAt.getTime() >= lastApproval,
+    published: !!definition.publishedAt,
+  };
+}
+
+/**
+ * What the caller may do with a definition now, given the keys they hold
+ * school-wide. Hints for the screens: each endpoint checks its own again.
+ */
+export function definitionActions(
+  definition: Pick<ResultDefinitionDetailDto, 'examId' | 'status'>,
+  may: { approve: boolean; publish: boolean },
+): ResultDefinitionAction[] {
+  const { status, examId } = definition;
+  const actions: ResultDefinitionAction[] = [];
+  if (may.approve && status.allApproved) {
+    actions.push(ResultDefinitionAction.TABULATE);
+  }
+  if (may.publish && status.current && !status.published) {
+    actions.push(ResultDefinitionAction.PUBLISH);
+  }
+  if (may.publish && !examId && !status.published) {
+    actions.push(ResultDefinitionAction.DELETE);
+  }
+  return actions;
 }
