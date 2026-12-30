@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query"
 import { CheckCheckIcon } from "lucide-react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { useFormatter, useNow, useTranslations } from "next-intl"
 
 import {
@@ -19,6 +20,7 @@ import { useLeaveGuard } from "~/components/forms/unsaved-changes"
 import { Button } from "~/components/ui/button"
 import { PopoverTitle } from "~/components/ui/popover"
 import { Spinner } from "~/components/ui/spinner"
+import { withChild } from "~/features/portal/portal-nav"
 import { invalidateApi } from "~/lib/api/invalidate"
 import { cn } from "~/lib/utils"
 
@@ -50,6 +52,12 @@ export function NotificationList({
       meta.page < meta.totalPages ? meta.page + 1 : undefined,
     staleTime: 0,
   })
+  // In the portal, a notice keeps the child the family is looking at.
+  const child = useSearchParams().get("child")
+  const hrefOf = (link: string | null) => {
+    const href = notificationLink(link, area)
+    return href && area === "portal" ? withChild(href, child) : href
+  }
   const refresh = () => invalidateApi(queryClient, PATH)
   const readOne = useMutation({
     mutationFn: (id: string) => notificationRead(id),
@@ -96,7 +104,7 @@ export function NotificationList({
               <li key={notification.id}>
                 <NotificationRow
                   notification={notification}
-                  href={notificationLink(notification.link, area)}
+                  href={hrefOf(notification.link)}
                   onRead={() => {
                     if (!notification.readAt) readOne.mutate(notification.id)
                   }}

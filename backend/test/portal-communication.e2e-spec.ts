@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'crypto';
 import { Like } from 'typeorm';
-import { localDate } from '~/shared/dates/local-date';
+import { addDays, localDate } from '~/shared/dates/local-date';
 import { InlineJobQueue, JobQueue } from '~/shared/queue';
 import { CommunicationScheduler } from '~/modules/notices/communication.scheduler';
 import { Organization } from '~/modules/organizations/entities/organization.entity';
@@ -733,8 +733,38 @@ describe('Portal, notices and notifications (e2e)', () => {
         .get(`/api/portal/children/${students.s1}/results`)
         .expect(200),
     );
-    expect(shown).toMatchObject({ blocked: false, results: [{ grade: 'A' }] });
+    expect(shown).toMatchObject({
+      blocked: false,
+      reason: null,
+      results: [
+        {
+          name: 'Half-yearly',
+          sessionName: `${Y}`,
+          className: 'Class 6',
+          percentage: 75,
+          grade: 'A',
+          passed: true,
+        },
+      ],
+    });
     ids.result = shown.results[0].id;
+    // Positions follow what the school prints on report cards.
+    const detail = async () =>
+      data<{ positionClass: number | null; subjects: unknown[] }>(
+        await guardian()
+          .get(`/api/portal/children/${students.s1}/results/${ids.result}`)
+          .expect(200),
+      );
+    const open = await detail();
+    expect(open.subjects).toMatchObject([{ marks: 75, grade: 'A' }]);
+    expect(open.positionClass).not.toBeNull();
+    await admin()
+      .patch('/api/settings/results', { reportCard: { showPosition: false } })
+      .expect(200);
+    expect((await detail()).positionClass).toBeNull();
+    await admin()
+      .patch('/api/settings/results', { reportCard: { showPosition: true } })
+      .expect(200);
     await other()
       .get(`/api/portal/children/${students.s1}/results/${ids.result}`)
       .expect(404);
@@ -767,6 +797,54 @@ describe('Portal, notices and notifications (e2e)', () => {
   });
 
   it('confirms a payment to the family and lets them download the receipt', async () => {
+    const fees = async () =>
+      data<{
+        outstanding: number;
+        overdue: number;
+        invoices: Row[];
+        payments: Row[];
+      }>(
+        await guardian()
+          .get(`/api/portal/children/${students.s1}/fees`)
+          .expect(200),
+      );
+    // A bill cancelled by staff, with a reason, never reaches the family.
+    const wrong = await created(
+      admin()
+        .post('/api/invoices', {
+          studentId: students.s1,
+          note: 'Staff note',
+          lines: [{ description: 'Mistake', amount: 10_000 }],
+        })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/invoices/${wrong}/cancel`, { reason: 'Wrong student' })
+      .expect(200);
+    const before = await fees();
+    expect(before).toMatchObject({ outstanding: 50_000, payments: [] });
+    expect(before.invoices).toEqual([
+      {
+        id: ids.invoice,
+        number: expect.any(String) as string,
+        period: today.slice(0, 7),
+        dueDate: `${Y}-01-01`,
+        status: 'open',
+        netTotal: 50_000,
+        adjustedTotal: 0,
+        paid: 0,
+        outstanding: 50_000,
+        lines: [
+          {
+            id: expect.any(String) as string,
+            description: 'Session fee',
+            amount: 50_000,
+            discount: 0,
+          },
+        ],
+      },
+    ]);
+    expect(before.overdue).toBe(today > `${Y}-01-01` ? 50_000 : 0);
     const receipt = data<Row>(
       await admin()
         .post('/api/payments', {
@@ -789,6 +867,13 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(payments).toEqual([
       expect.objectContaining({ receiptId: receipt.id, amount: 50_000 }),
     ]);
+    const after = await fees();
+    expect(after).toMatchObject({
+      outstanding: 0,
+      overdue: 0,
+      invoices: [{ status: 'paid', paid: 50_000, outstanding: 0 }],
+      payments: [{ receiptId: receipt.id, applied: 50_000 }],
+    });
     await other().post(`/api/portal/receipts/${receipt.id}/pdf`).expect(404);
     const job = data<Row>(
       await guardian()
@@ -810,31 +895,90 @@ describe('Portal, notices and notifications (e2e)', () => {
     expect(shown.blocked).toBe(false);
   });
 
-  it('applies for leave from the portal', async () => {
-    const leave = data<{ status: string; appliedByUserId: string }>(
+  it('applies for leave from the portal, with a file, and withdraws it', async () => {
+    const base = `/api/portal/children/${students.s2}/leave`;
+    const leave = data<Row>(
       await guardian()
-        .post(`/api/portal/children/${students.s2}/leave`, {
-          fromDate: today,
-          reason: 'Fever',
-        })
+        .post(base, { fromDate: today, reason: 'Fever' })
         .expect(201),
     );
-    expect(leave).toMatchObject({
+    // Only what the family needs: not who decides it, nor the file's id.
+    expect(leave).toEqual({
+      id: expect.any(String) as string,
+      fromDate: today,
+      toDate: today,
+      reason: 'Fever',
       status: 'pending',
-      appliedByUserId: ids.guardianUser,
+      hasAttachment: false,
+      decisionNote: null,
+      decidedAt: null,
+      createdAt: expect.any(String) as string,
     });
+    const entered = data<{ appliedByUserId: string }>(
+      await admin().get(`/api/student-leaves/${leave.id}`).expect(200),
+    );
+    expect(entered.appliedByUserId).toBe(ids.guardianUser);
     await guardian()
       .post(`/api/portal/children/${students.s3}/leave`, {
         fromDate: today,
         reason: 'x',
       })
       .expect(404);
-    const mine = data<unknown[]>(
-      await guardian()
-        .get(`/api/portal/children/${students.s2}/leave`)
-        .expect(200),
+
+    const upload = (token: string, url: string) =>
+      e
+        .http()
+        .post(url)
+        .set('x-tenant-id', schools.a.org.slug)
+        .set('Authorization', `Bearer ${token}`)
+        .attach('file', PNG, 'note.png');
+    await guardian().get(`${base}/${leave.id}/attachment`).expect(404);
+    const withFile = data<{ hasAttachment: boolean }>(
+      await upload(tokens.g, `${base}/${leave.id}/attachment`).expect(200),
     );
-    expect(mine).toHaveLength(1);
+    expect(withFile.hasAttachment).toBe(true);
+    const link = data<{ url: string }>(
+      await guardian().get(`${base}/${leave.id}/attachment`).expect(200),
+    );
+    expect(link.url).toBeTruthy();
+
+    // Not another family's, nor under a sibling.
+    const sibling = `/api/portal/children/${students.s1}/leave/${leave.id}`;
+    const theirs = `/api/portal/children/${students.s3}/leave/${leave.id}`;
+    for (const [token, url] of [
+      [tokens.g, sibling],
+      [tokens.h, theirs],
+      [tokens.h, `${base}/${leave.id}`],
+    ] as const) {
+      await as(token, schools.a.org).get(`${url}/attachment`).expect(404);
+      await upload(token, `${url}/attachment`).expect(404);
+      await as(token, schools.a.org).post(`${url}/cancel`).expect(404);
+    }
+
+    const withdrawn = data<{ status: string }>(
+      await guardian().post(`${base}/${leave.id}/cancel`).expect(200),
+    );
+    expect(withdrawn.status).toBe('cancelled');
+    expect(
+      error(
+        await upload(tokens.g, `${base}/${leave.id}/attachment`).expect(409),
+      ).code,
+    ).toBe('LEAVE_NOT_PENDING');
+
+    // A rejected one shows the class teacher's words.
+    const second = data<Row>(
+      await guardian()
+        .post(base, { fromDate: today, reason: 'Wedding' })
+        .expect(201),
+    );
+    await admin()
+      .post(`/api/student-leaves/${second.id}/reject`, { note: 'Exam day' })
+      .expect(200);
+    const mine = data<Row[]>(await guardian().get(base).expect(200));
+    expect(mine).toMatchObject([
+      { id: second.id, status: 'rejected', decisionNote: 'Exam day' },
+      { id: leave.id, status: 'cancelled' },
+    ]);
   });
 
   it('logs every email with its status', async () => {
@@ -1090,5 +1234,69 @@ describe('Portal, notices and notifications (e2e)', () => {
       [schools.a.org.id, ids.guardianUser],
     );
     await guardian().post(`/api/notifications/${someone.id}/read`).expect(404);
+  });
+
+  it('shows a month of a child with its holidays, and the session so far', async () => {
+    await admin()
+      .post('/api/holidays', {
+        name: 'Founders day',
+        type: 'school',
+        dateFrom: `${Y - 1}-12-30`,
+        dateTo: `${Y}-01-01`,
+      })
+      .expect(201);
+    const month = async (key: string, value: string) =>
+      data<{
+        from: string;
+        to: string;
+        tally: { days: number; absent: number; percentage: number | null };
+        days: { date: string; countsAs: string }[];
+        holidays: { name: string }[];
+        session: { from: string; days: number } | null;
+      }>(
+        await guardian()
+          .get(
+            `/api/portal/children/${students[key]}/attendance?month=${value}`,
+          )
+          .expect(200),
+      );
+    const january = await month('s1', `${Y}-01`);
+    expect(january).toMatchObject({
+      from: `${Y}-01-01`,
+      to: `${Y}-01-31`,
+      session: { from: `${Y}-01-01` },
+    });
+    expect(january.holidays).toEqual([
+      {
+        name: 'Founders day',
+        nameBn: null,
+        dateFrom: `${Y - 1}-12-30`,
+        dateTo: `${Y}-01-01`,
+      },
+    ]);
+
+    // A register on the last school day: s1 is absent, s2 present.
+    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+    const day = weekday === 5 ? addDays(today, -1) : today;
+    const s1 = data<(Child & { enrollment: { id: string } })[]>(
+      await guardian().get('/api/portal/children').expect(200),
+    ).find((c) => c.studentId === students.s1)!;
+    await admin()
+      .put(`/api/attendance/sections/${ids.aA}?date=${day}`, {
+        records: [{ enrollmentId: s1.enrollment.id, status: 'absent' }],
+      })
+      .expect(200);
+    const absent = await month('s1', day.slice(0, 7));
+    expect(absent.tally).toMatchObject({ days: 1, absent: 1, percentage: 0 });
+    expect(absent.days).toMatchObject([{ date: day, countsAs: 'absent' }]);
+    expect(absent.session).toMatchObject({ days: 1 });
+    expect((await month('s2', day.slice(0, 7))).tally).toMatchObject({
+      days: 1,
+      percentage: 100,
+    });
+
+    await guardian()
+      .get(`/api/portal/children/${students.s1}/attendance?month=${Y}-13`)
+      .expect(400);
   });
 });

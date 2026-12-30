@@ -192,8 +192,10 @@ export class ResultService {
       await this.resultRepo.findPublishedForEnrollments(enrollmentIds)
     ).map((r) => ({
       id: r.id,
+      enrollmentId: r.enrollmentId,
       resultDefinitionId: r.resultDefinitionId,
       name: r.definition?.name ?? '',
+      percentage: r.percentage,
       gpa: r.gpa,
       grade: r.grade,
       passed: r.passed,

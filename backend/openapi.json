@@ -19596,7 +19596,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAttendanceDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -19629,7 +19636,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PortalResultsDto"
                 }
               }
             }
@@ -19753,7 +19760,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeeStatementDto"
+                  "$ref": "#/components/schemas/PortalFeesDto"
                 }
               }
             }
@@ -19782,6 +19789,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -19799,7 +19829,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/StudentLeaveRequest"
+                        "$ref": "#/components/schemas/PortalLeaveRequestDto"
                       }
                     },
                     "meta": {
@@ -19817,6 +19847,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "The child's leave requests, latest first.",
         "tags": [
           "Tenant / Portal"
         ]
@@ -19849,7 +19880,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudentLeaveRequest"
+                  "$ref": "#/components/schemas/PortalLeaveRequestDto"
                 }
               }
             }
@@ -19862,6 +19893,157 @@
           }
         ],
         "summary": "The class teacher approves or rejects it.",
+        "tags": [
+          "Tenant / Portal"
+        ]
+      }
+    },
+    "/api/portal/children/{id}/leave/{leaveId}/attachment": {
+      "post": {
+        "operationId": "portalAttachToLeave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leaveId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalLeaveRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Multipart `file` (image or PDF), while the request is pending.",
+        "tags": [
+          "Tenant / Portal"
+        ]
+      },
+      "get": {
+        "operationId": "portalLeaveAttachment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leaveId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadLinkDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "tags": [
+          "Tenant / Portal"
+        ]
+      }
+    },
+    "/api/portal/children/{id}/leave/{leaveId}/cancel": {
+      "post": {
+        "operationId": "portalCancelLeave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "leaveId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalLeaveRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Withdraws a pending request.",
         "tags": [
           "Tenant / Portal"
         ]
@@ -28591,11 +28773,17 @@
           "id": {
             "type": "string"
           },
+          "enrollmentId": {
+            "type": "string"
+          },
           "resultDefinitionId": {
             "type": "string"
           },
           "name": {
             "type": "string"
+          },
+          "percentage": {
+            "type": "number"
           },
           "gpa": {
             "type": "number",
@@ -28623,8 +28811,10 @@
         },
         "required": [
           "id",
+          "enrollmentId",
           "resultDefinitionId",
           "name",
+          "percentage",
           "gpa",
           "grade",
           "passed",
@@ -38525,6 +38715,458 @@
         },
         "required": [
           "orgId"
+        ]
+      },
+      "AttendanceTallyDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          }
+        },
+        "required": [
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage"
+        ]
+      },
+      "PortalAttendanceDayDto": {
+        "type": "object",
+        "properties": {
+          "countsAs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountsAs"
+              }
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "The school's own status code, e.g. `P`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "countsAs",
+          "date",
+          "status",
+          "label",
+          "labelBn"
+        ]
+      },
+      "PortalHolidayDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateFrom": {
+            "type": "string"
+          },
+          "dateTo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "nameBn",
+          "dateFrom",
+          "dateTo"
+        ]
+      },
+      "PortalAttendanceSessionDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "description": "Days with a record (taken registers)."
+          },
+          "present": {
+            "type": "number"
+          },
+          "absent": {
+            "type": "number"
+          },
+          "late": {
+            "type": "number"
+          },
+          "leave": {
+            "type": "number"
+          },
+          "halfDay": {
+            "type": "number"
+          },
+          "percentage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when there are no days to count."
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string",
+            "description": "Today, or the session's last day when it has ended."
+          }
+        },
+        "required": [
+          "days",
+          "present",
+          "absent",
+          "late",
+          "leave",
+          "halfDay",
+          "percentage",
+          "from",
+          "to"
+        ]
+      },
+      "PortalAttendanceDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First and last day of the month."
+          },
+          "to": {
+            "type": "string"
+          },
+          "tally": {
+            "description": "The month's days by kind, and its percentage.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceTallyDto"
+              }
+            ]
+          },
+          "days": {
+            "description": "Oldest first; days without a register are left out.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalAttendanceDayDto"
+            }
+          },
+          "holidays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalHolidayDto"
+            }
+          },
+          "session": {
+            "nullable": true,
+            "description": "Null when the session has no dates.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PortalAttendanceSessionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "tally",
+          "days",
+          "holidays",
+          "session"
+        ]
+      },
+      "PortalResultSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The exam's name, or the combined result's."
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "percentage": {
+            "type": "number"
+          },
+          "gpa": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when the class is graded without grade points."
+          },
+          "grade": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sessionName",
+          "className",
+          "percentage",
+          "gpa",
+          "grade",
+          "passed",
+          "publishedAt"
+        ]
+      },
+      "PortalResultsDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "RESULTS_HELD_FOR_DUES"
+            ]
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "The school holds results until overdue fees are paid."
+          },
+          "results": {
+            "description": "Latest published first; past sessions too. Empty while blocked.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalResultSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "reason",
+          "blocked",
+          "results"
+        ]
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "partially_paid",
+          "paid",
+          "cancelled"
+        ]
+      },
+      "PortalInvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Minor units, as are all amounts here."
+          },
+          "discount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "amount",
+          "discount"
+        ]
+      },
+      "PortalInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "description": "`YYYY-MM` billed."
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "netTotal": {
+            "type": "number",
+            "description": "What was billed, discounts taken off."
+          },
+          "adjustedTotal": {
+            "type": "number",
+            "description": "Waived or corrected since: lowers what is due (negative raises it)."
+          },
+          "paid": {
+            "type": "number",
+            "description": "Paid, refunds taken off."
+          },
+          "outstanding": {
+            "type": "number"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalInvoiceLineDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "number",
+          "period",
+          "dueDate",
+          "netTotal",
+          "adjustedTotal",
+          "paid",
+          "outstanding",
+          "lines"
+        ]
+      },
+      "PortalFeesDto": {
+        "type": "object",
+        "properties": {
+          "outstanding": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number",
+            "description": "The part of it past its due date."
+          },
+          "invoices": {
+            "description": "Oldest due first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalInvoiceDto"
+            }
+          },
+          "payments": {
+            "description": "Newest first; a guardian's payment can cover several children.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPaymentDto"
+            }
+          }
+        },
+        "required": [
+          "outstanding",
+          "overdue",
+          "invoices",
+          "payments"
+        ]
+      },
+      "StudentLeaveStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled"
+        ]
+      },
+      "PortalLeaveRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentLeaveStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "fromDate": {
+            "type": "string"
+          },
+          "toDate": {
+            "type": "string",
+            "description": "Inclusive."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "hasAttachment": {
+            "type": "boolean"
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the class teacher wrote with the decision."
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "fromDate",
+          "toDate",
+          "reason",
+          "hasAttachment",
+          "decisionNote",
+          "decidedAt",
+          "createdAt"
         ]
       },
       "PortalLeaveDto": {

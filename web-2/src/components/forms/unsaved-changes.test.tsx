@@ -7,10 +7,10 @@ import en from "../../../messages/en.json"
 
 import {
   resetUnsavedChanges,
-  UnsavedChangesDialog,
   useLeaveGuard,
   useUnsavedChanges,
 } from "./unsaved-changes"
+import { UnsavedChangesDialog } from "./unsaved-changes-dialog"
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))

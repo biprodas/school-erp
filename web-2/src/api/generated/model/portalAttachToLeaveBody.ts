@@ -6,4 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PortalResults200 = { [key: string]: unknown };
+export type PortalAttachToLeaveBody = {
+  file: Blob | File;
+};

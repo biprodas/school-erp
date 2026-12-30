@@ -7,7 +7,7 @@
  */
 import type { InvoiceKind } from './invoiceKind';
 import type { InvoiceLine } from './invoiceLine';
-import type { InvoiceStatus } from './invoiceStatus';
+import type { InvoiceStatusProperty } from './invoiceStatusProperty';
 import type { Organization } from './organization';
 import type { Student } from './student';
 import type { StudentEnrollment } from './studentEnrollment';
@@ -25,7 +25,7 @@ export interface Invoice {
   period: string;
   issueDate: string;
   dueDate: string;
-  status: InvoiceStatus;
+  status: InvoiceStatusProperty;
   total: number;
   discountTotal: number;
   fineTotal: number;

@@ -25,22 +25,26 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  FeeStatementDto,
+  DownloadLinkDto,
   Job,
   NoticeFeedItemDto,
+  PortalAttachToLeaveBody,
+  PortalAttendanceDto,
   PortalAttendanceParams,
   PortalChildren200Item,
+  PortalFeesDto,
   PortalHandoffDto,
   PortalLeaveDto,
+  PortalLeaveRequestDto,
   PortalLeaves200,
+  PortalLeavesParams,
   PortalNoticesFeed200,
   PortalNoticesFeedParams,
   PortalReceiptPdfDto,
-  PortalResults200,
+  PortalResultsDto,
   ReportCardLinkDto,
   ResultRowDto,
-  StatementPaymentDto,
-  StudentLeaveRequest
+  StatementPaymentDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -471,9 +475,9 @@ export const getPortalAttendanceUrl = (id: string,
 }
 
 export const portalAttendance = async (id: string,
-    params?: PortalAttendanceParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    params?: PortalAttendanceParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalAttendanceDto> => {
 
-  return orvalFetch<void>(getPortalAttendanceUrl(id,params),
+  return orvalFetch<PortalAttendanceDto>(getPortalAttendanceUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -571,9 +575,9 @@ export const getPortalResultsUrl = (id: string,) => {
   return `/api/portal/children/${id}/results`
 }
 
-export const portalResults = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalResults200> => {
+export const portalResults = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalResultsDto> => {
 
-  return orvalFetch<PortalResults200>(getPortalResultsUrl(id),
+  return orvalFetch<PortalResultsDto>(getPortalResultsUrl(id),
   {
     ...options,
     method: 'GET'
@@ -872,9 +876,9 @@ export const getPortalFeesUrl = (id: string,) => {
 /**
  * @summary Invoices and the balance.
  */
-export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<FeeStatementDto> => {
+export const portalFees = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalFeesDto> => {
 
-  return orvalFetch<FeeStatementDto>(getPortalFeesUrl(id),
+  return orvalFetch<PortalFeesDto>(getPortalFeesUrl(id),
   {
     ...options,
     method: 'GET'
@@ -962,17 +966,29 @@ export function usePortalFees<TData = Awaited<ReturnType<typeof portalFees>>, TE
 
 
 
-export const getPortalLeavesUrl = (id: string,) => {
+export const getPortalLeavesUrl = (id: string,
+    params?: PortalLeavesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/portal/children/${id}/leave`
+  return stringifiedParams.length > 0 ? `/api/portal/children/${id}/leave?${stringifiedParams}` : `/api/portal/children/${id}/leave`
 }
 
-export const portalLeaves = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalLeaves200> => {
+/**
+ * @summary The child's leave requests, latest first.
+ */
+export const portalLeaves = async (id: string,
+    params?: PortalLeavesParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalLeaves200> => {
 
-  return orvalFetch<PortalLeaves200>(getPortalLeavesUrl(id),
+  return orvalFetch<PortalLeaves200>(getPortalLeavesUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -985,24 +1001,26 @@ export const portalLeaves = async (id: string, options?: Parameters<typeof orval
 
 
 
-export const getPortalLeavesQueryKey = (id: string,) => {
+export const getPortalLeavesQueryKey = (id: string,
+    params?: PortalLeavesParams,) => {
     const queryKey = [
-    `/api/portal/children/${id}/leave`
+    `/api/portal/children/${id}/leave`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof portalLeaves>>, ErrorType<unknown>>;
     }
 
 
-export const getPortalLeavesQueryOptions = <TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+export const getPortalLeavesQueryOptions = <TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(id: string,
+    params?: PortalLeavesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPortalLeavesQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getPortalLeavesQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalLeaves>>> = ({ signal }) => portalLeaves(id, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalLeaves>>> = ({ signal }) => portalLeaves(id,params, { signal, ...requestOptions });
 
 
 
@@ -1015,8 +1033,10 @@ export type PortalLeavesQueryResult = NonNullable<Awaited<ReturnType<typeof port
 export type PortalLeavesQueryError = ErrorType<unknown>
 
 
+/** @summary The child's leave requests, latest first. */
 export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>> & Pick<
+ id: string,
+    params: undefined |  PortalLeavesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof portalLeaves>>,
           TError,
@@ -1025,8 +1045,10 @@ export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaves>>, TError> }
+/** @summary The child's leave requests, latest first. */
 export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>> & Pick<
+ id: string,
+    params?: PortalLeavesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof portalLeaves>>,
           TError,
@@ -1035,16 +1057,20 @@ export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaves>>, TError> }
+/** @summary The child's leave requests, latest first. */
 export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ id: string,
+    params?: PortalLeavesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaves>>, TError> }
+/** @summary The child's leave requests, latest first. */
 export function usePortalLeaves<TData = Awaited<ReturnType<typeof portalLeaves>>, TError = ErrorType<unknown>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ id: string,
+    params?: PortalLeavesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaves>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaves>>, TError> } {
 
-  const queryOptions = getPortalLeavesQueryOptions(id,options)
+  const queryOptions = getPortalLeavesQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaves>>, TError> };
 
@@ -1068,9 +1094,9 @@ export const getPortalApplyLeaveUrl = (id: string,) => {
  * @summary The class teacher approves or rejects it.
  */
 export const portalApplyLeave = async (id: string,
-    portalLeaveDto: PortalLeaveDto, options?: Parameters<typeof orvalFetch>[1]): Promise<StudentLeaveRequest> => {
+    portalLeaveDto: PortalLeaveDto, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalLeaveRequestDto> => {
 
-  return orvalFetch<StudentLeaveRequest>(getPortalApplyLeaveUrl(id),
+  return orvalFetch<PortalLeaveRequestDto>(getPortalApplyLeaveUrl(id),
   {
     ...options,
     method: 'POST',
@@ -1127,6 +1153,257 @@ export const usePortalApplyLeave = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getPortalApplyLeaveMutationOptions(options), queryClient);
+    }
+    export const getPortalAttachToLeaveUrl = (id: string,
+    leaveId: string,) => {
+
+
+
+
+  return `/api/portal/children/${id}/leave/${leaveId}/attachment`
+}
+
+/**
+ * @summary Multipart `file` (image or PDF), while the request is pending.
+ */
+export const portalAttachToLeave = async (id: string,
+    leaveId: string,
+    portalAttachToLeaveBody: PortalAttachToLeaveBody, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalLeaveRequestDto> => {
+    const formData = new FormData();
+formData.append(`file`, portalAttachToLeaveBody.file);
+
+  return orvalFetch<PortalLeaveRequestDto>(getPortalAttachToLeaveUrl(id,leaveId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getPortalAttachToLeaveMutationKey = () => ['portalAttachToLeave'] as const;
+
+export const getPortalAttachToLeaveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalAttachToLeave>>, TError,PortalAttachToLeaveMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof portalAttachToLeave>>, TError,PortalAttachToLeaveMutationVariables, TContext> => {
+
+const mutationKey = getPortalAttachToLeaveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof portalAttachToLeave>>, PortalAttachToLeaveMutationVariables> = (props) => {
+          const {id,leaveId,data} = props ?? {};
+
+          return  portalAttachToLeave(id,leaveId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PortalAttachToLeaveMutationResult = NonNullable<Awaited<ReturnType<typeof portalAttachToLeave>>>
+    export type PortalAttachToLeaveMutationBody = PortalAttachToLeaveBody
+    export type PortalAttachToLeaveMutationError = ErrorType<unknown>
+    export type PortalAttachToLeaveMutationVariables = {id: string;leaveId: string;data: PortalAttachToLeaveBody}
+
+    /** @summary Multipart `file` (image or PDF), while the request is pending. */
+export const usePortalAttachToLeave = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalAttachToLeave>>, TError,PortalAttachToLeaveMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof portalAttachToLeave>>,
+        TError,
+        PortalAttachToLeaveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPortalAttachToLeaveMutationOptions(options), queryClient);
+    }
+    export const getPortalLeaveAttachmentUrl = (id: string,
+    leaveId: string,) => {
+
+
+
+
+  return `/api/portal/children/${id}/leave/${leaveId}/attachment`
+}
+
+export const portalLeaveAttachment = async (id: string,
+    leaveId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DownloadLinkDto> => {
+
+  return orvalFetch<DownloadLinkDto>(getPortalLeaveAttachmentUrl(id,leaveId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPortalLeaveAttachmentQueryKey = (id: string,
+    leaveId: string,) => {
+    const queryKey = [
+    `/api/portal/children/${id}/leave/${leaveId}/attachment`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, ErrorType<unknown>>;
+    }
+
+
+export const getPortalLeaveAttachmentQueryOptions = <TData = Awaited<ReturnType<typeof portalLeaveAttachment>>, TError = ErrorType<unknown>>(id: string,
+    leaveId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPortalLeaveAttachmentQueryKey(id,leaveId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalLeaveAttachment>>> = ({ signal }) => portalLeaveAttachment(id,leaveId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && leaveId !== null && leaveId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> }
+}
+
+export type PortalLeaveAttachmentQueryResult = NonNullable<Awaited<ReturnType<typeof portalLeaveAttachment>>>
+export type PortalLeaveAttachmentQueryError = ErrorType<unknown>
+
+
+export function usePortalLeaveAttachment<TData = Awaited<ReturnType<typeof portalLeaveAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    leaveId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof portalLeaveAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof portalLeaveAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> }
+export function usePortalLeaveAttachment<TData = Awaited<ReturnType<typeof portalLeaveAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    leaveId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof portalLeaveAttachment>>,
+          TError,
+          Awaited<ReturnType<typeof portalLeaveAttachment>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> }
+export function usePortalLeaveAttachment<TData = Awaited<ReturnType<typeof portalLeaveAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    leaveId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> }
+export function usePortalLeaveAttachment<TData = Awaited<ReturnType<typeof portalLeaveAttachment>>, TError = ErrorType<unknown>>(
+ id: string,
+    leaveId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof portalLeaveAttachment>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> } {
+
+  const queryOptions = getPortalLeaveAttachmentQueryOptions(id,leaveId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof portalLeaveAttachment>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getPortalCancelLeaveUrl = (id: string,
+    leaveId: string,) => {
+
+
+
+
+  return `/api/portal/children/${id}/leave/${leaveId}/cancel`
+}
+
+/**
+ * @summary Withdraws a pending request.
+ */
+export const portalCancelLeave = async (id: string,
+    leaveId: string, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalLeaveRequestDto> => {
+
+  return orvalFetch<PortalLeaveRequestDto>(getPortalCancelLeaveUrl(id,leaveId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPortalCancelLeaveMutationKey = () => ['portalCancelLeave'] as const;
+
+export const getPortalCancelLeaveMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalCancelLeave>>, TError,PortalCancelLeaveMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof portalCancelLeave>>, TError,PortalCancelLeaveMutationVariables, TContext> => {
+
+const mutationKey = getPortalCancelLeaveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof portalCancelLeave>>, PortalCancelLeaveMutationVariables> = (props) => {
+          const {id,leaveId} = props ?? {};
+
+          return  portalCancelLeave(id,leaveId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PortalCancelLeaveMutationResult = NonNullable<Awaited<ReturnType<typeof portalCancelLeave>>>
+
+    export type PortalCancelLeaveMutationError = ErrorType<unknown>
+    export type PortalCancelLeaveMutationVariables = {id: string;leaveId: string}
+
+    /** @summary Withdraws a pending request. */
+export const usePortalCancelLeave = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalCancelLeave>>, TError,PortalCancelLeaveMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof portalCancelLeave>>,
+        TError,
+        PortalCancelLeaveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPortalCancelLeaveMutationOptions(options), queryClient);
     }
     export const getPortalPaymentsUrl = () => {
 

@@ -1,56 +1,33 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import {
-  CalendarCheckIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  CircleDashedIcon,
-  CircleXIcon,
-  ClockIcon,
-  PinIcon,
-  PlaneIcon,
-  UsersIcon,
-  WalletIcon,
-} from "lucide-react"
+import { CalendarCheckIcon, PinIcon, PlaneIcon, WalletIcon } from "lucide-react"
+import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
 import {
   childDashboardQuery,
   childName,
   type ChildDashboard,
-  type CountsAs,
 } from "~/features/portal/api"
-import { Alert, AlertDescription } from "~/components/ui/alert"
 import { Badge } from "~/components/ui/badge"
-import { Button } from "~/components/ui/button"
+import { buttonVariants } from "~/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "~/components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty"
 import { Skeleton } from "~/components/ui/skeleton"
 import { StatGrid, StatTile } from "~/features/dashboard/components/stat-tile"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
+import { cn } from "~/lib/utils"
 
+import { withChild } from "../portal-nav"
 import { useSelectedChild } from "../use-selected-child"
-
-const STATUS_ICONS: Record<CountsAs, React.ReactNode> = {
-  present: <CircleCheckIcon />,
-  absent: <CircleXIcon />,
-  late: <ClockIcon />,
-  leave: <PlaneIcon />,
-  half_day: <CircleDashedIcon />,
-}
+import { LoadFailed, NoChildren, STATUS_ICONS } from "./portal-states"
 
 /**
  * `/student`: the selected child's day at a glance (`GET
@@ -58,28 +35,11 @@ const STATUS_ICONS: Record<CountsAs, React.ReactNode> = {
  * far, dues, upcoming exams and the latest notices.
  */
 export function ChildHome() {
-  const t = useTranslations("portal")
   const { children, child } = useSelectedChild()
 
   if (children.isPending) return <HomeSkeleton />
   if (children.isError) return <LoadFailed retry={children.refetch} />
-  if (!child) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <UsersIcon />
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1 className="font-display text-xl font-semibold">
-              {t("noChildrenTitle")}
-            </h1>
-          </EmptyTitle>
-          <EmptyDescription>{t("noChildrenBody")}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    )
-  }
+  if (!child) return <NoChildren />
   // Keyed: another child starts from their own loading state.
   return <ChildSummary key={child.studentId} studentId={child.studentId} />
 }
@@ -114,6 +74,18 @@ function Summary({ data }: { data: ChildDashboard }) {
             .filter(Boolean)
             .join(" · ")}
         </p>
+        {child.enrollment && (
+          <Link
+            href={withChild("/student/attendance/leave", child.studentId)}
+            className={buttonVariants({
+              variant: "outline",
+              className: "mt-2 self-start",
+            })}
+          >
+            <PlaneIcon data-icon="inline-start" />
+            {t("leave")}
+          </Link>
+        )}
       </header>
 
       <StatGrid>
@@ -206,6 +178,16 @@ function Summary({ data }: { data: ChildDashboard }) {
               <h2>{t("noticesTitle")}</h2>
             </CardTitle>
             <CardDescription>{t("noticesDescription")}</CardDescription>
+            {data.notices.length > 0 && (
+              <CardAction>
+                <Link
+                  href={withChild("/student/notices", child.studentId)}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  {t("allNotices")}
+                </Link>
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent>
             {data.notices.length ? (
@@ -213,24 +195,31 @@ function Summary({ data }: { data: ChildDashboard }) {
                 {data.notices.map((notice) => (
                   <li
                     key={notice.id}
-                    className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0"
+                    className="relative flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0"
                   >
                     <span className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={
-                          notice.read ? "font-normal" : "font-semibold"
-                        }
+                      {/* The whole row opens it: the link covers the row. */}
+                      <Link
+                        href={withChild(
+                          `/student/notices?notice=${notice.id}`,
+                          child.studentId
+                        )}
+                        prefetch={false}
+                        className={cn(
+                          "min-w-0 rounded-md break-words outline-none after:absolute after:inset-0 hover:underline focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/50",
+                          !notice.read && "font-semibold"
+                        )}
                       >
                         {notice.title}
-                      </span>
+                        {!notice.read && (
+                          <span className="sr-only"> {t("unread")}</span>
+                        )}
+                      </Link>
                       {notice.pinned && (
                         <Badge variant="secondary">
                           <PinIcon aria-hidden />
                           {t("pinned")}
                         </Badge>
-                      )}
-                      {!notice.read && (
-                        <span className="sr-only">{t("unread")}</span>
                       )}
                     </span>
                     <span className="line-clamp-2 text-sm text-muted-foreground">
@@ -263,20 +252,5 @@ function HomeSkeleton() {
       </div>
       <Skeleton className="h-48 rounded-xl" />
     </div>
-  )
-}
-
-function LoadFailed({ retry }: { retry: () => unknown }) {
-  const t = useTranslations("portal")
-  return (
-    <Alert variant="destructive" role="alert">
-      <CircleAlertIcon />
-      <AlertDescription className="flex flex-col items-start gap-2">
-        {t("loadFailed")}
-        <Button variant="outline" size="sm" onClick={() => void retry()}>
-          {t("retry")}
-        </Button>
-      </AlertDescription>
-    </Alert>
   )
 }

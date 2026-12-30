@@ -54,6 +54,16 @@ export const leaveSchema = z
   )
 export type LeaveForm = z.input<typeof leaveSchema>
 
+/** A family's own request (the portal): the child is already chosen. */
+export const portalLeaveSchema = z
+  .object({ fromDate: date, toDate: optionalDate, reason: required(1000) })
+  .check(
+    z.refine((v) => ends({ from: v.fromDate, to: v.toDate }), {
+      ...message("endBeforeStart"),
+      path: ["toDate"],
+    })
+  )
+
 export const HOLIDAY_TYPES = ["public", "school", "religious"] as const
 
 /** A holiday: one day or a range, for the school or some classes. */

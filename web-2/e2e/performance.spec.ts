@@ -161,4 +161,46 @@ test("the portal on Fast 3G", async ({ page, browser }) => {
   })
   report("/student", result)
   await checkBudgets(result)
+
+  const notices = await coldLoad(page, school.url("/student/notices"), () =>
+    expect(page.getByText("No notices for you")).toBeVisible({
+      timeout: 30_000,
+    })
+  )
+  report("/student/notices", notices)
+  await checkBudgets(notices)
+
+  const attendance = await coldLoad(
+    page,
+    school.url("/student/attendance"),
+    () =>
+      expect(
+        page.getByText("No attendance has been taken this month.")
+      ).toBeVisible({ timeout: 30_000 })
+  )
+  report("/student/attendance", attendance)
+  await checkBudgets(attendance)
+
+  const results = await coldLoad(page, school.url("/student/results"), () =>
+    expect(page.getByText("No results yet")).toBeVisible({ timeout: 30_000 })
+  )
+  report("/student/results", results)
+  await checkBudgets(results)
+
+  const fees = await coldLoad(page, school.url("/student/fees"), () =>
+    expect(page.getByText("Nothing due")).toBeVisible({ timeout: 30_000 })
+  )
+  report("/student/fees", fees)
+  await checkBudgets(fees)
+
+  const leave = await coldLoad(
+    page,
+    school.url("/student/attendance/leave"),
+    () =>
+      expect(page.getByText("No leave requests")).toBeVisible({
+        timeout: 30_000,
+      })
+  )
+  report("/student/attendance/leave", leave)
+  await checkBudgets(leave)
 })

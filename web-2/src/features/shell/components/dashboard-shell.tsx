@@ -18,7 +18,7 @@ import type { SessionUser } from "~/lib/auth/types"
 import { AppSidebar } from "./app-sidebar"
 import { NavBreadcrumb } from "./nav-breadcrumb"
 import { UserMenu } from "./user-menu"
-import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes"
+import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes-dialog"
 import { JobWatcher } from "~/features/jobs/jobs"
 
 /**

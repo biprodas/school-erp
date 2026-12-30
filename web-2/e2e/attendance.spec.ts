@@ -4,6 +4,7 @@ import {
   createSchool,
   openSchool,
   ownerPage,
+  schoolDay,
   seedSchool,
   settle,
 } from "./support/school"
@@ -11,15 +12,6 @@ import { expect, expectAccessible, test } from "./support/test"
 
 // F3 (doc/frontend-feature-plan.md 6): taking a section's attendance, and
 // a change to a saved status that needs a reason.
-
-/** Today, or Thursday when today is the default weekend day (Friday). */
-function schoolDay(): string {
-  const day = today()
-  const date = new Date(`${day}T00:00:00Z`)
-  if (date.getUTCDay() !== 5) return day
-  date.setUTCDate(date.getUTCDate() - 1)
-  return date.toISOString().slice(0, 10)
-}
 
 test("a section's attendance is taken, then corrected with a reason", async ({
   page,

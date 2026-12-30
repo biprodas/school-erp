@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PaginationMeta } from './paginationMeta';
-import type { StudentLeaveRequest } from './studentLeaveRequest';
+import type { PortalLeaveRequestDto } from './portalLeaveRequestDto';
 
 export type PortalLeaves200 = {
-  items: StudentLeaveRequest[];
+  items: PortalLeaveRequestDto[];
   meta: PaginationMeta;
 };
