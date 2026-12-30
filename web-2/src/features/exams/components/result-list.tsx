@@ -22,16 +22,19 @@ import { SessionPicker } from "~/features/pickers/pickers"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { isApiError } from "~/lib/api/errors"
 
-import { byClass, phaseOf, resultHref } from "../results"
+import { byClass, phaseOf, resultHref, type ResultsView } from "../results"
 import { CombineSheet } from "./combine-sheet"
 import { Loading, Note, PhaseBadge, Problem } from "./result-bits"
 
 /** A session's results by class: each exam's own, and combined ones. */
 export function ResultList({
   session,
+  view,
   onSession,
 }: {
   session: string | null
+  /** The sheet to open a result on. */
+  view: ResultsView | null
   onSession: (id: string | null) => void
 }) {
   const t = useTranslations("exams.results")
@@ -108,7 +111,7 @@ export function ResultList({
               <ul className="divide-y">
                 {items.map((definition) => (
                   <li key={definition.id}>
-                    <ResultLink definition={definition} />
+                    <ResultLink definition={definition} view={view} />
                   </li>
                 ))}
               </ul>
@@ -127,7 +130,13 @@ export function ResultList({
   )
 }
 
-function ResultLink({ definition }: { definition: ResultDefinitionViewDto }) {
+function ResultLink({
+  definition,
+  view,
+}: {
+  definition: ResultDefinitionViewDto
+  view: ResultsView | null
+}) {
   const t = useTranslations("exams.results")
   const f = useSchoolFormat()
   const { status, exams } = definition
@@ -135,7 +144,7 @@ function ResultLink({ definition }: { definition: ResultDefinitionViewDto }) {
   const unopened = exams.filter((e) => e.sheets === 0)
   return (
     <Link
-      href={resultHref(definition.academicYearId, definition.id)}
+      href={resultHref(definition.academicYearId, definition.id, view)}
       className="flex items-center gap-3 px-4 py-3 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
     >
       <span className="flex min-w-0 flex-1 flex-col">

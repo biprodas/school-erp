@@ -28,35 +28,16 @@ import type {
   SettingsSection,
   SignerRole,
 } from '../settings.types';
+import {
+  DisplaySettingsDto,
+  OrganizationSettingsDto,
+  SchoolSettingsDto,
+} from '../dto/settings-response.dto';
 import { UpdateOrganizationSettingsDto } from '../dto/update-organization-settings.dto';
+import { letterheadOf } from '../letterhead';
+import type { Letterhead } from '~/shared/pdf/letterhead';
 import { localDate } from '~/shared/dates/local-date';
 import { StoredFileWithUrlDto } from '~/common/dto/stored-file.dto';
-
-/** The school's own fields on `organizations`, as settings show them. */
-export interface OrganizationSettingsView {
-  id: string;
-  name: string;
-  slug: string;
-  type: Organization['type'];
-  status: Organization['status'];
-  eiin: string | null;
-  listedInDirectory: boolean;
-  logoFileId: string | null;
-  trialEndsAt: Date | null;
-  onboardingCompletedAt: Date | null;
-}
-
-export interface SettingsView extends OrgSettingsValues {
-  organization: OrganizationSettingsView;
-  /** Signed, short-lived download URLs of the branding files. */
-  files: {
-    logoUrl: string | null;
-    principalSignatureUrl: string | null;
-    examControllerSignatureUrl: string | null;
-    homeHeroImageUrl: string | null;
-    homePrincipalPhotoUrl: string | null;
-  };
-}
 
 /** The profile field holding each signer's uploaded signature. */
 const SIGNATURE_FIELD = {
@@ -73,16 +54,7 @@ const HOME_IMAGE_FIELD = {
   keyof OrgSettingsValues['profile']['homePage']
 >;
 
-/** What every signed-in member may read: enough to brand and format pages. */
-export interface DisplaySettings {
-  name: string;
-  nameBn: string | null;
-  logoUrl: string | null;
-  colors: OrgSettingsValues['profile']['colors'];
-  locale: OrgSettingsValues['locale'];
-}
-
-const orgView = (org: Organization): OrganizationSettingsView => ({
+const orgView = (org: Organization): OrganizationSettingsDto => ({
   id: org.id,
   name: org.name,
   slug: org.slug,
@@ -150,7 +122,7 @@ export class SettingsService {
   }
 
   /** `GET /settings`: the sections plus the organization fields and files. */
-  async getAll(): Promise<SettingsView> {
+  async getAll(): Promise<SchoolSettingsDto> {
     const [values, org] = [await this.get(), await this.findOrganization()];
     return {
       organization: orgView(org),
@@ -173,7 +145,7 @@ export class SettingsService {
     };
   }
 
-  async getDisplay(): Promise<DisplaySettings> {
+  async getDisplay(): Promise<DisplaySettingsDto> {
     const [values, org] = [await this.get(), await this.findOrganization()];
     return {
       name: org.name,
@@ -208,7 +180,7 @@ export class SettingsService {
   /** `PATCH /settings/organization`. */
   async updateOrganization(
     dto: UpdateOrganizationSettingsDto,
-  ): Promise<OrganizationSettingsView> {
+  ): Promise<OrganizationSettingsDto> {
     const { org } = await this.changeOrganization((org) => {
       if (dto.name !== undefined) org.name = dto.name;
       if (dto.type !== undefined) org.type = dto.type;
@@ -344,7 +316,7 @@ export class SettingsService {
    */
   private changeOrganization(
     apply: (org: Organization) => void,
-  ): Promise<{ before: OrganizationSettingsView; org: Organization }> {
+  ): Promise<{ before: OrganizationSettingsDto; org: Organization }> {
     return this.organizations.manager.transaction(async (manager) => {
       const org = await manager.findOne(Organization, {
         where: { id: this.ds.orgId },
@@ -379,9 +351,16 @@ export class SettingsService {
     return images;
   }
 
-  /** The school's logo as a data URI, for PDFs (null when not set). */
-  async logoImage(): Promise<string | null> {
-    return this.dataUri((await this.findOrganization()).logoFileId);
+  /** The heading and footer of the school's PDFs (the `letterhead` partial). */
+  async letterhead(): Promise<Letterhead> {
+    const [profile, org] = [
+      await this.getSection('profile'),
+      await this.findOrganization(),
+    ];
+    const logo = profile.letterhead.showLogo
+      ? await this.dataUri(org.logoFileId)
+      : null;
+    return letterheadOf(org, profile, logo);
   }
 
   /** Null when there is no file, or it can't be read. */
@@ -423,8 +402,8 @@ export class SettingsService {
   }
 
   private recordOrganization(
-    before: OrganizationSettingsView,
-    after: OrganizationSettingsView,
+    before: OrganizationSettingsDto,
+    after: OrganizationSettingsDto,
   ): Promise<void> {
     return this.audit.record({
       action: AUDIT_ACTIONS.SETTINGS_UPDATED,

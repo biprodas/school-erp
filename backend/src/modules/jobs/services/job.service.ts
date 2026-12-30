@@ -67,6 +67,14 @@ export class JobService {
     return job;
   }
 
+  /**
+   * The school's newest jobs of one type, whoever started them: the caller
+   * checks that the user may see them all.
+   */
+  latest(type: string, take: number): Promise<Job[]> {
+    return this.jobRepo.findLatest(type, take);
+  }
+
   /** `GET /jobs/:id`: the job plus a signed URL for its file, if any. */
   async viewForCurrentUser(id: string): Promise<JobDetailDto> {
     const job = await this.findForCurrentUser(id);

@@ -15,6 +15,8 @@ import { expect, expectAccessible, test } from "./support/test"
 // admin pages are checked where those flows pass through them.
 
 test("public pages", async ({ page }) => {
+  // Eleven pages, each scanned in light and dark.
+  test.slow()
   const school = await createSchool("a11y-public")
   const pages = [
     onHost(null, "/"),

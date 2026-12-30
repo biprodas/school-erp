@@ -30,8 +30,7 @@ export class DataExportJob {
         buffer,
         originalName: `${org.slug}-export-${manifest.exportedAt.slice(0, 10)}.zip`,
       });
-      if (payload.trackingId)
-        await exporter.notifyRequester(payload.trackingId, org.slug);
+      await exporter.notifyRequester(org.slug);
       return {
         fileId: stored.id,
         result: {

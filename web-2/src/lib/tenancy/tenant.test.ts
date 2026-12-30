@@ -65,6 +65,15 @@ describe("lookupTenant", () => {
     })
   })
 
+  it("carries the school's primary domain", async () => {
+    fetchMock.mockResolvedValue(
+      ok({ slug: "acme", name: "Acme", primaryHost: "erp.acme-school.com" })
+    )
+    await expect(lookup(school)).resolves.toMatchObject({
+      primaryHost: "erp.acme-school.com",
+    })
+  })
+
   it("caches answers, not-found included, for a minute", async () => {
     vi.useFakeTimers()
     fetchMock.mockResolvedValue(json({ success: false, statusCode: 404 }, 404))

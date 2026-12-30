@@ -12,18 +12,10 @@ import { FormField } from "~/components/forms/form-field"
 import { FormSelect } from "~/components/forms/form-select"
 import { FormSheet } from "~/components/forms/form-sheet"
 import { useMutationForm } from "~/components/forms/use-mutation-form"
-import { Button } from "~/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog"
 import { NativeSelectOption } from "~/components/ui/native-select"
 import { allows } from "~/features/access/permissions"
 import { usePermissions } from "~/features/access/use-permissions"
+import { InviteResultDialog } from "~/features/members/components/invite-result-dialog"
 import { invalidateApi } from "~/lib/api/invalidate"
 
 const inviteSchema = z.object({ roleId: z.string() })
@@ -136,60 +128,13 @@ export function InviteSheet({
       </FormSheet>
       <InviteResultDialog
         result={result}
-        employee={employee}
+        person={{
+          name: employee.fullName,
+          email: employee.email,
+          phone: employee.phone,
+        }}
         onClose={() => setResult(null)}
       />
     </>
-  )
-}
-
-/** What happened: a link sent, a slip password to hand over, or added. */
-function InviteResultDialog({
-  result,
-  employee,
-  onClose,
-}: {
-  result: InviteResultDto | null
-  employee: EmployeeDetailDto
-  onClose: () => void
-}) {
-  const t = useTranslations("staff.invite")
-  return (
-    <Dialog
-      open={result !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("doneTitle")}</DialogTitle>
-          <DialogDescription>
-            {result?.delivery === "email"
-              ? t("sentEmail", { email: employee.email ?? "" })
-              : result?.delivery === "slip"
-                ? t("slipReady", { name: employee.fullName })
-                : t("existingAccount", { name: employee.fullName })}
-          </DialogDescription>
-        </DialogHeader>
-        {result?.temporaryPassword && (
-          <div className="flex flex-col gap-1 rounded-lg border p-3">
-            <span className="text-muted-foreground">
-              {t("slipFor", { phone: employee.phone ?? "" })}
-            </span>
-            <span
-              className="font-mono text-lg tracking-wider"
-              aria-label={t("temporaryPassword")}
-            >
-              {result.temporaryPassword}
-            </span>
-            <span className="text-muted-foreground">{t("slipHint")}</span>
-          </div>
-        )}
-        <DialogFooter>
-          <Button onClick={onClose}>{t("close")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }

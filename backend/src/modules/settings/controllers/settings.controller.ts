@@ -39,6 +39,20 @@ import {
   UpdateResultsSettingsDto,
   UpdateSecuritySettingsDto,
 } from '../dto/update-workflow-settings.dto';
+import {
+  AttendanceSettingsDto,
+  DisplaySettingsDto,
+  FeesSettingsDto,
+  LocaleSettingsDto,
+  NotificationSettingsDto,
+  NumberingSettingsDto,
+  OrganizationSettingsDto,
+  PortalSettingsDto,
+  ProfileSettingsDto,
+  ResultsSettingsDto,
+  SchoolSettingsDto,
+  SecuritySettingsDto,
+} from '../dto/settings-response.dto';
 import { SettingsService } from '../services/settings.service';
 import {
   HOME_IMAGES,
@@ -89,84 +103,102 @@ export class SettingsController {
   @Get()
   @RequirePermissions(PERMISSIONS.SETTINGS_READ)
   @ResponseMessage('Settings')
-  findAll() {
+  findAll(): Promise<SchoolSettingsDto> {
     return this.settings.getAll();
   }
 
   /** Name, logo, colors and locale, for every signed-in member. */
   @Get('display')
   @ResponseMessage('Display settings')
-  display() {
+  display(): Promise<DisplaySettingsDto> {
     return this.settings.getDisplay();
   }
 
   @Patch('organization')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Organization updated')
-  updateOrganization(@Body() dto: UpdateOrganizationSettingsDto) {
+  updateOrganization(
+    @Body() dto: UpdateOrganizationSettingsDto,
+  ): Promise<OrganizationSettingsDto> {
     return this.settings.updateOrganization(dto);
   }
 
   @Patch('profile')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Profile settings updated')
-  updateProfile(@Body() dto: UpdateProfileSettingsDto) {
+  updateProfile(
+    @Body() dto: UpdateProfileSettingsDto,
+  ): Promise<ProfileSettingsDto> {
     return this.settings.updateSection('profile', dto);
   }
 
   @Patch('locale')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Locale settings updated')
-  updateLocale(@Body() dto: UpdateLocaleSettingsDto) {
+  updateLocale(
+    @Body() dto: UpdateLocaleSettingsDto,
+  ): Promise<LocaleSettingsDto> {
     return this.settings.updateSection('locale', dto);
   }
 
   @Patch('numbering')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Numbering settings updated')
-  updateNumbering(@Body() dto: UpdateNumberingSettingsDto) {
+  updateNumbering(
+    @Body() dto: UpdateNumberingSettingsDto,
+  ): Promise<NumberingSettingsDto> {
     return this.settings.updateSection('numbering', dto);
   }
 
   @Patch('portal')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Portal settings updated')
-  updatePortal(@Body() dto: UpdatePortalSettingsDto) {
+  updatePortal(
+    @Body() dto: UpdatePortalSettingsDto,
+  ): Promise<PortalSettingsDto> {
     return this.settings.updateSection('portal', dto);
   }
 
   @Patch('results')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Results settings updated')
-  updateResults(@Body() dto: UpdateResultsSettingsDto) {
+  updateResults(
+    @Body() dto: UpdateResultsSettingsDto,
+  ): Promise<ResultsSettingsDto> {
     return this.settings.updateSection('results', dto);
   }
 
   @Patch('attendance')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Attendance settings updated')
-  updateAttendance(@Body() dto: UpdateAttendanceSettingsDto) {
+  updateAttendance(
+    @Body() dto: UpdateAttendanceSettingsDto,
+  ): Promise<AttendanceSettingsDto> {
     return this.settings.updateSection('attendance', dto);
   }
 
   @Patch('fees')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Fee settings updated')
-  updateFees(@Body() dto: UpdateFeesSettingsDto) {
+  updateFees(@Body() dto: UpdateFeesSettingsDto): Promise<FeesSettingsDto> {
     return this.settings.updateSection('fees', dto);
   }
 
   @Patch('notifications')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Notification settings updated')
-  updateNotifications(@Body() dto: UpdateNotificationSettingsDto) {
+  updateNotifications(
+    @Body() dto: UpdateNotificationSettingsDto,
+  ): Promise<NotificationSettingsDto> {
     return this.settings.updateSection('notifications', dto);
   }
 
   @Patch('security')
   @RequirePermissions(PERMISSIONS.SETTINGS_UPDATE)
   @ResponseMessage('Security settings updated')
-  updateSecurity(@Body() dto: UpdateSecuritySettingsDto) {
+  updateSecurity(
+    @Body() dto: UpdateSecuritySettingsDto,
+  ): Promise<SecuritySettingsDto> {
     return this.settings.updateSection('security', dto);
   }
 

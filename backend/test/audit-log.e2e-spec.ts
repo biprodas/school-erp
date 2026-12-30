@@ -27,6 +27,9 @@ interface AuditRow {
   entityId: string | null;
   after: Record<string, unknown> | null;
   requestId: string | null;
+  actorName: string | null;
+  entityName: string | null;
+  names: Record<string, string>;
 }
 
 /**
@@ -140,6 +143,60 @@ describe('Audit log (e2e)', () => {
       requestId,
       after: like({ permissions: ['students:read'] }),
     });
+  });
+
+  it('names who acted and what changed, and filters by person and day', async () => {
+    // A member of school A, and an account that only school B knows.
+    const suffix = String(Date.now()).slice(-8);
+    const [phoneA, phoneB] = [`+88017${suffix}`, `+88018${suffix}`];
+    const invite = async (org: Organization, name: string, phone: string) => {
+      const res = await as(org)
+        .post('/api/users/invite', { name, phone, roleIds: [] })
+        .expect(201);
+      return (res.body as { data: { userId: string } }).data.userId;
+    };
+    const rina = await invite(orgA, `Rina ${runId}`, phoneA);
+    const stranger = await invite(orgB, `Stranger ${runId}`, phoneB);
+
+    const [added] = await auditOf(orgA, `?entityId=${rina}`);
+    expect(added).toMatchObject({
+      entityType: 'user',
+      entityName: `Rina ${runId}`,
+      names: { [rina]: `Rina ${runId}` },
+    });
+
+    const token = jwt.sign({
+      sub: rina,
+      orgId: orgA.id,
+      isAdmin: true,
+      sid: TEST_SESSION_ID,
+    });
+    await request(app.getHttpServer())
+      .post('/api/roles')
+      .set('x-tenant-id', orgA.slug)
+      .set('Authorization', `Bearer ${token}`)
+      // Naming an account of another school must not reveal who it is.
+      .send({ name: `by_rina_${runId}`, description: stranger })
+      .expect(201);
+
+    const search = encodeURIComponent(`0${phoneA.slice(4)}`);
+    const rows = await auditOf(orgA, `?actor=${search}&action=role.,member.`);
+    expect(rows).toEqual([
+      like({
+        action: 'role.created',
+        actorName: `Rina ${runId}`,
+        entityName: `by_rina_${runId}`,
+      }),
+    ]);
+    expect(JSON.stringify(rows)).not.toContain(`Stranger ${runId}`);
+
+    const day = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Dhaka',
+    }).format(new Date());
+    expect(
+      (await auditOf(orgA, `?from=${day}&to=${day}`)).length,
+    ).toBeGreaterThan(0);
+    expect(await auditOf(orgA, '?to=2020-01-01')).toEqual([]);
   });
 
   it("never shows one school's rows to another [tenant-isolation]", async () => {

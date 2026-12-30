@@ -2,12 +2,13 @@
 
 import { useMutation } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
-import { useState, type FormEvent } from "react"
+import { useMemo, useState, type FormEvent } from "react"
 import {
   useForm,
   type DefaultValues,
   type FieldValues,
   type Path,
+  type UseFormReturn,
 } from "react-hook-form"
 import type { $ZodType } from "zod/v4/core"
 
@@ -44,11 +45,12 @@ export function useMutationForm<Input extends FieldValues, Output, Result>({
   // react-hook-form keeps errors in a mutable `formState`; the React
   // Compiler would memoize reads of it and show stale (missing) errors.
   "use no memo"
-  const form = useForm<Input, unknown, Output>({
+  const inner = useForm<Input, unknown, Output>({
     resolver: zodResolver(schema),
     defaultValues,
     mode,
   })
+  const form = useReconnecting(inner)
   const mutation = useMutation({ mutationFn: submit })
   const [rootError, setRootError] = useState<string | null>(null)
   const tv = useTranslations("validation")
@@ -101,6 +103,34 @@ export function useMutationForm<Input extends FieldValues, Output, Result>({
     /** Something was changed and not saved (guards closing and leaving). */
     isDirty: form.formState.isDirty,
   }
+}
+
+/**
+ * The form with a `register` that is new after every `reset`. A reset
+ * forgets the registered inputs and counts on the next render to register
+ * them again; the React Compiler skips that render's `register("x")` while
+ * `register` is the same function, and what is typed is then lost.
+ */
+function useReconnecting<Input extends FieldValues, Output>(
+  form: UseFormReturn<Input, unknown, Output>
+): UseFormReturn<Input, unknown, Output> {
+  const [resets, setResets] = useState(0)
+  return useMemo(
+    () => ({
+      ...form,
+      // Replaced on every render of `useForm`, so never copied.
+      get formState() {
+        return form.formState
+      },
+      register: (...args) => form.register(...args),
+      reset: (...args) => {
+        form.reset(...args)
+        setResets((n) => n + 1)
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [form, resets]
+  )
 }
 
 export type MutationForm<

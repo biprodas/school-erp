@@ -57,6 +57,7 @@ describe("message catalogs", () => {
         "findSchool.addressPlaceholder",
         "findSchool.emailPlaceholder",
         "signup.slugPlaceholder",
+        "domains.placeholder",
         "signup.emailPlaceholder",
         "signup.schoolNamePlaceholder",
         "auth.login.emailPlaceholder",

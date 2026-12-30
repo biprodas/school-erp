@@ -16,12 +16,16 @@ import { IsAdminGuard } from '~/modules/rbac/guards/is-admin.guard';
 import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
+import { MemberDto } from '../dto/member.dto';
 import { CreateOrgUserDto } from '../dto/create-org-user.dto';
 import { FilterOrgUserDto } from '../dto/filter-org-user.dto';
 import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
 import { OrgUserService } from '../services/org-user.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
 
 @ApiTags('Tenant / Users')
 @ApiBearerAuth('tenant-jwt')
@@ -35,7 +39,9 @@ import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 export class OrgUserController {
   constructor(private readonly userService: OrgUserService) {}
 
+  /** Members of the school, by name. */
   @Get()
+  @ApiPaginatedResponse(MemberDto)
   @RequirePermissions(PERMISSIONS.USERS_READ)
   @ResponseMessage('List of users')
   findAll(@Query() filterUserDto: FilterOrgUserDto) {
@@ -45,14 +51,14 @@ export class OrgUserController {
   @Post()
   @RequirePermissions(PERMISSIONS.USERS_CREATE)
   @ResponseMessage('User created')
-  create(@Body() createUserDto: CreateOrgUserDto) {
+  create(@Body() createUserDto: CreateOrgUserDto): Promise<MemberDto> {
     return this.userService.create(createUserDto);
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.USERS_READ)
   @ResponseMessage('User found')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<MemberDto> {
     return this.userService.findById(id);
   }
 
@@ -62,7 +68,7 @@ export class OrgUserController {
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateUserDto: UpdateOrgUserDto,
-  ) {
+  ): Promise<MemberDto> {
     return this.userService.update(id, updateUserDto);
   }
 
@@ -77,14 +83,14 @@ export class OrgUserController {
   @Post(':id/grant-admin')
   @UseGuards(IsAdminGuard)
   @ResponseMessage('Admin granted')
-  grantAdmin(@Param('id', ParseUUIDPipe) id: string) {
+  grantAdmin(@Param('id', ParseUUIDPipe) id: string): Promise<MemberDto> {
     return this.userService.grantAdmin(id);
   }
 
   @Post(':id/revoke-admin')
   @UseGuards(IsAdminGuard)
   @ResponseMessage('Admin revoked')
-  revokeAdmin(@Param('id', ParseUUIDPipe) id: string) {
+  revokeAdmin(@Param('id', ParseUUIDPipe) id: string): Promise<MemberDto> {
     return this.userService.revokeAdmin(id);
   }
 }

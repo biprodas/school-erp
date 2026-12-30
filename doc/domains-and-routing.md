@@ -152,7 +152,7 @@ Available on Standard and higher plans (PRD 3.3).
    - `TXT _school-verify.erp.acme-scl.com → <verification token>` (proves ownership)
 3. A background job checks DNS (on demand and every few minutes for 72 hours). When both records resolve, the domain becomes `verified`.
 4. A TLS certificate is issued automatically (see below). When it is live, the domain becomes `active`.
-5. The admin may mark it **primary**. Then `acme.mydomain.com` 301-redirects to it, except `/auth/handoff` and the platform health path. The subdomain always keeps working, so a school with broken DNS can still sign in.
+5. The admin may mark it **primary**. Then `acme.mydomain.com` sends signed-out visitors to it with a 307 (temporary, so browsers don't keep it after the school chooses again). `/login` and `/auth/*` stay on the subdomain, people signed in there aren't moved, and nothing redirects while the domain's DNS check fails, so a school with a broken domain can still sign in and undo it.
 6. Removing a domain or failing DNS re-checks (for example 7 days of failure) marks it `inactive`, and traffic falls back to the subdomain.
 
 **TLS:** one of the following, chosen at deployment time:
@@ -229,8 +229,8 @@ Frontend:
 - [ ] `/api/*` rewrite to the backend; browser client uses relative `/api`.
 - [ ] Onboarding gate in `proxy.ts`.
 - [ ] Move platform admin UI to `admin.<root>`; apex serves marketing only.
-- [ ] Settings → Domain screen with DNS instructions and status (API ready: each domain carries its `dnsRecords`).
-- [ ] Primary-domain redirect for the subdomain.
+- [x] Settings → Domains screen with DNS instructions and status.
+- [x] Primary-domain redirect for the subdomain (`src/proxy.ts`). The web server remembers host lookups for 60 s; a change made through it clears them, other processes catch up within the minute.
 
 Tests (PRD 11):
 

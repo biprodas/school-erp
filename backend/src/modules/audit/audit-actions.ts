@@ -37,6 +37,10 @@ export const AUDIT_ACTIONS = {
   // Settings
   SETTINGS_UPDATED: 'settings.updated',
   SLUG_CHANGED: 'settings.slug_changed',
+  DOMAIN_ADDED: 'domain.added',
+  DOMAIN_PRIMARY_SET: 'domain.primary_set',
+  DOMAIN_PRIMARY_CLEARED: 'domain.primary_cleared',
+  DOMAIN_REMOVED: 'domain.removed',
   NOTIFICATION_TEMPLATE_UPDATED: 'notification_template.updated',
   NOTIFICATION_TEMPLATE_RESET: 'notification_template.reset',
 
@@ -53,6 +57,7 @@ export const AUDIT_ACTIONS = {
 
   // Students and guardians (PRD 6.6)
   SLIP_ISSUED: 'member.slip_issued',
+  INVITE_RESENT: 'member.invite_resent',
   STUDENT_STATUS_CHANGED: 'student.status_changed',
   ENROLLMENT_TRANSFERRED: 'enrollment.transferred',
   PROMOTION_COMMITTED: 'promotion.committed',

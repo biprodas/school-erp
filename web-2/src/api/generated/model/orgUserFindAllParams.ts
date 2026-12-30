@@ -5,11 +5,28 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { OrgUserFindAllKind } from './orgUserFindAllKind';
+import type { OrgUserFindAllStatus } from './orgUserFindAllStatus';
 
 export type OrgUserFindAllParams = {
-  id?: string;
-  name?: string;
-  email?: string;
-  /** Filter users that have the given role assigned. */
+  /**
+   * Part of the name, email or phone number.
+   * @maxLength 120
+   */
+  q?: string;
+  kind?: OrgUserFindAllKind;
+  status?: OrgUserFindAllStatus;
+  /** Members that hold this role. */
   roleId?: string;
+  /**
+   * 1-based page number.
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Items per page (max 100).
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };

@@ -502,7 +502,7 @@ Also done:
 
 Notes:
 
-- **React Compiler and react-hook-form**: the compiler memoizes reads of RHF's mutable `formState`, so field errors never showed in the app (Vitest, without the compiler, passed). `useActionForm` opts out with `"use no memo"`. Any other component that reads `formState` needs the same.
+- **React Compiler and react-hook-form**: the compiler memoizes reads of RHF's mutable `formState`, so field errors never showed in the app (Vitest, without the compiler, passed). `useActionForm` opts out with `"use no memo"`. Any other component that reads `formState` needs the same. It also skips repeated `register("x")` calls, so after a `reset` the inputs stayed unregistered and what was typed was lost: `useMutationForm` hands out a new `register` after every reset. A form that calls `useForm` itself and resets must do the same.
 - Testing Library didn't unmount between tests (no Vitest globals); `src/test/setup.ts` now runs `cleanup` after each.
 - The backend throttles sign-in to 5 requests a minute per school and address (`AUTH_THROTTLE`); the sixth shows "Too many attempts".
 - The signed-in `/` keeps the public page with a "Go to your dashboard" button (section 10's open question).

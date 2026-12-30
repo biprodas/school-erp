@@ -17,6 +17,7 @@ import type {
   GUARDIAN_ROLE_NAME,
   STUDENT_ROLE_NAME,
 } from '~/modules/rbac/system-roles.seed';
+import type { User } from '~/modules/users/entities/user.entity';
 import { AccountRepository } from '~/modules/users/repositories/account.repository';
 import { MemberRepository } from '~/modules/users/repositories/member.repository';
 import { SettingsService } from '~/modules/settings/services/settings.service';
@@ -208,33 +209,90 @@ export class InviteService {
           : { userId: added.userId, delivery: 'none', sendMail: noMail };
       }
 
-      const rawToken = generateToken();
-      const expiresAt = new Date(Date.now() + ACTIVATION_TTL_MS);
-      await this.authTokenRepo.saveNew({
-        userId: added.userId,
-        tokenHash: hashToken(rawToken),
-        type: AuthTokenType.ACTIVATION,
-        expiresAt,
-        usedAt: null,
-      });
-      const email = added.account.email!;
-      const slug = this.request.orgSlug!;
-      // Written in the school's language: the inviter's own may not be theirs.
-      const { language } = await this.settings.getSection('locale');
-      return {
-        userId: added.userId,
-        delivery: 'email',
-        activationExpiresAt: expiresAt,
-        sendMail: () =>
-          this.mail.sendActivationEmail(
-            email,
-            input.name,
-            rawToken,
-            slug,
-            language,
-          ),
-      };
+      return this.activationLink(added.account);
     });
+  }
+
+  /**
+   * Another invite for a member who hasn't set a password yet: a fresh
+   * activation link (older ones stop working), or a new slip password when
+   * they only have a phone. Refused for anyone else, and for members whose
+   * access was suspended.
+   */
+  async reinvite(userId: string): Promise<InviteResult> {
+    const member = await this.orgUsers.findManageable(userId);
+    if (
+      member.status !== MembershipStatus.PENDING &&
+      member.status !== MembershipStatus.ACTIVE
+    ) {
+      throw new ConflictException({
+        message: `This membership is ${member.status}`,
+        code: 'MEMBER_NOT_ACTIVE',
+      });
+    }
+    if (!member.user.email) {
+      const slip = await this.issueSlip(userId);
+      return {
+        userId,
+        delivery: 'slip',
+        temporaryPassword: slip.temporaryPassword,
+      };
+    }
+    // A pending member with a password elsewhere still needs a link: it
+    // asks for that password and opens this school.
+    if (
+      member.status === MembershipStatus.ACTIVE &&
+      (await this.credentials.hasOwnPassword(userId))
+    ) {
+      throw new ConflictException({
+        message: 'This person already has their own password',
+        code: 'PASSWORD_ALREADY_SET',
+      });
+    }
+    const link = await this.ds.runInTransaction(async () => {
+      await this.authTokenRepo.retire(userId, AuthTokenType.ACTIVATION);
+      await this.audit.record({
+        action: AUDIT_ACTIONS.INVITE_RESENT,
+        entityType: 'user',
+        entityId: userId,
+      });
+      return this.activationLink(member.user);
+    });
+    await link.sendMail();
+    return {
+      userId,
+      delivery: 'email',
+      activationExpiresAt: link.activationExpiresAt,
+    };
+  }
+
+  /** Stores an activation token; the email goes out after the commit. */
+  private async activationLink(account: User) {
+    const rawToken = generateToken();
+    const activationExpiresAt = new Date(Date.now() + ACTIVATION_TTL_MS);
+    await this.authTokenRepo.saveNew({
+      userId: account.id,
+      tokenHash: hashToken(rawToken),
+      type: AuthTokenType.ACTIVATION,
+      expiresAt: activationExpiresAt,
+      usedAt: null,
+    });
+    const slug = this.request.orgSlug!;
+    // Written in the school's language: the inviter's own may not be theirs.
+    const { language } = await this.settings.getSection('locale');
+    return {
+      userId: account.id,
+      delivery: 'email' as const,
+      activationExpiresAt,
+      sendMail: () =>
+        this.mail.sendActivationEmail(
+          account.email!,
+          account.name,
+          rawToken,
+          slug,
+          language,
+        ),
+    };
   }
 
   /**

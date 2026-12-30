@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { JobHandler, QUEUES } from '~/shared/queue';
 import type { JobContext, JobPayload } from '~/shared/queue';
+import { formatDate } from '~/shared/locale/format';
 import { PdfService } from '~/shared/pdf/pdf.service';
 import { writeSheet, type SheetColumn } from '~/shared/spreadsheet/spreadsheet';
+import { SettingsService } from '~/modules/settings/services/settings.service';
 import { JobTracker } from '~/modules/jobs/services/job-tracker.service';
 import { FileService } from '~/modules/files/file.service';
 import { StudentService } from './services/student.service';
@@ -50,6 +52,7 @@ export class StudentExportJob {
       const { filter, allowedSectionIds, format } = payload.data;
       const students = await resolve(StudentService);
       const files = await resolve(FileService);
+      const settings = await resolve(SettingsService);
       const rows: ExportRow[] = (
         await students.findAllMatching(filter, allowedSectionIds)
       ).map((s) => ({
@@ -71,7 +74,11 @@ export class StudentExportJob {
               'students/list',
               {
                 title: 'Students',
-                generatedAt: stamp,
+                lh: await settings.letterhead(),
+                generatedAt: formatDate(
+                  await settings.today(),
+                  await settings.getSection('locale'),
+                ),
                 count: rows.length,
                 rows,
               },

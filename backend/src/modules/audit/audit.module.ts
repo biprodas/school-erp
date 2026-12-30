@@ -1,10 +1,13 @@
 import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SettingsModule } from '~/modules/settings/settings.module';
 import { RbacModule } from '~/modules/rbac/rbac.module';
 import { AuditLogController } from './controllers/audit-log.controller';
 import { PlatformAuditLogController } from './controllers/platform-audit-log.controller';
 import { PlatformAuditLog } from './entities/platform-audit-log.entity';
 import { AuditLogRepository } from './repositories/audit-log.repository';
+import { AuditNameRepository } from './repositories/audit-name.repository';
+import { AuditLogService } from './services/audit-log.service';
 import { AuditService } from './services/audit.service';
 import { PlatformAuditService } from './services/platform-audit.service';
 
@@ -17,9 +20,19 @@ import { PlatformAuditService } from './services/platform-audit.service';
  */
 @Global()
 @Module({
-  imports: [TypeOrmModule.forFeature([PlatformAuditLog]), RbacModule],
+  imports: [
+    TypeOrmModule.forFeature([PlatformAuditLog]),
+    RbacModule,
+    SettingsModule,
+  ],
   controllers: [AuditLogController, PlatformAuditLogController],
-  providers: [AuditLogRepository, AuditService, PlatformAuditService],
+  providers: [
+    AuditLogRepository,
+    AuditNameRepository,
+    AuditService,
+    AuditLogService,
+    PlatformAuditService,
+  ],
   exports: [AuditService, PlatformAuditService],
 })
 export class AuditModule {}

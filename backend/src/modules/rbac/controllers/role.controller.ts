@@ -24,6 +24,7 @@ import { RoleService } from '../services/role.service';
 import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
 import { SetPermissionsDto } from '../dto/set-permissions.dto';
+import { RoleListItemDto } from '../dto/role-list-item.dto';
 import { CloneRoleDto } from '../dto/clone-role.dto';
 import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
@@ -41,14 +42,14 @@ export class RoleController {
 
   @Get()
   @RequirePermissions(PERMISSIONS.ROLES_READ)
-  findAll() {
-    return this.roleService.findAll();
+  findAll(): Promise<RoleListItemDto[]> {
+    return this.roleService.findAllForCaller();
   }
 
   @Get(':id')
   @RequirePermissions(PERMISSIONS.ROLES_READ)
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.roleService.findById(id);
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<RoleListItemDto> {
+    return this.roleService.findOneForCaller(id);
   }
 
   @Post()

@@ -1,11 +1,12 @@
 "use client"
 
-import { parseAsString, useQueryStates } from "nuqs"
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs"
 
 import { NoAccess } from "~/components/no-access"
 import { allows } from "~/features/access/permissions"
 import { usePermissions } from "~/features/access/use-permissions"
 
+import { VIEWS } from "../results"
 import { ResultDetail } from "./result-detail"
 import { ResultList } from "./result-list"
 
@@ -16,9 +17,11 @@ import { ResultList } from "./result-list"
  */
 export function Results() {
   const permissions = usePermissions()
-  const [{ session, result }, setWhere] = useQueryStates({
+  const [{ session, result, view }, setWhere] = useQueryStates({
     session: parseAsString,
     result: parseAsString,
+    // Asked for by the reports page before a result is chosen.
+    view: parseAsStringLiteral(VIEWS),
   })
   if (!allows(permissions, { permission: "results:read" })) return <NoAccess />
   return result ? (
@@ -30,6 +33,7 @@ export function Results() {
   ) : (
     <ResultList
       session={session}
+      view={view}
       onSession={(id) => void setWhere({ session: id })}
     />
   )

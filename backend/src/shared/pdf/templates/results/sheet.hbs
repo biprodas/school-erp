@@ -1,5 +1,5 @@
 <div class='head'>
-  <div class='school'>{{schoolName}}</div>
+  {{> letterhead lh}}
   <div class='title'>{{title}}</div>
   <div class='sub'>{{subtitle}}</div>
 </div>
@@ -10,3 +10,4 @@
   </tbody>
 </table>
 <div class='foot'>{{generatedAt}}</div>
+{{> letterhead-footer lh}}

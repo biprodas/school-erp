@@ -115,10 +115,20 @@ export async function proxy(request: NextRequest) {
       // bookmarks follow it.
       const moved = movedStaffPath(request)
       if (moved) return NextResponse.redirect(new URL(moved, origin), 308)
-      // Where a school's subdomain will redirect to its primary custom
-      // domain (doc/domains-and-routing.md 7.5), once Settings → Domain ships.
       const scope = { realm: "tenant", slug: host.slug } as const
       const fresh = await freshSession(request, scope)
+      if (host.primaryHost && !fresh.session && leavesForPrimary(request)) {
+        const { pathname, search } = request.nextUrl
+        // Temporary: the school can choose another domain, or none.
+        return applyCookieUpdate(
+          NextResponse.redirect(
+            urlOnHost(origin, host.primaryHost, `${pathname}${search}`),
+            307
+          ),
+          scope.realm,
+          fresh.cookie
+        )
+      }
       const target = gatedPath(request, fresh)
       if (target) {
         return applyCookieUpdate(
@@ -143,6 +153,17 @@ export const config = {
     // (anything with a dot: icons, images, `robots.txt`, …).
     "/((?!api/|_next/|apple-icon|.*\\..*).*)",
   ],
+}
+
+/**
+ * Whether a signed-out visitor of a school's subdomain is sent to its
+ * primary custom domain. Not from `/login` or `/auth/*`: if that domain
+ * breaks, the school can still sign in here and choose another.
+ */
+function leavesForPrimary(request: NextRequest) {
+  if (request.method !== "GET" && request.method !== "HEAD") return false
+  const { pathname } = request.nextUrl
+  return pathname !== "/login" && !pathname.startsWith("/auth/")
 }
 
 /** `/dashboard/…` → `/app/…` (query kept), or null for any other path. */

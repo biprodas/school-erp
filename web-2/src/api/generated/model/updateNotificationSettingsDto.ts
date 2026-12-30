@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { NotificationEventsDto } from './notificationEventsDto';
+import type { UpdateNotificationEventsDto } from './updateNotificationEventsDto';
 
 export interface UpdateNotificationSettingsDto {
-  events?: NotificationEventsDto;
+  events?: UpdateNotificationEventsDto;
   /**
      * Masked sender ID for SMS (Phase 1b): 3–11 letters, digits or spaces.
      * @nullable

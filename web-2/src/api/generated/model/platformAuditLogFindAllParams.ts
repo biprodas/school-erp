@@ -18,20 +18,11 @@ export type PlatformAuditLogFindAllParams = {
    * @maximum 100
    */
   limit?: number;
-  /**
-   * An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`).
-   * @pattern ^[a-z_]+\.([a-z_]+)?$
-   */
-  action?: string;
-  /** @maxLength 64 */
-  entityType?: string;
-  /** @maxLength 64 */
-  entityId?: string;
-  actorUserId?: string;
+  orgId?: string;
   /**
    * Inclusive lower bound, an instant in ISO 8601
-   * (`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC, not the
-   * school's local midnight. Impossible dates (`2026-02-30`) are rejected.
+   * (`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC.
+   * Impossible dates (`2026-02-30`) are rejected.
    */
   from?: string;
   /**
@@ -40,5 +31,16 @@ export type PlatformAuditLogFindAllParams = {
    * October 1st (UTC).
    */
   to?: string;
-  orgId?: string;
+  /**
+   * An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`);
+   * several are separated by commas.
+   * @maxLength 1000
+   * @pattern ^[a-z_]+\.([a-z_]+)?(,[a-z_]+\.([a-z_]+)?)*$
+   */
+  action?: string;
+  /** @maxLength 64 */
+  entityType?: string;
+  /** @maxLength 64 */
+  entityId?: string;
+  actorUserId?: string;
 };

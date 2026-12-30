@@ -42,6 +42,11 @@ describe('assertValidPattern', () => {
     expect(() => assertValidPattern('{SEQ}{SEQ:2}')).toThrow();
     expect(() => assertValidPattern('{YY}-{SEQ:4}')).not.toThrow();
   });
+
+  it('refuses tokens it does not know', () => {
+    expect(() => assertValidPattern('{YEAR}-{SEQ}')).toThrow();
+    expect(() => assertValidPattern('{SEQ}}')).toThrow();
+  });
 });
 
 describe('patternScope', () => {

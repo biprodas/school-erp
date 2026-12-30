@@ -15,7 +15,7 @@ X-Tenant-ID: {{tenant}}
 Authorization: Bearer {{token}}
 
 ### Every role and permission change in October
-GET {{base}}/audit-logs?action=role.&from=2026-10-01T00:00:00Z&to=2026-11-01T00:00:00Z
+GET {{base}}/audit-logs?action=role.&from=2026-10-01&to=2026-10-31
 X-Tenant-ID: {{tenant}}
 Authorization: Bearer {{token}}
 

@@ -75,6 +75,10 @@ export async function expectAccessible(
       "wcag21a",
       "wcag21aa",
     ])
+    // A toast's close button is hidden from screen readers until it has
+    // focus (F6 reaches it) or someone points at the toast. axe only sees
+    // "hidden yet focusable".
+    builder = builder.exclude('[data-slot="toast-close"][aria-hidden="true"]')
     for (const selector of exclude) builder = builder.exclude(selector)
     const { violations } = await builder.analyze()
     expect(

@@ -355,6 +355,54 @@ describe("proxy sign-in gates", () => {
   })
 })
 
+describe("a school's primary domain", () => {
+  const PRIMARY = "erp.acme-school.com"
+  const visit = async (
+    path: string,
+    { signedIn = false, method = "GET", host = "acme.lvh.me:3000" } = {}
+  ) =>
+    proxy(
+      new NextRequest(`http://${host}${path}`, {
+        method,
+        headers: {
+          host,
+          ...(signedIn && {
+            cookie: `school_erp_session=${await sealedSession()}`,
+          }),
+        },
+      })
+    )
+
+  beforeEach(() => {
+    lookupTenant.mockResolvedValue({
+      status: "found",
+      slug: "acme",
+      name: "Acme",
+      primaryHost: PRIMARY,
+    })
+  })
+
+  it("receives signed-out visitors of the subdomain, path and all", async () => {
+    const response = await visit("/app/notices?page=2")
+    expect(response.status).toBe(307)
+    expect(getRedirectUrl(response)).toBe(
+      `http://${PRIMARY}:3000/app/notices?page=2`
+    )
+    expect(getRedirectUrl(await visit("/"))).toBe(`http://${PRIMARY}:3000/`)
+  })
+
+  it("leaves the way in on the subdomain, and people signed in there", async () => {
+    expect(isRewrite(await visit("/login"))).toBe(true)
+    expect(isRewrite(await visit("/auth/handoff?code=x"))).toBe(true)
+    expect(isRewrite(await visit("/app", { signedIn: true }))).toBe(true)
+    expect(isRewrite(await visit("/", { method: "POST" }))).toBe(true)
+  })
+
+  it("isn't sent anywhere itself", async () => {
+    expect(isRewrite(await visit("/", { host: PRIMARY }))).toBe(true)
+  })
+})
+
 describe("proxy and server-action redirects", () => {
   it("answers Next's in-process redirect fetch with nothing, so the client navigates", async () => {
     // What Next sends after `redirect("/")` in an admin-host action: the

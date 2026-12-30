@@ -8,7 +8,7 @@ import { appConfig } from "~/config/app-config"
 export type ResolvedHost =
   | { kind: "site"; hostname: string }
   | { kind: "admin"; hostname: string }
-  | { kind: "school"; hostname: string; slug: string }
+  | { kind: "school"; hostname: string; slug: string; primaryHost?: string }
   /** An old slug of a school; redirect to `slug`. */
   | { kind: "moved"; hostname: string; slug: string }
   | { kind: "unknown"; hostname: string }
@@ -26,7 +26,13 @@ export async function resolveHost(host: string): Promise<ResolvedHost> {
   const tenant = await lookupTenant(info, { apiUrl: apiConfig.apiUrl })
   switch (tenant.status) {
     case "found":
-      return { kind: "school", hostname: info.hostname, slug: tenant.slug }
+      return {
+        kind: "school",
+        hostname: info.hostname,
+        slug: tenant.slug,
+        ...(info.kind === "school" &&
+          tenant.primaryHost && { primaryHost: tenant.primaryHost }),
+      }
     case "moved":
       return { kind: "moved", hostname: info.hostname, slug: tenant.slug }
     case "not-found":

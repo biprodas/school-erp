@@ -9,6 +9,7 @@ import {
   ownerPage,
   roleId,
   settle,
+  uniquePhone,
 } from "./support/school"
 import { expect, expectAccessible, test } from "./support/test"
 
@@ -148,4 +149,93 @@ test("a teacher sees only their menus and My day; the admin sees everything", as
   await expect(teacherNav.getByText("Finance", { exact: true })).toHaveCount(0)
   await expectAccessible(teacher)
   await context.close()
+})
+
+test("a school admin invites, changes roles, suspends and removes a user", async ({
+  page,
+  browser,
+}) => {
+  test.slow()
+  const school = await createSchool("users")
+  await ownerPage(page, school)
+  await openSchool(page, school)
+  await page.goto(school.url("/app/admin/users"))
+  await settle(page)
+  const main = page.getByRole("main")
+  await expect(main).toContainText("Owner")
+  await expectAccessible(page)
+
+  // Invited by phone: a one-time password, shown once.
+  const phone = uniquePhone()
+  await page.getByRole("button", { name: "Invite someone" }).click()
+  const sheet = page.getByRole("dialog", { name: "Invite someone" })
+  await sheet.getByLabel("Full name").fill("Rina Akter")
+  await sheet.getByLabel("Phone").fill(phone)
+  await sheet
+    .getByRole("checkbox", { name: "Teacher", exact: false })
+    .first()
+    .click()
+  await expectAccessible(page)
+  await page.screenshot({ path: test.info().outputPath("invite.png") })
+  await sheet.getByRole("button", { name: "Invite", exact: true }).click()
+  const done = page.getByRole("dialog", { name: "Invited" })
+  const first = await done.getByLabel("One-time password").innerText()
+  await done.getByRole("button", { name: "Done" }).click()
+
+  // The slip was lost: a new password replaces it.
+  const actions = page.getByRole("button", { name: "Actions for Rina Akter" })
+  await actions.click()
+  await expectAccessible(page)
+  await page.screenshot({
+    path: test.info().outputPath("users.png"),
+    fullPage: true,
+  })
+  await page.getByRole("menuitem", { name: "New one-time password" }).click()
+  const second = await done.getByLabel("One-time password").innerText()
+  expect(second).not.toBe(first)
+  await done.getByRole("button", { name: "Done" }).click()
+
+  // Roles are saved together.
+  await actions.click()
+  await page.getByRole("menuitem", { name: "Change roles" }).click()
+  const roles = page.getByRole("dialog", { name: "Roles of Rina Akter" })
+  await roles.getByRole("checkbox", { name: "Accountant" }).click()
+  await roles.getByRole("button", { name: "Save roles" }).click()
+  await expect(roles).toBeHidden()
+  await expect(main).toContainText("Accountant")
+
+  const context = await browser.newContext()
+  const rina = await context.newPage()
+  await firstSignIn(rina, school.origin, phone, second)
+  await expect(rina.getByRole("region", { name: "Finance" })).toBeVisible()
+
+  // Suspended: signed out at once.
+  await actions.click()
+  await page.getByRole("menuitem", { name: "Suspend" }).click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Suspend" })
+    .click()
+  await expect(page.getByText("Rina Akter is suspended")).toBeVisible()
+  await rina.goto(school.url("/app/account"))
+  await expect(rina).toHaveURL(/\/login/)
+  await context.close()
+
+  await page.getByLabel("Status").selectOption("suspended")
+  await expect(main).toContainText("Rina Akter")
+  await actions.click()
+  await page.getByRole("menuitem", { name: "Remove from school" }).click()
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Remove from school" })
+    .click()
+  await expect(page.getByText("Nothing matches these filters")).toBeVisible()
+
+  // The invitation and the removal are in the audit log.
+  await page.goto(school.url("/app/admin/audit-log"))
+  for (const action of [/User added/, /User removed/]) {
+    await expect(
+      main.getByRole("button", { name: action }).first()
+    ).toBeVisible()
+  }
 })

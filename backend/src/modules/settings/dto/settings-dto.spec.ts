@@ -133,6 +133,17 @@ describe('settings DTOs', () => {
     ).toEqual(['invoice', 'receipt']);
   });
 
+  it('allows {CLASS} only where the number belongs to a class', async () => {
+    expect(
+      await errors(UpdateNumberingSettingsDto, {
+        studentId: '{YY}{CLASS}{SEQ:4}',
+        receipt: 'R-{CLASS}-{SEQ:6}',
+        employeeId: '{CLASS}{SEQ}',
+        voucher: '{YEAR}-{SEQ}',
+      }),
+    ).toEqual(['employeeId', 'receipt', 'voucher']);
+  });
+
   it('bounds attendance, fees and security values', async () => {
     expect(
       await errors(UpdateAttendanceSettingsDto, {

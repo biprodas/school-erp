@@ -9,10 +9,16 @@ import type {
 export const VIEWS = ["tabulation", "merit", "failed", "analysis"] as const
 export type ResultsView = (typeof VIEWS)[number]
 
-export const resultHref = (sessionId: string | null, id: string) => {
+/** A result's page, on one of its sheets (the tabulation sheet if unset). */
+export const resultHref = (
+  sessionId: string | null,
+  id: string,
+  view?: ResultsView | null
+) => {
   const params = new URLSearchParams({
     ...(sessionId && { session: sessionId }),
     result: id,
+    ...(view && { view }),
   })
   return `/app/exams/results?${params.toString()}`
 }

@@ -290,6 +290,151 @@ describe('Auth sessions (e2e)', () => {
     await login(orgA, invitedPhone, 'My-own-pass-9').expect(201);
   });
 
+  it('manages members: search, roles, reach and protected access', async () => {
+    const tokenOf = async (id: string, password = PASSWORD) =>
+      ((await login(orgA, id, password).expect(201)).body as TokenBody).data
+        .access_token;
+    const send = (
+      token: string,
+      method: 'get' | 'post' | 'put' | 'patch' | 'delete',
+      path: string,
+    ) =>
+      http()
+        [method](`/api${path}`)
+        .set('x-tenant-id', orgA.slug)
+        .set('Authorization', `Bearer ${token}`);
+    const codeOf = (res: request.Response) =>
+      (res.body as { code?: string }).code;
+    interface Member {
+      id: string;
+      name: string;
+      canManage: boolean;
+      canReinvite: boolean;
+      isOwner: boolean;
+      roles: { name: string }[];
+    }
+    const membersOf = (res: request.Response) =>
+      (res.body as { data: Member[] }).data;
+
+    const [clerk, principal, guardian] = await rootDs.getRepository(Role).save([
+      {
+        orgId: orgA.id,
+        name: 'clerk',
+        permissions: [
+          'users:read',
+          'users:update',
+          'roles:read',
+          'roles:assign',
+        ],
+      },
+      { orgId: orgA.id, name: 'head', permissions: ['fees:read'] },
+      { orgId: orgA.id, name: 'parent', permissions: ['portal:access'] },
+    ]);
+    const root = await tokenOf(admin.email!);
+    const add = async (name: string, roleId: string) => {
+      const memberPhone = `+88019${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+      const res = await send(root, 'post', '/users/invite')
+        .send({
+          name: `${name} ${runId}`,
+          phone: memberPhone,
+          roleIds: [roleId],
+        })
+        .expect(201);
+      return {
+        phone: memberPhone,
+        ...(res.body as { data: { userId: string; temporaryPassword: string } })
+          .data,
+      };
+    };
+    const c = await add('Clerk', clerk.id);
+    const h = await add('Head', principal.id);
+    const g = await add('Parent', guardian.id);
+
+    // Search by name or by the number as people type it; families apart.
+    const list = async (query: string, token = root) =>
+      membersOf(await send(token, 'get', `/users?${query}`).expect(200));
+    expect((await list(`q=0${h.phone.slice(4)}`)).map((m) => m.id)).toEqual([
+      h.userId,
+    ]);
+    expect((await list(`kind=family`)).map((m) => m.id)).toEqual([g.userId]);
+    const staff = await list('kind=staff');
+    expect(staff.map((m) => m.id)).toEqual(
+      expect.arrayContaining([admin.id, c.userId, h.userId]),
+    );
+    expect(staff.find((m) => m.id === admin.id)).toMatchObject({
+      isOwner: true,
+      canManage: false,
+    });
+
+    // The clerk signs in and may not reach past what they hold.
+    const first = await tokenOf(c.phone, c.temporaryPassword);
+    await send(first, 'post', '/auth/change-password')
+      .send({ currentPassword: c.temporaryPassword, newPassword: PASSWORD })
+      .expect(200);
+    const clerkToken = await tokenOf(c.phone);
+    const seen = await list(`q=${runId}`, clerkToken);
+    expect(seen.find((m) => m.id === h.userId)?.canManage).toBe(false);
+    const roles = (
+      (await send(clerkToken, 'get', '/roles').expect(200)).body as {
+        data: { id: string; assignable: boolean; memberCount: number }[];
+      }
+    ).data;
+    expect(roles.find((r) => r.id === clerk.id)).toMatchObject({
+      assignable: true,
+      memberCount: 1,
+    });
+    expect(roles.find((r) => r.id === principal.id)?.assignable).toBe(false);
+    expect(
+      codeOf(
+        await send(clerkToken, 'put', `/users/${h.userId}/roles`)
+          .send({ roleIds: [clerk.id] })
+          .expect(403),
+      ),
+    ).toBe('GRANT_EXCEEDS_OWN');
+
+    // Replacing roles is all or nothing.
+    const missing = randomUUID();
+    await send(root, 'put', `/users/${h.userId}/roles`)
+      .send({ roleIds: [clerk.id, missing] })
+      .expect(404);
+    expect((await list(`q=0${h.phone.slice(4)}`))[0].roles).toEqual([
+      { id: principal.id, name: 'head' },
+    ]);
+    const changed = await send(root, 'put', `/users/${h.userId}/roles`)
+      .send({ roleIds: [clerk.id] })
+      .expect(200);
+    expect((changed.body as { data: Member }).data.roles).toEqual([
+      { id: clerk.id, name: 'clerk' },
+    ]);
+
+    // A lost slip: a new one replaces it.
+    const again = await send(
+      root,
+      'post',
+      `/users/${h.userId}/reinvite`,
+    ).expect(200);
+    const slip = (again.body as { data: { temporaryPassword: string } }).data;
+    await login(orgA, h.phone, h.temporaryPassword).expect(401);
+    await login(orgA, h.phone, slip.temporaryPassword).expect(201);
+
+    // The owner stays, whoever asks.
+    // (Granted here directly: the Free plan has room for one school admin.)
+    await rootDs
+      .getRepository(Membership)
+      .update({ orgId: orgA.id, userId: c.userId }, { isAdmin: true });
+    const second = await tokenOf(c.phone);
+    expect(
+      codeOf(await send(second, 'delete', `/users/${admin.id}`).expect(403)),
+    ).toBe('OWNER_PROTECTED');
+    expect(
+      codeOf(
+        await send(second, 'post', `/users/${c.userId}/revoke-admin`).expect(
+          403,
+        ),
+      ),
+    ).toBe('OWN_ACCESS');
+  });
+
   it('describes an invitation link, and says when one is used or expired', async () => {
     const adminToken = ((await login(orgA, admin.email!)).body as TokenBody)
       .data.access_token;

@@ -7,11 +7,7 @@
     >REVOKED</div>
   {{/if}}
   <div style='text-align:center'>
-    <div style='font-size:18pt;font-weight:bold'>{{d.schoolName}}</div>
-    {{#if d.schoolNameBn}}<div
-        class='serif'
-        style='font-size:14pt'
-      >{{d.schoolNameBn}}</div>{{/if}}
+    {{> letterhead lh}}
     <div
       style='margin-top:8mm;font-size:16pt;font-weight:bold;text-decoration:underline'
     >Testimonial</div>
@@ -42,4 +38,5 @@
   <div
     style='position:absolute;bottom:20mm;right:14mm;text-align:center;border-top:1px solid #333;padding-top:2mm;width:60mm'
   >Head of the institution</div>
+  <div style='position:absolute;bottom:3mm;left:14mm;right:14mm'>{{> letterhead-footer lh}}</div>
 </div>

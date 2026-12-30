@@ -284,7 +284,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/SchoolSettingsDto"
                 }
               }
             }
@@ -311,7 +311,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/DisplaySettingsDto"
                 }
               }
             }
@@ -349,7 +349,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/OrganizationSettingsDto"
                 }
               }
             }
@@ -386,7 +386,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ProfileSettingsDto"
                 }
               }
             }
@@ -423,7 +423,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/LocaleSettingsDto"
                 }
               }
             }
@@ -460,7 +460,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/NumberingSettingsDto"
                 }
               }
             }
@@ -497,7 +497,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PortalSettingsDto"
                 }
               }
             }
@@ -534,7 +534,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ResultsSettingsDto"
                 }
               }
             }
@@ -571,7 +571,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/AttendanceSettingsDto"
                 }
               }
             }
@@ -608,7 +608,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/FeesSettingsDto"
                 }
               }
             }
@@ -645,7 +645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
                 }
               }
             }
@@ -682,7 +682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/SecuritySettingsDto"
                 }
               }
             }
@@ -923,7 +923,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Role"
+                    "$ref": "#/components/schemas/RoleListItemDto"
                   }
                 }
               }
@@ -995,7 +995,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Role"
+                  "$ref": "#/components/schemas/RoleListItemDto"
                 }
               }
             }
@@ -1196,7 +1196,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/PermissionGroupDto"
                   }
                 }
               }
@@ -5960,6 +5960,43 @@
         ]
       }
     },
+    "/api/users/{id}/reinvite": {
+      "post": {
+        "operationId": "inviteReinvite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Sends the invite again to a member who hasn't set a password: a new\nactivation link, or a new slip password for phone-only accounts.",
+        "tags": [
+          "Tenant / Users"
+        ]
+      }
+    },
     "/api/platform/users": {
       "get": {
         "operationId": "platformUserFindAll",
@@ -6177,50 +6214,96 @@
         "operationId": "orgUserFindAll",
         "parameters": [
           {
-            "name": "id",
+            "name": "q",
             "required": false,
             "in": "query",
+            "description": "Part of the name, email or phone number.",
             "schema": {
-              "format": "uuid",
+              "maxLength": 120,
               "type": "string"
             }
           },
           {
-            "name": "name",
+            "name": "kind",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "staff",
+                "family"
+              ]
             }
           },
           {
-            "name": "email",
+            "name": "status",
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "pending",
+                "active",
+                "suspended",
+                "deactivated"
+              ]
             }
           },
           {
             "name": "roleId",
             "required": false,
             "in": "query",
-            "description": "Filter users that have the given role assigned.",
+            "description": "Members that hold this role.",
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page: `data` holds the items, `meta` the page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object"
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MemberDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -6233,6 +6316,7 @@
             "x-tenant-id": []
           }
         ],
+        "summary": "Members of the school, by name.",
         "tags": [
           "Tenant / Users"
         ]
@@ -6256,7 +6340,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MemberDto"
                 }
               }
             }
@@ -6292,7 +6376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MemberDto"
                 }
               }
             }
@@ -6336,7 +6420,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MemberDto"
                 }
               }
             }
@@ -6400,7 +6484,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MemberDto"
                 }
               }
             }
@@ -6436,7 +6520,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/MemberDto"
                 }
               }
             }
@@ -6528,6 +6612,51 @@
           "Tenant / User Roles"
         ],
         "x-empty-response": true
+      },
+      "put": {
+        "operationId": "userRoleSet",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMemberRolesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Replaces the member's roles with these, all or nothing.",
+        "tags": [
+          "Tenant / User Roles"
+        ]
       }
     },
     "/api/users/{userId}/roles/{roleId}": {
@@ -10310,7 +10439,7 @@
             "description": ""
           }
         },
-        "summary": "Resolves a slug. For a school's old slug (renamed within 12 months) the\nanswer carries the current `slug` and `movedFrom`, so the frontend\nredirects to the new host.",
+        "summary": "Resolves a slug. For a school's old slug (renamed within 12 months) the\nanswer carries the current `slug` and `movedFrom`, so the frontend\nredirects to the new host. `primaryHost` is the custom domain the\nsubdomain sends visitors to, if the school chose one.",
         "tags": [
           "Public / Organizations"
         ]
@@ -10373,7 +10502,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/DomainDto"
                   }
                 }
               }
@@ -10409,7 +10538,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/DomainDto"
                 }
               }
             }
@@ -10445,7 +10574,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/CheckedDomainDto"
                 }
               }
             }
@@ -10482,7 +10611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/DomainDto"
                 }
               }
             }
@@ -10494,6 +10623,41 @@
             "x-tenant-id": []
           }
         ],
+        "tags": [
+          "Tenant / Domains"
+        ]
+      },
+      "delete": {
+        "operationId": "organizationDomainUnsetPrimary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Back to the school's own subdomain; open on every plan.",
         "tags": [
           "Tenant / Domains"
         ]
@@ -10545,7 +10709,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenamedSlugDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -20328,16 +20499,19 @@
       }
     },
     "/api/settings/export": {
-      "post": {
-        "operationId": "dataExportStart",
+      "get": {
+        "operationId": "dataExportFindLatest",
         "parameters": [],
         "responses": {
-          "202": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataExportDto"
+                  }
                 }
               }
             }
@@ -20349,7 +20523,33 @@
             "x-tenant-id": []
           }
         ],
-        "summary": "Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for\nthe link; the requester is also emailed. Owner and school admins only.",
+        "summary": "The school's latest exports, newest first. Owner and school admins only.",
+        "tags": [
+          "Tenant / Settings"
+        ]
+      },
+      "post": {
+        "operationId": "dataExportStart",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for\nthe link; the requester is also emailed. While one is\nbeing made, answers with that one. Owner and school admins only.",
         "tags": [
           "Tenant / Settings"
         ]
@@ -20383,12 +20583,40 @@
             }
           },
           {
+            "name": "actor",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, email or phone of who acted.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First and last day, in the school's time zone.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
-            "description": "An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`).",
+            "description": "An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`);\nseveral are separated by commas.",
             "schema": {
-              "pattern": "^[a-z_]+\\.([a-z_]+)?$",
+              "maxLength": 1000,
+              "pattern": "^[a-z_]+\\.([a-z_]+)?(,[a-z_]+\\.([a-z_]+)?)*$",
               "type": "string"
             }
           },
@@ -20418,24 +20646,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "Inclusive lower bound, an instant in ISO 8601\n(`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC, not the\nschool's local midnight. Impossible dates (`2026-02-30`) are rejected.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "Exclusive upper bound, an instant in ISO 8601. A date alone means\nmidnight UTC at the start of that day, so `to=2026-10-02` ends with\nOctober 1st (UTC).",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -20453,7 +20663,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/AuditLog"
+                        "$ref": "#/components/schemas/AuditLogEntryDto"
                       }
                     },
                     "meta": {
@@ -20505,12 +20715,40 @@
             }
           },
           {
+            "name": "orgId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Inclusive lower bound, an instant in ISO 8601\n(`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC.\nImpossible dates (`2026-02-30`) are rejected.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Exclusive upper bound, an instant in ISO 8601. A date alone means\nmidnight UTC at the start of that day, so `to=2026-10-02` ends with\nOctober 1st (UTC).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
-            "description": "An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`).",
+            "description": "An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`);\nseveral are separated by commas.",
             "schema": {
-              "pattern": "^[a-z_]+\\.([a-z_]+)?$",
+              "maxLength": 1000,
+              "pattern": "^[a-z_]+\\.([a-z_]+)?(,[a-z_]+\\.([a-z_]+)?)*$",
               "type": "string"
             }
           },
@@ -20534,33 +20772,6 @@
           },
           {
             "name": "actorUserId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "Inclusive lower bound, an instant in ISO 8601\n(`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC, not the\nschool's local midnight. Impossible dates (`2026-02-30`) are rejected.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "Exclusive upper bound, an instant in ISO 8601. A date alone means\nmidnight UTC at the start of that day, so `to=2026-10-02` ends with\nOctober 1st (UTC).",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
             "required": false,
             "in": "query",
             "schema": {
@@ -21313,6 +21524,830 @@
           "to"
         ]
       },
+      "OrganizationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "school",
+              "college",
+              "madrasa",
+              "coaching",
+              "english_medium"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "trial",
+              "active",
+              "past_due",
+              "inactive",
+              "suspended",
+              "archived"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "eiin": {
+            "type": "string",
+            "nullable": true
+          },
+          "listedInDirectory": {
+            "type": "boolean"
+          },
+          "logoFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "onboardingCompletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "id",
+          "name",
+          "slug",
+          "eiin",
+          "listedInDirectory",
+          "logoFileId",
+          "trialEndsAt",
+          "onboardingCompletedAt"
+        ]
+      },
+      "SettingsAddressDto": {
+        "type": "object",
+        "properties": {
+          "line1": {
+            "type": "string",
+            "nullable": true
+          },
+          "line2": {
+            "type": "string",
+            "nullable": true
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          },
+          "postCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "line1",
+          "line2",
+          "area",
+          "district",
+          "postCode"
+        ]
+      },
+      "SettingsColorsDto": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "string",
+            "nullable": true,
+            "description": "`#rrggbb`."
+          },
+          "secondary": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "primary",
+          "secondary"
+        ]
+      },
+      "SettingsLetterheadDto": {
+        "type": "object",
+        "properties": {
+          "showLogo": {
+            "type": "boolean"
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showContact": {
+            "type": "boolean"
+          },
+          "showEiin": {
+            "type": "boolean"
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "footerText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "showLogo",
+          "showAddress",
+          "showContact",
+          "showEiin",
+          "tagline",
+          "footerText"
+        ]
+      },
+      "SettingsHomeFactDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "labelBn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "labelBn"
+        ]
+      },
+      "SettingsHomeHighlightDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "titleBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "bodyBn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "titleBn",
+          "body",
+          "bodyBn"
+        ]
+      },
+      "SettingsHomeAdmissionDto": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "noteBn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "open",
+          "note",
+          "noteBn"
+        ]
+      },
+      "SettingsHomePageDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "taglineBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "heroImageFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "about": {
+            "type": "string",
+            "nullable": true
+          },
+          "aboutBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalMessageBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalPhotoFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsHomeFactDto"
+            }
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingsHomeHighlightDto"
+            }
+          },
+          "admission": {
+            "$ref": "#/components/schemas/SettingsHomeAdmissionDto"
+          },
+          "showContact": {
+            "type": "boolean"
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showNotices": {
+            "type": "boolean"
+          },
+          "noticeLimit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "tagline",
+          "taglineBn",
+          "heroImageFileId",
+          "about",
+          "aboutBn",
+          "principalMessage",
+          "principalMessageBn",
+          "principalPhotoFileId",
+          "facts",
+          "highlights",
+          "admission",
+          "showContact",
+          "showAddress",
+          "showNotices",
+          "noticeLimit"
+        ]
+      },
+      "ProfileSettingsDto": {
+        "type": "object",
+        "properties": {
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "$ref": "#/components/schemas/SettingsAddressDto"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "establishedYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "principalName": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalSignatureFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "examControllerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "examControllerSignatureFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "colors": {
+            "$ref": "#/components/schemas/SettingsColorsDto"
+          },
+          "letterhead": {
+            "$ref": "#/components/schemas/SettingsLetterheadDto"
+          },
+          "homePage": {
+            "$ref": "#/components/schemas/SettingsHomePageDto"
+          }
+        },
+        "required": [
+          "nameBn",
+          "address",
+          "phone",
+          "email",
+          "website",
+          "establishedYear",
+          "principalName",
+          "principalSignatureFileId",
+          "examControllerName",
+          "examControllerSignatureFileId",
+          "colors",
+          "letterhead",
+          "homePage"
+        ]
+      },
+      "LocaleSettingsDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "bn",
+              "hi"
+            ],
+            "type": "string"
+          },
+          "dateFormat": {
+            "enum": [
+              "DD/MM/YYYY",
+              "DD-MM-YYYY",
+              "YYYY-MM-DD",
+              "D MMM YYYY"
+            ],
+            "type": "string"
+          },
+          "numerals": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "type": "string"
+          },
+          "weekStart": {
+            "enum": [
+              "saturday",
+              "sunday",
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday"
+            ],
+            "type": "string"
+          },
+          "weekendDays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "saturday",
+                "sunday",
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday"
+              ]
+            }
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA zone."
+          }
+        },
+        "required": [
+          "language",
+          "dateFormat",
+          "numerals",
+          "weekStart",
+          "weekendDays",
+          "currency",
+          "timeZone"
+        ]
+      },
+      "NumberingSettingsDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "employeeId": {
+            "type": "string"
+          },
+          "roll": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          },
+          "invoice": {
+            "type": "string"
+          },
+          "certificate": {
+            "type": "string"
+          },
+          "voucher": {
+            "type": "string"
+          },
+          "allowManualStudentId": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "studentId",
+          "employeeId",
+          "roll",
+          "receipt",
+          "invoice",
+          "certificate",
+          "voucher",
+          "allowManualStudentId"
+        ]
+      },
+      "PortalSettingsDto": {
+        "type": "object",
+        "properties": {
+          "studentAccounts": {
+            "type": "boolean"
+          },
+          "studentMinLevel": {
+            "type": "number"
+          },
+          "studentClassIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "studentAccounts",
+          "studentMinLevel",
+          "studentClassIds"
+        ]
+      },
+      "ReportCardSettingsDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "type": "string"
+          },
+          "signatureSigners": {
+            "type": "array",
+            "description": "Whose uploaded signature prints above each line, by position.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "principal",
+                "exam_controller"
+              ],
+              "nullable": true
+            }
+          },
+          "showPosition": {
+            "type": "boolean"
+          },
+          "showAttendance": {
+            "type": "boolean"
+          },
+          "showRemarks": {
+            "type": "boolean"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "language",
+          "signatureSigners",
+          "showPosition",
+          "showAttendance",
+          "showRemarks",
+          "signatures"
+        ]
+      },
+      "ResultsSettingsDto": {
+        "type": "object",
+        "properties": {
+          "tieBreakers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "gpa",
+                "total",
+                "percentage",
+                "compulsoryTotal",
+                "roll"
+              ]
+            }
+          },
+          "verifyStep": {
+            "type": "boolean"
+          },
+          "reportCard": {
+            "$ref": "#/components/schemas/ReportCardSettingsDto"
+          }
+        },
+        "required": [
+          "tieBreakers",
+          "verifyStep",
+          "reportCard"
+        ]
+      },
+      "AttendanceSettingsDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "enum": [
+              "day",
+              "period"
+            ],
+            "type": "string"
+          },
+          "lockAfterDays": {
+            "type": "number"
+          },
+          "cutoffTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "Local `HH:mm`."
+          }
+        },
+        "required": [
+          "mode",
+          "lockAfterDays",
+          "cutoffTime"
+        ]
+      },
+      "FeesSettingsDto": {
+        "type": "object",
+        "properties": {
+          "billingDay": {
+            "type": "number"
+          },
+          "dueDay": {
+            "type": "number"
+          },
+          "reminderDays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "graceDays": {
+            "type": "number"
+          },
+          "blockResultsOnDues": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "billingDay",
+          "dueDay",
+          "reminderDays",
+          "graceDays",
+          "blockResultsOnDues"
+        ]
+      },
+      "ChannelPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "inApp": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "boolean"
+          },
+          "sms": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inApp",
+          "email",
+          "sms"
+        ]
+      },
+      "NotificationEventsDto": {
+        "type": "object",
+        "properties": {
+          "absent": {
+            "$ref": "#/components/schemas/ChannelPreferencesDto"
+          },
+          "feeDue": {
+            "$ref": "#/components/schemas/ChannelPreferencesDto"
+          },
+          "paymentReceived": {
+            "$ref": "#/components/schemas/ChannelPreferencesDto"
+          },
+          "resultPublished": {
+            "$ref": "#/components/schemas/ChannelPreferencesDto"
+          },
+          "noticePublished": {
+            "$ref": "#/components/schemas/ChannelPreferencesDto"
+          }
+        },
+        "required": [
+          "absent",
+          "feeDue",
+          "paymentReceived",
+          "resultPublished",
+          "noticePublished"
+        ]
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "$ref": "#/components/schemas/NotificationEventsDto"
+          },
+          "smsSenderId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "events",
+          "smsSenderId"
+        ]
+      },
+      "SecuritySettingsDto": {
+        "type": "object",
+        "properties": {
+          "sessionIdleMinutes": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "sessionIdleMinutes"
+        ]
+      },
+      "SettingsFilesDto": {
+        "type": "object",
+        "properties": {
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalSignatureUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "examControllerSignatureUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeHeroImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "homePrincipalPhotoUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "logoUrl",
+          "principalSignatureUrl",
+          "examControllerSignatureUrl",
+          "homeHeroImageUrl",
+          "homePrincipalPhotoUrl"
+        ]
+      },
+      "SchoolSettingsDto": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "$ref": "#/components/schemas/OrganizationSettingsDto"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileSettingsDto"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/LocaleSettingsDto"
+          },
+          "numbering": {
+            "$ref": "#/components/schemas/NumberingSettingsDto"
+          },
+          "portal": {
+            "$ref": "#/components/schemas/PortalSettingsDto"
+          },
+          "results": {
+            "$ref": "#/components/schemas/ResultsSettingsDto"
+          },
+          "attendance": {
+            "$ref": "#/components/schemas/AttendanceSettingsDto"
+          },
+          "fees": {
+            "$ref": "#/components/schemas/FeesSettingsDto"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationSettingsDto"
+          },
+          "security": {
+            "$ref": "#/components/schemas/SecuritySettingsDto"
+          },
+          "files": {
+            "$ref": "#/components/schemas/SettingsFilesDto"
+          }
+        },
+        "required": [
+          "organization",
+          "profile",
+          "locale",
+          "numbering",
+          "portal",
+          "results",
+          "attendance",
+          "fees",
+          "notifications",
+          "security",
+          "files"
+        ]
+      },
+      "DisplaySettingsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nameBn": {
+            "type": "string",
+            "nullable": true
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Signed, short-lived URL."
+          },
+          "colors": {
+            "$ref": "#/components/schemas/SettingsColorsDto"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/LocaleSettingsDto"
+          }
+        },
+        "required": [
+          "name",
+          "nameBn",
+          "logoUrl",
+          "colors",
+          "locale"
+        ]
+      },
       "UpdateOrganizationSettingsDto": {
         "type": "object",
         "properties": {
@@ -21759,6 +22794,19 @@
       "UpdateReportCardSettingsDto": {
         "type": "object",
         "properties": {
+          "signatureSigners": {
+            "type": "array",
+            "description": "By position: whose signature image prints above each line, or null.",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "principal",
+                "exam_controller"
+              ],
+              "nullable": true
+            }
+          },
           "language": {
             "type": "string",
             "enum": [
@@ -21781,19 +22829,6 @@
             "items": {
               "type": "string",
               "maxLength": 40
-            }
-          },
-          "signatureSigners": {
-            "type": "array",
-            "description": "By position: whose signature image prints above each line, or null.",
-            "maxItems": 4,
-            "items": {
-              "type": "string",
-              "enum": [
-                "principal",
-                "exam_controller",
-                null
-              ]
             }
           }
         }
@@ -21883,7 +22918,7 @@
           }
         }
       },
-      "ChannelPreferencesDto": {
+      "UpdateChannelPreferencesDto": {
         "type": "object",
         "properties": {
           "inApp": {
@@ -21897,23 +22932,23 @@
           }
         }
       },
-      "NotificationEventsDto": {
+      "UpdateNotificationEventsDto": {
         "type": "object",
         "properties": {
           "absent": {
-            "$ref": "#/components/schemas/ChannelPreferencesDto"
+            "$ref": "#/components/schemas/UpdateChannelPreferencesDto"
           },
           "feeDue": {
-            "$ref": "#/components/schemas/ChannelPreferencesDto"
+            "$ref": "#/components/schemas/UpdateChannelPreferencesDto"
           },
           "paymentReceived": {
-            "$ref": "#/components/schemas/ChannelPreferencesDto"
+            "$ref": "#/components/schemas/UpdateChannelPreferencesDto"
           },
           "resultPublished": {
-            "$ref": "#/components/schemas/ChannelPreferencesDto"
+            "$ref": "#/components/schemas/UpdateChannelPreferencesDto"
           },
           "noticePublished": {
-            "$ref": "#/components/schemas/ChannelPreferencesDto"
+            "$ref": "#/components/schemas/UpdateChannelPreferencesDto"
           }
         }
       },
@@ -21921,7 +22956,7 @@
         "type": "object",
         "properties": {
           "events": {
-            "$ref": "#/components/schemas/NotificationEventsDto"
+            "$ref": "#/components/schemas/UpdateNotificationEventsDto"
           },
           "smsSenderId": {
             "type": "string",
@@ -22423,6 +23458,79 @@
           "orgId"
         ]
       },
+      "RoleListItemDto": {
+        "type": "object",
+        "properties": {
+          "assignable": {
+            "type": "boolean",
+            "description": "The caller may give, take away and edit this role: they hold every\npermission in it themselves, with the same reach."
+          },
+          "memberCount": {
+            "type": "number",
+            "description": "How many members hold it."
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "enum": [
+              "school",
+              "assigned"
+            ],
+            "type": "string"
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserRole"
+            }
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "org": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "assignable",
+          "memberCount",
+          "id",
+          "name",
+          "description",
+          "permissions",
+          "scope",
+          "isSystem",
+          "createdAt",
+          "updatedAt",
+          "userRoles",
+          "orgId"
+        ]
+      },
       "CreateRoleDto": {
         "type": "object",
         "properties": {
@@ -22512,6 +23620,39 @@
           }
         },
         "required": [
+          "permissions"
+        ]
+      },
+      "PermissionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action"
+        ]
+      },
+      "PermissionGroupDto": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionDto"
+            }
+          }
+        },
+        "required": [
+          "resource",
           "permissions"
         ]
       },
@@ -25174,6 +26315,110 @@
           }
         }
       },
+      "MembershipStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "active",
+          "suspended",
+          "deactivated"
+        ]
+      },
+      "MemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "MemberDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MembershipStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "membershipId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "description": "School admin: passes every permission check here."
+          },
+          "isOwner": {
+            "type": "boolean",
+            "description": "Ownership moves only through the platform."
+          },
+          "emailVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberRoleDto"
+            }
+          },
+          "canManage": {
+            "type": "boolean",
+            "description": "The caller may change this member's status, roles or membership: not\nthemselves, the owner, or someone who reaches further than they do.\nEach action also needs its own permission."
+          },
+          "canReinvite": {
+            "type": "boolean",
+            "description": "Has no password of their own yet, so the invite can go out again."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "membershipId",
+          "email",
+          "phone",
+          "name",
+          "isAdmin",
+          "isOwner",
+          "emailVerifiedAt",
+          "roles",
+          "canManage",
+          "canReinvite",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "CreateOrgUserDto": {
         "type": "object",
         "properties": {
@@ -25242,6 +26487,22 @@
         },
         "required": [
           "roleId"
+        ]
+      },
+      "SetMemberRolesDto": {
+        "type": "object",
+        "properties": {
+          "roleIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "roleIds"
         ]
       },
       "CreateDepartmentDto": {
@@ -28292,6 +29553,98 @@
           "newOwnerUserId"
         ]
       },
+      "DomainStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "verified",
+          "active",
+          "inactive"
+        ]
+      },
+      "DnsRecordDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "CNAME",
+              "TXT"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "value"
+        ]
+      },
+      "DomainDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DomainStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The school's own subdomain sends visitors here."
+          },
+          "autoCheckUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Checked on its own until then while pending (72 hours)."
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastCheckedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dnsFailingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When a working domain's records stopped being found."
+          },
+          "dnsRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecordDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "hostname",
+          "isPrimary",
+          "autoCheckUntil",
+          "verifiedAt",
+          "lastCheckedAt",
+          "dnsFailingSince",
+          "dnsRecords"
+        ]
+      },
       "AddDomainDto": {
         "type": "object",
         "properties": {
@@ -28306,6 +29659,85 @@
           "hostname"
         ]
       },
+      "DnsCheckDto": {
+        "type": "object",
+        "properties": {
+          "cname": {
+            "type": "boolean"
+          },
+          "txt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cname",
+          "txt"
+        ]
+      },
+      "CheckedDomainDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DomainStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The school's own subdomain sends visitors here."
+          },
+          "autoCheckUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Checked on its own until then while pending (72 hours)."
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastCheckedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dnsFailingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When a working domain's records stopped being found."
+          },
+          "dnsRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecordDto"
+            }
+          },
+          "check": {
+            "$ref": "#/components/schemas/DnsCheckDto"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "hostname",
+          "isPrimary",
+          "autoCheckUntil",
+          "verifiedAt",
+          "lastCheckedAt",
+          "dnsFailingSince",
+          "dnsRecords",
+          "check"
+        ]
+      },
       "RenameSlugDto": {
         "type": "object",
         "properties": {
@@ -28315,6 +29747,22 @@
         },
         "required": [
           "slug"
+        ]
+      },
+      "RenamedSlugDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "previousSlug": {
+            "type": "string",
+            "description": "Redirects to the new one for 12 months."
+          }
+        },
+        "required": [
+          "slug",
+          "previousSlug"
         ]
       },
       "Term": {
@@ -39221,9 +40669,72 @@
           "report"
         ]
       },
-      "AuditLog": {
+      "DataExportDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The job's id."
+          },
+          "status": {
+            "description": "`failed` too when it never finished.",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "tables": {
+            "type": "number",
+            "nullable": true,
+            "description": "Spreadsheets in the zip, once it is made."
+          },
+          "rows": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rows over all of them."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "finishedAt",
+          "tables",
+          "rows"
+        ]
+      },
+      "AuditLogEntryDto": {
+        "type": "object",
+        "properties": {
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for the system, and for sign-in attempts by nobody we know."
+          },
+          "entityName": {
+            "type": "string",
+            "nullable": true,
+            "description": "What was acted on, when it still has a name to show."
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Names for the ids found in the row (`before`, `after`), by id."
+          },
           "id": {
             "type": "string"
           },
@@ -39296,6 +40807,9 @@
           }
         },
         "required": [
+          "actorName",
+          "entityName",
+          "names",
           "id",
           "actorUserId",
           "actorType",

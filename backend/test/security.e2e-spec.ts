@@ -293,11 +293,31 @@ describe('Security hardening [tenant-isolation] (e2e)', () => {
       .post('/api/settings/export')
       .expect(403);
     expect(error(refused).code).toBe('SCHOOL_ADMIN_ONLY');
+    await as(teacherToken, schools.a.org)
+      .get('/api/settings/export')
+      .expect(403);
 
     const job = data<Row>(
       await admin().post('/api/settings/export').expect(202),
     );
     await drain();
+    // Asking again while it is made doesn't start (or audit) a second.
+    const setStatus = (status: string) =>
+      e.rootDs.query(`UPDATE jobs SET status = $1 WHERE id = $2`, [
+        status,
+        job.id,
+      ]);
+    await setStatus('running');
+    const again = data<Row>(
+      await admin().post('/api/settings/export').expect(202),
+    );
+    expect(again.id).toBe(job.id);
+    await setStatus('succeeded');
+    const latest = data<Row[]>(
+      await admin().get('/api/settings/export').expect(200),
+    );
+    expect(latest).toHaveLength(1);
+    expect(latest[0]).toMatchObject({ id: job.id, status: 'succeeded' });
     const done = data<JobView>(
       await admin().get(`/api/jobs/${job.id}`).expect(200),
     );

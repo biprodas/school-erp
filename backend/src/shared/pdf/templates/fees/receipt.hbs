@@ -1,7 +1,6 @@
 <div class='receipt'>
   <div class='head'>
-    <div class='school'>{{schoolName}}</div>
-    {{#if schoolNameBn}}<div class='serif'>{{schoolNameBn}}</div>{{/if}}
+    {{> letterhead lh}}
     <div class='title'>Money Receipt · টাকা প্রাপ্তির রসিদ</div>
   </div>
   {{#if cancelled}}<div class='stamp'>CANCELLED</div>{{/if}}
@@ -25,4 +24,5 @@
   </table>
   {{#if cancelled}}<div class='note'>Cancelled: {{cancelReason}}</div>{{/if}}
   <div class='sign'><div class='line'></div>Received by</div>
+  {{> letterhead-footer lh}}
 </div>

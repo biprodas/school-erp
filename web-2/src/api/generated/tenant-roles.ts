@@ -28,6 +28,7 @@ import type {
   CloneRoleDto,
   CreateRoleDto,
   Role,
+  RoleListItemDto,
   RoleRemoveParams,
   SetPermissionsDto,
   UpdateRoleDto
@@ -85,9 +86,9 @@ export const getRoleFindAllUrl = () => {
   return `/api/roles`
 }
 
-export const roleFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<Role[]> => {
+export const roleFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<RoleListItemDto[]> => {
 
-  return orvalFetch<Role[]>(getRoleFindAllUrl(),
+  return orvalFetch<RoleListItemDto[]>(getRoleFindAllUrl(),
   {
     ...options,
     method: 'GET'
@@ -246,9 +247,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/roles/${id}`
 }
 
-export const roleFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<Role> => {
+export const roleFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<RoleListItemDto> => {
 
-  return orvalFetch<Role>(getRoleFindOneUrl(id),
+  return orvalFetch<RoleListItemDto>(getRoleFindOneUrl(id),
   {
     ...options,
     method: 'GET'

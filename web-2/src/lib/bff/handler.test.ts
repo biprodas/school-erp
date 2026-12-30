@@ -13,7 +13,9 @@ import {
   tokenResponse,
 } from "~/test/sessions"
 
+const clearTenantCache = vi.fn()
 vi.mock("~/lib/tenancy/tenant", () => ({
+  clearTenantCache,
   lookupTenant: vi.fn(() =>
     Promise.resolve({ status: "found", slug: "acme", name: "Acme" })
   ),
@@ -73,6 +75,29 @@ const responseCookie = (response: Response) =>
   response.headers.get("set-cookie") ?? ""
 
 describe("handleBff", () => {
+  it("forgets which school a host is once its address or domains change", async () => {
+    const cookie = await sealedSession()
+    const send = async (method: string, path: string) => {
+      clearTenantCache.mockClear()
+      await handleBff(
+        await request(`/api${path}`, {
+          method,
+          cookie,
+          headers: { "x-requested-with": "kampasy", origin: ORIGIN },
+        })
+      )
+      return clearTenantCache.mock.calls.length
+    }
+    routes["/domains"] = () => ok([])
+    routes["/domains/d1/primary"] = () => ok({})
+    routes["/settings/slug"] = () => ok({})
+    expect(await send("GET", "/domains")).toBe(0)
+    expect(await send("POST", "/domains/d1/primary")).toBe(1)
+    expect(await send("PATCH", "/settings/slug")).toBe(1)
+    routes["/settings/slug"] = () => failure(409, "SLUG_TAKEN")
+    expect(await send("PATCH", "/settings/slug")).toBe(0)
+  })
+
   it("forwards with the session's bearer token and the school", async () => {
     routes["/auth/me"] = () => ok({ id: "user-1" })
     const cookie = await sealedSession()

@@ -26,7 +26,6 @@ interface DomainBody {
   hostname: string;
   status: DomainStatus;
   isPrimary: boolean;
-  verificationToken: string;
   dnsRecords: { type: string; name: string; value: string }[];
   check?: { cname: boolean; txt: boolean };
 }
@@ -142,7 +141,7 @@ describe('Domain settings (e2e)', () => {
     expect(added.dnsRecords).toContainEqual({
       type: 'TXT',
       name: `_school-verify.${hostname}`,
-      value: added.verificationToken,
+      value: expect.stringMatching(/^[0-9a-f]{64}$/) as string,
     });
 
     // Not routable, and no certificate, until verified.
@@ -185,6 +184,22 @@ describe('Domain settings (e2e)', () => {
       [second.hostname, true],
       [hostname, false],
     ]);
+
+    // The subdomain's lookup names the primary, but not while its DNS fails.
+    const primaryHost = async () =>
+      data<{ primaryHost?: string }>(
+        await request(app.getHttpServer())
+          .get('/api/public/organizations/by-slug')
+          .query({ slug: orgA.slug })
+          .expect(200),
+      ).primaryHost;
+    const domains = rootDs.getRepository(OrganizationDomain);
+    expect(await primaryHost()).toBe(second.hostname);
+    await domains.update({ id: second.id }, { dnsFailingSince: new Date() });
+    expect(await primaryHost()).toBeUndefined();
+    await domains.update({ id: second.id }, { dnsFailingSince: null });
+    await as(orgA).delete(`/api/domains/${second.id}/primary`).expect(200);
+    expect(await primaryHost()).toBeUndefined();
 
     await as(orgA).delete(`/api/domains/${added.id}`).expect(200);
     await resolve(hostname).expect(404);

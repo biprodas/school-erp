@@ -1,5 +1,8 @@
 import { ValidationOptions, registerDecorator } from 'class-validator';
-import { assertValidPattern } from '~/modules/numbering/numbering-pattern';
+import {
+  assertValidPattern,
+  usesClassCode,
+} from '~/modules/numbering/numbering-pattern';
 
 /*
  * Settings DTOs are patches: the global ValidationPipe runs with
@@ -9,15 +12,22 @@ import { assertValidPattern } from '~/modules/numbering/numbering-pattern';
  * `@IsObject()`, since `@ValidateNested()` alone would accept an array.
  */
 
-/** A numbering pattern with exactly one `{SEQ}` (see `formatNumber`). */
-export function IsNumberingPattern(options?: ValidationOptions) {
+/**
+ * A numbering pattern with exactly one `{SEQ}` (see `formatNumber`).
+ * `{CLASS}` is refused unless the number is given out for a class: a
+ * receipt or an employee has none, so issuing it would fail.
+ */
+export function IsNumberingPattern({
+  allowClass = false,
+  ...options
+}: ValidationOptions & { allowClass?: boolean } = {}) {
   return (object: object, propertyName: string) =>
     registerDecorator({
       name: 'isNumberingPattern',
       target: object.constructor,
       propertyName,
       options: {
-        message: `${propertyName} must contain exactly one {SEQ} token`,
+        message: `${propertyName} must have exactly one {SEQ}, and only {YYYY}, {YY}, {MM}${allowClass ? ' or {CLASS}' : ''} besides`,
         ...options,
       },
       validator: {
@@ -25,7 +35,7 @@ export function IsNumberingPattern(options?: ValidationOptions) {
           if (typeof value !== 'string' || value.length > 40) return false;
           try {
             assertValidPattern(value);
-            return true;
+            return allowClass || !usesClassCode(value);
           } catch {
             return false;
           }

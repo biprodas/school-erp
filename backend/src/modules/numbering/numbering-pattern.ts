@@ -38,8 +38,14 @@ export function formatNumber(
   });
 }
 
-/** Throws unless the pattern contains exactly one `{SEQ}` token. */
+/**
+ * Throws unless the pattern contains exactly one `{SEQ}` token and no
+ * other braces than known tokens (`{YEAR}` would print as it is).
+ */
 export function assertValidPattern(pattern: string): void {
+  if (/[{}]/.test(pattern.replace(TOKEN, ''))) {
+    throw new Error('A numbering pattern has an unknown {token}');
+  }
   const seqs = [...pattern.matchAll(TOKEN)].filter(([, t]) =>
     t.startsWith('SEQ'),
   );

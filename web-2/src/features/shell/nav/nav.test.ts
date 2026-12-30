@@ -101,7 +101,7 @@ describe("visibleNav", () => {
 
   it("shows a teacher their teaching menus only", () => {
     expect(shape(visibleNav(member(TEACHER)))).toEqual({
-      overview: { dashboard: [] },
+      overview: { dashboard: [], reports: [] },
       academics: {
         academicSetup: [
           "sessions",
@@ -126,7 +126,7 @@ describe("visibleNav", () => {
 
   it("shows an accountant finance, the directories and their lookups", () => {
     expect(shape(visibleNav(member(ACCOUNTANT)))).toEqual({
-      overview: { dashboard: [] },
+      overview: { dashboard: [], reports: [] },
       academics: { academicSetup: ["sessions", "classes"] },
       people: {
         students: ["studentDirectory"],

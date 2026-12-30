@@ -1,4 +1,10 @@
-import { formatMoney, formatNumber, groupLakh, toBanglaDigits } from './format';
+import {
+  formatMoney,
+  formatNumber,
+  groupLakh,
+  toBanglaDigits,
+  formatDate,
+} from './format';
 
 describe('locale formatting', () => {
   it('groups by lakh and crore', () => {
@@ -24,5 +30,43 @@ describe('locale formatting', () => {
     expect(toBanglaDigits('GPA 4.83')).toBe('GPA ৪.৮৩');
     expect(formatNumber(80, 'bn')).toBe('৮০');
     expect(formatNumber(null, 'bn')).toBe('');
+  });
+});
+
+describe('formatDate', () => {
+  const locale = {
+    dateFormat: 'DD/MM/YYYY',
+    timeZone: 'Asia/Dhaka',
+    numerals: 'en' as const,
+  };
+
+  it('writes a business date in each of the formats', () => {
+    const write = (dateFormat: string) =>
+      formatDate('2026-03-05', { ...locale, dateFormat });
+    expect(write('DD/MM/YYYY')).toBe('05/03/2026');
+    expect(write('DD-MM-YYYY')).toBe('05-03-2026');
+    expect(write('YYYY-MM-DD')).toBe('2026-03-05');
+    expect(write('D MMM YYYY')).toBe('5 Mar 2026');
+  });
+
+  it('takes the day of an instant in the school time zone', () => {
+    // 01:30 on the 6th in Dhaka.
+    expect(formatDate(new Date('2026-03-05T19:30:00Z'), locale)).toBe(
+      '06/03/2026',
+    );
+  });
+
+  it('writes Bangla digits and months', () => {
+    expect(
+      formatDate('2026-03-05', {
+        ...locale,
+        dateFormat: 'D MMM YYYY',
+        numerals: 'bn',
+      }),
+    ).toBe('৫ মার্চ ২০২৬');
+  });
+
+  it('is empty without a date', () => {
+    expect(formatDate(null, locale)).toBe('');
   });
 });
