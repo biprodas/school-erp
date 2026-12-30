@@ -9,6 +9,7 @@ import {
   resolveHost,
   type ResolvedHost,
 } from "~/lib/tenancy/resolve-host"
+import { clearTenantCache } from "~/lib/tenancy/tenant"
 import { SESSION_COOKIES } from "~/lib/auth/cookie"
 import {
   ensureFreshSession,
@@ -123,12 +124,20 @@ export async function handleBff(request: NextRequest): Promise<Response> {
     return realm ? applyCookieUpdate(failed, realm, fresh.cookie) : failed
   }
 
+  if (response.ok && changesHosts(request.method, path)) clearTenantCache()
+
   const out = new NextResponse(response.body, {
     status: response.status,
     headers: passedHeaders(response.headers),
   })
   return realm ? applyCookieUpdate(out, realm, fresh.cookie) : out
 }
+
+/** Writes after which a school answers on other hosts than before. */
+const changesHosts = (method: string, path: string) =>
+  method !== "GET" &&
+  method !== "HEAD" &&
+  (path === "settings/slug" || /^domains(\/|$)/.test(path))
 
 /** The backend's error code when it answered 401, else null. */
 async function authFailureCode(response: Response): Promise<string | null> {

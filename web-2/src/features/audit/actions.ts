@@ -68,6 +68,10 @@ export const ACTIONS = {
   school: [
     "settings.updated",
     "settings.slug_changed",
+    "domain.added",
+    "domain.primary_set",
+    "domain.primary_cleared",
+    "domain.removed",
     "notification_template.updated",
     "notification_template.reset",
     "academic_year.rolled_over",

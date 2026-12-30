@@ -5,5 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { DnsRecordDtoType } from './dnsRecordDtoType';
 
-export type OrganizationDomainVerify200 = { [key: string]: unknown };
+export interface DnsRecordDto {
+  type: DnsRecordDtoType;
+  name: string;
+  value: string;
+}

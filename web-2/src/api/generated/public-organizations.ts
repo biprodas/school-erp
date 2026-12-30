@@ -295,7 +295,8 @@ export const getPublicOrganizationBySlugUrl = (params?: PublicOrganizationBySlug
 /**
  * @summary Resolves a slug. For a school's old slug (renamed within 12 months) the
 answer carries the current `slug` and `movedFrom`, so the frontend
-redirects to the new host.
+redirects to the new host. `primaryHost` is the custom domain the
+subdomain sends visitors to, if the school chose one.
  */
 export const publicOrganizationBySlug = async (params?: PublicOrganizationBySlugParams, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
 
@@ -345,7 +346,8 @@ export type PublicOrganizationBySlugQueryError = ErrorType<unknown>
 /**
  * @summary Resolves a slug. For a school's old slug (renamed within 12 months) the
 answer carries the current `slug` and `movedFrom`, so the frontend
-redirects to the new host.
+redirects to the new host. `primaryHost` is the custom domain the
+subdomain sends visitors to, if the school chose one.
  */
 export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError = ErrorType<unknown>>(
  params: undefined |  PublicOrganizationBySlugParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError, TData>> & Pick<
@@ -360,7 +362,8 @@ export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof pu
 /**
  * @summary Resolves a slug. For a school's old slug (renamed within 12 months) the
 answer carries the current `slug` and `movedFrom`, so the frontend
-redirects to the new host.
+redirects to the new host. `primaryHost` is the custom domain the
+subdomain sends visitors to, if the school chose one.
  */
 export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError = ErrorType<unknown>>(
  params?: PublicOrganizationBySlugParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError, TData>> & Pick<
@@ -375,7 +378,8 @@ export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof pu
 /**
  * @summary Resolves a slug. For a school's old slug (renamed within 12 months) the
 answer carries the current `slug` and `movedFrom`, so the frontend
-redirects to the new host.
+redirects to the new host. `primaryHost` is the custom domain the
+subdomain sends visitors to, if the school chose one.
  */
 export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError = ErrorType<unknown>>(
  params?: PublicOrganizationBySlugParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
@@ -384,7 +388,8 @@ export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof pu
 /**
  * @summary Resolves a slug. For a school's old slug (renamed within 12 months) the
 answer carries the current `slug` and `movedFrom`, so the frontend
-redirects to the new host.
+redirects to the new host. `primaryHost` is the custom domain the
+subdomain sends visitors to, if the school chose one.
  */
 export function usePublicOrganizationBySlug<TData = Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError = ErrorType<unknown>>(
  params?: PublicOrganizationBySlugParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrganizationBySlug>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}

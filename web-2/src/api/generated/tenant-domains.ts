@@ -26,10 +26,8 @@ import type {
 
 import type {
   AddDomainDto,
-  OrganizationDomainAdd201,
-  OrganizationDomainFindAll200Item,
-  OrganizationDomainSetPrimary200,
-  OrganizationDomainVerify200
+  CheckedDomainDto,
+  DomainDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -84,9 +82,9 @@ export const getOrganizationDomainFindAllUrl = () => {
   return `/api/domains`
 }
 
-export const organizationDomainFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationDomainFindAll200Item[]> => {
+export const organizationDomainFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<DomainDto[]> => {
 
-  return orvalFetch<OrganizationDomainFindAll200Item[]>(getOrganizationDomainFindAllUrl(),
+  return orvalFetch<DomainDto[]>(getOrganizationDomainFindAllUrl(),
   {
     ...options,
     method: 'GET'
@@ -178,9 +176,9 @@ export const getOrganizationDomainAddUrl = () => {
   return `/api/domains`
 }
 
-export const organizationDomainAdd = async (addDomainDto: AddDomainDto, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationDomainAdd201> => {
+export const organizationDomainAdd = async (addDomainDto: AddDomainDto, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainDto> => {
 
-  return orvalFetch<OrganizationDomainAdd201>(getOrganizationDomainAddUrl(),
+  return orvalFetch<DomainDto>(getOrganizationDomainAddUrl(),
   {
     ...options,
     method: 'POST',
@@ -248,9 +246,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 /**
  * @summary Runs the DNS check now (each call does live lookups, so it's limited).
  */
-export const organizationDomainVerify = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationDomainVerify200> => {
+export const organizationDomainVerify = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<CheckedDomainDto> => {
 
-  return orvalFetch<OrganizationDomainVerify200>(getOrganizationDomainVerifyUrl(id),
+  return orvalFetch<CheckedDomainDto>(getOrganizationDomainVerifyUrl(id),
   {
     ...options,
     method: 'POST'
@@ -316,9 +314,9 @@ export const useOrganizationDomainVerify = <TError = ErrorType<unknown>,
   return `/api/domains/${id}/primary`
 }
 
-export const organizationDomainSetPrimary = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationDomainSetPrimary200> => {
+export const organizationDomainSetPrimary = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainDto> => {
 
-  return orvalFetch<OrganizationDomainSetPrimary200>(getOrganizationDomainSetPrimaryUrl(id),
+  return orvalFetch<DomainDto>(getOrganizationDomainSetPrimaryUrl(id),
   {
     ...options,
     method: 'POST'
@@ -374,6 +372,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getOrganizationDomainSetPrimaryMutationOptions(options), queryClient);
+    }
+    export const getOrganizationDomainUnsetPrimaryUrl = (id: string,) => {
+
+
+
+
+  return `/api/domains/${id}/primary`
+}
+
+/**
+ * @summary Back to the school's own subdomain; open on every plan.
+ */
+export const organizationDomainUnsetPrimary = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<DomainDto> => {
+
+  return orvalFetch<DomainDto>(getOrganizationDomainUnsetPrimaryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getOrganizationDomainUnsetPrimaryMutationKey = () => ['organizationDomainUnsetPrimary'] as const;
+
+export const getOrganizationDomainUnsetPrimaryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>, TError,OrganizationDomainUnsetPrimaryMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>, TError,OrganizationDomainUnsetPrimaryMutationVariables, TContext> => {
+
+const mutationKey = getOrganizationDomainUnsetPrimaryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>, OrganizationDomainUnsetPrimaryMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  organizationDomainUnsetPrimary(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrganizationDomainUnsetPrimaryMutationResult = NonNullable<Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>>
+
+    export type OrganizationDomainUnsetPrimaryMutationError = ErrorType<unknown>
+    export type OrganizationDomainUnsetPrimaryMutationVariables = {id: string}
+
+    /** @summary Back to the school's own subdomain; open on every plan. */
+export const useOrganizationDomainUnsetPrimary = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>, TError,OrganizationDomainUnsetPrimaryMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof organizationDomainUnsetPrimary>>,
+        TError,
+        OrganizationDomainUnsetPrimaryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOrganizationDomainUnsetPrimaryMutationOptions(options), queryClient);
     }
     export const getOrganizationDomainRemoveUrl = (id: string,) => {
 

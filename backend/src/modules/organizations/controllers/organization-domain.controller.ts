@@ -19,6 +19,7 @@ import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
 import { AddDomainDto } from '../dto/add-domain.dto';
+import { CheckedDomainDto, DomainDto } from '../dto/domain.dto';
 import { OrganizationDomainService } from '../services/organization-domain.service';
 import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 
@@ -38,7 +39,7 @@ export class OrganizationDomainController {
   @Get()
   @RequirePermissions(PERMISSIONS.DOMAINS_READ)
   @ResponseMessage('List of domains')
-  findAll() {
+  findAll(): Promise<DomainDto[]> {
     return this.domainService.list();
   }
 
@@ -46,7 +47,7 @@ export class OrganizationDomainController {
   @RequirePermissions(PERMISSIONS.DOMAINS_MANAGE)
   @RequireModule(PLAN_MODULES.CUSTOM_DOMAIN)
   @ResponseMessage('Domain added. Create the DNS records, then verify.')
-  add(@Body() dto: AddDomainDto) {
+  add(@Body() dto: AddDomainDto): Promise<DomainDto> {
     return this.domainService.add(dto);
   }
 
@@ -57,7 +58,7 @@ export class OrganizationDomainController {
   @RequirePermissions(PERMISSIONS.DOMAINS_MANAGE)
   @RequireModule(PLAN_MODULES.CUSTOM_DOMAIN)
   @ResponseMessage('Domain checked')
-  verify(@Param('id', ParseUUIDPipe) id: string) {
+  verify(@Param('id', ParseUUIDPipe) id: string): Promise<CheckedDomainDto> {
     return this.domainService.verify(id);
   }
 
@@ -66,8 +67,16 @@ export class OrganizationDomainController {
   @RequirePermissions(PERMISSIONS.DOMAINS_MANAGE)
   @RequireModule(PLAN_MODULES.CUSTOM_DOMAIN)
   @ResponseMessage('Primary domain set')
-  setPrimary(@Param('id', ParseUUIDPipe) id: string) {
+  setPrimary(@Param('id', ParseUUIDPipe) id: string): Promise<DomainDto> {
     return this.domainService.setPrimary(id);
+  }
+
+  /** Back to the school's own subdomain; open on every plan. */
+  @Delete(':id/primary')
+  @RequirePermissions(PERMISSIONS.DOMAINS_MANAGE)
+  @ResponseMessage('Primary domain cleared')
+  unsetPrimary(@Param('id', ParseUUIDPipe) id: string): Promise<DomainDto> {
+    return this.domainService.unsetPrimary(id);
   }
 
   @ApiEmptyResponse()

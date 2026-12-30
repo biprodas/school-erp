@@ -308,6 +308,12 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 
 | Code | Message (English) |
 | ---- | ----------------- |
+| `DOMAIN_EXISTS` | This domain has already been added |
+| `DOMAIN_IS_APEX` | Use a name under your domain, such as erp.myschool.edu.bd |
+| `DOMAIN_LIMIT_REACHED` | A school can have at most ${this.config.maxPerOrg} custom domains |
+| `DOMAIN_NOT_VERIFIED` | Verify the domain before making it primary |
+| `DOMAIN_RESERVED` | Addresses under ${root} are provided automatically |
+| `DOMAIN_TAKEN` | This domain is already in use by another school |
 | `NOT_ON_TRIAL` | This school is not on a trial |
 | `PLAN_NOT_FOUND` | Plan not found |
 | `SLUG_CHANGE_TOO_SOON` | The school address can be changed once every 30 days |

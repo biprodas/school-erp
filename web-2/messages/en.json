@@ -159,7 +159,9 @@
     "colorInvalid": "Enter a colour code, such as #166534",
     "weekendTooLong": "Choose at most 3 days",
     "patternSequence": "Use the running number once",
-    "patternPart": "Something in curly brackets isn't one of the parts below"
+    "patternPart": "Something in curly brackets isn't one of the parts below",
+    "domainRequired": "Domain is required",
+    "domainInvalid": "Write a domain such as erp.yourschool.edu.bd"
   },
   "authErrors": {
     "invalidCredentials": "That email or phone number and password don't match an account at this school.",
@@ -4983,7 +4985,11 @@
       "onboarding_skipped": "Setup skipped",
       "onboarding_template_applied": "Ready-made setup applied",
       "import_committed": "Excel import carried out",
-      "data_exported": "Data exported"
+      "data_exported": "Data exported",
+      "domain_added": "Domain added",
+      "domain_primary_set": "Main domain chosen",
+      "domain_primary_cleared": "Main domain cleared",
+      "domain_removed": "Domain removed"
     },
     "fields": {
       "name": "Name",
@@ -5220,6 +5226,72 @@
       "madrasa": "Madrasa",
       "coaching": "Coaching centre",
       "english_medium": "English medium school"
+    }
+  },
+  "domains": {
+    "title": "Domains",
+    "description": "Let people open the app at your school's own domain.",
+    "loadFailed": "Couldn't load your domains",
+    "retry": "Try again",
+    "notInPlan": "Your plan doesn't include custom domains. You can still remove the ones you have.",
+    "emptyTitle": "No domains yet",
+    "emptyDescription": "Add one here, then create two records where your domain is managed.",
+    "add": "Add domain",
+    "added": "Domain added",
+    "hostname": "Domain",
+    "hostnameHint": "Use a name in front of your school's domain. Your website stays where it is.",
+    "placeholder": "erp.yourschool.edu.bd",
+    "errors": {
+      "reserved": "This address belongs to us. Use your school's own domain.",
+      "apex": "Add a name in front, such as erp.",
+      "limit": "Your school has as many domains as it can. Remove one first.",
+      "exists": "You've already added this domain",
+      "taken": "Another school is using this domain"
+    },
+    "states": {
+      "waiting": "Waiting for records",
+      "working": "Working",
+      "failing": "Records missing",
+      "stopped": "Stopped"
+    },
+    "isMain": "Main address",
+    "hints": {
+      "waiting": "Create these two records where your domain is managed. We look for them every few minutes for 3 days, and it can take a few hours.",
+      "working": "People can sign in here.",
+      "failing": "We haven't found these records since {since}. The domain stops working on {until} unless they come back.",
+      "stopped": "The records were missing for a week. Create them again, then check."
+    },
+    "record": "{type} record",
+    "name": "Name",
+    "value": "Value",
+    "found": "Found",
+    "missing": "Not found",
+    "copyLabel": "Copy: {type} {part}",
+    "copied": "Copied",
+    "lastChecked": "Last checked {when}",
+    "notFoundYet": "Not everything is there yet. New records can take a few hours to show.",
+    "check": "Check now",
+    "checking": "Checking…",
+    "open": "Open",
+    "openLabel": "Open {domain}",
+    "main": {
+      "action": "Make main address",
+      "askTitle": "Make {domain} the main address?",
+      "ask": "Visitors to your usual address are sent here. Open the domain first to make sure it works. If it ever breaks, you can still sign in at your usual address by adding /login.",
+      "done": "Main address changed"
+    },
+    "notMain": {
+      "action": "Stop using as main",
+      "askTitle": "Stop using {domain} as the main address?",
+      "ask": "Your usual address opens the app itself again. This domain keeps working.",
+      "done": "Main address changed"
+    },
+    "remove": {
+      "action": "Remove",
+      "label": "Remove {domain}",
+      "askTitle": "Remove {domain}?",
+      "ask": "The app stops opening there right away. People use your usual address instead.",
+      "done": "Domain removed"
     }
   }
 }

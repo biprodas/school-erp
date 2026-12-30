@@ -58,7 +58,9 @@ test("a profile links a guardian, prints their slip and changes status", async (
     .click()
   await expect(page.getByText("Status changed to Suspended")).toBeVisible()
   await page.getByRole("tab", { name: "History" }).click()
-  await expect(page.getByRole("tabpanel")).toContainText("Repeated absence")
+  await expect(page.getByRole("tabpanel", { name: "History" })).toContainText(
+    "Repeated absence"
+  )
 
   // The guardian's page leads back to the child.
   await page.goto(school.url("/app/guardians"))

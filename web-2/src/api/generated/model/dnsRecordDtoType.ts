@@ -6,4 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type OrganizationDomainFindAll200Item = { [key: string]: unknown };
+export type DnsRecordDtoType = typeof DnsRecordDtoType[keyof typeof DnsRecordDtoType];
+
+
+export const DnsRecordDtoType = {
+  CNAME: 'CNAME',
+  TXT: 'TXT',
+} as const;

@@ -10439,7 +10439,7 @@
             "description": ""
           }
         },
-        "summary": "Resolves a slug. For a school's old slug (renamed within 12 months) the\nanswer carries the current `slug` and `movedFrom`, so the frontend\nredirects to the new host.",
+        "summary": "Resolves a slug. For a school's old slug (renamed within 12 months) the\nanswer carries the current `slug` and `movedFrom`, so the frontend\nredirects to the new host. `primaryHost` is the custom domain the\nsubdomain sends visitors to, if the school chose one.",
         "tags": [
           "Public / Organizations"
         ]
@@ -10502,7 +10502,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object"
+                    "$ref": "#/components/schemas/DomainDto"
                   }
                 }
               }
@@ -10538,7 +10538,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/DomainDto"
                 }
               }
             }
@@ -10574,7 +10574,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/CheckedDomainDto"
                 }
               }
             }
@@ -10611,7 +10611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/DomainDto"
                 }
               }
             }
@@ -10623,6 +10623,41 @@
             "x-tenant-id": []
           }
         ],
+        "tags": [
+          "Tenant / Domains"
+        ]
+      },
+      "delete": {
+        "operationId": "organizationDomainUnsetPrimary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Back to the school's own subdomain; open on every plan.",
         "tags": [
           "Tenant / Domains"
         ]
@@ -29489,6 +29524,98 @@
           "newOwnerUserId"
         ]
       },
+      "DomainStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "verified",
+          "active",
+          "inactive"
+        ]
+      },
+      "DnsRecordDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "CNAME",
+              "TXT"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "value"
+        ]
+      },
+      "DomainDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DomainStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The school's own subdomain sends visitors here."
+          },
+          "autoCheckUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Checked on its own until then while pending (72 hours)."
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastCheckedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dnsFailingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When a working domain's records stopped being found."
+          },
+          "dnsRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecordDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "hostname",
+          "isPrimary",
+          "autoCheckUntil",
+          "verifiedAt",
+          "lastCheckedAt",
+          "dnsFailingSince",
+          "dnsRecords"
+        ]
+      },
       "AddDomainDto": {
         "type": "object",
         "properties": {
@@ -29501,6 +29628,85 @@
         },
         "required": [
           "hostname"
+        ]
+      },
+      "DnsCheckDto": {
+        "type": "object",
+        "properties": {
+          "cname": {
+            "type": "boolean"
+          },
+          "txt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cname",
+          "txt"
+        ]
+      },
+      "CheckedDomainDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DomainStatus"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "The school's own subdomain sends visitors here."
+          },
+          "autoCheckUntil": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Checked on its own until then while pending (72 hours)."
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "lastCheckedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "dnsFailingSince": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "When a working domain's records stopped being found."
+          },
+          "dnsRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DnsRecordDto"
+            }
+          },
+          "check": {
+            "$ref": "#/components/schemas/DnsCheckDto"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "hostname",
+          "isPrimary",
+          "autoCheckUntil",
+          "verifiedAt",
+          "lastCheckedAt",
+          "dnsFailingSince",
+          "dnsRecords",
+          "check"
         ]
       },
       "RenameSlugDto": {

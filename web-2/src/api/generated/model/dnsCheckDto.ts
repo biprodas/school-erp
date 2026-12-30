@@ -6,4 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type OrganizationDomainSetPrimary200 = { [key: string]: unknown };
+export interface DnsCheckDto {
+  cname: boolean;
+  txt: boolean;
+}

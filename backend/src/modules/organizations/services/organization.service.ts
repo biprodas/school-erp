@@ -7,7 +7,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager, In } from 'typeorm';
+import { IsNull, Repository, DataSource, EntityManager, In } from 'typeorm';
 import { Organization } from '../entities/organization.entity';
 import { OrganizationDomain } from '../entities/organization-domain.entity';
 import { OrganizationSlugHistory } from '../entities/organization-slug-history.entity';
@@ -816,6 +816,22 @@ export class OrganizationService {
       relations: { org: true },
     });
     return domain?.org ?? null;
+  }
+
+  /**
+   * The custom domain a school's subdomain sends visitors to, or null. Not
+   * while its DNS check fails: the subdomain then serves the school itself.
+   */
+  async findPrimaryHost(orgId: string): Promise<string | null> {
+    const domain = await this.domainRepository.findOne({
+      where: {
+        orgId,
+        isPrimary: true,
+        status: In([...RESOLVABLE_DOMAIN_STATUSES]),
+        dnsFailingSince: IsNull(),
+      },
+    });
+    return domain?.hostname ?? null;
   }
 
   /**

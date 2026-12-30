@@ -5,7 +5,13 @@ import type { HostInfo } from "./hosts"
 
 /** What a school host resolves to. */
 export type TenantLookup =
-  | { status: "found"; slug: string; name: string }
+  | {
+      status: "found"
+      slug: string
+      name: string
+      /** On a subdomain: the custom domain signed-out visitors go to. */
+      primaryHost?: string
+    }
   /** An old slug (renamed within 12 months); redirect to `slug`. */
   | { status: "moved"; slug: string }
   | { status: "not-found" }
@@ -20,15 +26,30 @@ export class TenantLookupError extends Error {
 
 const { cacheTtlMs: TTL_MS, timeoutMs: TIMEOUT_MS } = apiConfig.tenantLookup
 
-const cache = new Map<string, { value: TenantLookup; expiresAt: number }>()
-const inFlight = new Map<string, Promise<TenantLookup>>()
+interface Lookups {
+  cache: Map<string, { value: TenantLookup; expiresAt: number }>
+  inFlight: Map<string, Promise<TenantLookup>>
+}
+
+/**
+ * On `globalThis`: the proxy and the BFF are bundled apart, so module
+ * variables would give each its own memory, and what the BFF forgets
+ * after a school changes its address would live on in the proxy.
+ */
+const shared = globalThis as typeof globalThis & { __tenantLookups?: Lookups }
+const { cache, inFlight } = (shared.__tenantLookups ??= {
+  cache: new Map(),
+  inFlight: new Map(),
+})
 
 /**
  * Resolves a school or custom-domain host through the backend's public
  * endpoints (`by-slug`, `resolve`). Answers, including "not found", are
  * cached in memory for 60 s per server process, and concurrent lookups of
  * one host share a request, so the proxy adds no backend call to most
- * page loads. The backend still resolves the tenant itself on every API
+ * page loads. A change of address or domain made through this process is
+ * seen at once (`clearTenantCache`), by others within that minute. The
+ * backend still resolves the tenant itself on every API
  * call, so a stale answer here can't leak data.
  */
 export function lookupTenant(
@@ -54,7 +75,7 @@ export function lookupTenant(
   return pending
 }
 
-/** For tests. */
+/** Forgets every answer: a school changed its address or domains. */
 export function clearTenantCache() {
   cache.clear()
   inFlight.clear()
@@ -95,11 +116,18 @@ async function fetchTenant(
     )
   }
 
-  const data = unwrap<{ slug: string; name: string; movedFrom?: string }>(
-    response.status,
-    body
-  )
+  const data = unwrap<{
+    slug: string
+    name: string
+    movedFrom?: string
+    primaryHost?: string
+  }>(response.status, body)
   return data.movedFrom
     ? { status: "moved", slug: data.slug }
-    : { status: "found", slug: data.slug, name: data.name }
+    : {
+        status: "found",
+        slug: data.slug,
+        name: data.name,
+        ...(data.primaryHost && { primaryHost: data.primaryHost }),
+      }
 }

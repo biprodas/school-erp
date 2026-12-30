@@ -7,6 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { QueryFailedError } from 'typeorm';
 import { fakeTenantDataSource } from '~/tenancy/tenant-datasource.testing';
 import { tenantDomainCache } from '~/tenancy/tenant-slug.cache';
+import type { AuditService } from '~/modules/audit/services/audit.service';
 import { OrganizationDomain } from '../entities/organization-domain.entity';
 import { DomainStatus } from '../enums/domain-status.enum';
 import { OrganizationDomainRepository } from '../repositories/organization-domain.repository';
@@ -24,12 +25,14 @@ const makeDomain = (overrides: Partial<OrganizationDomain> = {}) =>
     verifiedAt: null,
     lastCheckedAt: null,
     dnsFailingSince: null,
+    createdAt: new Date('2026-12-01T00:00:00Z'),
     ...overrides,
   }) as OrganizationDomain;
 
 describe('OrganizationDomainService', () => {
   let repo: Record<string, jest.Mock>;
   let dns: { check: jest.Mock; records: jest.Mock };
+  let audit: { record: jest.Mock };
   let service: OrganizationDomainService;
 
   beforeEach(() => {
@@ -49,6 +52,7 @@ describe('OrganizationDomainService', () => {
       check: jest.fn().mockResolvedValue({ cname: true, txt: true }),
       records: jest.fn().mockReturnValue([{ type: 'CNAME' }]),
     };
+    audit = { record: jest.fn() };
     const config = {
       getOrThrow: () => ({ rootDomain: 'mydomain.com', maxPerOrg: 2 }),
     } as unknown as ConfigService;
@@ -56,6 +60,7 @@ describe('OrganizationDomainService', () => {
       repo as unknown as OrganizationDomainRepository,
       dns as unknown as DomainDnsService,
       fakeTenantDataSource(),
+      audit as unknown as AuditService,
       config,
     );
   });
@@ -82,8 +87,14 @@ describe('OrganizationDomainService', () => {
     );
 
     it('allows a lookalike host that is not under the platform domain', async () => {
-      await service.add({ hostname: 'notmydomain.com' });
+      await service.add({ hostname: 'erp.notmydomain.com' });
       expect(repo.saveNew).toHaveBeenCalled();
+    });
+
+    it('refuses a bare domain, which cannot hold a CNAME', async () => {
+      await expect(service.add({ hostname: 'test.edu' })).rejects.toMatchObject(
+        { response: { code: 'DOMAIN_IS_APEX' } },
+      );
     });
 
     it('enforces the per-school limit', async () => {
@@ -159,6 +170,22 @@ describe('OrganizationDomainService', () => {
         repo.save.mock.invocationCallOrder[0],
       );
     });
+  });
+
+  it('unsetPrimary goes back to the subdomain, once', async () => {
+    repo.findByIdOrFail.mockResolvedValue(
+      makeDomain({ status: DomainStatus.VERIFIED, isPrimary: true }),
+    );
+    expect((await service.unsetPrimary('dom-1')).isPrimary).toBe(false);
+    repo.findByIdOrFail.mockResolvedValue(makeDomain());
+    await service.unsetPrimary('dom-1');
+    expect(audit.record).toHaveBeenCalledTimes(1);
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'domain.primary_cleared',
+        after: { name: 'erp.test.edu' },
+      }),
+    );
   });
 
   it('remove deletes the domain and drops the cached lookup', async () => {

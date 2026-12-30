@@ -27,6 +27,14 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Chromium answers these names itself: a slow or missing DNS server
+    // would otherwise cost seconds per new school host and fail the time
+    // budgets. `.test` hosts stand in for schools' own domains.
+    launchOptions: {
+      args: [
+        "--host-resolver-rules=MAP lvh.me 127.0.0.1, MAP *.lvh.me 127.0.0.1, MAP *.test 127.0.0.1",
+      ],
+    },
   },
   projects: [
     // PRD 8.3: every core flow works at 360 px on a mid-range Android phone.

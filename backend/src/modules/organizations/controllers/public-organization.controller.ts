@@ -60,7 +60,8 @@ export class PublicOrganizationController {
   /**
    * Resolves a slug. For a school's old slug (renamed within 12 months) the
    * answer carries the current `slug` and `movedFrom`, so the frontend
-   * redirects to the new host.
+   * redirects to the new host. `primaryHost` is the custom domain the
+   * subdomain sends visitors to, if the school chose one.
    */
   @Get('by-slug')
   @ResponseMessage('Organization resolved')
@@ -76,9 +77,13 @@ export class PublicOrganizationController {
       throw new NotFoundException('No active organization for this slug');
     }
 
+    const primaryHost = await this.organizationService.findPrimaryHost(
+      organization.id,
+    );
     return {
       slug: organization.slug,
       name: organization.name,
+      ...(primaryHost ? { primaryHost } : {}),
       ...(organization.slug !== slug ? { movedFrom: slug } : {}),
     };
   }
