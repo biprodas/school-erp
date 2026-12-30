@@ -1,6 +1,5 @@
 <div class='head'>
-  <div class='school'>{{schoolName}}</div>
-  {{#if schoolNameBn}}<div class='serif school-bn'>{{schoolNameBn}}</div>{{/if}}
+  {{> letterhead lh}}
   <div class='title'>Attendance Register · হাজিরা খাতা</div>
   <table class='meta'><tr>
       <td>Class: <b>{{className}}</b></td>
@@ -68,3 +67,4 @@
     <td><div class='line'></div>Class teacher · শ্রেণি শিক্ষক</td>
     <td><div class='line'></div>Head teacher · প্রধান শিক্ষক</td>
   </tr></table>
+{{> letterhead-footer lh}}

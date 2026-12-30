@@ -6,12 +6,18 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { IsDateOnly } from '~/common/decorators/is-date-only.decorator';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 
-export class FilterAuditLogDto extends PaginationQueryDto {
-  /** An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`). */
+/** What both audit logs filter by. */
+export class AuditLogFilterBase extends PaginationQueryDto {
+  /**
+   * An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`);
+   * several are separated by commas.
+   */
   @IsOptional()
-  @Matches(/^[a-z_]+\.([a-z_]+)?$/)
+  @MaxLength(1000)
+  @Matches(/^[a-z_]+\.([a-z_]+)?(,[a-z_]+\.([a-z_]+)?)*$/)
   action?: string;
 
   @IsOptional()
@@ -27,11 +33,35 @@ export class FilterAuditLogDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   actorUserId?: string;
+}
+
+export class FilterAuditLogDto extends AuditLogFilterBase {
+  /** Part of the name, email or phone of who acted. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  actor?: string;
+
+  /** First and last day, in the school's time zone. */
+  @IsOptional()
+  @IsDateOnly()
+  from?: string;
+
+  @IsOptional()
+  @IsDateOnly()
+  to?: string;
+}
+
+/** Platform log filters: the school concerned, plus the common ones. */
+export class FilterPlatformAuditLogDto extends AuditLogFilterBase {
+  @IsOptional()
+  @IsUUID()
+  orgId?: string;
 
   /**
    * Inclusive lower bound, an instant in ISO 8601
-   * (`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC, not the
-   * school's local midnight. Impossible dates (`2026-02-30`) are rejected.
+   * (`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC.
+   * Impossible dates (`2026-02-30`) are rejected.
    */
   @IsOptional()
   @IsISO8601({ strict: true })
@@ -45,11 +75,4 @@ export class FilterAuditLogDto extends PaginationQueryDto {
   @IsOptional()
   @IsISO8601({ strict: true })
   to?: string;
-}
-
-/** Platform log filters: the school concerned, plus the common ones. */
-export class FilterPlatformAuditLogDto extends FilterAuditLogDto {
-  @IsOptional()
-  @IsUUID()
-  orgId?: string;
 }

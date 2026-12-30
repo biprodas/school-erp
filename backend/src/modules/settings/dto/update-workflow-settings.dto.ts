@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -35,6 +36,10 @@ export class UpdateReportCardSettingsDto {
   signatures?: string[];
 
   /** By position: whose signature image prints above each line, or null. */
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'string', enum: [...SIGNER_ROLES], nullable: true },
+  })
   @IsArray()
   @ArrayMaxSize(4)
   @IsIn([...SIGNER_ROLES, null], { each: true })

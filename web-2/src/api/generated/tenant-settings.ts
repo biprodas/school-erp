@@ -25,20 +25,21 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AttendanceSettingsDto,
+  DisplaySettingsDto,
+  FeesSettingsDto,
   Job,
+  LocaleSettingsDto,
+  NotificationSettingsDto,
+  NumberingSettingsDto,
+  OrganizationSettingsDto,
+  PortalSettingsDto,
+  ProfileSettingsDto,
   RenameSlugDto,
-  SettingsDisplay200,
-  SettingsFindAll200,
-  SettingsUpdateAttendance200,
-  SettingsUpdateFees200,
-  SettingsUpdateLocale200,
-  SettingsUpdateNotifications200,
-  SettingsUpdateNumbering200,
-  SettingsUpdateOrganization200,
-  SettingsUpdatePortal200,
-  SettingsUpdateProfile200,
-  SettingsUpdateResults200,
-  SettingsUpdateSecurity200,
+  RenamedSlugDto,
+  ResultsSettingsDto,
+  SchoolSettingsDto,
+  SecuritySettingsDto,
   SettingsUploadHomeImageBody,
   SettingsUploadLogoBody,
   SettingsUploadSignatureBody,
@@ -108,9 +109,9 @@ export const getSettingsFindAllUrl = () => {
   return `/api/settings`
 }
 
-export const settingsFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsFindAll200> => {
+export const settingsFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<SchoolSettingsDto> => {
 
-  return orvalFetch<SettingsFindAll200>(getSettingsFindAllUrl(),
+  return orvalFetch<SchoolSettingsDto>(getSettingsFindAllUrl(),
   {
     ...options,
     method: 'GET'
@@ -205,9 +206,9 @@ export const getSettingsDisplayUrl = () => {
 /**
  * @summary Name, logo, colors and locale, for every signed-in member.
  */
-export const settingsDisplay = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsDisplay200> => {
+export const settingsDisplay = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<DisplaySettingsDto> => {
 
-  return orvalFetch<SettingsDisplay200>(getSettingsDisplayUrl(),
+  return orvalFetch<DisplaySettingsDto>(getSettingsDisplayUrl(),
   {
     ...options,
     method: 'GET'
@@ -303,9 +304,9 @@ export const getSettingsUpdateOrganizationUrl = () => {
   return `/api/settings/organization`
 }
 
-export const settingsUpdateOrganization = async (updateOrganizationSettingsDto: UpdateOrganizationSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateOrganization200> => {
+export const settingsUpdateOrganization = async (updateOrganizationSettingsDto: UpdateOrganizationSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateOrganization200>(getSettingsUpdateOrganizationUrl(),
+  return orvalFetch<OrganizationSettingsDto>(getSettingsUpdateOrganizationUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -370,9 +371,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/profile`
 }
 
-export const settingsUpdateProfile = async (updateProfileSettingsDto: UpdateProfileSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateProfile200> => {
+export const settingsUpdateProfile = async (updateProfileSettingsDto: UpdateProfileSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ProfileSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateProfile200>(getSettingsUpdateProfileUrl(),
+  return orvalFetch<ProfileSettingsDto>(getSettingsUpdateProfileUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -437,9 +438,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/locale`
 }
 
-export const settingsUpdateLocale = async (updateLocaleSettingsDto: UpdateLocaleSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateLocale200> => {
+export const settingsUpdateLocale = async (updateLocaleSettingsDto: UpdateLocaleSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<LocaleSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateLocale200>(getSettingsUpdateLocaleUrl(),
+  return orvalFetch<LocaleSettingsDto>(getSettingsUpdateLocaleUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -504,9 +505,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/numbering`
 }
 
-export const settingsUpdateNumbering = async (updateNumberingSettingsDto: UpdateNumberingSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateNumbering200> => {
+export const settingsUpdateNumbering = async (updateNumberingSettingsDto: UpdateNumberingSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<NumberingSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateNumbering200>(getSettingsUpdateNumberingUrl(),
+  return orvalFetch<NumberingSettingsDto>(getSettingsUpdateNumberingUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -571,9 +572,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/portal`
 }
 
-export const settingsUpdatePortal = async (updatePortalSettingsDto: UpdatePortalSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdatePortal200> => {
+export const settingsUpdatePortal = async (updatePortalSettingsDto: UpdatePortalSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<PortalSettingsDto> => {
 
-  return orvalFetch<SettingsUpdatePortal200>(getSettingsUpdatePortalUrl(),
+  return orvalFetch<PortalSettingsDto>(getSettingsUpdatePortalUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -638,9 +639,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/results`
 }
 
-export const settingsUpdateResults = async (updateResultsSettingsDto: UpdateResultsSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateResults200> => {
+export const settingsUpdateResults = async (updateResultsSettingsDto: UpdateResultsSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<ResultsSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateResults200>(getSettingsUpdateResultsUrl(),
+  return orvalFetch<ResultsSettingsDto>(getSettingsUpdateResultsUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -705,9 +706,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/attendance`
 }
 
-export const settingsUpdateAttendance = async (updateAttendanceSettingsDto: UpdateAttendanceSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateAttendance200> => {
+export const settingsUpdateAttendance = async (updateAttendanceSettingsDto: UpdateAttendanceSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<AttendanceSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateAttendance200>(getSettingsUpdateAttendanceUrl(),
+  return orvalFetch<AttendanceSettingsDto>(getSettingsUpdateAttendanceUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -772,9 +773,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/fees`
 }
 
-export const settingsUpdateFees = async (updateFeesSettingsDto: UpdateFeesSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateFees200> => {
+export const settingsUpdateFees = async (updateFeesSettingsDto: UpdateFeesSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<FeesSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateFees200>(getSettingsUpdateFeesUrl(),
+  return orvalFetch<FeesSettingsDto>(getSettingsUpdateFeesUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -839,9 +840,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/notifications`
 }
 
-export const settingsUpdateNotifications = async (updateNotificationSettingsDto: UpdateNotificationSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateNotifications200> => {
+export const settingsUpdateNotifications = async (updateNotificationSettingsDto: UpdateNotificationSettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<NotificationSettingsDto> => {
 
-  return orvalFetch<SettingsUpdateNotifications200>(getSettingsUpdateNotificationsUrl(),
+  return orvalFetch<NotificationSettingsDto>(getSettingsUpdateNotificationsUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -906,9 +907,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/settings/security`
 }
 
-export const settingsUpdateSecurity = async (updateSecuritySettingsDto: UpdateSecuritySettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SettingsUpdateSecurity200> => {
+export const settingsUpdateSecurity = async (updateSecuritySettingsDto: UpdateSecuritySettingsDto, options?: Parameters<typeof orvalFetch>[1]): Promise<SecuritySettingsDto> => {
 
-  return orvalFetch<SettingsUpdateSecurity200>(getSettingsUpdateSecurityUrl(),
+  return orvalFetch<SecuritySettingsDto>(getSettingsUpdateSecurityUrl(),
   {
     ...options,
     method: 'PATCH',
@@ -1259,9 +1260,9 @@ export const useSettingsUploadHomeImage = <TError = ErrorType<unknown>,
   return `/api/settings/slug`
 }
 
-export const orgSlugRename = async (renameSlugDto: RenameSlugDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const orgSlugRename = async (renameSlugDto: RenameSlugDto, options?: Parameters<typeof orvalFetch>[1]): Promise<RenamedSlugDto> => {
 
-  return orvalFetch<void>(getOrgSlugRenameUrl(),
+  return orvalFetch<RenamedSlugDto>(getOrgSlugRenameUrl(),
   {
     ...options,
     method: 'PATCH',

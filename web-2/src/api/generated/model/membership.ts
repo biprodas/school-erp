@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { MembershipRole } from './membershipRole';
-import type { MembershipStatus } from './membershipStatus';
+import type { MembershipStatusProperty } from './membershipStatusProperty';
 import type { Organization } from './organization';
 import type { User } from './user';
 
@@ -19,7 +19,7 @@ export interface Membership {
   role: MembershipRole;
   /** School admin: bypasses tenant RBAC permission checks inside this org. */
   isAdmin: boolean;
-  status: MembershipStatus;
+  status: MembershipStatusProperty;
   createdAt: string;
   updatedAt: string;
 }

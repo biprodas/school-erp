@@ -61,6 +61,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `LINK_EXPIRED` | This ${label} link has expired |
 | `LINK_INVALID` | Invalid activation link |
 | `LINK_USED` | This ${label} link was already used |
+| `MEMBER_NOT_ACTIVE` | This membership is ${member.status} |
 | `MEMBERSHIP_PENDING` | Please activate your account using your invitation link. |
 | `PASSWORD_ALREADY_SET` | This person already has their own password |
 | `PASSWORD_REQUIRED` | Set a password before unlinking, so you can still sign in |
@@ -352,6 +353,9 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | ---- | ----------------- |
 | `GRANT_EXCEEDS_OWN` | You can't grant permissions you don't hold: ${missing.join(', ')} |
 | `INVALID_ROLE_PERMISSIONS` | Portal permissions (portal:*) and staff permissions cannot be mixed, |
+| `LAST_ADMIN_ROLE` | Cannot remove the last admin role assignment |
+| `ROLE_IN_USE` | Role is assigned to ${holders.length} user(s). |
+| `ROLE_NAME_TAKEN` | Role "${name}" already exists |
 | `SYSTEM_ROLE_LOCKED` | The admin role always holds every staff permission |
 
 ## rollover
@@ -477,3 +481,5 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `CANNOT_CHANGE_OWN_ACCESS` | You cannot change your own status or platform role |
 | `IDENTIFIER_CONFLICT` | The email and the phone number belong to different accounts |
 | `LAST_SUPER_ADMIN` | The platform needs at least one active super admin |
+| `OWN_ACCESS` | You can't change your own access |
+| `OWNER_PROTECTED` | The school owner's access can't be changed here |

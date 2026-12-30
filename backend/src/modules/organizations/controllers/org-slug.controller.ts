@@ -7,7 +7,7 @@ import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
 import { IsAdminGuard } from '~/modules/rbac/guards/is-admin.guard';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
-import { RenameSlugDto } from '../dto/rename-slug.dto';
+import { RenamedSlugDto, RenameSlugDto } from '../dto/rename-slug.dto';
 import { OrganizationService } from '../services/organization.service';
 
 /**
@@ -30,7 +30,7 @@ export class OrgSlugController {
   async rename(
     @ReqContext() ctx: RequestContextDto,
     @Body() dto: RenameSlugDto,
-  ) {
+  ): Promise<RenamedSlugDto> {
     const result = await this.organizations.renameSlug(ctx.orgId!, dto.slug);
     // The change itself committed on the root connection (platform log);
     // this is the school's own record of it.

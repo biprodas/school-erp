@@ -9,6 +9,11 @@ import type { UpdateReportCardSettingsDtoLanguage } from './updateReportCardSett
 import type { UpdateReportCardSettingsDtoSignatureSignersItem } from './updateReportCardSettingsDtoSignatureSignersItem';
 
 export interface UpdateReportCardSettingsDto {
+  /**
+     * By position: whose signature image prints above each line, or null.
+     * @maxItems 4
+     */
+  signatureSigners?: UpdateReportCardSettingsDtoSignatureSignersItem[];
   language?: UpdateReportCardSettingsDtoLanguage;
   showPosition?: boolean;
   showAttendance?: boolean;
@@ -18,9 +23,4 @@ export interface UpdateReportCardSettingsDto {
      * @items.maxLength 40
      */
   signatures?: string[];
-  /**
-     * By position: whose signature image prints above each line, or null.
-     * @maxItems 4
-     */
-  signatureSigners?: UpdateReportCardSettingsDtoSignatureSignersItem[];
 }

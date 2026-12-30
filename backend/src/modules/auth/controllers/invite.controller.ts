@@ -1,8 +1,17 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiHeader,
+  ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
@@ -41,5 +50,18 @@ export class InviteController {
   @ResponseMessage('User invited')
   invite(@Body() dto: InviteUserDto) {
     return this.inviteService.invite(dto);
+  }
+
+  /**
+   * Sends the invite again to a member who hasn't set a password: a new
+   * activation link, or a new slip password for phone-only accounts.
+   */
+  @Post(':id/reinvite')
+  @HttpCode(200)
+  @ApiOkResponse({ type: InviteResultDto })
+  @RequirePermissions(PERMISSIONS.USERS_CREATE)
+  @ResponseMessage('Invite sent again')
+  reinvite(@Param('id', ParseUUIDPipe) id: string) {
+    return this.inviteService.reinvite(id);
   }
 }

@@ -33,6 +33,18 @@ export class UserRoleRepository extends BaseTenantRepository<UserRole> {
     return this.repo.findOne({ where: { userId, roleId } });
   }
 
+  /** How many users hold each role; roles nobody holds are left out. */
+  async countsByRole(): Promise<Map<string, number>> {
+    const rows = await this.repo
+      .createQueryBuilder('ur')
+      .select('ur.roleId', 'roleId')
+      .addSelect('count(*)::int', 'count')
+      .where('ur.orgId = :orgId', { orgId: this.orgId })
+      .groupBy('ur.roleId')
+      .getRawMany<{ roleId: string; count: number }>();
+    return new Map(rows.map((row) => [row.roleId, row.count]));
+  }
+
   countByRoleId(roleId: string): Promise<number> {
     return this.repo.count({ where: { roleId } });
   }

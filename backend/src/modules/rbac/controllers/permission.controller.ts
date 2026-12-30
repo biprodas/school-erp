@@ -1,6 +1,7 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
+import { PermissionGroupDto } from '../dto/permission-group.dto';
 import { PermissionsGuard } from '../guards/permissions.guard';
 import { RequirePermissions } from '../decorators/require-permissions.decorator';
 import { PERMISSIONS, getPermissionCatalog } from '../permissions.catalog';
@@ -18,7 +19,7 @@ import { PERMISSIONS, getPermissionCatalog } from '../permissions.catalog';
 export class PermissionController {
   @Get()
   @RequirePermissions(PERMISSIONS.ROLES_READ)
-  getCatalog() {
+  getCatalog(): PermissionGroupDto[] {
     return getPermissionCatalog();
   }
 }

@@ -26,7 +26,9 @@ import type {
 
 import type {
   AssignRoleDto,
-  Role
+  MemberDto,
+  Role,
+  SetMemberRolesDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -234,6 +236,78 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getUserRoleAssignMutationOptions(options), queryClient);
+    }
+    export const getUserRoleSetUrl = (userId: string,) => {
+
+
+
+
+  return `/api/users/${userId}/roles`
+}
+
+/**
+ * @summary Replaces the member's roles with these, all or nothing.
+ */
+export const userRoleSet = async (userId: string,
+    setMemberRolesDto: SetMemberRolesDto, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
+
+  return orvalFetch<MemberDto>(getUserRoleSetUrl(userId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setMemberRolesDto)
+  }
+);}
+
+
+
+
+
+export const getUserRoleSetMutationKey = () => ['userRoleSet'] as const;
+
+export const getUserRoleSetMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRoleSet>>, TError,UserRoleSetMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof userRoleSet>>, TError,UserRoleSetMutationVariables, TContext> => {
+
+const mutationKey = getUserRoleSetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRoleSet>>, UserRoleSetMutationVariables> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  userRoleSet(userId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UserRoleSetMutationResult = NonNullable<Awaited<ReturnType<typeof userRoleSet>>>
+    export type UserRoleSetMutationBody = SetMemberRolesDto
+    export type UserRoleSetMutationError = ErrorType<unknown>
+    export type UserRoleSetMutationVariables = {userId: string;data: SetMemberRolesDto}
+
+    /** @summary Replaces the member's roles with these, all or nothing. */
+export const useUserRoleSet = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRoleSet>>, TError,UserRoleSetMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof userRoleSet>>,
+        TError,
+        UserRoleSetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUserRoleSetMutationOptions(options), queryClient);
     }
     export const getUserRoleUnassignUrl = (userId: string,
     roleId: string,) => {

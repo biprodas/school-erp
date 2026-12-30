@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import puppeteer, { type Browser, type PDFOptions } from 'puppeteer';
 import type { PdfConfig } from '~/config';
+import { LETTERHEAD_CSS } from './letterhead';
 import { PDF_FONT_STACK, pdfFontCss } from './pdf-fonts';
 
 export type PdfPaper =
@@ -20,6 +21,9 @@ export interface PdfRenderOptions {
 
 const TEMPLATE_DIR = join(__dirname, 'templates');
 
+/** `templates/partials/<name>.hbs`, used as `{{> name}}`. */
+const PARTIALS = ['letterhead', 'letterhead-footer'] as const;
+
 /**
  * HTML → PDF with headless Chrome. One shared browser, at most
  * `PDF_CONCURRENCY` pages at once; call it from `pdf` queue jobs, never
@@ -31,11 +35,18 @@ export class PdfService implements OnApplicationShutdown {
   private readonly cfg: PdfConfig;
   private browser?: Promise<Browser>;
   private readonly compiled = new Map<string, Handlebars.TemplateDelegate>();
+  private readonly handlebars = Handlebars.create();
   private active = 0;
   private readonly waiting: Array<() => void> = [];
 
   constructor(config: ConfigService) {
     this.cfg = config.get<PdfConfig>('pdf')!;
+    for (const name of PARTIALS) {
+      this.handlebars.registerPartial(
+        name,
+        readFileSync(join(TEMPLATE_DIR, 'partials', `${name}.hbs`), 'utf8'),
+      );
+    }
   }
 
   /** Renders `templates/<name>.hbs` with `data`. */
@@ -85,7 +96,7 @@ export class PdfService implements OnApplicationShutdown {
     let tpl = this.compiled.get(name);
     if (!tpl) {
       const source = readFileSync(join(TEMPLATE_DIR, `${name}.hbs`), 'utf8');
-      tpl = Handlebars.compile(source, { strict: true });
+      tpl = this.handlebars.compile(source, { strict: true });
       this.compiled.set(name, tpl);
     }
     return tpl;
@@ -131,6 +142,7 @@ body{font-family:${PDF_FONT_STACK.sans};font-size:11pt;line-height:1.4;color:#11
 -webkit-print-color-adjust:exact;print-color-adjust:exact}
 .serif{font-family:${PDF_FONT_STACK.serif}}
 table{border-collapse:collapse;width:100%}
+${LETTERHEAD_CSS}
 ${extraCss}
 </style></head><body>${body}</body></html>`;
 }

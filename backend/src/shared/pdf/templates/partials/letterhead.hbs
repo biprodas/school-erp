@@ -1,0 +1,11 @@
+{{! The school's heading, the same on every document (Letterhead). Sized in
+em, so the page's own `.lh` font size scales all of it. }}
+<div class='lh'>
+  {{#if logo}}<img class='lh-logo' src='{{logo}}' />{{/if}}
+  <div class='lh-name'>{{name}}</div>
+  {{#if nameBn}}<div class='lh-bn serif'>{{nameBn}}</div>{{/if}}
+  {{#if tagline}}<div class='lh-line'><i>{{tagline}}</i></div>{{/if}}
+  {{#if address}}<div class='lh-line'>{{address}}</div>{{/if}}
+  {{#if contact}}<div class='lh-line'>{{contact}}</div>{{/if}}
+  {{#if eiin}}<div class='lh-line'>EIIN: {{eiin}}</div>{{/if}}
+</div>

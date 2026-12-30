@@ -1,9 +1,7 @@
 {{#each cards}}
   <div class='card'>
     <div class='head'>
-      {{#if ../logo}}<img class='logo' src='{{../logo}}' />{{/if}}
-      <div class='school'>{{../schoolName}}</div>
-      {{#if ../schoolNameBn}}<div class='serif school-bn'>{{../schoolNameBn}}</div>{{/if}}
+      {{> letterhead ../lh}}
       <div class='title'>{{../l.title}}</div>
       <div class='sub'>{{../resultName}} · {{../l.session}} {{../session}}</div>
     </div>
@@ -48,5 +46,6 @@
     <table class='signs'><tr>
         {{#each ../signatures}}<td>{{#if this.image}}<img class='sig' src='{{this.image}}'>{{/if}}<div class='line'></div>{{this.label}}</td>{{/each}}
       </tr></table>
+    {{> letterhead-footer ../lh}}
   </div>
 {{/each}}

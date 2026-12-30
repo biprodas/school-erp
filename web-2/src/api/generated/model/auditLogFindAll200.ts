@@ -5,10 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { AuditLog } from './auditLog';
+import type { AuditLogEntryDto } from './auditLogEntryDto';
 import type { PaginationMeta } from './paginationMeta';
 
 export type AuditLogFindAll200 = {
-  items: AuditLog[];
+  items: AuditLogEntryDto[];
   meta: PaginationMeta;
 };

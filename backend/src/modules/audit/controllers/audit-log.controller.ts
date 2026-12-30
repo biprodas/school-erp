@@ -6,9 +6,9 @@ import { PermissionsGuard } from '~/modules/rbac/guards/permissions.guard';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
 import { PERMISSIONS } from '~/modules/rbac/permissions.catalog';
 import { FilterAuditLogDto } from '../dto/filter-audit-log.dto';
-import { AuditService } from '../services/audit.service';
+import { AuditLogService } from '../services/audit-log.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { AuditLog } from '../entities/audit-log.entity';
+import { AuditLogEntryDto } from '../dto/audit-log-entry.dto';
 
 @ApiTags('Tenant / Audit log')
 @ApiBearerAuth('tenant-jwt')
@@ -20,17 +20,17 @@ import { AuditLog } from '../entities/audit-log.entity';
 @Controller('audit-logs')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class AuditLogController {
-  constructor(private readonly auditService: AuditService) {}
+  constructor(private readonly auditLog: AuditLogService) {}
 
   /**
    * The school's audit log, newest first. E.g. `?action=auth.account_locked`
    * for lockouts, `?action=role.` for every role change.
    */
-  @ApiPaginatedResponse(AuditLog)
+  @ApiPaginatedResponse(AuditLogEntryDto)
   @Get()
   @RequirePermissions(PERMISSIONS.AUDIT_READ)
   @ResponseMessage('Audit log')
   findAll(@Query() filter: FilterAuditLogDto) {
-    return this.auditService.findFiltered(filter);
+    return this.auditLog.findFiltered(filter);
   }
 }

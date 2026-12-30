@@ -7,44 +7,44 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-export class ChannelPreferencesDto {
+export class UpdateChannelPreferencesDto {
   @IsBoolean() inApp?: boolean;
   @IsBoolean() email?: boolean;
   @IsBoolean() sms?: boolean;
 }
 
-export class NotificationEventsDto {
+export class UpdateNotificationEventsDto {
   @IsObject()
   @ValidateNested()
-  @Type(() => ChannelPreferencesDto)
-  absent?: ChannelPreferencesDto;
+  @Type(() => UpdateChannelPreferencesDto)
+  absent?: UpdateChannelPreferencesDto;
 
   @IsObject()
   @ValidateNested()
-  @Type(() => ChannelPreferencesDto)
-  feeDue?: ChannelPreferencesDto;
+  @Type(() => UpdateChannelPreferencesDto)
+  feeDue?: UpdateChannelPreferencesDto;
 
   @IsObject()
   @ValidateNested()
-  @Type(() => ChannelPreferencesDto)
-  paymentReceived?: ChannelPreferencesDto;
+  @Type(() => UpdateChannelPreferencesDto)
+  paymentReceived?: UpdateChannelPreferencesDto;
 
   @IsObject()
   @ValidateNested()
-  @Type(() => ChannelPreferencesDto)
-  resultPublished?: ChannelPreferencesDto;
+  @Type(() => UpdateChannelPreferencesDto)
+  resultPublished?: UpdateChannelPreferencesDto;
 
   @IsObject()
   @ValidateNested()
-  @Type(() => ChannelPreferencesDto)
-  noticePublished?: ChannelPreferencesDto;
+  @Type(() => UpdateChannelPreferencesDto)
+  noticePublished?: UpdateChannelPreferencesDto;
 }
 
 export class UpdateNotificationSettingsDto {
   @IsObject()
   @ValidateNested()
-  @Type(() => NotificationEventsDto)
-  events?: NotificationEventsDto;
+  @Type(() => UpdateNotificationEventsDto)
+  events?: UpdateNotificationEventsDto;
 
   /** Masked sender ID for SMS (Phase 1b): 3–11 letters, digits or spaces. */
   @IsOptional()

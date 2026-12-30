@@ -19,8 +19,18 @@ export type AuditLogFindAllParams = {
    */
   limit?: number;
   /**
-   * An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`).
-   * @pattern ^[a-z_]+\.([a-z_]+)?$
+   * Part of the name, email or phone of who acted.
+   * @maxLength 100
+   */
+  actor?: string;
+  /** First and last day, in the school's time zone. */
+  from?: string;
+  to?: string;
+  /**
+   * An action (`auth.account_locked`), or a prefix ending in `.` (`auth.`);
+   * several are separated by commas.
+   * @maxLength 1000
+   * @pattern ^[a-z_]+\.([a-z_]+)?(,[a-z_]+\.([a-z_]+)?)*$
    */
   action?: string;
   /** @maxLength 64 */
@@ -28,16 +38,4 @@ export type AuditLogFindAllParams = {
   /** @maxLength 64 */
   entityId?: string;
   actorUserId?: string;
-  /**
-   * Inclusive lower bound, an instant in ISO 8601
-   * (`2026-10-01T06:00:00+06:00`). A date alone means midnight UTC, not the
-   * school's local midnight. Impossible dates (`2026-02-30`) are rejected.
-   */
-  from?: string;
-  /**
-   * Exclusive upper bound, an instant in ISO 8601. A date alone means
-   * midnight UTC at the start of that day, so `to=2026-10-02` ends with
-   * October 1st (UTC).
-   */
-  to?: string;
 };

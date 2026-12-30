@@ -21,7 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  PermissionGetCatalog200Item
+  PermissionGroupDto
 } from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
@@ -56,9 +56,9 @@ export const getPermissionGetCatalogUrl = () => {
   return `/api/permissions`
 }
 
-export const permissionGetCatalog = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<PermissionGetCatalog200Item[]> => {
+export const permissionGetCatalog = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<PermissionGroupDto[]> => {
 
-  return orvalFetch<PermissionGetCatalog200Item[]>(getPermissionGetCatalogUrl(),
+  return orvalFetch<PermissionGroupDto[]>(getPermissionGetCatalogUrl(),
   {
     ...options,
     method: 'GET'

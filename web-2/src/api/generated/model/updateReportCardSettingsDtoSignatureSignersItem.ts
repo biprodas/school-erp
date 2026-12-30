@@ -6,7 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type UpdateReportCardSettingsDtoSignatureSignersItem = typeof UpdateReportCardSettingsDtoSignatureSignersItem[keyof typeof UpdateReportCardSettingsDtoSignatureSignersItem];
+/**
+ * @nullable
+ */
+export type UpdateReportCardSettingsDtoSignatureSignersItem = typeof UpdateReportCardSettingsDtoSignatureSignersItem[keyof typeof UpdateReportCardSettingsDtoSignatureSignersItem] | null;
 
 
 export const UpdateReportCardSettingsDtoSignatureSignersItem = {

@@ -11,8 +11,9 @@ describe('InviteService', () => {
     addMember: jest.Mock;
     activateMembership: jest.Mock;
     addRoles: jest.Mock;
+    findManageable: jest.Mock;
   };
-  let tokens: { saveNew: jest.Mock };
+  let tokens: { saveNew: jest.Mock; retire: jest.Mock };
   let mail: { sendActivationEmail: jest.Mock };
   let accounts: {
     findByIdentifier: jest.Mock;
@@ -33,8 +34,9 @@ describe('InviteService', () => {
       }),
       activateMembership: jest.fn(),
       addRoles: jest.fn(),
+      findManageable: jest.fn(),
     };
-    tokens = { saveNew: jest.fn() };
+    tokens = { saveNew: jest.fn(), retire: jest.fn() };
     mail = { sendActivationEmail: jest.fn() };
     accounts = {
       findByIdentifier: jest.fn().mockResolvedValue(null),
@@ -63,6 +65,54 @@ describe('InviteService', () => {
       fakeTenantDataSource(),
       { orgId: 'org-a', orgSlug: 'acme' } as never,
     );
+  });
+
+  describe('inviting again', () => {
+    const member = (status: MembershipStatus, email: string | null) => ({
+      status,
+      user: { id: 'u-3', name: 'Rina', email },
+    });
+
+    it('sends a new link and ends the older ones', async () => {
+      orgUsers.findManageable.mockResolvedValue(
+        member(MembershipStatus.PENDING, 'rina@school.test'),
+      );
+      await expect(service.reinvite('u-3')).resolves.toMatchObject({
+        delivery: 'email',
+      });
+      expect(tokens.retire).toHaveBeenCalledWith(
+        'u-3',
+        AuthTokenType.ACTIVATION,
+      );
+      expect(mail.sendActivationEmail).toHaveBeenCalledTimes(1);
+    });
+
+    it('makes a new slip for someone with only a phone', async () => {
+      orgUsers.findManageable.mockResolvedValue(
+        member(MembershipStatus.ACTIVE, null),
+      );
+      members.findByUserId.mockResolvedValue({ id: 'm-3' });
+      await expect(service.reinvite('u-3')).resolves.toMatchObject({
+        delivery: 'slip',
+      });
+    });
+
+    it('refuses suspended members and people with their own password', async () => {
+      orgUsers.findManageable.mockResolvedValue(
+        member(MembershipStatus.SUSPENDED, 'rina@school.test'),
+      );
+      await expect(service.reinvite('u-3')).rejects.toMatchObject({
+        response: { code: 'MEMBER_NOT_ACTIVE' },
+      });
+      orgUsers.findManageable.mockResolvedValue(
+        member(MembershipStatus.ACTIVE, 'rina@school.test'),
+      );
+      credentials.hasOwnPassword.mockResolvedValue(true);
+      await expect(service.reinvite('u-3')).rejects.toMatchObject({
+        response: { code: 'PASSWORD_ALREADY_SET' },
+      });
+      expect(mail.sendActivationEmail).not.toHaveBeenCalled();
+    });
   });
 
   it('emails an activation link and leaves the membership pending', async () => {

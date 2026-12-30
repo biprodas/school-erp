@@ -1,19 +1,35 @@
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
+import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
+import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 
-export class FilterOrgUserDto {
-  @IsOptional()
-  @IsUUID()
-  id?: string;
+/** `family`: only portal roles (guardians, students). `staff`: the rest. */
+export enum MemberKind {
+  STAFF = 'staff',
+  FAMILY = 'family',
+}
 
+export class FilterOrgUserDto extends PaginationQueryDto {
+  /** Part of the name, email or phone number. */
   @IsOptional()
   @IsString()
-  name?: string;
+  @MaxLength(120)
+  q?: string;
 
   @IsOptional()
-  @IsString()
-  email?: string;
+  @IsEnum(MemberKind)
+  kind?: MemberKind;
 
-  /** Filter users that have the given role assigned. */
+  @IsOptional()
+  @IsEnum(MembershipStatus)
+  status?: MembershipStatus;
+
+  /** Members that hold this role. */
   @IsOptional()
   @IsUUID()
   roleId?: string;

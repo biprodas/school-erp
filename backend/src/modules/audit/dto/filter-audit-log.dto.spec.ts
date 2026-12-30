@@ -15,7 +15,7 @@ async function failing(cls: new () => object, query: object) {
   return result.map((e) => e.property).sort();
 }
 
-describe('FilterAuditLogDto', () => {
+describe('FilterPlatformAuditLogDto', () => {
   it.each([
     '2026-10-01',
     '2024-02-29',
@@ -23,7 +23,7 @@ describe('FilterAuditLogDto', () => {
     '2026-10-01T06:00:00+06:00',
   ])('accepts the instant %s', async (value) => {
     expect(
-      await failing(FilterAuditLogDto, { from: value, to: value }),
+      await failing(FilterPlatformAuditLogDto, { from: value, to: value }),
     ).toEqual([]);
   });
 
@@ -31,14 +31,37 @@ describe('FilterAuditLogDto', () => {
     'rejects %s',
     async (value) => {
       expect(
-        await failing(FilterAuditLogDto, { from: value, to: value }),
+        await failing(FilterPlatformAuditLogDto, { from: value, to: value }),
       ).toEqual(['from', 'to']);
     },
   );
+});
 
-  it('applies the same rules on the platform log', async () => {
+describe('FilterAuditLogDto', () => {
+  it('takes days, not instants', async () => {
     expect(
-      await failing(FilterPlatformAuditLogDto, { from: '2026-02-30' }),
-    ).toEqual(['from']);
+      await failing(FilterAuditLogDto, {
+        from: '2026-10-01',
+        to: '2026-10-31',
+      }),
+    ).toEqual([]);
+    expect(
+      await failing(FilterAuditLogDto, {
+        from: '2026-02-30',
+        to: '2026-10-01T00:00:00Z',
+      }),
+    ).toEqual(['from', 'to']);
+  });
+
+  it.each([
+    ['auth.', true],
+    ['auth.login,role.', true],
+    ['auth', false],
+    ['auth.login,', false],
+    ["auth.'%", false],
+  ])('checks the action filter %s', async (action, ok) => {
+    expect(await failing(FilterAuditLogDto, { action })).toEqual(
+      ok ? [] : ['action'],
+    );
   });
 });

@@ -41,6 +41,28 @@ describe('PdfService', () => {
     expect(Number(box?.[2])).toBeGreaterThan(0);
   });
 
+  it('heads every kind of document with the letterhead', async () => {
+    const lh = {
+      name: 'Acme School',
+      nameBn: null,
+      logo: null,
+      tagline: null,
+      address: null,
+      contact: null,
+      eiin: null,
+      footer: null,
+    };
+    const pdf = await service.render('results/sheet', {
+      lh,
+      title: 'Merit list',
+      subtitle: '1 rows',
+      headers: ['Name'],
+      rows: [['Rahim']],
+      generatedAt: '05/03/2026',
+    });
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
   it('rejects template names that could escape the templates folder', async () => {
     await expect(service.render('../secrets', {})).rejects.toThrow(
       /Invalid PDF template name/,

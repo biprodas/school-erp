@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JobHandler, QUEUES } from '~/shared/queue';
 import type { JobContext, JobPayload } from '~/shared/queue';
 import { formatNumber, type Numerals } from '~/shared/locale/format';
+import type { Letterhead } from '~/shared/pdf/letterhead';
 import { PdfService } from '~/shared/pdf/pdf.service';
 import { FileService } from '~/modules/files/file.service';
 import { JobTracker } from '~/modules/jobs/services/job-tracker.service';
@@ -18,8 +19,7 @@ import {
 const CSS = `
 body{font-size:8pt}
 .head{text-align:center;margin-bottom:3mm}
-.school{font-size:14pt;font-weight:bold}
-.school-bn{font-size:11pt}
+.lh{font-size:8.5pt}
 .title{font-size:11pt;font-weight:bold;margin-top:1mm}
 .meta td{padding:1mm 2mm;text-align:center}
 .grid th,.grid td{border:1px solid #555;padding:.6mm .3mm;text-align:center}
@@ -56,7 +56,7 @@ const MONTHS = [
 /** The register's cells as the template wants them. */
 export function registerTemplateData(
   register: MonthlyRegister,
-  school: { name: string; nameBn: string | null },
+  lh: Letterhead,
   absentSymbols: ReadonlySet<string>,
   numerals: Numerals = 'en',
 ) {
@@ -64,8 +64,7 @@ export function registerTemplateData(
   const n = (v: number | string | null | undefined) =>
     formatNumber(v, numerals);
   return {
-    schoolName: school.name,
-    schoolNameBn: school.nameBn,
+    lh,
     className: register.section.className,
     sectionName: register.section.name,
     session: register.section.session,
@@ -110,7 +109,7 @@ export class AttendanceRegisterPdfJob {
       const files = await resolve(FileService);
       const { sectionId, month, paper } = payload.data;
       const register = await reports.monthly(sectionId, month);
-      const school = await settings.getDisplay();
+      const { numerals } = await settings.getSection('locale');
       const absent = new Set(
         register.legend
           .filter((l) => l.countsAs === CountsAs.ABSENT)
@@ -118,7 +117,12 @@ export class AttendanceRegisterPdfJob {
       );
       const buffer = await this.pdf.render(
         'attendance/monthly-register',
-        registerTemplateData(register, school, absent, school.locale.numerals),
+        registerTemplateData(
+          register,
+          await settings.letterhead(),
+          absent,
+          numerals,
+        ),
         { paper: paper ?? 'A4-landscape', margin: '8mm', css: CSS },
       );
       const stored = await files.storeGenerated({

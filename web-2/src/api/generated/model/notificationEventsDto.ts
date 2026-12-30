@@ -8,9 +8,9 @@
 import type { ChannelPreferencesDto } from './channelPreferencesDto';
 
 export interface NotificationEventsDto {
-  absent?: ChannelPreferencesDto;
-  feeDue?: ChannelPreferencesDto;
-  paymentReceived?: ChannelPreferencesDto;
-  resultPublished?: ChannelPreferencesDto;
-  noticePublished?: ChannelPreferencesDto;
+  absent: ChannelPreferencesDto;
+  feeDue: ChannelPreferencesDto;
+  paymentReceived: ChannelPreferencesDto;
+  resultPublished: ChannelPreferencesDto;
+  noticePublished: ChannelPreferencesDto;
 }

@@ -46,6 +46,7 @@ describe('OrgUserService', () => {
       assignRole: jest.fn(),
       findAssignable: jest.fn(),
       assertCanManageRoles: jest.fn(),
+      manageableBy: jest.fn().mockResolvedValue(() => true),
     };
     audit = { record: jest.fn() };
     const context = {
@@ -144,6 +145,26 @@ describe('OrgUserService', () => {
         'u-1',
         'org-1',
       );
+    });
+
+    it('never takes away the access of the owner or of oneself', async () => {
+      const cases = [
+        [{ ...member(), isAdmin: true, role: 'owner' }, 'OWNER_PROTECTED'],
+        [{ ...member(), isAdmin: true, userId: 'actor' }, 'OWN_ACCESS'],
+      ] as const;
+      for (const [target, code] of cases) {
+        memberRepo.findByUserId.mockResolvedValue(target);
+        for (const act of [
+          () => service.remove('x'),
+          () => service.revokeAdmin('x'),
+          () => service.update('x', { status: MembershipStatus.SUSPENDED }),
+        ]) {
+          await expect(act()).rejects.toMatchObject({ response: { code } });
+        }
+      }
+      expect(memberRepo.save).not.toHaveBeenCalled();
+      expect(memberRepo.deleteById).not.toHaveBeenCalled();
+      expect(sessions.revokeAllForUserInOrg).not.toHaveBeenCalled();
     });
 
     it('keeps the sessions for a rename', async () => {

@@ -7,7 +7,7 @@
  */
 
 export interface ChannelPreferencesDto {
-  inApp?: boolean;
-  email?: boolean;
-  sms?: boolean;
+  inApp: boolean;
+  email: boolean;
+  sms: boolean;
 }

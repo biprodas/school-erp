@@ -125,7 +125,7 @@ export class DataExportService {
       );
     }
 
-    const members = await this.members.findFiltered({});
+    const members = await this.members.findEveryone();
     const memberColumns = [
       'user_id',
       'name',

@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { JobHandler, QUEUES } from '~/shared/queue';
 import type { JobContext, JobPayload } from '~/shared/queue';
-import { formatNumber, type Numerals } from '~/shared/locale/format';
+import {
+  formatDate,
+  formatNumber,
+  type Numerals,
+} from '~/shared/locale/format';
 import { mergePdfs } from '~/shared/pdf/pdf-merge';
 import { PdfService } from '~/shared/pdf/pdf.service';
 import { writeSheet } from '~/shared/spreadsheet/spreadsheet';
@@ -89,9 +93,6 @@ body{font-size:10pt}
 .card{page-break-after:always;padding:4mm}
 .card:last-child{page-break-after:auto}
 .head{text-align:center;margin-bottom:4mm}
-.logo{height:16mm}
-.school{font-size:16pt;font-weight:bold}
-.school-bn{font-size:12pt}
 .title{font-size:13pt;font-weight:bold;margin-top:2mm;text-decoration:underline}
 .sub{color:#444}
 .info td{padding:1mm 0}
@@ -112,7 +113,6 @@ body{font-size:10pt}
 const SHEET_CSS = `
 body{font-size:8pt}
 .head{text-align:center;margin-bottom:3mm}
-.school{font-size:13pt;font-weight:bold}
 .title{font-size:11pt;font-weight:bold}
 .sheet th,.sheet td{border:1px solid #666;padding:1mm;text-align:center}
 .sheet th{background:#eee}
@@ -187,9 +187,7 @@ export class ResultJobs {
       const images = await settings.signatureImages(options.signatureSigners);
       const page = {
         l,
-        schoolName: school.name,
-        schoolNameBn: school.nameBn,
-        logo: await settings.logoImage(),
+        lh: await settings.letterhead(),
         resultName: definition.name,
         session: definition.academicYear?.name ?? '',
         className: definition.schoolClass?.name ?? '',
@@ -260,15 +258,15 @@ export class ResultJobs {
         ? await this.pdf.render(
             'results/sheet',
             {
-              schoolName: (await settings.getDisplay()).name,
+              lh: await settings.letterhead(),
               title: table.title,
               subtitle: `${table.rows.length} rows`,
               headers: table.headers,
               rows: table.rows.map((r) => table.keys.map((k) => r[k] ?? '')),
-              generatedAt: new Date()
-                .toISOString()
-                .slice(0, 16)
-                .replace('T', ' '),
+              generatedAt: formatDate(
+                new Date(),
+                await settings.getSection('locale'),
+              ),
             },
             { paper: 'A4-landscape', margin: '8mm', css: SHEET_CSS },
           )

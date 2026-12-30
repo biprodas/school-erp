@@ -29,13 +29,9 @@ import type {
   InviteResultDto,
   InviteUserDto,
   Job,
-  OrgUserCreate201,
-  OrgUserFindAll200Item,
+  MemberDto,
+  OrgUserFindAll200,
   OrgUserFindAllParams,
-  OrgUserFindOne200,
-  OrgUserGrantAdmin201,
-  OrgUserRevokeAdmin201,
-  OrgUserUpdate200,
   PrintCredentialSlipsDto,
   UpdateOrgUserDto
 } from './model';
@@ -241,6 +237,81 @@ export const useInviteInvite = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getInviteInviteMutationOptions(options), queryClient);
     }
+    export const getInviteReinviteUrl = (id: string,) => {
+
+
+
+
+  return `/api/users/${id}/reinvite`
+}
+
+/**
+ * @summary Sends the invite again to a member who hasn't set a password: a new
+activation link, or a new slip password for phone-only accounts.
+ */
+export const inviteReinvite = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<InviteResultDto> => {
+
+  return orvalFetch<InviteResultDto>(getInviteReinviteUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getInviteReinviteMutationKey = () => ['inviteReinvite'] as const;
+
+export const getInviteReinviteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteReinvite>>, TError,InviteReinviteMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof inviteReinvite>>, TError,InviteReinviteMutationVariables, TContext> => {
+
+const mutationKey = getInviteReinviteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof inviteReinvite>>, InviteReinviteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  inviteReinvite(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InviteReinviteMutationResult = NonNullable<Awaited<ReturnType<typeof inviteReinvite>>>
+
+    export type InviteReinviteMutationError = ErrorType<unknown>
+    export type InviteReinviteMutationVariables = {id: string}
+
+    /**
+ * @summary Sends the invite again to a member who hasn't set a password: a new
+activation link, or a new slip password for phone-only accounts.
+ */
+export const useInviteReinvite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteReinvite>>, TError,InviteReinviteMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof inviteReinvite>>,
+        TError,
+        InviteReinviteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInviteReinviteMutationOptions(options), queryClient);
+    }
     export const getOrgUserFindAllUrl = (params?: OrgUserFindAllParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -256,9 +327,12 @@ export const useInviteInvite = <TError = ErrorType<unknown>,
   return stringifiedParams.length > 0 ? `/api/users?${stringifiedParams}` : `/api/users`
 }
 
-export const orgUserFindAll = async (params?: OrgUserFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserFindAll200Item[]> => {
+/**
+ * @summary Members of the school, by name.
+ */
+export const orgUserFindAll = async (params?: OrgUserFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserFindAll200> => {
 
-  return orvalFetch<OrgUserFindAll200Item[]>(getOrgUserFindAllUrl(params),
+  return orvalFetch<OrgUserFindAll200>(getOrgUserFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -301,6 +375,7 @@ export type OrgUserFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof or
 export type OrgUserFindAllQueryError = ErrorType<unknown>
 
 
+/** @summary Members of the school, by name. */
 export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  OrgUserFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgUserFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -311,6 +386,7 @@ export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindA
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgUserFindAll>>, TError> }
+/** @summary Members of the school, by name. */
 export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindAll>>, TError = ErrorType<unknown>>(
  params?: OrgUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgUserFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -321,10 +397,12 @@ export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindA
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgUserFindAll>>, TError> }
+/** @summary Members of the school, by name. */
 export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindAll>>, TError = ErrorType<unknown>>(
  params?: OrgUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgUserFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgUserFindAll>>, TError> }
+/** @summary Members of the school, by name. */
 export function useOrgUserFindAll<TData = Awaited<ReturnType<typeof orgUserFindAll>>, TError = ErrorType<unknown>>(
  params?: OrgUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgUserFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -350,9 +428,9 @@ export const getOrgUserCreateUrl = () => {
   return `/api/users`
 }
 
-export const orgUserCreate = async (createOrgUserDto: CreateOrgUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserCreate201> => {
+export const orgUserCreate = async (createOrgUserDto: CreateOrgUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
 
-  return orvalFetch<OrgUserCreate201>(getOrgUserCreateUrl(),
+  return orvalFetch<MemberDto>(getOrgUserCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -417,9 +495,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/users/${id}`
 }
 
-export const orgUserFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserFindOne200> => {
+export const orgUserFindOne = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
 
-  return orvalFetch<OrgUserFindOne200>(getOrgUserFindOneUrl(id),
+  return orvalFetch<MemberDto>(getOrgUserFindOneUrl(id),
   {
     ...options,
     method: 'GET'
@@ -512,9 +590,9 @@ export const getOrgUserUpdateUrl = (id: string,) => {
 }
 
 export const orgUserUpdate = async (id: string,
-    updateOrgUserDto: UpdateOrgUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserUpdate200> => {
+    updateOrgUserDto: UpdateOrgUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
 
-  return orvalFetch<OrgUserUpdate200>(getOrgUserUpdateUrl(id),
+  return orvalFetch<MemberDto>(getOrgUserUpdateUrl(id),
   {
     ...options,
     method: 'PATCH',
@@ -646,9 +724,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/users/${id}/grant-admin`
 }
 
-export const orgUserGrantAdmin = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserGrantAdmin201> => {
+export const orgUserGrantAdmin = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
 
-  return orvalFetch<OrgUserGrantAdmin201>(getOrgUserGrantAdminUrl(id),
+  return orvalFetch<MemberDto>(getOrgUserGrantAdminUrl(id),
   {
     ...options,
     method: 'POST'
@@ -713,9 +791,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/users/${id}/revoke-admin`
 }
 
-export const orgUserRevokeAdmin = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrgUserRevokeAdmin201> => {
+export const orgUserRevokeAdmin = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<MemberDto> => {
 
-  return orvalFetch<OrgUserRevokeAdmin201>(getOrgUserRevokeAdminUrl(id),
+  return orvalFetch<MemberDto>(getOrgUserRevokeAdminUrl(id),
   {
     ...options,
     method: 'POST'

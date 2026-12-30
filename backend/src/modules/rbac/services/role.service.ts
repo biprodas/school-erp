@@ -21,6 +21,7 @@ import {
 import { RoleScope } from '../enums/role-scope.enum';
 import { CreateRoleDto } from '../dto/create-role.dto';
 import { UpdateRoleDto } from '../dto/update-role.dto';
+import type { RoleListItemDto } from '../dto/role-list-item.dto';
 import { CloneRoleDto } from '../dto/clone-role.dto';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
@@ -60,6 +61,26 @@ export class RoleService {
 
   findAll(): Promise<Role[]> {
     return this.roleRepo.findAll({ order: { name: 'ASC' } });
+  }
+
+  /** Every role, with who holds it and whether the caller may manage it. */
+  async findAllForCaller(): Promise<RoleListItemDto[]> {
+    return this.describe(await this.findAll());
+  }
+
+  async findOneForCaller(id: string): Promise<RoleListItemDto> {
+    const [role] = await this.describe([await this.findById(id)]);
+    return role;
+  }
+
+  private async describe(roles: Role[]): Promise<RoleListItemDto[]> {
+    const manageable = await this.manageableBy();
+    const counts = await this.userRoleRepo.countsByRole();
+    return roles.map((role) => ({
+      ...role,
+      assignable: manageable(role),
+      memberCount: counts.get(role.id) ?? 0,
+    }));
   }
 
   findById(id: string): Promise<Role> {
@@ -200,10 +221,12 @@ export class RoleService {
 
       const holders = await this.userRoleRepo.findByRoleId(id);
       if (holders.length > 0 && !force) {
-        throw new ConflictException(
-          `Role is assigned to ${holders.length} user(s). ` +
+        throw new ConflictException({
+          message:
+            `Role is assigned to ${holders.length} user(s). ` +
             `Pass ?force=true to delete it and remove those assignments.`,
-        );
+          code: 'ROLE_IN_USE',
+        });
       }
 
       await this.roleRepo.deleteById(id);
@@ -289,6 +312,20 @@ export class RoleService {
     });
   }
 
+  /** Makes these the user's roles; each change is checked and audited. */
+  setRoles(userId: string, roleIds: string[]): Promise<void> {
+    return this.ds.runInTransaction(async () => {
+      const wanted = new Set(roleIds);
+      const held = new Set((await this.getUserRoles(userId)).map((r) => r.id));
+      for (const id of wanted) {
+        if (!held.has(id)) await this.assignRole(userId, id);
+      }
+      for (const id of held) {
+        if (!wanted.has(id)) await this.applyUnassign(userId, id);
+      }
+    });
+  }
+
   unassignRole(userId: string, roleId: string): Promise<void> {
     return this.ds.runInTransaction(() => this.applyUnassign(userId, roleId));
   }
@@ -301,9 +338,10 @@ export class RoleService {
       const adminAssignments = await this.userRoleRepo.findByRoleId(roleId);
       const otherAdmins = adminAssignments.filter((a) => a.userId !== userId);
       if (otherAdmins.length === 0) {
-        throw new ConflictException(
-          'Cannot remove the last admin role assignment',
-        );
+        throw new ConflictException({
+          message: 'Cannot remove the last admin role assignment',
+          code: 'LAST_ADMIN_ROLE',
+        });
       }
     }
 
@@ -358,6 +396,14 @@ export class RoleService {
     for (const role of roles) await this.assertCanManage(role);
   }
 
+  /** `assertCanManageRoles` as a check, for lists that say what is allowed. */
+  async manageableBy(): Promise<
+    (role: Pick<Role, 'permissions' | 'scope'>) => boolean
+  > {
+    const missing = await this.missingFor();
+    return (role) => missing(role.permissions, role.scope).length === 0;
+  }
+
   private assertCanManage(role: Role): Promise<void> {
     return this.assertCanGrant(role.permissions, role.scope);
   }
@@ -372,20 +418,28 @@ export class RoleService {
     permissions: string[],
     scope: RoleScope,
   ): Promise<void> {
-    const { userId, isAdmin } = this.context.current();
-    if (!userId || isAdmin) return;
-    const held = await this.resolver.getPermissionScopes(userId);
-    const missing = permissions.filter((key) => {
-      if (!PERMISSION_SET.has(key)) return false; // retired, grants nothing
-      const reach = held.get(key);
-      return !reach || (scope === RoleScope.SCHOOL && reach !== scope);
-    });
+    const missing = (await this.missingFor())(permissions, scope);
     if (missing.length) {
       throw new ForbiddenException({
         message: `You can't grant permissions you don't hold: ${missing.join(', ')}`,
         code: 'GRANT_EXCEEDS_OWN',
       });
     }
+  }
+
+  /** The keys of a role (with its scope) the current user doesn't hold. */
+  private async missingFor(): Promise<
+    (permissions: string[], scope: RoleScope) => string[]
+  > {
+    const { userId, isAdmin } = this.context.current();
+    if (!userId || isAdmin) return () => [];
+    const held = await this.resolver.getPermissionScopes(userId);
+    return (permissions, scope) =>
+      permissions.filter((key) => {
+        if (!PERMISSION_SET.has(key)) return false; // retired, grants nothing
+        const reach = held.get(key);
+        return !reach || (scope === RoleScope.SCHOOL && reach !== scope);
+      });
   }
 
   /**
@@ -417,7 +471,10 @@ export class RoleService {
   private async assertNameFree(name: string): Promise<void> {
     const existing = await this.roleRepo.findByName(name);
     if (existing) {
-      throw new ConflictException(`Role "${name}" already exists`);
+      throw new ConflictException({
+        message: `Role "${name}" already exists`,
+        code: 'ROLE_NAME_TAKEN',
+      });
     }
   }
 

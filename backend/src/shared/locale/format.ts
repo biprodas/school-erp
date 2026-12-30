@@ -4,6 +4,8 @@
  * grouping (lakh, crore) BDT uses: 12,34,567.50.
  */
 
+import { localDate } from '~/shared/dates/local-date';
+
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
 export type Numerals = 'bn' | 'en';
@@ -56,4 +58,33 @@ export function formatNumber(
 ): string {
   if (value === null || value === undefined || value === '') return '';
   return digits(String(value), numerals);
+}
+
+const MONTHS: Record<Numerals, readonly string[]> = {
+  en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),
+  bn: 'জানু ফেব্রু মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্ট অক্টো নভে ডিসে'.split(
+    ' ',
+  ),
+};
+
+/**
+ * A date as the school writes it (`locale.dateFormat`): a business date
+ * (`YYYY-MM-DD`) as it is, an instant as its day in the school's time zone.
+ */
+export function formatDate(
+  value: string | Date | null | undefined,
+  locale: { dateFormat: string; timeZone: string; numerals: Numerals },
+): string {
+  if (!value) return '';
+  const day =
+    typeof value === 'string' ? value : localDate(locale.timeZone, value);
+  const [year, month, date] = day.split('-');
+  if (!year || !month || !date) return day;
+  const text = locale.dateFormat
+    .replace('YYYY', year)
+    .replace('DD', date)
+    .replace(/^D /, `${Number(date)} `)
+    .replace('MMM', MONTHS[locale.numerals][Number(month) - 1])
+    .replace('MM', month);
+  return digits(text, locale.numerals);
 }

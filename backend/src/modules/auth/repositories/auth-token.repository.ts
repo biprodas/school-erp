@@ -25,6 +25,14 @@ export class AuthTokenRepository extends BaseTenantRepository<AuthToken> {
     return this.repo.findOne({ where: { tokenHash, type } });
   }
 
+  /** Ends the user's unused tokens of a type, e.g. before a newer link. */
+  async retire(userId: string, type: AuthTokenType): Promise<void> {
+    await this.repo.update(
+      { userId, type, usedAt: IsNull() },
+      { usedAt: new Date() },
+    );
+  }
+
   /**
    * Marks the token used only if it is still unused. Returns false when a
    * concurrent request redeemed it first, so a token is never redeemed twice.

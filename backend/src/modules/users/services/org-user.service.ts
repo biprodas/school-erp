@@ -8,6 +8,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { Paginated } from '~/common/dto/paginated.dto';
 import { normalizeEmail, normalizePhone } from '~/common/identity/identifier';
 import { hashPassword, unusablePasswordHash } from '~/common/identity/password';
 import type {
@@ -16,6 +17,7 @@ import type {
 } from '~/modules/rbac/system-roles.seed';
 import type { User } from '../entities/user.entity';
 import { Membership } from '~/modules/memberships/entities/membership.entity';
+import { MembershipRole } from '~/modules/memberships/enums/membership-role.enum';
 import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 import { UserStatus } from '../enums/user-status.enum';
 import { RoleService } from '~/modules/rbac/services/role.service';
@@ -23,6 +25,7 @@ import type { Role } from '~/modules/rbac/entities/role.entity';
 import { AccountRepository } from '../repositories/account.repository';
 import { MemberRepository } from '../repositories/member.repository';
 import { CreateOrgUserDto } from '../dto/create-org-user.dto';
+import { MemberDto } from '../dto/member.dto';
 import { FilterOrgUserDto } from '../dto/filter-org-user.dto';
 import { UpdateOrgUserDto } from '../dto/update-org-user.dto';
 import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
@@ -31,25 +34,6 @@ import { AuditService } from '~/modules/audit/services/audit.service';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { RequestContext } from '~/shared/request-context/request-context.service';
 import { SessionService } from '~/modules/auth/services/session.service';
-
-/**
- * A member of the current organization: the global user account merged with
- * its per-org membership (status, admin flag) and assigned roles. `id` is the
- * global user id, so it can be used with the user-role endpoints.
- */
-export interface SerializedUser {
-  id: string;
-  membershipId: string;
-  email: string | null;
-  phone: string | null;
-  name: string;
-  status: MembershipStatus;
-  isAdmin: boolean;
-  emailVerifiedAt: Date | null;
-  roles: { id: string; name: string }[];
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 export interface AddMemberInput {
   name: string;
@@ -107,47 +91,63 @@ export class OrgUserService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  private async serialize(members: Membership[]): Promise<SerializedUser[]> {
+  private async serialize(members: Membership[]): Promise<MemberDto[]> {
     const assignments = await this.roleService.findAssignments(
       members.map((m) => m.userId),
     );
-    return members.map((m) => ({
-      id: m.userId,
-      membershipId: m.id,
-      email: m.user.email,
-      phone: m.user.phone,
-      name: m.user.name,
-      status: m.status,
-      isAdmin: m.isAdmin,
-      emailVerifiedAt: m.user.emailVerifiedAt,
-      roles: assignments
+    const actor = this.context.current();
+    const manageable = await this.roleService.manageableBy();
+    return members.map((m) => {
+      const roles = assignments
         .filter((a) => a.userId === m.userId && a.role)
-        .map((a) => ({ id: a.role.id, name: a.role.name })),
-      createdAt: m.createdAt,
-      updatedAt: m.updatedAt,
-    }));
+        .map((a) => a.role);
+      const isOwner = m.role === MembershipRole.OWNER;
+      return {
+        id: m.userId,
+        membershipId: m.id,
+        email: m.user.email,
+        phone: m.user.phone,
+        name: m.user.name,
+        status: m.status,
+        isAdmin: m.isAdmin,
+        isOwner,
+        emailVerifiedAt: m.user.emailVerifiedAt,
+        roles: roles.map((r) => ({ id: r.id, name: r.name })),
+        canManage:
+          !isOwner &&
+          m.userId !== actor.userId &&
+          (actor.isAdmin || !m.isAdmin) &&
+          roles.every(manageable),
+        canReinvite:
+          m.status === MembershipStatus.PENDING ||
+          (m.status === MembershipStatus.ACTIVE &&
+            (!m.user.passwordSet || m.user.mustChangePassword)),
+        createdAt: m.createdAt,
+        updatedAt: m.updatedAt,
+      };
+    });
   }
 
-  async findFiltered(
-    filterUserDto: FilterOrgUserDto,
-  ): Promise<SerializedUser[]> {
-    this.logger.log(`${this.findFiltered.name} Service Called`);
+  async findFiltered(filter: FilterOrgUserDto): Promise<Paginated<MemberDto>> {
+    const portalRoleIds = filter.kind
+      ? (await this.roleService.findAll())
+          .filter(
+            (r) =>
+              r.permissions.length > 0 &&
+              r.permissions.every((k) => k.startsWith('portal:')),
+          )
+          .map((r) => r.id)
+      : [];
+    const { items, meta } = await this.memberRepo.findMembers(
+      filter,
+      portalRoleIds,
+    );
+    return new Paginated(await this.serialize(items), meta.total, meta);
+  }
 
-    const { id, name, email, roleId } = filterUserDto;
-
-    let userIds: string[] | undefined;
-    if (roleId) {
-      userIds = await this.roleService.findUserIdsWithRole(roleId);
-      if (!userIds.length) return [];
-    }
-
-    const members = await this.memberRepo.findFiltered({
-      userId: id,
-      userIds,
-      name,
-      email,
-    });
-    return this.serialize(members);
+  /** Every member, whatever their status (the data export). */
+  async findEveryone(): Promise<MemberDto[]> {
+    return this.serialize(await this.memberRepo.findFiltered());
   }
 
   /**
@@ -200,7 +200,7 @@ export class OrgUserService {
     return this.memberRepo.count();
   }
 
-  async findById(id: string): Promise<SerializedUser> {
+  async findById(id: string): Promise<MemberDto> {
     const [serialized] = await this.serialize([await this.getMemberOrFail(id)]);
     return serialized;
   }
@@ -220,12 +220,29 @@ export class OrgUserService {
     await this.roleService.assignRole(userId, roleId);
   }
 
+  /** Replaces a member's roles, all or nothing. */
+  async setRoles(userId: string, roleIds: string[]): Promise<MemberDto> {
+    return this.ds.runInTransaction(async () => {
+      const member = await this.getMemberOrFail(userId);
+      await this.assertCanManageMember(member);
+      await this.roleService.setRoles(userId, roleIds);
+      return this.findById(userId);
+    });
+  }
+
+  /** The member, if the current user may change them (else 403 or 404). */
+  async findManageable(userId: string): Promise<Membership> {
+    const member = await this.getMemberOrFail(userId);
+    await this.assertCanManageMember(member);
+    return member;
+  }
+
   /**
    * Adds a user to this school with an admin-chosen, temporary password
    * (the user must change it at first sign-in). An existing account (same
    * email or phone) is linked as-is: its password is never changed here.
    */
-  create(dto: CreateOrgUserDto): Promise<SerializedUser> {
+  create(dto: CreateOrgUserDto): Promise<MemberDto> {
     return this.ds.runInTransaction(async () => {
       this.logger.log(`${this.create.name} Service Called`);
       const { userId } = await this.addMember({
@@ -370,13 +387,14 @@ export class OrgUserService {
     }
   }
 
-  async update(id: string, dto: UpdateOrgUserDto): Promise<SerializedUser> {
+  async update(id: string, dto: UpdateOrgUserDto): Promise<MemberDto> {
     let endSessions = false;
     const updated = await this.ds.runInTransaction(async () => {
       const member = await this.getMemberOrFail(id);
       await this.assertCanManageMember(member);
       const before = { status: member.status, name: member.user.name };
       if (dto.status !== undefined && dto.status !== member.status) {
+        this.assertMayLoseAccess(member);
         member.status = dto.status;
         await this.memberRepo.save(member);
         endSessions = member.status !== MembershipStatus.ACTIVE;
@@ -409,6 +427,7 @@ export class OrgUserService {
       const member = await this.getMemberOrFail(id);
       const roles = await this.roleService.getUserRoles(id);
       await this.assertCanManageMember(member, roles);
+      this.assertMayLoseAccess(member);
       await this.roleService.unassignAll(id);
       await this.memberRepo.deleteById(member.id);
       await this.audit.record({
@@ -454,24 +473,44 @@ export class OrgUserService {
     );
   }
 
-  async getProfile(userId: string): Promise<SerializedUser> {
+  /**
+   * Nobody takes away their own access or the owner's: the school would be
+   * left without anyone to run it. Ownership is transferred by the platform.
+   */
+  private assertMayLoseAccess(member: Membership): void {
+    if (member.userId === this.context.current().userId) {
+      throw new ForbiddenException({
+        message: "You can't change your own access",
+        code: 'OWN_ACCESS',
+      });
+    }
+    if (member.role === MembershipRole.OWNER) {
+      throw new ForbiddenException({
+        message: "The school owner's access can't be changed here",
+        code: 'OWNER_PROTECTED',
+      });
+    }
+  }
+
+  async getProfile(userId: string): Promise<MemberDto> {
     return this.findById(userId);
   }
 
-  async grantAdmin(id: string): Promise<SerializedUser> {
+  async grantAdmin(id: string): Promise<MemberDto> {
     return this.setAdmin(id, true);
   }
 
-  async revokeAdmin(id: string): Promise<SerializedUser> {
+  async revokeAdmin(id: string): Promise<MemberDto> {
     return this.setAdmin(id, false);
   }
 
-  private async setAdmin(id: string, value: boolean): Promise<SerializedUser> {
+  private async setAdmin(id: string, value: boolean): Promise<MemberDto> {
     if (value) await this.entitlements.assertLimit(this.ds.orgId, 'admins');
     let revoked = false;
     const updated = await this.ds.runInTransaction(async () => {
       const member = await this.getMemberOrFail(id);
       if (member.isAdmin !== value) {
+        if (!value) this.assertMayLoseAccess(member);
         revoked = !value;
         member.isAdmin = value;
         await this.memberRepo.save(member);

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JobHandler, QUEUES } from '~/shared/queue';
 import type { JobContext, JobPayload } from '~/shared/queue';
 import { PdfService } from '~/shared/pdf/pdf.service';
+import { formatDate } from '~/shared/locale/format';
 import { qrSvg } from '~/shared/pdf/qr';
 import { EnrollmentService } from '~/modules/enrollments/services/enrollment.service';
 import { FileService } from '~/modules/files/file.service';
@@ -33,14 +34,21 @@ export class CertificatePdfJob {
       const files = await resolve(FileService);
       const settings = await resolve(SettingsService);
       const c = await certificates.findById(payload.data.certificateId);
+      const locale = await settings.getSection('locale');
       const signature =
         (await settings.signatureImages(['principal'])).get('principal') ??
         null;
       const buffer = await this.pdf.render(`certificates/${c.type}`, {
         signature,
-        d: c.data,
+        // The names as they were when it was issued.
+        lh: {
+          ...(await settings.letterhead()),
+          name: c.data.schoolName,
+          nameBn: c.data.schoolNameBn,
+        },
+        d: { ...c.data, dob: formatDate(c.data.dob, locale) },
         serial: c.serial,
-        issuedOn: c.issuedAt.toISOString().slice(0, 10),
+        issuedOn: formatDate(c.issuedAt, locale),
         revoked: c.status === CertificateStatus.REVOKED,
         qr: await qrSvg(c.data.verifyUrl),
       });
