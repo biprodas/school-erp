@@ -46,6 +46,7 @@ import {
   SectionPicker,
   SessionPicker,
 } from "~/features/pickers/pickers"
+import { ReportExcelButton } from "~/features/reports/report-excel-button"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { useSchoolToday } from "~/features/settings/use-school-today"
 import { downloadCsv } from "~/lib/csv"
@@ -250,7 +251,16 @@ function DuesReport() {
             days: where.minDays ?? 1,
           })}
           onExport={students.length ? exportRows : undefined}
-        />
+        >
+          <ReportExcelButton
+            {...(defaulters
+              ? {
+                  report: "fees.defaulters",
+                  params: { ...params, minDays: where.minDays ?? 1 },
+                }
+              : { report: "fees.dues", params })}
+          />
+        </ReportLine>
         {students.length > 0 && (
           <Scroll dim={query.isPlaceholderData}>
             <Table>
@@ -938,9 +948,12 @@ function Summary({ items }: { items: [string, string][] }) {
 function ReportLine({
   text,
   onExport,
+  children,
 }: {
   text: string
   onExport?: () => void
+  /** Other ways to export, shown with the first. */
+  children?: ReactNode
 }) {
   const t = useTranslations("fees.reports")
   return (
@@ -949,10 +962,13 @@ function ReportLine({
         {text}
       </p>
       {onExport && (
-        <Button variant="outline" className="sm:ml-auto" onClick={onExport}>
-          <DownloadIcon data-icon="inline-start" />
-          {t("export")}
-        </Button>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <Button variant="outline" onClick={onExport}>
+            <DownloadIcon data-icon="inline-start" />
+            {t("export")}
+          </Button>
+          {children}
+        </div>
       )}
     </div>
   )

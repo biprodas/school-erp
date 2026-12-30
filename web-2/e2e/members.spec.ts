@@ -230,4 +230,12 @@ test("a school admin invites, changes roles, suspends and removes a user", async
     .getByRole("button", { name: "Remove from school" })
     .click()
   await expect(page.getByText("Nothing matches these filters")).toBeVisible()
+
+  // The invitation and the removal are in the audit log.
+  await page.goto(school.url("/app/admin/audit-log"))
+  for (const action of [/User added/, /User removed/]) {
+    await expect(
+      main.getByRole("button", { name: action }).first()
+    ).toBeVisible()
+  }
 })

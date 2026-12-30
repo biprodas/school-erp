@@ -29,6 +29,7 @@ import {
   SectionPicker,
   SessionPicker,
 } from "~/features/pickers/pickers"
+import { ReportExcelButton } from "~/features/reports/report-excel-button"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
 import { downloadCsv } from "~/lib/csv"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
@@ -203,14 +204,23 @@ export function StudentList({ kind }: { kind: Kind }) {
               })}
             </p>
             {rows.length > 0 && (
-              <Button
-                variant="outline"
-                className="sm:ml-auto"
-                onClick={exportRows}
-              >
-                <DownloadIcon data-icon="inline-start" />
-                {t("export")}
-              </Button>
+              <div className="flex flex-wrap gap-2 sm:ml-auto">
+                <Button variant="outline" onClick={exportRows}>
+                  <DownloadIcon data-icon="inline-start" />
+                  {t("export")}
+                </Button>
+                <ReportExcelButton
+                  {...(kind === "defaulters"
+                    ? {
+                        report: "attendance.defaulters",
+                        params: { ...params, threshold: where.threshold },
+                      }
+                    : {
+                        report: "attendance.late-comers",
+                        params: { ...params, minLate: where.minLate },
+                      })}
+                />
+              </div>
             )}
           </div>
           {rows.length > 0 && (

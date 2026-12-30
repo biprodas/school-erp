@@ -38,7 +38,7 @@ The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds 
 | F5 | Exams and results | F2 | 2.5 weeks | ☑ |
 | F6 | Notices and communication | F0 | 1 week | ☑ |
 | F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☑ |
-| F8 | Administration, settings and reports | F0 | 1.5 weeks | ☐ |
+| F8 | Administration, settings and reports | F0 | 1.5 weeks | ☑ |
 | F9 | Platform console | F0 | 1 week | ☐ |
 | F10 | Pilot hardening | all | 1.5 weeks | ☐ |
 
@@ -259,7 +259,7 @@ PRD 6.3, 6.22, 6.24.
   - [x] Student accounts (`/portal`), attendance, results and report cards, notifications, security (idle sign-out) and the web address (`/address`). Billing days stay on the fee setup page, linked from the list. The address changes for school admins only, after a warning: everyone signs in again at the new one, where the browser is sent, and the old one leads there for 12 months.
 - [x] Domains (`/app/settings/domains`, `features/domains`): add a domain, the two DNS records with copy buttons, check now (says which record was found), choose or stop using a main address, remove. A plan without custom domains can still undo and remove. The main address works: `src/proxy.ts` sends signed-out visitors of the subdomain there, except from `/login` and `/auth/*`, and not while its DNS check fails. Backend: typed answers and error codes, `DELETE /domains/:id/primary`, `primaryHost` in `by-slug`, bare domains refused (`DOMAIN_IS_APEX`), and audit entries. The certificate's state isn't shown, as nothing reports it yet.
 - [x] Data export (`/app/settings/export`, `features/data-export`): school admins only, as a job. The page lists the latest five exports (`GET /settings/export`, any admin's) with a fresh download link per click, and follows one being made; the email links here. Files are kept until someone decides how long (no clean-up job yet).
-- [ ] Reports hub: one page listing the Phase 1a standard reports (PRD 6.22) with links into F3, F4 and F5, and dashboard exports (`POST /dashboards/exports`).
+- [x] Reports hub (`/app/reports`, `features/reports`, a sidebar entry): the Phase 1a standard reports (PRD 6.22) by area, each linking to the tab that shows it, only those the user's permissions open. Merit, failed, tabulation and analysis sheets belong to a result, so they open the results list and carry `?view=` to the one picked. The due list and the low-attendance and late lists also export to Excel in the background (`POST /reports/exports`); the fee sheet now has its "Not due yet" column, without which the ages didn't add up to the outstanding amount.
 
 **Done when:** an owner invites a teacher, gives them a cloned role, changes the school's numbering pattern and sees each action in the audit log.
 

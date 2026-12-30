@@ -463,7 +463,8 @@
       "homePage": "Home page",
       "domains": "Domains",
       "dataExport": "Data export",
-      "account": "Account"
+      "account": "Account",
+      "reports": "Reports"
     },
     "counts": {
       "feeApprovals": "{count, plural, one {request waiting} other {requests waiting}}"
@@ -5310,5 +5311,84 @@
     "downloadLabel": "Download the export of {when}",
     "loadFailed": "Couldn't load the exports",
     "retry": "Try again"
+  },
+  "reports": {
+    "title": "Reports",
+    "description": "All the standard reports in one place. Each opens on its own page.",
+    "groups": {
+      "attendance": "Attendance",
+      "fees": "Fees",
+      "exams": "Exams",
+      "students": "Students"
+    },
+    "items": {
+      "dailySummary": {
+        "title": "Daily summary",
+        "about": "Who attended on a day, by class and section"
+      },
+      "monthlyRegister": {
+        "title": "Monthly register",
+        "about": "A section's month, day by day, also as a PDF"
+      },
+      "lowAttendance": {
+        "title": "Low attendance",
+        "about": "Students below a percentage you choose"
+      },
+      "lateComers": {
+        "title": "Often late",
+        "about": "Students late on several days"
+      },
+      "dues": {
+        "title": "Due list",
+        "about": "Who owes what, and for how long"
+      },
+      "demand": {
+        "title": "Collection vs demand",
+        "about": "What was billed and collected each month"
+      },
+      "daily": {
+        "title": "Daily collection",
+        "about": "Each collector's receipts on a day"
+      },
+      "heads": {
+        "title": "Collection by fee head",
+        "about": "How much came in for tuition, exams and the rest"
+      },
+      "discounts": {
+        "title": "Discounts",
+        "about": "What each kind of discount came to"
+      },
+      "tabulation": {
+        "title": "Tabulation sheet",
+        "about": "Every student's marks in every subject; open a student for their result sheet"
+      },
+      "merit": {
+        "title": "Merit list",
+        "about": "Students in order of position"
+      },
+      "failed": {
+        "title": "Failed list",
+        "about": "Who failed, and in which subjects"
+      },
+      "analysis": {
+        "title": "Subject analysis",
+        "about": "How each subject went"
+      },
+      "students": {
+        "title": "Student list",
+        "about": "By class, section, status and more; exports to Excel or PDF"
+      }
+    },
+    "chooseResult": "Choose a result to open its sheet.",
+    "excel": {
+      "action": "Export Excel",
+      "started": "Export started. It will be ready to download shortly.",
+      "labels": {
+        "feesDues": "Due list (Excel)",
+        "feesDefaulters": "Overdue list (Excel)",
+        "attendanceDefaulters": "Low attendance (Excel)",
+        "attendanceLateComers": "Often late (Excel)"
+      }
+    }
   }
 }
