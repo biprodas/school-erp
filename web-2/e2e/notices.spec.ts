@@ -80,11 +80,31 @@ test("a notice to one class reaches its guardian, who is counted as a reader", a
   )
   expect(notified.title).toContain("Class 6 picnic")
   await family.goto(school.url(notified.link))
-  await expect(family).toHaveURL(/\/student$/)
+  // It opens there, with its file, and that counts as reading it.
+  await expect(family).toHaveURL(/\/student\/notices\?notice=/)
+  const read = family.getByRole("dialog", { name: "Class 6 picnic" })
+  await expect(read.getByText("Bring lunch.")).toBeVisible()
+  await expectAccessible(family)
+  const file = family.waitForEvent("popup")
+  await read.getByRole("button", { name: "route.pdf" }).click()
+  await (await file).close()
+  await family.keyboard.press("Escape")
+  await expect(
+    family.getByRole("button", { name: "Notifications", exact: true })
+  ).toBeVisible()
+  await bff(page, "/notices", {
+    method: "POST",
+    body: {
+      title: "Class 6 photos",
+      body: "Wear the uniform.",
+      audience: { type: "guardians" },
+    },
+  })
+  await family.reload()
   // The portal's bell, on a phone: it fits, and reading clears the count.
   await family.setViewportSize({ width: 360, height: 740 })
   await family.getByRole("button", { name: "Notifications, 1 unread" }).click()
-  const news = family.getByRole("link", { name: /Class 6 picnic/ })
+  const news = family.getByRole("link", { name: /Class 6 photos/ })
   await expect(news).toBeVisible()
   await expectAccessible(family)
   await family.screenshot({ path: test.info().outputPath("bell-portal.png") })
@@ -95,10 +115,22 @@ test("a notice to one class reaches its guardian, who is counted as a reader", a
   ).toBe(true)
   await news.click()
   await expect(
+    family.getByRole("dialog", { name: "Class 6 photos" })
+  ).toBeVisible()
+  await family.keyboard.press("Escape")
+  await expect(
     family.getByRole("button", { name: "Notifications", exact: true })
   ).toBeVisible()
-  await expect(news).toBeHidden()
-  await bff(family, `${notified.link}/read`, { method: "POST", body: {} })
+  await expectAccessible(family)
+  await family.screenshot({ path: test.info().outputPath("feed-portal.png") })
+  // The home links to it too, now as read.
+  await family.getByRole("link", { name: "Home" }).click()
+  await family
+    .getByRole("link", { name: "Class 6 photos", exact: true })
+    .click()
+  await expect(
+    family.getByRole("dialog", { name: "Class 6 photos" })
+  ).toBeVisible()
   await familyContext.close()
 
   // Sent: who has read it, its file, changing it, deleting it.
@@ -128,7 +160,7 @@ test("a notice to one class reaches its guardian, who is counted as a reader", a
     .getByRole("alertdialog")
     .getByRole("button", { name: "Delete" })
     .click()
-  await expect(page.getByText("No notices sent yet")).toBeVisible()
+  await expect(page.getByText("Class 6 picnic moved")).toHaveCount(0)
 })
 
 test("staff open a notice from the bell, and it is then read", async ({

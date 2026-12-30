@@ -8,8 +8,10 @@
 
 export interface OverviewResultDto {
   id: string;
+  enrollmentId: string;
   resultDefinitionId: string;
   name: string;
+  percentage: number;
   /** @nullable */
   gpa: number | null;
   grade: string;

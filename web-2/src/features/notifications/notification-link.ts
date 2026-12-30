@@ -20,8 +20,8 @@ export function notificationLink(
   const path = safeNext(link, "")
   const notice = /^\/notices\/([\w-]+)$/.exec(path)
   if (notice) {
-    // The portal's home lists the notices until it has a notices page (F7).
-    return area === "staff" ? `/app/notices?notice=${notice[1]}` : "/student"
+    const page = area === "staff" ? "/app/notices" : "/student/notices"
+    return `${page}?notice=${notice[1]}`
   }
   if (under(path, "/student")) return path
   return area === "staff" && under(path, "/app") ? path : null

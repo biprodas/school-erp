@@ -388,7 +388,7 @@ export class AttendanceReportService {
     return {
       from,
       to,
-      ...withPercentage(tally),
+      tally: withPercentage(tally),
       days: days.map((d) => {
         const s = statuses.get(d.statusCode);
         return {

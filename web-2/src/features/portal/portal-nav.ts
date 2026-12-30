@@ -18,8 +18,8 @@ export interface PortalNavItem {
 }
 
 /**
- * The portal's sections (bottom navigation on phones, tabs above). Only
- * Home is built in this slice; the rest show "Coming soon".
+ * The portal's sections (bottom navigation on phones, tabs above). One
+ * without a page of its own yet shows "Coming soon".
  */
 export const PORTAL_NAV: PortalNavItem[] = [
   { id: "home", href: "/student", icon: HouseIcon },
@@ -37,6 +37,11 @@ export const activePortalItem = (pathname: string) =>
       : pathname === item.href || pathname.startsWith(`${item.href}/`)
   ) ?? null
 
-/** `href` with the selected child kept (`?child=`). */
-export const withChild = (href: string, childId: string | null) =>
-  childId ? `${href}?child=${encodeURIComponent(childId)}` : href
+/** `href` with the selected child kept (`?child=`), unless it names one. */
+export function withChild(href: string, childId: string | null): string {
+  const [path, query] = href.split("?")
+  const params = new URLSearchParams(query)
+  if (!childId || params.has("child")) return href
+  params.set("child", childId)
+  return `${path}?${params.toString()}`
+}

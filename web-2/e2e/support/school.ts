@@ -1,3 +1,5 @@
+import { randomInt } from "node:crypto"
+
 import { expect, type Page } from "@playwright/test"
 
 import { E2E, onHost, today, uniqueId } from "./env"
@@ -26,10 +28,12 @@ async function json<T>(response: Response): Promise<T> {
   return (body?.data ?? body) as T
 }
 
-let phoneSeq = 0
-/** A Bangladeshi mobile number no other test uses. */
+/**
+ * A Bangladeshi mobile number no other test uses. Random, not clock-based:
+ * workers running side by side read the same clock.
+ */
 export const uniquePhone = () =>
-  `+88017${String(Date.now() + process.pid * 7 + phoneSeq++).slice(-8)}`
+  `+8801${randomInt(3, 10)}${String(randomInt(100_000_000)).padStart(8, "0")}`
 
 /**
  * A new school made through signup over the API, verified through the
@@ -179,7 +183,10 @@ export interface Seeded {
   yearId: string
   classes: Record<string, string>
   sections: Record<string, string>
-  students: Record<string, { studentId: string; sectionId: string }>
+  students: Record<
+    string,
+    { studentId: string; sectionId: string; enrollmentId: string }
+  >
 }
 
 /** A current session; classes with section A; students enrolled. */
@@ -214,17 +221,25 @@ export async function seedSchool(
         method: "POST",
         body: { classId, firstName, lastName },
       })
-      await bff(page, "/enrollments", {
-        method: "POST",
-        body: {
-          studentId,
-          academicYearId: yearId,
-          classId,
-          sectionId,
-          rollNo: String(index + 1),
-        },
-      })
-      out.students[`${firstName} ${lastName}`] = { studentId, sectionId }
+      const { id: enrollmentId } = await bff<{ id: string }>(
+        page,
+        "/enrollments",
+        {
+          method: "POST",
+          body: {
+            studentId,
+            academicYearId: yearId,
+            classId,
+            sectionId,
+            rollNo: String(index + 1),
+          },
+        }
+      )
+      out.students[`${firstName} ${lastName}`] = {
+        studentId,
+        sectionId,
+        enrollmentId,
+      }
     }
   }
   return out
@@ -269,4 +284,32 @@ export async function waitForJob(page: Page, jobId: string, timeout = 60_000) {
     await page.waitForTimeout(500)
   }
   throw new Error(`Job ${jobId} did not finish in ${timeout} ms`)
+}
+
+/** A guardian (by phone) linked to students; returns the guardian id. */
+export async function linkGuardian(
+  owner: Page,
+  phone: string,
+  studentIds: string[]
+): Promise<string> {
+  const guardian = await bff<{ id: string }>(owner, "/guardians", {
+    method: "POST",
+    body: { name: "Karim Ahmed", phone },
+  })
+  for (const studentId of studentIds) {
+    await bff(owner, `/students/${studentId}/guardians`, {
+      method: "POST",
+      body: { guardianId: guardian.id, relation: "father", isPrimary: true },
+    })
+  }
+  return guardian.id
+}
+
+/** Today, or Thursday when today is the default weekend day (Friday). */
+export function schoolDay(): string {
+  const day = today()
+  const date = new Date(`${day}T00:00:00Z`)
+  if (date.getUTCDay() !== 5) return day
+  date.setUTCDate(date.getUTCDate() - 1)
+  return date.toISOString().slice(0, 10)
 }

@@ -213,8 +213,14 @@ describe("portal helpers", () => {
   })
 
   it("withChild keeps the selection on links", () => {
-    expect(withChild("/student/fees", "s 1")).toBe("/student/fees?child=s%201")
+    expect(withChild("/student/fees", "s 1")).toBe("/student/fees?child=s+1")
     expect(withChild("/student", null)).toBe("/student")
+    expect(withChild("/student/notices?notice=n1", "s1")).toBe(
+      "/student/notices?notice=n1&child=s1"
+    )
+    expect(withChild("/student/fees?child=s2", "s1")).toBe(
+      "/student/fees?child=s2"
+    )
   })
 })
 
@@ -230,7 +236,12 @@ describe("PortalShell and ChildHome", () => {
     expect(screen.getByText("Present 108 of 120 days")).toBeTruthy()
     expect(screen.getByText("৳1,500")).toBeTruthy()
     expect(screen.getByText("Half-yearly")).toBeTruthy()
-    expect(screen.getByText("Sports day")).toBeTruthy()
+    expect(
+      screen.getByRole("link", { name: /^Sports day/ }).getAttribute("href")
+    ).toBe("/student/notices?notice=n1&child=s1")
+    expect(
+      screen.getByRole("link", { name: "See all" }).getAttribute("href")
+    ).toBe("/student/notices?child=s1")
 
     const picker = screen.getByLabelText("Choose a child") as HTMLSelectElement
     expect(picker.value).toBe("s1")

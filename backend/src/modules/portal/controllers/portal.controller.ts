@@ -8,14 +8,34 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiHeader,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { AuthUser } from '~/common/auth/auth-user';
 import { CurrentUser } from '~/common/decorators/current-user.decorator';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
+import { DownloadLinkDto } from '~/common/dto/download-link.dto';
 import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
+import { UPLOAD_THROTTLE } from '~/common/throttling/throttle.constants';
 import { JwtAuthGuard } from '~/modules/auth/guards/jwt-auth.guard';
+import {
+  ReportCardLinkDto,
+  ResultRowDto,
+} from '~/modules/exams/dto/result-view.dto';
+import {
+  FileUpload,
+  requireFile,
+  UPLOAD_BODY,
+} from '~/modules/files/file-upload.interceptor';
 import { NoticeFeedItemDto } from '~/modules/notices/dto/notice-view.dto';
 import { NoticeService } from '~/modules/notices/services/notice.service';
 import { RequirePermissions } from '~/modules/rbac/decorators/require-permissions.decorator';
@@ -27,10 +47,13 @@ import {
   PortalLeaveDto,
   PortalReceiptPdfDto,
 } from '../dto/portal.dto';
+import { PortalAttendanceDto } from '../dto/portal-attendance.dto';
+import { PortalFeesDto } from '../dto/portal-fees.dto';
+import { PortalLeaveRequestDto } from '../dto/portal-leave.dto';
+import { PortalResultsDto } from '../dto/portal-result.dto';
 import { PortalAccessService } from '../services/portal-access.service';
 import { PortalService } from '../services/portal.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { StudentLeaveRequest } from '~/modules/attendance/entities/student-leave-request.entity';
 
 /**
  * The guardian and student portal (PRD 6.14). Every route needs
@@ -90,13 +113,13 @@ export class PortalController {
   attendance(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: PortalAttendanceQueryDto,
-  ) {
+  ): Promise<PortalAttendanceDto> {
     return this.portal.attendance(id, query.month);
   }
 
   @Get('children/:id/results')
   @ResponseMessage('Results')
-  results(@Param('id', ParseUUIDPipe) id: string) {
+  results(@Param('id', ParseUUIDPipe) id: string): Promise<PortalResultsDto> {
     return this.portal.results(id);
   }
 
@@ -105,7 +128,7 @@ export class PortalController {
   result(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('resultId', ParseUUIDPipe) resultId: string,
-  ) {
+  ): Promise<ResultRowDto> {
     return this.portal.result(id, resultId);
   }
 
@@ -114,22 +137,26 @@ export class PortalController {
   reportCard(
     @Param('id', ParseUUIDPipe) id: string,
     @Param('resultId', ParseUUIDPipe) resultId: string,
-  ) {
+  ): Promise<ReportCardLinkDto> {
     return this.portal.reportCard(id, resultId);
   }
 
   /** Invoices and the balance. */
   @Get('children/:id/fees')
   @ResponseMessage('Fees')
-  fees(@Param('id', ParseUUIDPipe) id: string) {
+  fees(@Param('id', ParseUUIDPipe) id: string): Promise<PortalFeesDto> {
     return this.portal.fees(id);
   }
 
-  @ApiPaginatedResponse(StudentLeaveRequest)
+  /** The child's leave requests, latest first. */
+  @ApiPaginatedResponse(PortalLeaveRequestDto)
   @Get('children/:id/leave')
   @ResponseMessage('Leave requests')
-  leaves(@Param('id', ParseUUIDPipe) id: string) {
-    return this.portal.leaves(id);
+  leaves(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() page: PaginationQueryDto,
+  ) {
+    return this.portal.leaves(id, page);
   }
 
   /** The class teacher approves or rejects it. */
@@ -138,8 +165,44 @@ export class PortalController {
   applyLeave(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: PortalLeaveDto,
-  ) {
+  ): Promise<PortalLeaveRequestDto> {
     return this.portal.applyLeave(id, dto);
+  }
+
+  /** Multipart `file` (image or PDF), while the request is pending. */
+  @Post('children/:id/leave/:leaveId/attachment')
+  @HttpCode(200)
+  @Throttle(UPLOAD_THROTTLE)
+  @UseInterceptors(FileUpload('attachment'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody(UPLOAD_BODY)
+  @ResponseMessage('Attachment added')
+  attachToLeave(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('leaveId', ParseUUIDPipe) leaveId: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<PortalLeaveRequestDto> {
+    return this.portal.attachToLeave(id, leaveId, requireFile(file));
+  }
+
+  @Get('children/:id/leave/:leaveId/attachment')
+  @ResponseMessage('Download link')
+  leaveAttachment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('leaveId', ParseUUIDPipe) leaveId: string,
+  ): Promise<DownloadLinkDto> {
+    return this.portal.leaveAttachment(id, leaveId);
+  }
+
+  /** Withdraws a pending request. */
+  @Post('children/:id/leave/:leaveId/cancel')
+  @HttpCode(200)
+  @ResponseMessage('Leave request withdrawn')
+  cancelLeave(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('leaveId', ParseUUIDPipe) leaveId: string,
+  ): Promise<PortalLeaveRequestDto> {
+    return this.portal.cancelLeave(id, leaveId);
   }
 
   /** Payments for any of the user's children, with receipts. */

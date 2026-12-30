@@ -17,7 +17,9 @@ it("opens only portal pages in the portal", () => {
   expect(notificationLink("/student/results?child=1", "portal")).toBe(
     "/student/results?child=1"
   )
-  expect(notificationLink("/notices/0b7c-1", "portal")).toBe("/student")
+  expect(notificationLink("/notices/0b7c-1", "portal")).toBe(
+    "/student/notices?notice=0b7c-1"
+  )
   expect(notificationLink("/app/fees", "portal")).toBeNull()
 })
 

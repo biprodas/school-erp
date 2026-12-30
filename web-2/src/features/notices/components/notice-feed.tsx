@@ -1,21 +1,13 @@
 "use client"
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { keepPreviousData } from "@tanstack/react-query"
 import { InboxIcon, PaperclipIcon, PinIcon } from "lucide-react"
+import dynamic from "next/dynamic"
 import { useTranslations } from "next-intl"
 import { parseAsString, useQueryState } from "nuqs"
-import { useEffect } from "react"
+import { useState } from "react"
 
-import {
-  noticeAttachment,
-  noticeRead,
-  useNoticeFeed,
-  useNoticeFindOne,
-} from "~/api/generated/tenant-notices"
+import { useNoticeFeed } from "~/api/generated/tenant-notices"
 import { DataTablePagination } from "~/components/data-table/data-table-pagination"
 import { useListParams } from "~/components/data-table/use-list-params"
 import { Badge } from "~/components/ui/badge"
@@ -27,24 +19,24 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "~/components/ui/empty"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "~/components/ui/sheet"
 import { Skeleton } from "~/components/ui/skeleton"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
-import { isApiError } from "~/lib/api/errors"
-import { invalidateApi } from "~/lib/api/invalidate"
 import { apiErrorMessage } from "~/lib/forms/api-errors"
 import { cn } from "~/lib/utils"
 
-import { NoticeAttachments } from "./notice-parts"
+// Loaded when a notice is first opened: families read this list on slow phones.
+const NoticeSheet = dynamic(
+  () => import("./notice-sheet").then((m) => m.NoticeSheet),
+  { ssr: false }
+)
 
 /** The notices addressed to the member: pinned first, then newest. */
-export function NoticeFeed() {
+export function NoticeFeed({
+  onRead,
+}: {
+  /** After one is marked read, for lists kept elsewhere. */
+  onRead?: () => void
+}) {
   const t = useTranslations("notices")
   const td = useTranslations("dataTable")
   const ta = useTranslations("apiErrors")
@@ -54,6 +46,9 @@ export function NoticeFeed() {
     "notice",
     parseAsString.withOptions({ history: "push", scroll: false })
   )
+  // Stays once opened, so it can close smoothly.
+  const [sheetNeeded, setSheetNeeded] = useState(openId !== null)
+  if (openId !== null && !sheetNeeded) setSheetNeeded(true)
   const query = useNoticeFeed(
     { page: list.page, limit: list.pageSize },
     // Written by others while this is open.
@@ -157,87 +152,13 @@ export function NoticeFeed() {
           )}
         </>
       )}
-      <NoticeSheet id={openId} onClose={() => void setOpenId(null)} />
+      {sheetNeeded && (
+        <NoticeSheet
+          id={openId}
+          onClose={() => void setOpenId(null)}
+          onRead={onRead}
+        />
+      )}
     </>
-  )
-}
-
-/** One notice to read; opening it marks it read. */
-function NoticeSheet({
-  id,
-  onClose,
-}: {
-  id: string | null
-  onClose: () => void
-}) {
-  const t = useTranslations("notices")
-  const ta = useTranslations("apiErrors")
-  const f = useSchoolFormat()
-  const queryClient = useQueryClient()
-  const query = useNoticeFindOne(id ?? "", {
-    query: { enabled: id !== null, retry: false },
-  })
-  const notice = id === null ? undefined : query.data
-  const { mutate: markRead } = useMutation({
-    mutationFn: (noticeId: string) => noticeRead(noticeId),
-    onSuccess: (_, noticeId) =>
-      invalidateApi(
-        queryClient,
-        "/api/notices/feed",
-        `/api/notices/${noticeId}`,
-        // Reading it also clears its notification from the bell.
-        "/api/notifications"
-      ),
-  })
-  const unreadId = notice && !notice.read ? notice.id : null
-  useEffect(() => {
-    if (unreadId) markRead(unreadId)
-  }, [unreadId, markRead])
-
-  // A link from an old notification: expired, removed or not for them.
-  const gone =
-    isApiError(query.error) && [400, 404].includes(query.error.status)
-
-  return (
-    <Sheet open={id !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle className="pr-6 break-words">
-            {notice?.title ?? t("notice")}
-          </SheetTitle>
-          <SheetDescription>
-            {notice
-              ? notice.authorName
-                ? t("byOn", {
-                    name: notice.authorName,
-                    date: f.dateTime(notice.publishAt),
-                  })
-                : f.dateTime(notice.publishAt)
-              : query.isError
-                ? null
-                : t("loading")}
-          </SheetDescription>
-        </SheetHeader>
-        <div className="flex flex-col gap-6 px-4 pb-4">
-          {query.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {gone ? t("gone") : ta(apiErrorMessage(query.error))}
-            </p>
-          ) : !notice ? (
-            <Skeleton className="h-48" />
-          ) : (
-            <>
-              <p className="text-sm leading-relaxed break-words whitespace-pre-line">
-                {notice.body}
-              </p>
-              <NoticeAttachments
-                files={notice.attachments}
-                linkTo={(fileId) => noticeAttachment(notice.id, fileId)}
-              />
-            </>
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
   )
 }

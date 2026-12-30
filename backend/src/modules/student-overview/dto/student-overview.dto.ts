@@ -36,8 +36,10 @@ export class OverviewAttendanceDto {
 /** A published result of one of the student's enrollments. */
 export class OverviewResultDto {
   id: string;
+  enrollmentId: string;
   resultDefinitionId: string;
   name: string;
+  percentage: number;
   gpa: number | null;
   grade: string;
   passed: boolean;

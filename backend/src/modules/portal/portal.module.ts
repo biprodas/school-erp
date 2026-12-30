@@ -9,6 +9,7 @@ import { ExamModule } from '~/modules/exams/exam.module';
 import { FeeModule } from '~/modules/fees/fee.module';
 import { GuardianModule } from '~/modules/guardians/guardian.module';
 import { Membership } from '~/modules/memberships/entities/membership.entity';
+import { HolidayModule } from '~/modules/holidays/holiday.module';
 import { NoticeModule } from '~/modules/notices/notice.module';
 import { SettingsModule } from '~/modules/settings/settings.module';
 import { StudentModule } from '~/modules/students/student.module';
@@ -27,6 +28,7 @@ import { PortalService } from './services/portal.service';
     GuardianModule,
     EnrollmentModule,
     AttendanceModule,
+    HolidayModule,
     ExamModule,
     FeeModule,
     NoticeModule,

@@ -37,7 +37,7 @@ The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds 
 | F4 | Fees and finance | F2 | 2.5 weeks | ☐ |
 | F5 | Exams and results | F2 | 2.5 weeks | ☑ |
 | F6 | Notices and communication | F0 | 1 week | ☑ |
-| F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☐ |
+| F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☑ |
 | F8 | Administration, settings and reports | F0 | 1.5 weeks | ☐ |
 | F9 | Platform console | F0 | 1 week | ☐ |
 | F10 | Pilot hardening | all | 1.5 weeks | ☐ |
@@ -235,12 +235,12 @@ PRD 6.13.
 
 PRD 6.14. The portal shell, child switcher and home already exist; these are the menu's other pages. Budget: the portal routes stay within the 320 KB initial JS limit and the Fast 3G checks in `e2e/performance.spec.ts`.
 
-- [ ] Attendance (`/student/attendance`): month calendar with statuses and the monthly percentage.
-- [ ] Results (`/student/results`): published results, subject marks and GPA, report card PDF.
-- [ ] Fees (`/student/fees`): dues and invoices, payment history, receipt PDFs. Online payment is Phase 1b, so the page leaves a slot for it.
-- [ ] Notices (`/student/notices`): feed and detail with attachments. Send the portal's notice links there (`notificationLink`).
-- [ ] Leave: apply for a child with dates, reason and an attachment; see status. Mount `UnsavedChangesDialog` in the portal shell with it (the bell already asks through `useLeaveGuard`).
-- [ ] Every page reads `?child=` and goes through the portal endpoints only (`/portal/children/:id/*`), which answer 404 for children not linked to the user.
+- [x] Attendance (`/student/attendance?month=`): the month as a calendar in the school's week order, with weekends and holidays, the month's and the session's percentage, and the days that weren't Present listed. Months go back to the session's start. `GET /portal/children/:id/attendance` also answers the month's `tally`, `holidays` and `session`.
+- [x] Results (`/student/results`): published results of every session, newest first; one opens in place (`?result=`) with subject marks and parts, GPA, remarks and the report card PDF. Positions and remarks follow the school's report-card settings. Results held for overdue fees say so and point to the fees. The performance trend chart (PRD 6.14) is not built.
+- [x] Fees (`/student/fees`): what is owed and overdue, the bills with their lines, and payments with receipt PDFs. Online payment is Phase 1b: its place is in the "Amount due" card, which says to pay at the office until then. `GET /portal/children/:id/fees` answers `PortalFeesDto`, without staff notes, cancelled bills or who made them.
+- [x] Notices (`/student/notices`): the member's feed, shared with the staff app (`NoticeFeed`); one opens with its files (`?notice=`) and is then read. The home, the bell and the links in emails open it, keeping the selected child. It covers all the family's children together, so it uses `/notices/feed`, which shows each member only what reaches them.
+- [x] Leave (`/student/attendance/leave`, linked from the home and Attendance, as the bottom bar has room for five): apply for a child with dates, reason and a file; see each request's status and the class teacher's note; add a file to a waiting request or withdraw it. `GET/POST /portal/children/:id/leave` answer `PortalLeaveRequestDto`, and `…/leave/:leaveId/attachment` and `…/cancel` are new. The portal shell mounts `UnsavedChangesDialog` (loaded once a form has changes) and its links ask through `useLeaveGuard`. Families aren't notified of the decision yet: they see it on the page.
+- [x] Every page reads `?child=` and goes through the portal endpoints only (`/portal/children/:id/*`), which answer 404 for children not linked to the user. Notices are the exception (see above).
 
 **Done when:** a guardian with two children switches between them and sees each one's attendance, results, dues and notices, and applies for leave that the class teacher sees in F3.
 

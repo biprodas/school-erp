@@ -4,15 +4,19 @@ import { afterEach, expect, it, vi } from "vitest"
 
 import {
   resetUnsavedChanges,
-  UnsavedChangesDialog,
   useUnsavedChanges,
 } from "~/components/forms/unsaved-changes"
+import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes-dialog"
 import { fail, mockApi, ok, renderApp } from "~/test/api"
 
 import { NotificationBell } from "./notification-bell"
 
 const push = vi.hoisted(() => vi.fn())
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }))
+const search = vi.hoisted(() => ({ value: "" }))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => new URLSearchParams(search.value),
+}))
 // The real Link needs the app router; this keeps its onNavigate contract.
 vi.mock("next/link", () => ({
   default: ({
@@ -44,6 +48,7 @@ vi.mock("next/link", () => ({
 }))
 
 afterEach(() => {
+  search.value = ""
   resetUnsavedChanges()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
@@ -124,6 +129,17 @@ it("marks one without a link read and stays open", async () => {
   await screen.findByRole("button", { name: "Notifications" })
   expect(screen.getByRole("button", { name: /Notice 1/ })).toBeTruthy()
   expect(push).not.toHaveBeenCalled()
+})
+
+it("keeps the child a family is looking at, unless the link names one", async () => {
+  search.value = "child=s2"
+  backend([row(1), row(2, { link: "/student/fees?child=s1" })])
+  renderApp(<NotificationBell area="portal" />)
+  await openBell()
+  const href = async (name: RegExp) =>
+    (await screen.findByRole("link", { name })).getAttribute("href")
+  expect(await href(/Notice 1/)).toBe("/student/notices?notice=x1&child=s2")
+  expect(await href(/Notice 2/)).toBe("/student/fees?child=s1")
 })
 
 it("marks all read", async () => {

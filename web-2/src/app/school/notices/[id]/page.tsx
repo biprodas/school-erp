@@ -6,8 +6,7 @@ import { homeFor, isPortalUser } from "~/lib/auth/home"
 
 /**
  * `/notices/<id>`: the address in notification emails, the same for staff
- * and families. Staff go to the notice in their app, guardians and
- * students to their home, which lists it (their notices page is F7).
+ * and families. Each goes to the notice in their own app.
  */
 export default async function NoticeLinkPage({
   params,

@@ -1,10 +1,15 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
+import {
+  useHasUnsavedChanges,
+  useLeaveGuard,
+} from "~/components/forms/unsaved-changes"
 import { NotificationBell } from "~/features/notifications/components/notification-bell"
 import { childName } from "~/features/portal/api"
 import { displayName, displaySettingsQuery } from "~/features/settings/api"
@@ -20,6 +25,15 @@ import { cn } from "~/lib/utils"
 import { PortalMenu } from "./portal-menu"
 import { activePortalItem, PORTAL_NAV, withChild } from "../portal-nav"
 import { useSelectedChild } from "../use-selected-child"
+
+// Loaded once a form has something to lose.
+const UnsavedChangesDialog = dynamic(
+  () =>
+    import("~/components/forms/unsaved-changes-dialog").then(
+      (m) => m.UnsavedChangesDialog
+    ),
+  { ssr: false }
+)
 
 /**
  * The guardian and student portal around every `/student` page, built
@@ -38,6 +52,7 @@ export function PortalShell({
 }) {
   const locale = useLocale()
   const display = useQuery(displaySettingsQuery())
+  const unsaved = useHasUnsavedChanges()
   const name = display.data ? displayName(display.data, locale) : schoolName
 
   return (
@@ -71,6 +86,7 @@ export function PortalShell({
         {children}
       </main>
       <BottomNav />
+      {unsaved && <UnsavedChangesDialog />}
     </div>
   )
 }
@@ -143,6 +159,7 @@ function useNavItems() {
 function TopNav() {
   const t = useTranslations("portal")
   const items = useNavItems()
+  const guard = useLeaveGuard()
   return (
     <nav aria-label={t("navLabel")} className="max-sm:hidden">
       <ul className="mx-auto flex max-w-3xl gap-1 px-2">
@@ -150,6 +167,7 @@ function TopNav() {
           <li key={item.id}>
             <Link
               href={item.href}
+              onNavigate={(event) => guard(event, item.href)}
               aria-current={item.current ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 [&_svg]:size-4",
@@ -169,6 +187,7 @@ function TopNav() {
 function BottomNav() {
   const t = useTranslations("portal")
   const items = useNavItems()
+  const guard = useLeaveGuard()
   return (
     <nav
       aria-label={t("navLabel")}
@@ -179,6 +198,7 @@ function BottomNav() {
           <li key={item.id}>
             <Link
               href={item.href}
+              onNavigate={(event) => guard(event, item.href)}
               aria-current={item.current ? "page" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] leading-tight text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset [&_svg]:size-5",

@@ -1,20 +1,7 @@
 "use client"
 
-import { useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
 import { useEffect, useId } from "react"
 import { create } from "zustand"
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog"
 
 interface UnsavedChangesState {
   /** Forms on the page with changes not yet saved. */
@@ -76,43 +63,18 @@ export function useLeaveGuard() {
   }
 }
 
-/** Asks before following a held-back link. Mounted once, in the shell. */
-export function UnsavedChangesDialog() {
-  const t = useTranslations("forms.unsaved")
-  const router = useRouter()
-  const pendingHref = useUnsavedStore((state) => state.pendingHref)
-  const release = useUnsavedStore((state) => state.release)
+/** Some form has unsaved changes, or a link is held back by one. */
+export const useHasUnsavedChanges = () =>
+  useUnsavedStore((s) => s.dirty.size > 0 || s.pendingHref !== null)
 
-  function leave() {
-    if (!pendingHref) return
-    // The forms unmount with the page; until then nothing should ask again.
+/** For `UnsavedChangesDialog`: the held-back link, followed or let go. */
+export function useHeldLink() {
+  const href = useUnsavedStore((state) => state.pendingHref)
+  const stay = useUnsavedStore((state) => state.release)
+  // The forms unmount with the page; until then nothing should ask again.
+  const forget = () =>
     useUnsavedStore.setState({ dirty: new Set(), pendingHref: null })
-    router.push(pendingHref)
-  }
-
-  return (
-    <AlertDialog
-      open={pendingHref !== null}
-      onOpenChange={(open) => {
-        if (!open) release()
-      }}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("leaveTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("leaveDescription")}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("stay")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={leave}>
-            {t("leave")}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
+  return { href, stay, forget }
 }
 
 /** For tests: forget every form's state. */
