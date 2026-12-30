@@ -1,3 +1,6 @@
+/** Starts a CSV file, so Excel reads Bangla and Hindi text as UTF-8. */
+export const CSV_BOM = '\uFEFF';
+
 /** One CSV field (RFC 4180): quoted when it holds a comma, quote or newline. */
 export function csvField(value: unknown): string {
   if (value === null || value === undefined) return '';

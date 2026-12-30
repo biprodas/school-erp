@@ -11,6 +11,15 @@ export class JobRepository extends BaseTenantRepository<Job> {
     super(ds, Job, 'Job');
   }
 
+  /** The newest jobs of one type. */
+  findLatest(type: string, take: number): Promise<Job[]> {
+    return this.repo.find({
+      where: { type },
+      order: { createdAt: 'DESC' },
+      take,
+    });
+  }
+
   async patch(id: string, changes: Partial<Job>): Promise<void> {
     // TypeORM's partial type can't express the jsonb `result` column.
     await this.repo.update(id, changes as QueryDeepPartialEntity<Job>);

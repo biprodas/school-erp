@@ -20499,16 +20499,19 @@
       }
     },
     "/api/settings/export": {
-      "post": {
-        "operationId": "dataExportStart",
+      "get": {
+        "operationId": "dataExportFindLatest",
         "parameters": [],
         "responses": {
-          "202": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Job"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataExportDto"
+                  }
                 }
               }
             }
@@ -20520,7 +20523,33 @@
             "x-tenant-id": []
           }
         ],
-        "summary": "Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for\nthe link; the requester is also emailed. Owner and school admins only.",
+        "summary": "The school's latest exports, newest first. Owner and school admins only.",
+        "tags": [
+          "Tenant / Settings"
+        ]
+      },
+      "post": {
+        "operationId": "dataExportStart",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataExportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tenant-jwt": [],
+            "x-tenant-id": []
+          }
+        ],
+        "summary": "Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for\nthe link; the requester is also emailed. While one is\nbeing made, answers with that one. Owner and school admins only.",
         "tags": [
           "Tenant / Settings"
         ]
@@ -40638,6 +40667,52 @@
         },
         "required": [
           "report"
+        ]
+      },
+      "DataExportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The job's id."
+          },
+          "status": {
+            "description": "`failed` too when it never finished.",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "tables": {
+            "type": "number",
+            "nullable": true,
+            "description": "Spreadsheets in the zip, once it is made."
+          },
+          "rows": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rows over all of them."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "finishedAt",
+          "tables",
+          "rows"
         ]
       },
       "AuditLogEntryDto": {

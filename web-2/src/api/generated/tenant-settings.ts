@@ -26,9 +26,9 @@ import type {
 
 import type {
   AttendanceSettingsDto,
+  DataExportDto,
   DisplaySettingsDto,
   FeesSettingsDto,
-  Job,
   LocaleSettingsDto,
   NotificationSettingsDto,
   NumberingSettingsDto,
@@ -1319,7 +1319,108 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getOrgSlugRenameMutationOptions(options), queryClient);
     }
-    export const getDataExportStartUrl = () => {
+    export const getDataExportFindLatestUrl = () => {
+
+
+
+
+  return `/api/settings/export`
+}
+
+/**
+ * @summary The school's latest exports, newest first. Owner and school admins only.
+ */
+export const dataExportFindLatest = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<DataExportDto[]> => {
+
+  return orvalFetch<DataExportDto[]>(getDataExportFindLatestUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDataExportFindLatestQueryKey = () => {
+    const queryKey = [
+    `/api/settings/export`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, ErrorType<unknown>>;
+    }
+
+
+export const getDataExportFindLatestQueryOptions = <TData = Awaited<ReturnType<typeof dataExportFindLatest>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDataExportFindLatestQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof dataExportFindLatest>>> = ({ signal }) => dataExportFindLatest({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> }
+}
+
+export type DataExportFindLatestQueryResult = NonNullable<Awaited<ReturnType<typeof dataExportFindLatest>>>
+export type DataExportFindLatestQueryError = ErrorType<unknown>
+
+
+/** @summary The school's latest exports, newest first. Owner and school admins only. */
+export function useDataExportFindLatest<TData = Awaited<ReturnType<typeof dataExportFindLatest>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dataExportFindLatest>>,
+          TError,
+          Awaited<ReturnType<typeof dataExportFindLatest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> }
+/** @summary The school's latest exports, newest first. Owner and school admins only. */
+export function useDataExportFindLatest<TData = Awaited<ReturnType<typeof dataExportFindLatest>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dataExportFindLatest>>,
+          TError,
+          Awaited<ReturnType<typeof dataExportFindLatest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> }
+/** @summary The school's latest exports, newest first. Owner and school admins only. */
+export function useDataExportFindLatest<TData = Awaited<ReturnType<typeof dataExportFindLatest>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> }
+/** @summary The school's latest exports, newest first. Owner and school admins only. */
+export function useDataExportFindLatest<TData = Awaited<ReturnType<typeof dataExportFindLatest>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataExportFindLatest>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> } {
+
+  const queryOptions = getDataExportFindLatestQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataExportFindLatest>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDataExportStartUrl = () => {
 
 
 
@@ -1329,11 +1430,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 /**
  * @summary Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for
-the link; the requester is also emailed. Owner and school admins only.
+the link; the requester is also emailed. While one is
+being made, answers with that one. Owner and school admins only.
  */
-export const dataExportStart = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<Job> => {
+export const dataExportStart = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<DataExportDto> => {
 
-  return orvalFetch<Job>(getDataExportStartUrl(),
+  return orvalFetch<DataExportDto>(getDataExportStartUrl(),
   {
     ...options,
     method: 'POST'
@@ -1382,7 +1484,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /**
  * @summary Every school table as CSV in a zip (a job): poll `GET /jobs/:id` for
-the link; the requester is also emailed. Owner and school admins only.
+the link; the requester is also emailed. While one is
+being made, answers with that one. Owner and school admins only.
  */
 export const useDataExportStart = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dataExportStart>>, TError,void, TContext>, request?: SecondParameter<typeof orvalFetch>}

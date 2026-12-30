@@ -5293,5 +5293,22 @@
       "ask": "The app stops opening there right away. People use your usual address instead.",
       "done": "Domain removed"
     }
+  },
+  "dataExport": {
+    "title": "Data export",
+    "description": "Download a copy of everything your school keeps here.",
+    "what": "You get a zip with one spreadsheet (CSV) for each kind of record: students, guardians, staff, attendance, exams, fees and the rest. Photos, documents and passwords aren't in it.",
+    "private": "It holds private details, including health notes and ID numbers. Keep the file somewhere safe.",
+    "start": "Export all data",
+    "leave": "You can leave this page. The file will be here when it's ready, and we'll email you if your account has an email address.",
+    "latest": "Latest exports",
+    "none": "Nothing has been exported yet.",
+    "preparing": "Preparing the file…",
+    "failed": "This export didn't finish. Start another one.",
+    "holds": "{tables} spreadsheets, {rows} rows",
+    "download": "Download",
+    "downloadLabel": "Download the export of {when}",
+    "loadFailed": "Couldn't load the exports",
+    "retry": "Try again"
   }
 }

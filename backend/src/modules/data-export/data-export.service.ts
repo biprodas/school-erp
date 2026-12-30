@@ -11,13 +11,15 @@ import { TENANT_DATASOURCE } from '~/tenancy/tenancy.constants';
 import { TenantDataSourceProxy } from '~/tenancy/tenant-datasource.proxy';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
-import type { Job } from '~/modules/jobs/entities/job.entity';
 import { JobService } from '~/modules/jobs/services/job.service';
 import { SettingsService } from '~/modules/settings/services/settings.service';
 import { OrgUserService } from '~/modules/users/services/org-user.service';
-import { csvRow } from './csv';
+import { CSV_BOM, csvRow } from './csv';
+import { DataExportDto } from './dto/data-export.dto';
 
 export const SCHOOL_EXPORT_JOB = 'school-export';
+const EXPORT_TYPE = 'settings.export';
+const LATEST = 5;
 
 /** Working tables with nothing for the school to keep. */
 const SKIPPED_TABLES = new Set([
@@ -59,26 +61,43 @@ export class DataExportService {
     @Inject(TENANT_DATASOURCE) private readonly ds: TenantDataSourceProxy,
   ) {}
 
-  /** Owner and school admins only; audited as `data.exported`. */
-  async start(isAdmin: boolean): Promise<Job> {
-    if (!isAdmin) {
-      throw new ForbiddenException({
-        message: 'Only the owner or a school admin can export all data',
-        code: 'SCHOOL_ADMIN_ONLY',
-      });
-    }
+  /** The latest exports, whichever admin asked. */
+  async findLatest(isAdmin: boolean): Promise<DataExportDto[]> {
+    this.assertAdmin(isAdmin);
+    const jobs = await this.jobs.latest(EXPORT_TYPE, LATEST);
+    return jobs.map((job) => DataExportDto.from(job));
+  }
+
+  /**
+   * Owner and school admins only; audited as `data.exported`. An export
+   * already being made is answered instead of starting a second.
+   */
+  async start(isAdmin: boolean): Promise<DataExportDto> {
+    const underWay = (await this.findLatest(isAdmin)).find(
+      DataExportDto.isUnderWay,
+    );
+    if (underWay) return underWay;
     await this.audit.record({
       action: AUDIT_ACTIONS.DATA_EXPORTED,
       entityType: 'school',
       entityId: this.ds.orgId,
       after: { format: 'csv-zip' },
     });
-    return this.jobs.start<Record<string, never>>({
-      type: 'settings.export',
+    const job = await this.jobs.start<Record<string, never>>({
+      type: EXPORT_TYPE,
       queue: QUEUES.exports,
       name: SCHOOL_EXPORT_JOB,
       data: {},
       options: { attempts: 1 },
+    });
+    return DataExportDto.from(job);
+  }
+
+  private assertAdmin(isAdmin: boolean): void {
+    if (isAdmin) return;
+    throw new ForbiddenException({
+      message: 'Only the owner or a school admin can export all data',
+      code: 'SCHOOL_ADMIN_ONLY',
     });
   }
 
@@ -137,7 +156,8 @@ export class DataExportService {
       'joined_at',
     ];
     zip.append(
-      csvRow(memberColumns) +
+      CSV_BOM +
+        csvRow(memberColumns) +
         members
           .map((m) =>
             csvRow([
@@ -166,15 +186,15 @@ export class DataExportService {
     return { buffer: Buffer.concat(chunks), manifest };
   }
 
-  /** Emails the requester where to download it (the job's page). */
-  async notifyRequester(jobId: string, orgSlug: string): Promise<void> {
+  /** Emails the requester where to download it (the export page). */
+  async notifyRequester(orgSlug: string): Promise<void> {
     const userId = this.context.current().userId;
     if (!userId) return;
     const [me] = await this.members.activeContacts([userId]);
     if (!me?.email) return;
     const link = this.hosts.url(
       this.hosts.schoolHost(orgSlug),
-      `/settings/data-export?job=${jobId}`,
+      '/app/settings/export',
     );
     // Sent from a job, which carries no request language.
     const { language } = await this.settings.getSection('locale');
@@ -192,7 +212,7 @@ export class DataExportService {
     const order = Object.fromEntries(
       meta.primaryColumns.map((c) => [c.propertyName, 'ASC']),
     );
-    let csv = csvRow(columns.map((c) => c.databaseName));
+    let csv = CSV_BOM + csvRow(columns.map((c) => c.databaseName));
     let rows = 0;
     for (let skip = 0; ; skip += BATCH) {
       const batch = await manager.find(meta.target, {

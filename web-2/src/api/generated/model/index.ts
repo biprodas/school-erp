@@ -219,6 +219,8 @@ export * from './dailyCollectionReportDto';
 export * from './dailySchoolDto';
 export * from './dailySectionRowDto';
 export * from './dailySummaryDto';
+export * from './dataExportDto';
+export * from './dataExportDtoStatus';
 export * from './dayOffDto';
 export * from './dayOffDtoReason';
 export * from './decideStudentLeaveDto';
