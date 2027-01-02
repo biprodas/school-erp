@@ -18,11 +18,6 @@ export type AuditLogFindAllParams = {
    * @maximum 100
    */
   limit?: number;
-  /**
-   * Part of the name, email or phone of who acted.
-   * @maxLength 100
-   */
-  actor?: string;
   /** First and last day, in the school's time zone. */
   from?: string;
   to?: string;
@@ -38,4 +33,9 @@ export type AuditLogFindAllParams = {
   /** @maxLength 64 */
   entityId?: string;
   actorUserId?: string;
+  /**
+   * Part of the name, email or phone of who acted.
+   * @maxLength 100
+   */
+  actor?: string;
 };

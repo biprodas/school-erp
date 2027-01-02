@@ -123,7 +123,7 @@ export const canOpenConsole = (user: SessionUser): boolean =>
 /**
  * The admin host's gate: everything but sign-in needs a platform session
  * that may open the console, and such a session on `/login` goes to the
- * console's home. A session without console access counts as none, so
+ * console's home. A temporary password has to be changed first. A session without console access counts as none, so
  * `/login` stays reachable to sign in again.
  */
 export function adminGate(
@@ -135,6 +135,11 @@ export function adminGate(
     return under(pathname, ADMIN_PUBLIC_PATHS)
       ? null
       : `/login?next=${encodeURIComponent(path)}`
+  }
+  if (session.mustChangePassword) {
+    return under(pathname, ["/change-password", "/auth"])
+      ? null
+      : "/change-password"
   }
   return pathname === "/login" ? "/" : null
 }

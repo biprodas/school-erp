@@ -3,11 +3,12 @@
 import { redirect } from "next/navigation"
 
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   platformLoginSchema,
   resetPasswordSchema,
 } from "~/features/auth/schemas"
-import { clearSession } from "~/lib/auth"
+import { clearSession, getSession, setSession } from "~/lib/auth"
 import { isApiError } from "~/lib/api/errors"
 import { backendFetch } from "~/lib/api/server"
 import {
@@ -17,7 +18,7 @@ import {
 } from "~/lib/forms/form-state"
 import { getRequestHost } from "~/lib/tenancy/request-host"
 import { adminDestination } from "~/lib/auth/home"
-import type { TokenResponse } from "~/lib/auth/tokens"
+import { withAccessToken, type TokenResponse } from "~/lib/auth/tokens"
 
 import { PLATFORM_ADMIN_REQUIRED, startPlatformSession } from "./server/session"
 
@@ -120,4 +121,56 @@ export async function platformResetPassword(
   }
   await clearSession()
   redirect("/login?notice=password-reset")
+}
+
+/**
+ * `POST /platform/auth/change-password`, forced (a temporary password from
+ * a super admin) or by choice. The account's other sessions end; this one
+ * goes on with the new access token.
+ */
+export async function platformChangePassword(
+  _previous: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const session = await getSession()
+  if (session?.realm !== "platform") redirect("/login?next=/change-password")
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: text(formData, "currentPassword"),
+    password: text(formData, "password"),
+    confirmPassword: text(formData, "confirmPassword"),
+  })
+  if (!parsed.success) return invalidState(parsed.error)
+
+  try {
+    const { access_token } = await backendFetch<{ access_token: string }>(
+      "/platform/auth/change-password",
+      {
+        method: "POST",
+        body: {
+          currentPassword: parsed.data.currentPassword,
+          newPassword: parsed.data.password,
+        },
+        session,
+      }
+    )
+    await setSession({
+      ...withAccessToken(session, access_token),
+      mustChangePassword: false,
+    })
+  } catch (error) {
+    if (isApiError(error) && error.code === "WRONG_PASSWORD") {
+      return {
+        status: "error",
+        code: error.code,
+        fieldErrors: { currentPassword: "wrongPassword" },
+      }
+    }
+    if (isApiError(error) && error.status === 401) {
+      await clearSession()
+      redirect("/login?next=/change-password")
+    }
+    return errorState(error)
+  }
+  redirect("/")
 }

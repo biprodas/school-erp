@@ -6,12 +6,9 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { RequestContext } from '~/shared/request-context/request-context.service';
-import { findPage, type Paginated } from '~/common/dto/paginated.dto';
 import { PlatformAuditLog } from '../entities/platform-audit-log.entity';
 import { AuditActorType } from '../enums/audit-actor-type.enum';
-import { FilterPlatformAuditLogDto } from '../dto/filter-audit-log.dto';
 import { AuditEntry, auditRow } from './audit-entry';
-import { auditLogWhere } from './audit-log-filter';
 
 export interface PlatformAuditEntry extends AuditEntry {
   /** The school the action concerns, if any. */
@@ -51,21 +48,5 @@ export class PlatformAuditService {
     const row = auditRow(rest, ctx, signedInType);
     const repo = manager ? manager.getRepository(PlatformAuditLog) : this.repo;
     await repo.save(repo.create({ ...row, orgId: orgId ?? null }));
-  }
-
-  findFiltered(
-    filter: FilterPlatformAuditLogDto,
-  ): Promise<Paginated<PlatformAuditLog>> {
-    const where = auditLogWhere<PlatformAuditLog>(filter);
-    if (filter.orgId) where.orgId = filter.orgId;
-    return findPage(
-      this.repo,
-      {
-        where,
-        // `seq` breaks ties between rows written at the same instant.
-        order: { createdAt: 'DESC', seq: 'DESC' },
-      },
-      filter,
-    );
   }
 }

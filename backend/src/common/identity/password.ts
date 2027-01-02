@@ -1,5 +1,5 @@
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 
 const BCRYPT_COST = 10;
 
@@ -20,4 +20,15 @@ let unusable: Promise<string> | undefined;
 export function unusablePasswordHash(): Promise<string> {
   unusable ??= hashPassword(randomBytes(32).toString('base64url'));
   return unusable;
+}
+
+/** No 0/O, 1/l/I: the password is read off a printed slip. */
+const SLIP_ALPHABET =
+  'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+
+export function temporaryPassword(length = 10): string {
+  return Array.from(
+    { length },
+    () => SLIP_ALPHABET[randomInt(SLIP_ALPHABET.length)],
+  ).join('');
 }

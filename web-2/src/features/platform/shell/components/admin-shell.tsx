@@ -1,11 +1,13 @@
 "use client"
 
-import { LogOutIcon } from "lucide-react"
+import { KeyRoundIcon, LogOutIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 import { BrandMark } from "~/components/brand/brand-mark"
 import { LanguageSwitch } from "~/components/common/language-switch"
+import { UnsavedChangesDialog } from "~/components/forms/unsaved-changes-dialog"
 import { ThemeToggle } from "~/components/common/theme-toggle"
 import { InitialsAvatar } from "~/components/common/initials-avatar"
 import { Button } from "~/components/ui/button"
@@ -22,10 +24,13 @@ import { BRAND } from "~/config/brand-config"
 import { signOut } from "~/features/auth/sign-out"
 import type { SessionUser } from "~/lib/auth/types"
 
+import { STAFF_ROLES } from "../../access/permissions"
+import { PlatformAccessProvider } from "../../access/platform-access"
+import { ConsoleNav } from "./console-nav"
+
 /**
- * The platform console around every admin page. Only a header for now:
- * the brand, language, theme and the account menu; the platform screens
- * (schools, plans, users, audit) bring their navigation with them.
+ * The platform console around every admin page: the brand, language, theme
+ * and account menu, then the pages this person may open.
  */
 export function AdminShell({
   user,
@@ -36,34 +41,38 @@ export function AdminShell({
 }) {
   const t = useTranslations("admin")
   return (
-    <div className="flex min-h-svh flex-col bg-muted/40">
-      <header className="sticky top-0 z-10 border-b bg-background">
-        <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2.5">
-          <BrandMark className="size-7" />
-          <span className="min-w-0 flex-1 truncate font-semibold">
-            {t("title", { brand: BRAND.name })}
-          </span>
-          <LanguageSwitch />
-          <ThemeToggle />
-          <AdminMenu user={user} />
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-        {children}
-      </main>
-    </div>
+    <PlatformAccessProvider
+      userId={user.id}
+      permissions={user.permissions ?? []}
+    >
+      <div className="flex min-h-svh flex-col bg-muted/40">
+        <header className="sticky top-0 z-10 border-b bg-background">
+          <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5">
+            <BrandMark className="size-7" />
+            <span className="min-w-0 flex-1 truncate font-semibold">
+              {t("title", { brand: BRAND.name })}
+            </span>
+            <LanguageSwitch />
+            <ThemeToggle />
+            <AdminMenu user={user} />
+          </div>
+          <ConsoleNav />
+        </header>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+          {children}
+        </main>
+        <UnsavedChangesDialog />
+      </div>
+    </PlatformAccessProvider>
   )
 }
-
-/** The console roles with a label (`admin.menu.roles`). */
-const PLATFORM_ROLES = ["super_admin", "admin", "support", "developer"] as const
 
 function AdminMenu({ user }: { user: SessionUser }) {
   const t = useTranslations("admin.menu")
   const [signingOut, setSigningOut] = useState(false)
   const name = user.name ?? user.email ?? user.phone ?? ""
   const contact = user.email ?? user.phone
-  const role = PLATFORM_ROLES.find((r) => r === user.platformRole)
+  const role = STAFF_ROLES.find((r) => r === user.platformRole)
 
   function leave(everywhere: boolean) {
     setSigningOut(true)
@@ -102,6 +111,10 @@ function AdminMenu({ user }: { user: SessionUser }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem render={<Link href="/change-password" />}>
+            <KeyRoundIcon />
+            {t("changePassword")}
+          </DropdownMenuItem>
           <DropdownMenuItem disabled={signingOut} onClick={() => leave(false)}>
             <LogOutIcon />
             {t("signOut")}

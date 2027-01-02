@@ -13,7 +13,9 @@ describe('platform permissions', () => {
     );
   });
 
-  it('lets admin run schools but not change platform staff', () => {
+  it('lets admin run schools but not change platform staff or plans', () => {
+    expect(platformCan(PlatformRole.ADMIN, P.PLANS_READ)).toBe(true);
+    expect(platformCan(PlatformRole.ADMIN, P.PLANS_MANAGE)).toBe(false);
     expect(platformCan(PlatformRole.ADMIN, P.ORGANIZATIONS_MANAGE)).toBe(true);
     expect(platformCan(PlatformRole.ADMIN, P.PLATFORM_USERS_READ)).toBe(true);
     expect(platformCan(PlatformRole.ADMIN, P.PLATFORM_USERS_MANAGE)).toBe(

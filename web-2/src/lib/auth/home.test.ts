@@ -176,6 +176,16 @@ describe("adminGate", () => {
     expect(adminGate(platform, "/schools")).toBeNull()
   })
 
+  it("keeps someone with a temporary password on /change-password", () => {
+    const temporary = { ...platform, mustChangePassword: true }
+    expect(adminGate(temporary, "/schools")).toBe("/change-password")
+    expect(adminGate(temporary, "/login")).toBe("/change-password")
+    expect(adminGate(temporary, "/change-password")).toBeNull()
+    expect(adminGate(null, "/change-password")).toBe(
+      "/login?next=%2Fchange-password"
+    )
+  })
+
   it("treats a session without console access as none", () => {
     const noConsole = {
       ...platform,

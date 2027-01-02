@@ -39,7 +39,7 @@ The backend for Phase 1a is built (`backend-plan.md` M0–M8). This plan builds 
 | F6 | Notices and communication | F0 | 1 week | ☑ |
 | F7 | Guardian and student portal | F3, F4, F5, F6 | 1.5 weeks | ☑ |
 | F8 | Administration, settings and reports | F0 | 1.5 weeks | ☑ |
-| F9 | Platform console | F0 | 1 week | ☐ |
+| F9 | Platform console | F0 | 1 week | ☑ |
 | F10 | Pilot hardening | all | 1.5 weeks | ☐ |
 
 About 19 weeks for one developer. F3, F4 and F5 don't depend on one another, so they can be reordered (fees first if a pilot school bills before its first exam). F6, F8 and F9 can run alongside any of them.
@@ -269,12 +269,12 @@ PRD 6.3, 6.22, 6.24.
 
 PRD 6.1 for Phase 1a: the super-admin assigns plans, limits and trials by hand. The console shell and sign-in exist (`app/admin`).
 
-- [ ] Schools: list with status, plan and trial end; detail with plan assignment, trial extension, limit overrides, owner activation resend (support can resend but never sees the token) and ownership transfer (`/organizations`).
-- [ ] Plans (`/platform/plans`): modules and limits, read-only except for super admins.
-- [ ] Platform users (`/platform/users`): staff with platform roles; the last-super-admin rule explained in the UI.
-- [ ] Platform audit log (`/platform/audit-logs`).
-- [ ] Queues: a button that gets a one-time Bull Board ticket (`POST /platform/queues/ticket`) and opens it.
-- [ ] Every action gated on the session's platform `permissions` (`PLATFORM_ROLE_PERMISSIONS`).
+- [x] Schools (`/schools`, `/schools/<id>`, `features/platform/organizations`): the directory with status, plan, trial end, active students and district, searched by name or address and filtered by status and plan. A school shows its plan, what it may use and how much of each limit it uses; staff who manage schools change the plan and add-ons, extend the trial (the new end is shown first), set limits of its own (follow the plan, none, or a number) and hand ownership to another member. Someone who isn't a member has to be invited by the school first. An owner who hasn't activated yet can be sent the link again; the link itself is shown only to managers, and only when the owner has no email. Backend: `GET /organizations/:id/overview` and `/members`, typed responses, and a resent link is audited. Creating and editing a school (PRD 6.1) is not in the console yet: `doc/operations.md` 4.
+- [x] Plans (`/plans`, `features/platform/plans`): price, limits, modules and the number of schools on each. Super admins edit them, for every school on the plan at once. Backend: `PATCH /platform/plans/:code` behind the new `plans:manage` (super admins only), audited.
+- [x] Platform users (`/users`, `features/platform/users`): the team first, every account a filter away to give someone a role. Add a person (a temporary password, shown once), change a role, suspend, reactivate, or take someone off the team, which keeps their account. The page explains the last-super-admin rule, and nobody is offered changes to themselves. `/change-password` now exists on the admin host, where a temporary password has to be replaced first. Backend: `GET /platform/users` is paged and searched (`q`, `kind=staff`, `platformRole`; it returned every account), a password is made when none is given, and changes to accounts are audited (`platform_user.*`).
+- [x] Platform audit log (`/audit-log`, `features/platform/audit-logs`): by kind of action, person, day (Dhaka) and school (`?school=`, linked from a school's page), with what changed in words. Backend: rows carry `actorName`, `orgName`, `entityName` and `names`, and `actor` searches.
+- [x] Queues: "Open the job dashboard" on the console's home gets a one-time ticket and opens the board in a new tab, on the backend's own address (`API_PUBLIC_URL`, by default `API_URL`), since its cookie can't pass the `/api` proxy.
+- [x] Every page and action is gated on the session's platform `permissions` (`features/platform/access`, tested against the backend's catalog). Playwright: `e2e/console.spec.ts`.
 
 **Done when:** a super admin extends a pilot school's trial and sets its plan, and a `support` user sees the same school read-only.
 

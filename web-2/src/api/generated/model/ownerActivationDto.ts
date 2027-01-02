@@ -6,7 +6,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-/**
- * @nullable
- */
-export type PlatformAuditLogBefore = { [key: string]: unknown } | null;
+export interface OwnerActivationDto {
+  orgSlug: string;
+  /** Only for the owner and staff who can manage schools. */
+  token?: string;
+}

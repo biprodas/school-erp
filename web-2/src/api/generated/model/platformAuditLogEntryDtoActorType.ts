@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type PlatformAuditLogActorType = typeof PlatformAuditLogActorType[keyof typeof PlatformAuditLogActorType];
+export type PlatformAuditLogEntryDtoActorType = typeof PlatformAuditLogEntryDtoActorType[keyof typeof PlatformAuditLogEntryDtoActorType];
 
 
-export const PlatformAuditLogActorType = {
+export const PlatformAuditLogEntryDtoActorType = {
   user: 'user',
   platform: 'platform',
   system: 'system',

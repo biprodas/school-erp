@@ -6,9 +6,9 @@ import { PlatformPermissionsGuard } from '~/common/guards/platform-permissions.g
 import { RequirePlatformPermissions } from '~/common/decorators/require-platform-permissions.decorator';
 import { PLATFORM_PERMISSIONS } from '~/common/auth/platform-permissions';
 import { FilterPlatformAuditLogDto } from '../dto/filter-audit-log.dto';
-import { PlatformAuditService } from '../services/platform-audit.service';
+import { PlatformAuditLogService } from '../services/platform-audit-log.service';
 import { ApiPaginatedResponse } from '~/common/decorators/api-response.decorators';
-import { PlatformAuditLog } from '../entities/platform-audit-log.entity';
+import { PlatformAuditLogEntryDto } from '../dto/audit-log-entry.dto';
 
 @ApiTags('Platform / Audit log')
 @ApiBearerAuth('platform-jwt')
@@ -16,13 +16,13 @@ import { PlatformAuditLog } from '../entities/platform-audit-log.entity';
 @UseGuards(PlatformJwtAuthGuard, PlatformPermissionsGuard)
 @RequirePlatformPermissions(PLATFORM_PERMISSIONS.AUDIT_READ)
 export class PlatformAuditLogController {
-  constructor(private readonly platformAudit: PlatformAuditService) {}
+  constructor(private readonly auditLog: PlatformAuditLogService) {}
 
   /** The platform audit log, newest first (`audit:read`). */
-  @ApiPaginatedResponse(PlatformAuditLog)
+  @ApiPaginatedResponse(PlatformAuditLogEntryDto)
   @Get()
   @ResponseMessage('Platform audit log')
   findAll(@Query() filter: FilterPlatformAuditLogDto) {
-    return this.platformAudit.findFiltered(filter);
+    return this.auditLog.findFiltered(filter);
   }
 }

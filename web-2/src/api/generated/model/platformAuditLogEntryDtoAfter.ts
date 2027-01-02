@@ -9,4 +9,4 @@
 /**
  * @nullable
  */
-export type PlatformAuditLogAfter = { [key: string]: unknown } | null;
+export type PlatformAuditLogEntryDtoAfter = { [key: string]: unknown } | null;

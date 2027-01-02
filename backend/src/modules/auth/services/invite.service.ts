@@ -5,11 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
-import { randomInt } from 'node:crypto';
 import { AuthTokenType } from '~/common/tokens/auth-token-type.enum';
 import { generateToken, hashToken } from '~/common/tokens/secure-token.util';
 import { ACTIVATION_TTL_MS } from '~/common/tokens/token-ttl.constants';
-import { hashPassword } from '~/common/identity/password';
+import { hashPassword, temporaryPassword } from '~/common/identity/password';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { AuditService } from '~/modules/audit/services/audit.service';
 import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
@@ -31,17 +30,6 @@ import { AuthTokenRepository } from '../repositories/auth-token.repository';
 import { CredentialService } from './credential.service';
 import { SessionService } from './session.service';
 import { PortalSlipDto } from '~/common/dto/portal-slip.dto';
-
-/** No 0/O, 1/l/I: the password is read off a printed slip. */
-const SLIP_ALPHABET =
-  'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-
-export function temporaryPassword(length = 10): string {
-  return Array.from(
-    { length },
-    () => SLIP_ALPHABET[randomInt(SLIP_ALPHABET.length)],
-  ).join('');
-}
 
 export type InviteResult =
   /** An activation link was emailed; the membership is pending until used. */

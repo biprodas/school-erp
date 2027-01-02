@@ -11,6 +11,10 @@ export const apiConfig = {
   get apiUrl(): string {
     return serverEnv().API_URL
   },
+  /** The same backend, from a browser (`API_PUBLIC_URL`). */
+  get publicApiUrl(): string {
+    return serverEnv().API_PUBLIC_URL ?? serverEnv().API_URL
+  },
   /**
    * Reverse proxies in front of this server (`TRUSTED_PROXY_HOPS`); see
    * `lib/security/client-ip.ts` for which forwarded address is trusted.

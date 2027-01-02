@@ -26,6 +26,8 @@ import type {
 
 import type {
   CreateUserDto,
+  CreatedUserDto,
+  PlatformUserFindAll200,
   PlatformUserFindAllParams,
   UpdateUserDto,
   User
@@ -90,9 +92,12 @@ export const getPlatformUserFindAllUrl = (params?: PlatformUserFindAllParams,) =
   return stringifiedParams.length > 0 ? `/api/platform/users?${stringifiedParams}` : `/api/platform/users`
 }
 
-export const platformUserFindAll = async (params?: PlatformUserFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<User[]> => {
+/**
+ * @summary Accounts across schools; `?kind=staff` for the platform's own people.
+ */
+export const platformUserFindAll = async (params?: PlatformUserFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<PlatformUserFindAll200> => {
 
-  return orvalFetch<User[]>(getPlatformUserFindAllUrl(params),
+  return orvalFetch<PlatformUserFindAll200>(getPlatformUserFindAllUrl(params),
   {
     ...options,
     method: 'GET'
@@ -135,6 +140,7 @@ export type PlatformUserFindAllQueryResult = NonNullable<Awaited<ReturnType<type
 export type PlatformUserFindAllQueryError = ErrorType<unknown>
 
 
+/** @summary Accounts across schools; `?kind=staff` for the platform's own people. */
 export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platformUserFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  PlatformUserFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformUserFindAll>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -145,6 +151,7 @@ export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platfor
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof platformUserFindAll>>, TError> }
+/** @summary Accounts across schools; `?kind=staff` for the platform's own people. */
 export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platformUserFindAll>>, TError = ErrorType<unknown>>(
  params?: PlatformUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformUserFindAll>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -155,10 +162,12 @@ export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platfor
       >, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof platformUserFindAll>>, TError> }
+/** @summary Accounts across schools; `?kind=staff` for the platform's own people. */
 export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platformUserFindAll>>, TError = ErrorType<unknown>>(
  params?: PlatformUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformUserFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof platformUserFindAll>>, TError> }
+/** @summary Accounts across schools; `?kind=staff` for the platform's own people. */
 export function usePlatformUserFindAll<TData = Awaited<ReturnType<typeof platformUserFindAll>>, TError = ErrorType<unknown>>(
  params?: PlatformUserFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof platformUserFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
  , queryClient?: QueryClient
@@ -184,9 +193,9 @@ export const getPlatformUserCreateUrl = () => {
   return `/api/platform/users`
 }
 
-export const platformUserCreate = async (createUserDto: CreateUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<User> => {
+export const platformUserCreate = async (createUserDto: CreateUserDto, options?: Parameters<typeof orvalFetch>[1]): Promise<CreatedUserDto> => {
 
-  return orvalFetch<User>(getPlatformUserCreateUrl(),
+  return orvalFetch<CreatedUserDto>(getPlatformUserCreateUrl(),
   {
     ...options,
     method: 'POST',

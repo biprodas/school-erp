@@ -21,12 +21,16 @@ import {
   platformCan,
 } from '~/common/auth/platform-permissions';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { CreateUserDto } from '../dto/create-user.dto';
+import { CreatedUserDto, CreateUserDto } from '../dto/create-user.dto';
 import { FilterUserDto } from '../dto/filter-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { UserService } from '../services/user.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import { User } from '../entities/user.entity';
 
 @ApiTags('Platform / Users')
 @ApiBearerAuth('platform-jwt')
@@ -35,6 +39,8 @@ import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
 export class PlatformUserController {
   constructor(private readonly userService: UserService) {}
 
+  /** Accounts across schools; `?kind=staff` for the platform's own people. */
+  @ApiPaginatedResponse(User)
   @Get()
   @RequirePlatformPermissions(PLATFORM_PERMISSIONS.PLATFORM_USERS_READ)
   @ResponseMessage('List of users')
@@ -51,7 +57,7 @@ export class PlatformUserController {
   create(
     @ReqContext() ctx: RequestContextDto,
     @Body() createUserDto: CreateUserDto,
-  ) {
+  ): Promise<CreatedUserDto> {
     return this.userService.createPlatformUser(ctx, createUserDto);
   }
 

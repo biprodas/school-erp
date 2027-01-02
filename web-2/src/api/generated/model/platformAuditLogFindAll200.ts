@@ -6,9 +6,9 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PaginationMeta } from './paginationMeta';
-import type { PlatformAuditLog } from './platformAuditLog';
+import type { PlatformAuditLogEntryDto } from './platformAuditLogEntryDto';
 
 export type PlatformAuditLogFindAll200 = {
-  items: PlatformAuditLog[];
+  items: PlatformAuditLogEntryDto[];
   meta: PaginationMeta;
 };

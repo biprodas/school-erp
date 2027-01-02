@@ -43,4 +43,9 @@ export type PlatformAuditLogFindAllParams = {
   /** @maxLength 64 */
   entityId?: string;
   actorUserId?: string;
+  /**
+   * Part of the name, email or phone of who acted.
+   * @maxLength 100
+   */
+  actor?: string;
 };

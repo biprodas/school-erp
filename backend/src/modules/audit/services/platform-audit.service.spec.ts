@@ -8,7 +8,7 @@ import { PlatformAuditService } from './platform-audit.service';
 
 describe('PlatformAuditService', () => {
   let service: PlatformAuditService;
-  let repo: { create: jest.Mock; save: jest.Mock; findAndCount: jest.Mock };
+  let repo: { create: jest.Mock; save: jest.Mock };
   let userId: string | null;
   let platformRole: PlatformRole | null;
 
@@ -18,7 +18,6 @@ describe('PlatformAuditService', () => {
     repo = {
       create: jest.fn((v: object) => v),
       save: jest.fn(),
-      findAndCount: jest.fn().mockResolvedValue([[], 0]),
     };
     const context = {
       current: () => ({
@@ -133,21 +132,5 @@ describe('PlatformAuditService', () => {
         actorType: AuditActorType.USER,
       }),
     );
-  });
-
-  it('pages the platform log, newest first', async () => {
-    const page = await service.findFiltered({
-      orgId: 'org-9',
-      page: 3,
-      limit: 5,
-    });
-
-    expect(repo.findAndCount).toHaveBeenCalledWith({
-      where: { orgId: 'org-9' },
-      order: { createdAt: 'DESC', seq: 'DESC' },
-      skip: 10,
-      take: 5,
-    });
-    expect(page.meta).toEqual({ page: 3, limit: 5, total: 0, totalPages: 0 });
   });
 });

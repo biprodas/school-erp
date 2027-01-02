@@ -7,6 +7,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { PlatformUserController } from '~/modules/users/controllers/platform-user.controller';
+import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
 import { UserService } from '~/modules/users/services/user.service';
 import { User } from '~/modules/users/entities/user.entity';
 import { PlatformJwtStrategy } from '~/modules/auth/strategies/platform-jwt.strategy';
@@ -55,8 +56,20 @@ describe('User E2E', () => {
       sid: TEST_SESSION_ID,
     });
 
+  /** What the accounts query finds (`getManyAndCount`). */
+  const listed = jest.fn();
+
   beforeEach(async () => {
+    const query: Record<string, jest.Mock> = { getManyAndCount: listed };
+    for (const step of ['andWhere', 'orderBy', 'addOrderBy', 'skip', 'take']) {
+      query[step] = jest.fn(() => query);
+    }
+    const manager = {
+      save: (user: User) => userRepo.save(user) as Promise<User>,
+      delete: (_: unknown, id: string) => userRepo.delete(id) as Promise<void>,
+    };
     userRepo = {
+      createQueryBuilder: jest.fn(() => query),
       findOne: jest.fn(),
       find: jest.fn(),
       create: jest.fn((data: object) => ({ id: OTHER_USER_ID, ...data })),
@@ -77,7 +90,20 @@ describe('User E2E', () => {
         UserService,
         PlatformJwtStrategy,
         ACTIVE_SESSIONS,
-        { provide: getRepositoryToken(User), useValue: userRepo },
+        {
+          provide: getRepositoryToken(User),
+          useValue: {
+            ...userRepo,
+            manager: {
+              transaction: (work: (m: typeof manager) => unknown) =>
+                work(manager),
+            },
+          },
+        },
+        {
+          provide: PlatformAuditService,
+          useValue: { record: jest.fn().mockResolvedValue(undefined) },
+        },
         {
           provide: ConfigService,
           useValue: {
@@ -115,7 +141,7 @@ describe('User E2E', () => {
 
   describe('GET /platform/users', () => {
     it('ADMIN can list all users', async () => {
-      userRepo.find.mockResolvedValue([makeUser()]);
+      listed.mockResolvedValue([[makeUser()], 1]);
 
       const res = await request(app.getHttpServer())
         .get('/platform/users')

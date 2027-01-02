@@ -8,6 +8,7 @@ import { PLATFORM_PERMISSIONS } from '~/common/auth/platform-permissions';
 import { PlatformJwtAuthGuard } from '~/common/guards/platform-jwt-auth.guard';
 import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
 import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
+import { QueueBoardTicketDto } from './dto/queue-board-ticket.dto';
 import { QueueBoardService } from './queue-board.service';
 
 @ApiTags('Platform / Queues')
@@ -28,7 +29,7 @@ export class QueueBoardController {
   @Post('ticket')
   @HttpCode(200)
   @ResponseMessage('Queue dashboard link')
-  async ticket(@Req() req: Request) {
+  async ticket(@Req() req: Request): Promise<QueueBoardTicketDto> {
     const user = req.user!;
     const result = await this.board.issueTicket(user.userId, user.sessionId);
     await this.platformAudit.record({

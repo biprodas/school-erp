@@ -4,7 +4,8 @@ import type { MailService } from '~/shared/mail/mail.service';
 import { fakeTenantDataSource } from '~/tenancy/tenant-datasource.testing';
 import { AuthTokenType } from '~/common/tokens/auth-token-type.enum';
 import type { AuthTokenRepository } from '../repositories/auth-token.repository';
-import { InviteService, temporaryPassword } from './invite.service';
+import { temporaryPassword } from '~/common/identity/password';
+import { InviteService } from './invite.service';
 
 describe('InviteService', () => {
   let orgUsers: {

@@ -20,6 +20,8 @@ export const PLATFORM_PERMISSIONS = {
   /** Create, edit, suspend and delete schools; plans, trials, limits, owners and memberships. */
   ORGANIZATIONS_MANAGE: 'organizations:manage',
   PLANS_READ: 'plans:read',
+  /** Change a plan's price, modules and limits (every school on it). */
+  PLANS_MANAGE: 'plans:manage',
   /** The platform staff list. */
   PLATFORM_USERS_READ: 'platform_users:read',
   /** Add, edit, block and remove platform staff, and set their roles. */
@@ -39,7 +41,7 @@ const ALL = Object.values(P);
 /**
  * The grants of each platform role. `super_admin` has everything; `admin`
  * runs the schools but can't change platform staff (so nobody can promote
- * themselves); `support` sees everything and can help an owner sign in;
+ * themselves) or the plans themselves; `support` sees everything and can help an owner sign in;
  * `developer` only sees; `user` (everyone else) has no console.
  */
 export const PLATFORM_ROLE_PERMISSIONS: Record<
@@ -47,7 +49,9 @@ export const PLATFORM_ROLE_PERMISSIONS: Record<
   readonly PlatformPermission[]
 > = {
   [PlatformRole.SUPER_ADMIN]: ALL,
-  [PlatformRole.ADMIN]: ALL.filter((key) => key !== P.PLATFORM_USERS_MANAGE),
+  [PlatformRole.ADMIN]: ALL.filter(
+    (key) => key !== P.PLATFORM_USERS_MANAGE && key !== P.PLANS_MANAGE,
+  ),
   [PlatformRole.SUPPORT]: [
     P.CONSOLE_ACCESS,
     P.ORGANIZATIONS_READ,

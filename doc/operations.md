@@ -156,6 +156,7 @@ Pilot schools are created by a platform admin, not through self-serve signup. Th
    - Change plan: `PATCH /api/organizations/:id/plan` with `{ "planCode": "standard", "addOnModules": [] }`.
    - Extend the trial by up to 90 days at a time: `POST /api/organizations/:id/trial/extend` with `{ "days": 30 }`.
    - Override limits: `PUT /api/organizations/:id/limits`.
+   - All three, and sending the activation link again, are on the school's page in the console (`/schools`).
 5. The owner completes onboarding on `https://<slug>.<root domain>`: year, classes and sections, curriculum, grading and fee templates, staff invites, student import.
 6. Track pilot schools in the platform list (`GET /api/organizations?status=trial`). Each is ready when `onboardingCompletedAt` is set.
 
@@ -166,5 +167,6 @@ Pilot schools are created by a platform admin, not through self-serve signup. Th
 - [ ] Production env:
   - `NODE_ENV=production`, `DB_SYNC=false`.
   - `DB_APP_USERNAME` set: the restricted role, LOGIN NOSUPERUSER NOBYPASSRLS.
+  - web-2: `API_PUBLIC_URL` set to the API's public origin when `API_URL` is an internal address; the job dashboard opens there.
   - `CORS_ORIGIN`, `TRUST_PROXY`, `SENTRY_DSN`, `METRICS_TOKEN`, `FIELD_ENCRYPTION_KEY` and S3 credentials set.
 - [ ] After deploy: `/api/health` shows all `up`, Sentry receives a test event, metrics are being scraped, and error volume is normal.
