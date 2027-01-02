@@ -13,13 +13,9 @@ import {
 } from "~/lib/forms/form-state"
 import { urlOnHost } from "~/lib/tenancy/hosts"
 import { getRequestHost } from "~/lib/tenancy/request-host"
+import { slugSchema } from "~/lib/tenancy/slug-schema"
 
-import {
-  findSchoolSchema,
-  schoolAddressSchema,
-  signupSchema,
-  slug as slugSchema,
-} from "./schemas"
+import { findSchoolSchema, schoolAddressSchema, signupSchema } from "./schemas"
 
 // Signup and "Find your school" on the marketing site (apex). Public
 // endpoints, so there is no session: the actions call the backend, and a

@@ -7,16 +7,16 @@
  */
 import type { Membership } from './membership';
 import type { OrganizationLimitOverrides } from './organizationLimitOverrides';
-import type { OrganizationStatus } from './organizationStatus';
-import type { OrganizationType } from './organizationType';
+import type { OrganizationStatusProperty } from './organizationStatusProperty';
+import type { OrganizationTypeProperty } from './organizationTypeProperty';
 import type { Plan } from './plan';
 
 export interface Organization {
   id: string;
   name: string;
   slug: string;
-  status: OrganizationStatus;
-  type: OrganizationType;
+  status: OrganizationStatusProperty;
+  type: OrganizationTypeProperty;
   /**
      * Subscription plan; null means Free (see `EntitlementService`).
      * @nullable

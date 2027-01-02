@@ -5,5 +5,10 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { DirectoryEntryDto } from './directoryEntryDto';
+import type { PaginationMeta } from './paginationMeta';
 
-export type OrganizationFindAll200 = { [key: string]: unknown };
+export type OrganizationFindAll200 = {
+  items: DirectoryEntryDto[];
+  meta: PaginationMeta;
+};

@@ -1,26 +1,22 @@
-import {
-  IsEmail,
-  IsEnum,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from 'class-validator';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { PaginationQueryDto } from '~/common/dto/pagination-query.dto';
 import { PlatformRole } from '../enums/platform-role.enum';
 
-export class FilterUserDto {
-  @IsOptional()
-  @IsUUID()
-  id?: string;
+/** `staff`: accounts with a platform role. Everyone when left out. */
+export enum AccountKind {
+  STAFF = 'staff',
+}
 
+export class FilterUserDto extends PaginationQueryDto {
+  /** Part of the name, email or phone number. */
   @IsOptional()
   @IsString()
-  @MaxLength(255)
-  name?: string;
+  @MaxLength(120)
+  q?: string;
 
   @IsOptional()
-  @IsEmail()
-  email?: string;
+  @IsEnum(AccountKind)
+  kind?: AccountKind;
 
   /** E.g. `support`, to list one kind of platform staff. */
   @IsOptional()

@@ -63,7 +63,7 @@ A feature is a business domain and mirrors the backend module of the same name (
 
 ### Platform and school
 
-The platform console on the admin host has its own group, `features/platform/<domain>/`, each folder laid out like any feature: `auth` (platform sign-in and reset actions, the platform session) and `shell` (the console frame) today, and `organizations`, `users`, `plans`, `audit-logs` as their screens start. "Platform" is the backend's word for this side (`/platform/*`, `PlatformJwtAuthGuard`); "admin" already means a school admin. A domain both sides have (users, audit log, plans) gets one folder per side, because the endpoints, permissions and screens differ.
+The platform console on the admin host has its own group, `features/platform/<domain>/`, each folder laid out like any feature: `auth` (platform sign-in, reset and password actions, the platform session), `access` (platform permissions, `usePlatformCan`, `<PlatformGate>`), `shell` (the console frame and home), `organizations`, `plans`, `users`, `audit-logs` and `queues`. "Platform" is the backend's word for this side (`/platform/*`, `PlatformJwtAuthGuard`); "admin" already means a school admin. A domain both sides have (users, audit log, plans) gets one folder per side, because the endpoints, permissions and screens differ.
 
 `features/auth` stays shared: the sign-in forms, schemas, errors and `LinkProblem` hold the behaviour, and each host passes its own server action. What looks different per host goes in its frame (the `(auth)` layout, or a platform card in `features/platform/auth` once one is needed), not in a second copy of the forms.
 

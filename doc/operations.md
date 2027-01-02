@@ -136,26 +136,21 @@ The first production-like drill, on the pilot environment with the performance s
 Pilot schools are created by a platform admin, not through self-serve signup. There is no sample-data mode; schools start empty and are set up through onboarding.
 
 1. Sign in on the admin host. Platform login is `POST /api/platform/auth/login`.
-2. Create the owner's account:
-
-   ```http
-   POST /api/platform/users
-   { "name": "Owner Name", "email": "owner@school.edu.bd", "password": "<random, never shared>", "status": "pending" }
-   ```
-
-   A `pending` account sets its own password when activated.
-3. Create the school on a trial:
+2. Create the school in the console: Schools, "New school". Give its name, web address, kind, plan, trial length (up to 90 days) and owner. The owner's account is made with it, or the one with that email or phone is used. Over the API:
 
    ```http
    POST /api/organizations
-   { "name": "Pilot School", "slug": "pilot-school", "ownerUserId": "<id>", "planCode": "standard", "trialDays": 90 }
+   { "name": "Pilot School", "slug": "pilot-school", "planCode": "standard", "trialDays": 90,
+     "owner": { "name": "Owner Name", "email": "owner@school.edu.bd" } }
    ```
 
-   The owner gets an activation email, and the response carries the link (`activation`). To send the link again: `POST /api/organizations/:id/owner/activation-link`.
+   The owner gets an activation email and chooses a password there. An owner with only a phone number gets no email: make the link with "Make an activation link" on the school's page and hand it over (over the API, the response's `activation` carries the token). To send a link again: `POST /api/organizations/:id/owner/activation-link`.
+3. Name, kind and status: "Edit details" and "Change status" on the school's page (`PATCH /api/organizations/:id`). `suspended` and `archived` close the school for everyone in it, families included, until the status is changed back; nothing is deleted.
 4. Plans and trials:
    - Change plan: `PATCH /api/organizations/:id/plan` with `{ "planCode": "standard", "addOnModules": [] }`.
    - Extend the trial by up to 90 days at a time: `POST /api/organizations/:id/trial/extend` with `{ "days": 30 }`.
    - Override limits: `PUT /api/organizations/:id/limits`.
+   - All three, and sending the activation link again, are on the school's page in the console (`/schools`).
 5. The owner completes onboarding on `https://<slug>.<root domain>`: year, classes and sections, curriculum, grading and fee templates, staff invites, student import.
 6. Track pilot schools in the platform list (`GET /api/organizations?status=trial`). Each is ready when `onboardingCompletedAt` is set.
 
@@ -166,5 +161,6 @@ Pilot schools are created by a platform admin, not through self-serve signup. Th
 - [ ] Production env:
   - `NODE_ENV=production`, `DB_SYNC=false`.
   - `DB_APP_USERNAME` set: the restricted role, LOGIN NOSUPERUSER NOBYPASSRLS.
+  - web-2: `API_PUBLIC_URL` set to the API's public origin when `API_URL` is an internal address; the job dashboard opens there.
   - `CORS_ORIGIN`, `TRUST_PROXY`, `SENTRY_DSN`, `METRICS_TOKEN`, `FIELD_ENCRYPTION_KEY` and S3 credentials set.
 - [ ] After deploy: `/api/health` shows all `up`, Sentry receives a test event, metrics are being scraped, and error volume is normal.

@@ -11,8 +11,11 @@ import type { CreateUserDtoStatus } from './createUserDtoStatus';
 export interface CreateUserDto {
   name: string;
   email: string;
-  /** @minLength 6 */
-  password: string;
+  /**
+     * Left out, a temporary one is made and comes back once.
+     * @minLength 6
+     */
+  password?: string;
   status?: CreateUserDtoStatus;
   /** What they may do in the platform console; `user` (none) by default. */
   platformRole?: CreateUserDtoPlatformRole;

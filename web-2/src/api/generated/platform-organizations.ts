@@ -27,12 +27,18 @@ import type {
 import type {
   ChangePlanDto,
   CreateOrganizationDto,
+  CreatedOrganizationDto,
   ExtendTrialDto,
   Organization,
   OrganizationFindAll200,
   OrganizationFindAllParams,
+  OrganizationFindMembers200,
+  OrganizationFindMembersParams,
+  OrganizationOverviewDto,
+  OwnerActivationDto,
   SetLimitsDto,
   TransferOwnershipDto,
+  TransferredOwnershipDto,
   UpdateOrganizationDto
 } from './model';
 
@@ -98,7 +104,7 @@ export const getOrganizationFindAllUrl = (params?: OrganizationFindAllParams,) =
 /**
  * @summary Staff with `organizations:read`: the school directory (filters,
 paginated, with plan, district and active students). Others: the
-schools they belong to.
+schools they belong to, unpaginated.
  */
 export const organizationFindAll = async (params?: OrganizationFindAllParams, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationFindAll200> => {
 
@@ -148,7 +154,7 @@ export type OrganizationFindAllQueryError = ErrorType<unknown>
 /**
  * @summary Staff with `organizations:read`: the school directory (filters,
 paginated, with plan, district and active students). Others: the
-schools they belong to.
+schools they belong to, unpaginated.
  */
 export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organizationFindAll>>, TError = ErrorType<unknown>>(
  params: undefined |  OrganizationFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindAll>>, TError, TData>> & Pick<
@@ -163,7 +169,7 @@ export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organiz
 /**
  * @summary Staff with `organizations:read`: the school directory (filters,
 paginated, with plan, district and active students). Others: the
-schools they belong to.
+schools they belong to, unpaginated.
  */
 export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organizationFindAll>>, TError = ErrorType<unknown>>(
  params?: OrganizationFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindAll>>, TError, TData>> & Pick<
@@ -178,7 +184,7 @@ export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organiz
 /**
  * @summary Staff with `organizations:read`: the school directory (filters,
 paginated, with plan, district and active students). Others: the
-schools they belong to.
+schools they belong to, unpaginated.
  */
 export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organizationFindAll>>, TError = ErrorType<unknown>>(
  params?: OrganizationFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
@@ -187,7 +193,7 @@ export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organiz
 /**
  * @summary Staff with `organizations:read`: the school directory (filters,
 paginated, with plan, district and active students). Others: the
-schools they belong to.
+schools they belong to, unpaginated.
  */
 export function useOrganizationFindAll<TData = Awaited<ReturnType<typeof organizationFindAll>>, TError = ErrorType<unknown>>(
  params?: OrganizationFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindAll>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
@@ -214,9 +220,9 @@ export const getOrganizationCreateUrl = () => {
   return `/api/organizations`
 }
 
-export const organizationCreate = async (createOrganizationDto: CreateOrganizationDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const organizationCreate = async (createOrganizationDto: CreateOrganizationDto, options?: Parameters<typeof orvalFetch>[1]): Promise<CreatedOrganizationDto> => {
 
-  return orvalFetch<void>(getOrganizationCreateUrl(),
+  return orvalFetch<CreatedOrganizationDto>(getOrganizationCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -502,7 +508,224 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getOrganizationRemoveMutationOptions(options), queryClient);
     }
-    export const getOrganizationChangePlanUrl = (id: string,) => {
+    export const getOrganizationOverviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/organizations/${id}/overview`
+}
+
+/**
+ * @summary The school with its owner, what it may use and how much it uses.
+ */
+export const organizationOverview = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationOverviewDto> => {
+
+  return orvalFetch<OrganizationOverviewDto>(getOrganizationOverviewUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getOrganizationOverviewQueryKey = (id: string,) => {
+    const queryKey = [
+    `/api/organizations/${id}/overview`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof organizationOverview>>, ErrorType<unknown>>;
+    }
+
+
+export const getOrganizationOverviewQueryOptions = <TData = Awaited<ReturnType<typeof organizationOverview>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrganizationOverviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationOverview>>> = ({ signal }) => organizationOverview(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> }
+}
+
+export type OrganizationOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof organizationOverview>>>
+export type OrganizationOverviewQueryError = ErrorType<unknown>
+
+
+/** @summary The school with its owner, what it may use and how much it uses. */
+export function useOrganizationOverview<TData = Awaited<ReturnType<typeof organizationOverview>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof organizationOverview>>,
+          TError,
+          Awaited<ReturnType<typeof organizationOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> }
+/** @summary The school with its owner, what it may use and how much it uses. */
+export function useOrganizationOverview<TData = Awaited<ReturnType<typeof organizationOverview>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof organizationOverview>>,
+          TError,
+          Awaited<ReturnType<typeof organizationOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> }
+/** @summary The school with its owner, what it may use and how much it uses. */
+export function useOrganizationOverview<TData = Awaited<ReturnType<typeof organizationOverview>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> }
+/** @summary The school with its owner, what it may use and how much it uses. */
+export function useOrganizationOverview<TData = Awaited<ReturnType<typeof organizationOverview>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationOverview>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> } {
+
+  const queryOptions = getOrganizationOverviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationOverview>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getOrganizationFindMembersUrl = (id: string,
+    params?: OrganizationFindMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/organizations/${id}/members?${stringifiedParams}` : `/api/organizations/${id}/members`
+}
+
+/**
+ * @summary Active and invited members, to choose a new owner from.
+ */
+export const organizationFindMembers = async (id: string,
+    params?: OrganizationFindMembersParams, options?: Parameters<typeof orvalFetch>[1]): Promise<OrganizationFindMembers200> => {
+
+  return orvalFetch<OrganizationFindMembers200>(getOrganizationFindMembersUrl(id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getOrganizationFindMembersQueryKey = (id: string,
+    params?: OrganizationFindMembersParams,) => {
+    const queryKey = [
+    `/api/organizations/${id}/members`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof organizationFindMembers>>, ErrorType<unknown>>;
+    }
+
+
+export const getOrganizationFindMembersQueryOptions = <TData = Awaited<ReturnType<typeof organizationFindMembers>>, TError = ErrorType<unknown>>(id: string,
+    params?: OrganizationFindMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrganizationFindMembersQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationFindMembers>>> = ({ signal }) => organizationFindMembers(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> }
+}
+
+export type OrganizationFindMembersQueryResult = NonNullable<Awaited<ReturnType<typeof organizationFindMembers>>>
+export type OrganizationFindMembersQueryError = ErrorType<unknown>
+
+
+/** @summary Active and invited members, to choose a new owner from. */
+export function useOrganizationFindMembers<TData = Awaited<ReturnType<typeof organizationFindMembers>>, TError = ErrorType<unknown>>(
+ id: string,
+    params: undefined |  OrganizationFindMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof organizationFindMembers>>,
+          TError,
+          Awaited<ReturnType<typeof organizationFindMembers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> }
+/** @summary Active and invited members, to choose a new owner from. */
+export function useOrganizationFindMembers<TData = Awaited<ReturnType<typeof organizationFindMembers>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: OrganizationFindMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof organizationFindMembers>>,
+          TError,
+          Awaited<ReturnType<typeof organizationFindMembers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> }
+/** @summary Active and invited members, to choose a new owner from. */
+export function useOrganizationFindMembers<TData = Awaited<ReturnType<typeof organizationFindMembers>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: OrganizationFindMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> }
+/** @summary Active and invited members, to choose a new owner from. */
+export function useOrganizationFindMembers<TData = Awaited<ReturnType<typeof organizationFindMembers>>, TError = ErrorType<unknown>>(
+ id: string,
+    params?: OrganizationFindMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationFindMembers>>, TError, TData>>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> } {
+
+  const queryOptions = getOrganizationFindMembersQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof organizationFindMembers>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getOrganizationChangePlanUrl = (id: string,) => {
 
 
 
@@ -719,9 +942,9 @@ export const useOrganizationSetLimits = <TError = ErrorType<unknown>,
 }
 
 export const organizationTransferOwnership = async (id: string,
-    transferOwnershipDto: TransferOwnershipDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+    transferOwnershipDto: TransferOwnershipDto, options?: Parameters<typeof orvalFetch>[1]): Promise<TransferredOwnershipDto> => {
 
-  return orvalFetch<void>(getOrganizationTransferOwnershipUrl(id),
+  return orvalFetch<TransferredOwnershipDto>(getOrganizationTransferOwnershipUrl(id),
   {
     ...options,
     method: 'POST',
@@ -790,9 +1013,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Emails the owner a new activation link. Staff who can manage schools
 (and the owner) also get the token back; support only sends the email.
  */
-export const organizationReissueOwnerActivation = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const organizationReissueOwnerActivation = async (id: string, options?: Parameters<typeof orvalFetch>[1]): Promise<OwnerActivationDto> => {
 
-  return orvalFetch<void>(getOrganizationReissueOwnerActivationUrl(id),
+  return orvalFetch<OwnerActivationDto>(getOrganizationReissueOwnerActivationUrl(id),
   {
     ...options,
     method: 'POST'

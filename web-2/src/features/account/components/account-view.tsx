@@ -38,7 +38,7 @@ import { GoogleIcon } from "~/features/auth/components/google-icon"
 import { signOut } from "~/features/auth/sign-out"
 import { isApiError } from "~/lib/api/errors"
 
-import { describeUserAgent } from "../user-agent"
+import { describeUserAgent } from "~/lib/user-agent"
 
 export const ACCOUNT_PATH = "/app/account"
 

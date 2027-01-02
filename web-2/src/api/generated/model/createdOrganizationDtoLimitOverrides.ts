@@ -7,6 +7,8 @@
  */
 
 /**
+ * Per-school limits set by a super-admin; a key here replaces the plan's
+ * value (`null` = unlimited).
  * @nullable
  */
-export type PlatformAuditLogAfter = { [key: string]: unknown } | null;
+export type CreatedOrganizationDtoLimitOverrides = { [key: string]: unknown } | null;

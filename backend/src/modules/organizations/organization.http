@@ -4,7 +4,9 @@ Content-Type: application/json
 
 {
   "name": "Acme School",
-  "slug": "acme" 
+  "slug": "acme",
+  "trialDays": 30,
+  "owner": { "name": "Owner Name", "email": "owner@acme.test" }
 }
 
 ### GET ALL ORGANIZATIONS

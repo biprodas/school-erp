@@ -260,7 +260,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueBoardTicketDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1220,7 +1227,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCatalogDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1228,6 +1242,52 @@
             "platform-jwt": []
           }
         ],
+        "tags": [
+          "Platform / Plans"
+        ]
+      }
+    },
+    "/api/platform/plans/{code}": {
+      "patch": {
+        "operationId": "platformPlanUpdate",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "platform-jwt": []
+          }
+        ],
+        "summary": "Changes a plan for every school on it, at once.",
         "tags": [
           "Platform / Plans"
         ]
@@ -6002,30 +6062,24 @@
         "operationId": "platformUserFindAll",
         "parameters": [
           {
-            "name": "id",
+            "name": "q",
             "required": false,
             "in": "query",
+            "description": "Part of the name, email or phone number.",
             "schema": {
-              "format": "uuid",
+              "maxLength": 120,
               "type": "string"
             }
           },
           {
-            "name": "name",
+            "name": "kind",
             "required": false,
             "in": "query",
             "schema": {
-              "maxLength": 255,
-              "type": "string"
-            }
-          },
-          {
-            "name": "email",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "email",
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "staff"
+              ]
             }
           },
           {
@@ -6043,17 +6097,52 @@
                 "user"
               ]
             }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page: `data` holds the items, `meta` the page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/User"
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
                   }
                 }
               }
@@ -6065,6 +6154,7 @@
             "platform-jwt": []
           }
         ],
+        "summary": "Accounts across schools; `?kind=staff` for the platform's own people.",
         "tags": [
           "Platform / Users"
         ]
@@ -6088,7 +6178,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/CreatedUserDto"
                 }
               }
             }
@@ -10018,11 +10108,26 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "One page: `data` holds the items, `meta` the page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DirectoryEntryDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
                 }
               }
             }
@@ -10033,7 +10138,7 @@
             "platform-jwt": []
           }
         ],
-        "summary": "Staff with `organizations:read`: the school directory (filters,\npaginated, with plan, district and active students). Others: the\nschools they belong to.",
+        "summary": "Staff with `organizations:read`: the school directory (filters,\npaginated, with plan, district and active students). Others: the\nschools they belong to, unpaginated.",
         "tags": [
           "Platform / Organizations"
         ]
@@ -10053,7 +10158,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrganizationDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -10169,6 +10281,126 @@
           "Platform / Organizations"
         ],
         "x-empty-response": true
+      }
+    },
+    "/api/organizations/{id}/overview": {
+      "get": {
+        "operationId": "organizationOverview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "platform-jwt": []
+          }
+        ],
+        "summary": "The school with its owner, what it may use and how much it uses.",
+        "tags": [
+          "Platform / Organizations"
+        ]
+      }
+    },
+    "/api/organizations/{id}/members": {
+      "get": {
+        "operationId": "organizationFindMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, email or phone number.",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number.",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (max 100).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page: `data` holds the items, `meta` the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrganizationMemberDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "platform-jwt": []
+          }
+        ],
+        "summary": "Active and invited members, to choose a new owner from.",
+        "tags": [
+          "Platform / Organizations"
+        ]
       }
     },
     "/api/organizations/{id}/plan": {
@@ -10332,7 +10564,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferredOwnershipDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -10360,7 +10599,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnerActivationDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -20583,16 +20829,6 @@
             }
           },
           {
-            "name": "actor",
-            "required": false,
-            "in": "query",
-            "description": "Part of the name, email or phone of who acted.",
-            "schema": {
-              "maxLength": 100,
-              "type": "string"
-            }
-          },
-          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -20644,6 +20880,16 @@
             "in": "query",
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, email or phone of who acted.",
+            "schema": {
+              "maxLength": 100,
               "type": "string"
             }
           }
@@ -20778,6 +21024,16 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "actor",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name, email or phone of who acted.",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -20795,7 +21051,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/PlatformAuditLog"
+                        "$ref": "#/components/schemas/PlatformAuditLogEntryDto"
                       }
                     },
                     "meta": {
@@ -21522,6 +21778,23 @@
         },
         "required": [
           "to"
+        ]
+      },
+      "QueueBoardTicketDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Path on the API's own address (not behind web-2's `/api` proxy)."
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Seconds until the link stops working; it opens once."
+          }
+        },
+        "required": [
+          "url",
+          "expiresIn"
         ]
       },
       "OrganizationSettingsDto": {
@@ -23655,6 +23928,206 @@
           "resource",
           "permissions"
         ]
+      },
+      "PlanLimitsDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "storageMb": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "users": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "admins": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "students",
+          "storageMb",
+          "users",
+          "admins"
+        ]
+      },
+      "PlanDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "`free`, `basic`, `standard` or `premium`; fixed."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "pricePerStudent": {
+            "type": "number",
+            "description": "Per active student per month, in minor units (poisha).",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "minFee": {
+            "type": "number",
+            "description": "Minimum monthly fee, in minor units.",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "currency": {
+            "type": "string"
+          },
+          "modules": {
+            "type": "array",
+            "description": "Module keys (`PLAN_MODULES`).",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "sis",
+                "attendance",
+                "notices",
+                "results",
+                "fees",
+                "report_cards",
+                "portal",
+                "sms",
+                "hr",
+                "timetable",
+                "lms",
+                "library",
+                "custom_roles",
+                "custom_domain",
+                "transport",
+                "hostel",
+                "inventory",
+                "multi_branch",
+                "analytics",
+                "api",
+                "ai"
+              ]
+            }
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimitsDto"
+          },
+          "schoolCount": {
+            "type": "number",
+            "description": "Schools on the plan (Free counts the ones without a plan)."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "pricePerStudent",
+          "minFee",
+          "currency",
+          "modules",
+          "limits",
+          "schoolCount"
+        ]
+      },
+      "PlanCatalogDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanDto"
+            }
+          },
+          "modules": {
+            "description": "Every module there is.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "addOnModules": {
+            "description": "Modules a school may buy on top of its plan.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "plans",
+          "modules",
+          "addOnModules"
+        ]
+      },
+      "UpdatePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "pricePerStudent": {
+            "type": "number",
+            "description": "Per active student per month, in minor units (poisha).",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "minFee": {
+            "type": "number",
+            "description": "Minimum monthly fee, in minor units.",
+            "minimum": 0,
+            "maximum": 100000000000
+          },
+          "modules": {
+            "type": "array",
+            "description": "Module keys (`PLAN_MODULES`).",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "sis",
+                "attendance",
+                "notices",
+                "results",
+                "fees",
+                "report_cards",
+                "portal",
+                "sms",
+                "hr",
+                "timetable",
+                "lms",
+                "library",
+                "custom_roles",
+                "custom_domain",
+                "transport",
+                "hostel",
+                "inventory",
+                "multi_branch",
+                "analytics",
+                "api",
+                "ai"
+              ]
+            }
+          },
+          "limits": {
+            "$ref": "#/components/schemas/PlanLimitsDto"
+          }
+        }
       },
       "PrintCredentialSlipsDto": {
         "type": "object",
@@ -26256,6 +26729,7 @@
           },
           "password": {
             "type": "string",
+            "description": "Left out, a temporary one is made and comes back once.",
             "minLength": 6
           },
           "status": {
@@ -26282,8 +26756,113 @@
         },
         "required": [
           "name",
+          "email"
+        ]
+      },
+      "CreatedUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Lower-case; null for phone-only accounts."
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "E.164 (`+8801712345678`); null for email-only accounts."
+          },
+          "username": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional handle; unique when set (Postgres allows many NULLs)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "platformRole": {
+            "enum": [
+              "super_admin",
+              "admin",
+              "support",
+              "developer",
+              "user"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "active",
+              "suspended",
+              "deactivated",
+              "banned"
+            ],
+            "type": "string"
+          },
+          "emailVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the user confirms their email; null while unverified."
+          },
+          "phoneVerifiedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the user confirms their phone by SMS OTP (Phase 1b)."
+          },
+          "mustChangePassword": {
+            "type": "boolean",
+            "description": "The password was set by someone else (invite slip, admin); the user must\nchoose a new one before using anything else."
+          },
+          "passwordSet": {
+            "type": "boolean",
+            "description": "False for accounts created through Google (their stored password is a\nrandom one nobody knows) until the user sets one; unlinking Google\nneeds it, so nobody locks themselves out."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "temporaryPassword": {
+            "type": "string",
+            "nullable": true,
+            "description": "The password made for them, shown only now; null when one was given."
+          }
+        },
+        "required": [
+          "id",
           "email",
-          "password"
+          "phone",
+          "username",
+          "name",
+          "platformRole",
+          "status",
+          "emailVerifiedAt",
+          "phoneVerifiedAt",
+          "mustChangePassword",
+          "passwordSet",
+          "createdAt",
+          "updatedAt",
+          "memberships",
+          "temporaryPassword"
         ]
       },
       "UpdateUserDto": {
@@ -29380,6 +29959,388 @@
           "role"
         ]
       },
+      "OrganizationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "trial",
+          "active",
+          "past_due",
+          "inactive",
+          "suspended",
+          "archived"
+        ]
+      },
+      "OrganizationType": {
+        "type": "string",
+        "enum": [
+          "school",
+          "college",
+          "madrasa",
+          "coaching",
+          "english_medium"
+        ]
+      },
+      "DirectoryPlanDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "PlanLimitOverridesDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "storageMb": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "users": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "admins": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        }
+      },
+      "DirectoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationType"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "plan": {
+            "nullable": true,
+            "description": "Null means Free.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DirectoryPlanDto"
+              }
+            ]
+          },
+          "addOnModules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitOverrides": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanLimitOverridesDto"
+              }
+            ]
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "onboardingCompletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          },
+          "activeStudentCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "type",
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "addOnModules",
+          "limitOverrides",
+          "trialEndsAt",
+          "onboardingCompletedAt",
+          "district",
+          "activeStudentCount",
+          "createdAt"
+        ]
+      },
+      "OrganizationMemberDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "`pending` until they use their activation link.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MembershipStatus"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "description": "School admin."
+          }
+        },
+        "required": [
+          "status",
+          "userId",
+          "name",
+          "email",
+          "phone",
+          "isOwner",
+          "isAdmin"
+        ]
+      },
+      "OrganizationUsageDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number"
+          },
+          "storageMb": {
+            "type": "number"
+          },
+          "users": {
+            "type": "number"
+          },
+          "admins": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "students",
+          "storageMb",
+          "users",
+          "admins"
+        ]
+      },
+      "OrganizationOverviewDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationType"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "plan": {
+            "nullable": true,
+            "description": "Null means Free.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DirectoryPlanDto"
+              }
+            ]
+          },
+          "addOnModules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitOverrides": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanLimitOverridesDto"
+              }
+            ]
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "onboardingCompletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          },
+          "activeStudentCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "eiin": {
+            "type": "string",
+            "nullable": true
+          },
+          "owner": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationMemberDto"
+              }
+            ]
+          },
+          "onTrial": {
+            "type": "boolean",
+            "description": "The trial is running, so `effectivePlanCode` may exceed the plan."
+          },
+          "effectivePlanCode": {
+            "type": "string",
+            "description": "The plan whose modules and limits apply now."
+          },
+          "modules": {
+            "description": "Everything the school can use now, add-ons included.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limits": {
+            "description": "The limits that apply now, overrides included; null is unlimited.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanLimitsDto"
+              }
+            ]
+          },
+          "usage": {
+            "description": "What counts against each limit (`storageMb` in MB).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationUsageDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "type",
+          "id",
+          "name",
+          "slug",
+          "plan",
+          "addOnModules",
+          "limitOverrides",
+          "trialEndsAt",
+          "onboardingCompletedAt",
+          "district",
+          "activeStudentCount",
+          "createdAt",
+          "eiin",
+          "owner",
+          "onTrial",
+          "effectivePlanCode",
+          "modules",
+          "limits",
+          "usage"
+        ]
+      },
+      "NewOwnerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Used for a new account; an existing one keeps its name.",
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "description": "Gets the activation link.",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "CreateOrganizationDto": {
         "type": "object",
         "properties": {
@@ -29395,6 +30356,14 @@
             "type": "string",
             "description": "Only honored when the caller is an admin. If provided, an OWNER\nmembership is created for this user atomically with the organization.",
             "format": "uuid"
+          },
+          "owner": {
+            "description": "Platform staff only, instead of `ownerUserId` (which wins): the account\nwith this email or phone becomes OWNER, and is made if there is none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewOwnerDto"
+              }
+            ]
           },
           "type": {
             "type": "string",
@@ -29427,6 +30396,171 @@
         "required": [
           "name",
           "slug"
+        ]
+      },
+      "OwnerActivationDto": {
+        "type": "object",
+        "properties": {
+          "orgSlug": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Only for the owner and staff who can manage schools."
+          }
+        },
+        "required": [
+          "orgSlug"
+        ]
+      },
+      "CreatedOrganizationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "trial",
+              "active",
+              "past_due",
+              "inactive",
+              "suspended",
+              "archived"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "school",
+              "college",
+              "madrasa",
+              "coaching",
+              "english_medium"
+            ],
+            "type": "string"
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Subscription plan; null means Free (see `EntitlementService`)."
+          },
+          "plan": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Plan"
+              }
+            ]
+          },
+          "addOnModules": {
+            "description": "Modules bought on top of the plan (PRD 3.3 add-ons).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitOverrides": {
+            "type": "object",
+            "nullable": true,
+            "description": "Per-school limits set by a super-admin; a key here replaces the plan's\nvalue (`null` = unlimited)."
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "onboardingCompletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the onboarding checklist is completed or skipped (M1)."
+          },
+          "curriculumTemplate": {
+            "type": "string",
+            "nullable": true,
+            "description": "The curriculum template the school set up from (`nctb`, …). One per\nschool; another is refused while the school has classes."
+          },
+          "listedInDirectory": {
+            "type": "boolean",
+            "description": "Listed in the public \"Find your school\" directory."
+          },
+          "eiin": {
+            "type": "string",
+            "nullable": true,
+            "description": "Bangladesh Educational Institution Identification Number."
+          },
+          "logoFileId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A `files` row of this school (purpose `org_logo`)."
+          },
+          "parentOrgId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Group or trust the school belongs to (Phase 3; unused until then)."
+          },
+          "parentOrg": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Organization"
+              }
+            ]
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "activation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnerActivationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status",
+          "type",
+          "planId",
+          "addOnModules",
+          "limitOverrides",
+          "trialEndsAt",
+          "onboardingCompletedAt",
+          "curriculumTemplate",
+          "listedInDirectory",
+          "eiin",
+          "logoFileId",
+          "parentOrgId",
+          "memberships",
+          "createdAt",
+          "updatedAt",
+          "activation"
         ]
       },
       "UpdateOrganizationDto": {
@@ -29551,6 +30685,77 @@
         },
         "required": [
           "newOwnerUserId"
+        ]
+      },
+      "TransferredOwnershipDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ],
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean",
+            "description": "School admin: bypasses tenant RBAC permission checks inside this org."
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "active",
+              "suspended",
+              "deactivated"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "activation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnerActivationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "user",
+          "orgId",
+          "organization",
+          "role",
+          "isAdmin",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "activation"
         ]
       },
       "DomainStatus": {
@@ -40827,9 +42032,31 @@
           "orgId"
         ]
       },
-      "PlatformAuditLog": {
+      "PlatformAuditLogEntryDto": {
         "type": "object",
         "properties": {
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null for the system, and for sign-in attempts by nobody we know."
+          },
+          "entityName": {
+            "type": "string",
+            "nullable": true,
+            "description": "What was acted on, when it still has a name to show."
+          },
+          "orgName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The school concerned; null when there is none or it was deleted."
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Names for the ids found in the row (`before`, `after`), by id."
+          },
           "orgId": {
             "type": "string",
             "nullable": true
@@ -40900,6 +42127,10 @@
           }
         },
         "required": [
+          "actorName",
+          "entityName",
+          "orgName",
+          "names",
           "orgId",
           "id",
           "actorUserId",

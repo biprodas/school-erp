@@ -10,6 +10,7 @@ import { User } from '../entities/user.entity';
 import { UserStatus } from '../enums/user-status.enum';
 import { PlatformRole } from '~/modules/users/enums/platform-role.enum';
 import { RequestContextDto } from '~/common/dto/request-context.dto';
+import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
 import { SessionService } from '~/modules/auth/services/session.service';
 
 // --- Helpers ---
@@ -81,12 +82,23 @@ const makeUser = (overrides: Partial<User> = {}): User =>
 describe('UserService', () => {
   let service: UserService;
   let userRepo: Record<string, jest.Mock>;
+  const platformAudit = { record: jest.fn() };
+  /** Transactions run on the mocked repository. */
+  const fakeManager = {
+    transaction: (work: (manager: object) => Promise<unknown>) =>
+      work({
+        save: (user: User) => userRepo.save(user) as Promise<User>,
+        delete: (_: unknown, id: string) =>
+          userRepo.delete(id) as Promise<void>,
+      }),
+  };
   const sessions = {
     revokeAllForUser: jest.fn(),
     revokeAllForUserInOrg: jest.fn(),
   };
 
   beforeEach(async () => {
+    platformAudit.record.mockClear();
     sessions.revokeAllForUser.mockClear();
     sessions.revokeAllForUserInOrg.mockClear();
     userRepo = {
@@ -102,8 +114,12 @@ describe('UserService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
-        { provide: getRepositoryToken(User), useValue: userRepo },
+        {
+          provide: getRepositoryToken(User),
+          useValue: { ...userRepo, manager: fakeManager },
+        },
         { provide: SessionService, useValue: sessions },
+        { provide: PlatformAuditService, useValue: platformAudit },
       ],
     }).compile();
 
@@ -157,6 +173,31 @@ describe('UserService', () => {
       expect(createArg.password).not.toBe('password123');
     });
 
+    it('makes a temporary password when none is given, and audits without it', async () => {
+      userRepo.findOne
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(makeUser({ id: 'new-user-id' }));
+
+      const result = await service.createPlatformUser(superAdminCtx(), {
+        name: 'Sadia',
+        email: 'Sadia@Test.com',
+        platformRole: PlatformRole.SUPPORT,
+      });
+
+      expect(result.temporaryPassword).toMatch(/^\w{10}$/);
+      const [[created]] = userRepo.create.mock.calls as [
+        [{ password: string; mustChangePassword: boolean }],
+      ];
+      expect(created.mustChangePassword).toBe(true);
+      expect(created.password).not.toBe(result.temporaryPassword);
+      const [[entry]] = platformAudit.record.mock.calls as [[object]];
+      expect(entry).toMatchObject({
+        action: 'platform_user.created',
+        after: { email: 'sadia@test.com', platformRole: PlatformRole.SUPPORT },
+      });
+      expect(JSON.stringify(entry)).not.toContain(result.temporaryPassword);
+    });
+
     it('throws ConflictException for duplicate email', async () => {
       userRepo.findOne.mockResolvedValue(makeUser());
 
@@ -204,6 +245,21 @@ describe('UserService', () => {
       expect(result.platformRole).toBe(PlatformRole.SUPPORT);
       // A suspended account is signed out everywhere.
       expect(sessions.revokeAllForUser).toHaveBeenCalledWith('other-user');
+      expect(platformAudit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'platform_user.updated',
+          entityId: 'other-user',
+          before: {
+            status: UserStatus.ACTIVE,
+            platformRole: PlatformRole.USER,
+          },
+          after: {
+            status: UserStatus.SUSPENDED,
+            platformRole: PlatformRole.SUPPORT,
+          },
+        }),
+        expect.anything(),
+      );
     });
 
     it('signs out a user whose role changes, not a renamed one', async () => {
@@ -275,6 +331,7 @@ describe('UserService', () => {
         name: 'Updated',
       });
       expect(result.name).toBe('Updated');
+      expect(platformAudit.record).not.toHaveBeenCalled();
     });
 
     it('User cannot update others', async () => {

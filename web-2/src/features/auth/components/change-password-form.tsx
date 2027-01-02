@@ -21,16 +21,19 @@ export function ChangePasswordForm({
   forced,
   account,
   next,
+  action = changePassword,
 }: {
   forced: boolean
   account: string | null
   next: string | null
+  /** The host's own action; the school's by default. */
+  action?: typeof changePassword
 }) {
   const t = useTranslations("auth.changePassword")
   const ta = useTranslations("auth.activate")
   const { form, state, pending, errorOf, formProps } = useActionForm({
     schema: changePasswordSchema,
-    action: changePassword,
+    action,
     defaultValues: { currentPassword: "", password: "", confirmPassword: "" },
   })
   const currentError = errorOf("currentPassword")

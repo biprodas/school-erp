@@ -64,29 +64,401 @@
         "admin": "Admin",
         "support": "Support",
         "developer": "Developer"
-      }
+      },
+      "changePassword": "Change password"
     },
     "home": {
       "title": "Welcome, {name}",
-      "body": "The {brand} platform console. Its screens arrive in the next slice.",
-      "soon": "Coming soon",
+      "body": "The {brand} platform console.",
       "areas": {
         "schools": {
           "title": "Schools",
-          "body": "Every school, its plan and status; open a school as support."
+          "body": "Every school with its plan, trial, limits and owner."
         },
         "plans": {
           "title": "Plans",
-          "body": "Plans, their modules and limits."
+          "body": "What each plan costs, unlocks and allows."
         },
         "users": {
-          "title": "Users",
-          "body": "Accounts across schools and the platform team."
+          "title": "Platform users",
+          "body": "The platform team and what each of them may do."
         },
         "audit": {
           "title": "Audit log",
           "body": "Platform actions and sign-ins."
         }
+      }
+    },
+    "nav": {
+      "label": "Console pages",
+      "home": "Home"
+    },
+    "access": {
+      "title": "You can't see this",
+      "hint": "Your platform role doesn't include it. Ask a super admin if you need it."
+    },
+    "queues": {
+      "title": "Background jobs",
+      "body": "Emails, PDFs, imports and exports being made. Look into failed ones and run them again.",
+      "open": "Open the job dashboard",
+      "disabled": "This server runs jobs without a queue, so there is no dashboard."
+    },
+    "modules": {
+      "sis": "Students and guardians",
+      "attendance": "Attendance",
+      "notices": "Notices",
+      "results": "Exams and results",
+      "fees": "Fees",
+      "report_cards": "Report cards",
+      "portal": "Guardian and student portal",
+      "sms": "SMS",
+      "hr": "Staff and payroll",
+      "timetable": "Timetable",
+      "lms": "Online learning",
+      "library": "Library",
+      "custom_roles": "Roles of the school's own",
+      "custom_domain": "Domain of the school's own",
+      "transport": "Transport",
+      "hostel": "Hostel",
+      "inventory": "Inventory",
+      "multi_branch": "Several branches",
+      "analytics": "Analytics",
+      "api": "API access",
+      "ai": "AI features"
+    },
+    "limits": {
+      "unlimited": "No limit",
+      "names": {
+        "students": "Active students",
+        "storageMb": "Storage (MB)",
+        "users": "People who can sign in",
+        "admins": "People with full access"
+      }
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "What each plan costs, unlocks and allows.",
+      "names": {
+        "free": "Free",
+        "basic": "Basic",
+        "standard": "Standard",
+        "premium": "Premium"
+      },
+      "readOnly": "Only super admins can change plans.",
+      "schools": "{count, plural, =0 {No schools} one {1 school} other {{shown} schools}}",
+      "affects": "{count, plural, =0 {No school is on this plan now.} one {Saving changes this for the 1 school on the plan at once.} other {Saving changes this for the {shown} schools on the plan at once.}} Trials follow the Standard plan.",
+      "name": "Name",
+      "pricePerStudent": "Per student, per month",
+      "minFee": "At least, per month",
+      "modules": "Included",
+      "included": "In the plan already",
+      "edit": "Edit",
+      "editNamed": "Edit {plan}",
+      "emptyUnlimited": "Leave a limit empty for no limit.",
+      "save": "Save plan",
+      "saved": "Plan saved",
+      "retry": "Try again"
+    },
+    "schools": {
+      "title": "Schools",
+      "description": "Every school on the platform, newest first.",
+      "school": "School",
+      "status": "Status",
+      "plan": "Plan",
+      "trialEnd": "Trial ends",
+      "trialEnded": "Ended {date}",
+      "trialUntil": "Trial until {date}",
+      "trialGrants": "Has everything in {plan} during the trial.",
+      "students": "Active students",
+      "district": "District",
+      "created": "Joined",
+      "none": "–",
+      "search": "Search schools",
+      "searchPlaceholder": "Name or web address",
+      "emptyTitle": "No schools yet",
+      "emptyDescription": "Schools appear here once they sign up or you create one.",
+      "statuses": {
+        "pending": "Waiting",
+        "trial": "On trial",
+        "active": "Active",
+        "past_due": "Payment overdue",
+        "inactive": "Inactive",
+        "suspended": "Suspended",
+        "archived": "Archived"
+      },
+      "types": {
+        "school": "School",
+        "college": "College",
+        "madrasa": "Madrasa",
+        "coaching": "Coaching centre",
+        "english_medium": "English medium school"
+      },
+      "address": "Web address",
+      "type": "Kind",
+      "setup": "Setup finished",
+      "setupOpen": "Not yet",
+      "history": "What was done here",
+      "retry": "Try again",
+      "modules": "Can use now",
+      "addOn": "{module} (add-on)",
+      "limits": "Limits",
+      "ownLimit": "Set for this school",
+      "usedOf": "{used} of {limit}",
+      "usedOfUnlimited": "{used}, no limit",
+      "planSheet": {
+        "title": "Change plan",
+        "description": "Takes effect at once. Nothing the school has recorded is deleted.",
+        "plan": "Plan",
+        "addOns": "Add-ons",
+        "onTrial": "The trial goes on: until it ends the school has at least the Standard plan.",
+        "save": "Save",
+        "saved": "Plan changed"
+      },
+      "trialSheet": {
+        "title": "Extend trial",
+        "description": "The days are added to the end of the trial, or to today if it is over.",
+        "days": "Days to add (1 to 90)",
+        "newEnd": "The trial will end on {date}.",
+        "notOnTrial": "This school is no longer on a trial. Reload the page.",
+        "save": "Extend",
+        "saved": "Trial extended"
+      },
+      "limitsSheet": {
+        "title": "Change limits",
+        "description": "For this school only. Going below what it uses now deletes nothing, but it can't add more.",
+        "modeOf": "Limit: {limit}",
+        "planValue": "As in the plan ({value})",
+        "modes": {
+          "plan": "As in the plan",
+          "unlimited": "No limit",
+          "own": "A limit for this school"
+        },
+        "atMost": "At most",
+        "save": "Save limits",
+        "saved": "Limits saved"
+      },
+      "owner": {
+        "title": "Owner",
+        "none": "Nobody owns this school yet.",
+        "statuses": {
+          "pending": "Hasn't activated yet",
+          "suspended": "Suspended",
+          "deactivated": "Deactivated"
+        },
+        "resend": "Send activation link again",
+        "newLink": "Make an activation link",
+        "resent": "Activation link sent to {email}",
+        "transfer": "Transfer ownership",
+        "choose": "Choose an owner",
+        "linkTitle": "Activation link",
+        "linkHint": "{name} has no email address. Give them this link yourself: whoever opens it can set their password.",
+        "close": "Done"
+      },
+      "transferSheet": {
+        "title": "Transfer ownership",
+        "description": "The new owner gets full access to the school and an email about it.",
+        "newOwner": "New owner",
+        "searchPlaceholder": "Name, email or phone",
+        "noMatch": "No member matches",
+        "membersOnly": "Only people who belong to the school can be chosen. The school can invite anyone else first.",
+        "oldOwner": "{name} will",
+        "fates": {
+          "admin": "Keep full access",
+          "member": "Stay, without full access",
+          "remove": "Leave the school"
+        },
+        "save": "Transfer ownership",
+        "saved": "{name} now owns the school"
+      },
+      "createSheet": {
+        "title": "New school",
+        "description": "For a customer who isn't signing up on their own.",
+        "name": "School name",
+        "start": "Starts",
+        "starts": {
+          "trial": "On a trial",
+          "active": "On its plan, from today"
+        },
+        "days": "Trial length in days (1 to 90)",
+        "trialHint": "During the trial the school has at least the Standard plan. After it, the plan chosen here.",
+        "owner": "Owner",
+        "ownerHint": "They get full access and an email with a link to open the school. Without an email address, make the link on the school's page and give it to them. If they already have an account, it is used.",
+        "ownerName": "Name",
+        "ownerEmail": "Email",
+        "ownerPhone": "Phone number",
+        "ownerConflict": "The owner's email and phone number belong to two different accounts. Use one of them.",
+        "ownerBlocked": "The owner's account is blocked. Choose someone else, or have the account reactivated first.",
+        "save": "Create school",
+        "saved": "{name} created",
+        "savedEmail": "{name} created. The link goes to {email}."
+      },
+      "editSheet": {
+        "title": "Edit details",
+        "description": "The school changes its web address itself, in its settings.",
+        "save": "Save",
+        "saved": "Details saved"
+      },
+      "statusSheet": {
+        "title": "Change status",
+        "description": "Takes effect at once.",
+        "hints": {
+          "trial": "Works as usual. Until the trial ends the school has at least the Standard plan.",
+          "active": "Works as usual, on its own plan.",
+          "past_due": "Works as usual. Marks that a payment is late.",
+          "suspended": "Closed: nobody there can sign in, families included. Nothing is deleted.",
+          "archived": "Closed like a suspended school, for one that has left. Nothing is deleted.",
+          "inactive": "Closed: nobody there can sign in. Nothing is deleted.",
+          "pending": "Closed until you open it."
+        },
+        "save": "Change status",
+        "saved": "Status changed: {status}"
+      }
+    },
+    "users": {
+      "title": "Platform users",
+      "description": "Who can open this console, and what they may do.",
+      "rule": "At least one active super admin always stays, so the last one can't be changed, suspended or removed. Nobody can change their own access; ask another super admin.",
+      "readOnly": "Only super admins can add people or change what they may do.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "added": "Added",
+      "you": "{name} (you)",
+      "noRole": "No platform role",
+      "actions": "Actions",
+      "actionsFor": "Actions for {name}",
+      "search": "Search people",
+      "searchPlaceholder": "Name, email or phone",
+      "kind": "Who",
+      "kinds": {
+        "staff": "The platform team",
+        "all": "Every account"
+      },
+      "emptyTitle": "Nobody here",
+      "statuses": {
+        "pending": "Email not confirmed",
+        "active": "Active",
+        "suspended": "Suspended",
+        "deactivated": "Deactivated",
+        "banned": "Banned"
+      },
+      "add": "Add a person",
+      "addHint": "For someone who has no account yet. You'll get a temporary password to hand over.",
+      "addedTitle": "Person added",
+      "addedHint": "Give {name} this password yourself. It is shown only now, and they choose their own when they first sign in.",
+      "temporaryPassword": "Temporary password",
+      "close": "Done",
+      "changeRole": "Change role",
+      "giveRole": "Give a platform role",
+      "roleOf": "Role of {name}",
+      "roleHint": "They are signed out everywhere and have the new role from the next sign-in.",
+      "roleSaved": "{name}'s role was changed",
+      "save": "Save",
+      "roleHints": {
+        "super_admin": "Everything, including plans and the platform team.",
+        "admin": "Runs the schools: plans, trials, limits and owners.",
+        "support": "Sees schools and can send an owner's activation link again.",
+        "developer": "Sees schools, plans and the audit log. Changes nothing."
+      },
+      "changes": {
+        "suspend": {
+          "action": "Suspend account",
+          "title": "Suspend {name}?",
+          "body": "They are signed out and can't sign in anywhere, their schools included, until the account is reactivated.",
+          "done": "{name} is suspended"
+        },
+        "reactivate": {
+          "action": "Reactivate account",
+          "title": "Reactivate {name}?",
+          "body": "They can sign in again with what they had before.",
+          "done": "{name} can sign in again"
+        },
+        "removeRole": {
+          "action": "Remove from the team",
+          "title": "Remove {name} from the platform team?",
+          "body": "They are signed out and can't open this console. Their account stays, with any schools they belong to.",
+          "done": "{name} is no longer on the team"
+        }
+      },
+      "errors": {
+        "emailTaken": "This email has an account already. Find them under “Every account” and give them a role.",
+        "lastSuperAdmin": "This is the last active super admin. Make someone else a super admin first.",
+        "self": "You can't change your own access. Ask another super admin."
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "What the platform team did, and sign-ins to the platform. Entries can't be changed or deleted.",
+      "school": "School",
+      "oneSchool": "one school",
+      "showSchool": "Everything about this school",
+      "areas": {
+        "schools": "Schools",
+        "platform": "Plans and platform team",
+        "signIn": "Sign-in"
+      },
+      "actions": {
+        "organization_created": "School created",
+        "organization_updated": "School details changed",
+        "organization_deleted": "School deleted",
+        "organization_plan_changed": "Plan changed",
+        "organization_trial_extended": "Trial extended",
+        "organization_limits_changed": "Limits changed",
+        "organization_owner_transferred": "Ownership transferred",
+        "organization_activation_resent": "Activation link issued again",
+        "organization_slug_changed": "Web address changed",
+        "signup_completed": "Signed up",
+        "membership_created": "Member added",
+        "membership_updated": "Member changed",
+        "membership_removed": "Member removed",
+        "plan_updated": "Plan edited",
+        "platform_user_created": "Platform user added",
+        "platform_user_updated": "Platform user changed",
+        "platform_user_removed": "Account deleted",
+        "queue_board_opened": "Job dashboard opened",
+        "auth_google_signin": "Signed in with Google"
+      },
+      "fields": {
+        "planCode": "Plan",
+        "addOnModules": "Add-ons",
+        "modules": "Included",
+        "trialEndsAt": "Trial ends",
+        "limits": "Limits",
+        "limitOverrides": "Limits of its own",
+        "students": "Active students",
+        "storageMb": "Storage (MB)",
+        "users": "People who can sign in",
+        "admins": "People with full access",
+        "ownerUserId": "Owner",
+        "previousOwner": "The owner before",
+        "platformRole": "Platform role",
+        "pricePerStudent": "Per student, per month",
+        "minFee": "At least, per month",
+        "role": "Role",
+        "via": "How"
+      },
+      "values": {
+        "super_admin": "Super admin",
+        "admin": "Admin",
+        "support": "Support",
+        "developer": "Developer",
+        "user": "None",
+        "owner": "Owner",
+        "member": "Member",
+        "remove": "Removed",
+        "school": "School",
+        "trial": "On trial",
+        "past_due": "Payment overdue",
+        "inactive": "Inactive",
+        "archived": "Archived",
+        "deactivated": "Deactivated",
+        "banned": "Banned",
+        "signup": "Signup",
+        "free": "Free",
+        "basic": "Basic",
+        "standard": "Standard",
+        "premium": "Premium"
       }
     }
   },
@@ -161,7 +533,8 @@
     "patternSequence": "Use the running number once",
     "patternPart": "Something in curly brackets isn't one of the parts below",
     "domainRequired": "Domain is required",
-    "domainInvalid": "Write a domain such as erp.yourschool.edu.bd"
+    "domainInvalid": "Write a domain such as erp.yourschool.edu.bd",
+    "trialDays": "Use 1 to 90 days"
   },
   "authErrors": {
     "invalidCredentials": "That email or phone number and password don't match an account at this school.",

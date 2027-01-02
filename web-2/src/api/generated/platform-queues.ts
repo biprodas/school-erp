@@ -15,6 +15,10 @@ import type {
   UseMutationResult
 } from '@tanstack/react-query';
 
+import type {
+  QueueBoardTicketDto
+} from './model';
+
 import { orvalFetch } from '../../lib/api/orval-fetch';
 import type { ErrorType } from '../../lib/api/orval-fetch';
 
@@ -36,9 +40,9 @@ export const getQueueBoardTicketUrl = () => {
  * @summary A one-time link (valid 60 s, `queues:manage`) that opens the Bull Board dashboard in the
 browser. Prefix the returned path with the API origin.
  */
-export const queueBoardTicket = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const queueBoardTicket = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<QueueBoardTicketDto> => {
 
-  return orvalFetch<void>(getQueueBoardTicketUrl(),
+  return orvalFetch<QueueBoardTicketDto>(getQueueBoardTicketUrl(),
   {
     ...options,
     method: 'POST'

@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
   IsString,
   IsNotEmpty,
@@ -9,10 +10,34 @@ import {
   IsInt,
   Min,
   Max,
+  IsEmail,
+  IsObject,
+  MaxLength,
+  ValidateNested,
 } from 'class-validator';
+import { IsPhone } from '~/common/identity/is-phone.decorator';
 import { IsSlug } from '~/shared/slug/reserved-slugs';
 import { PlanCode } from '~/modules/plans/plans.catalog';
 import { OrganizationType } from '../enums/organization-type.enum';
+
+/** Who will own a new school: an email address, a phone number, or both. */
+export class NewOwnerDto {
+  /** Used for a new account; an existing one keeps its name. */
+  @IsDefined()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(160)
+  name: string;
+
+  /** Gets the activation link. */
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsPhone()
+  phone?: string;
+}
 
 export class CreateOrganizationDto {
   @IsDefined()
@@ -33,6 +58,16 @@ export class CreateOrganizationDto {
   @IsOptional()
   @IsUUID('4')
   ownerUserId?: string;
+
+  /**
+   * Platform staff only, instead of `ownerUserId` (which wins): the account
+   * with this email or phone becomes OWNER, and is made if there is none.
+   */
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => NewOwnerDto)
+  owner?: NewOwnerDto;
 
   /** Defaults to `school`. */
   @IsOptional()

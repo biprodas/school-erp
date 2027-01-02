@@ -1,34 +1,45 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseEnumPipe,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { PlatformJwtAuthGuard } from '~/common/guards/platform-jwt-auth.guard';
 import { PlatformPermissionsGuard } from '~/common/guards/platform-permissions.guard';
 import { RequirePlatformPermissions } from '~/common/decorators/require-platform-permissions.decorator';
 import { PLATFORM_PERMISSIONS } from '~/common/auth/platform-permissions';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { Plan } from '../entities/plan.entity';
-import { ADD_ON_MODULES, ALL_PLAN_MODULES } from '../plans.catalog';
+import { PlanCatalogDto, PlanDto, UpdatePlanDto } from '../dto/plan.dto';
+import { PlanCode } from '../plans.catalog';
+import { PlanService } from '../services/plan.service';
 
-/** The plan catalog, for assigning plans in the school directory. */
+/** The plan catalog: read by all platform staff, changed by super admins. */
 @ApiTags('Platform / Plans')
 @ApiBearerAuth('platform-jwt')
 @Controller('platform/plans')
 @UseGuards(PlatformJwtAuthGuard, PlatformPermissionsGuard)
-@RequirePlatformPermissions(PLATFORM_PERMISSIONS.PLANS_READ)
 export class PlatformPlanController {
-  constructor(
-    @InjectRepository(Plan) private readonly plans: Repository<Plan>,
-  ) {}
+  constructor(private readonly plans: PlanService) {}
 
   @Get()
+  @RequirePlatformPermissions(PLATFORM_PERMISSIONS.PLANS_READ)
   @ResponseMessage('List of plans')
-  async findAll() {
-    const plans = await this.plans.find({ order: { sortOrder: 'ASC' } });
-    return {
-      plans,
-      modules: ALL_PLAN_MODULES,
-      addOnModules: ADD_ON_MODULES,
-    };
+  findAll(): Promise<PlanCatalogDto> {
+    return this.plans.catalog();
+  }
+
+  /** Changes a plan for every school on it, at once. */
+  @Patch(':code')
+  @RequirePlatformPermissions(PLATFORM_PERMISSIONS.PLANS_MANAGE)
+  @ResponseMessage('Plan updated')
+  update(
+    @Param('code', new ParseEnumPipe(PlanCode)) code: PlanCode,
+    @Body() dto: UpdatePlanDto,
+  ): Promise<PlanDto> {
+    return this.plans.update(code, dto);
   }
 }

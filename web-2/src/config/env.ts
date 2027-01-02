@@ -9,6 +9,12 @@ import { z } from "zod"
 const serverEnvSchema = z.object({
   /** Backend origin without `/api`, e.g. `http://localhost:3900`. */
   API_URL: z.url(),
+  /**
+   * Backend origin as browsers reach it, e.g. `https://api.example.com`,
+   * for the few pages it serves itself (the job dashboard). Defaults to
+   * `API_URL`.
+   */
+  API_PUBLIC_URL: z.optional(z.url()),
   /** Key material for sealing the session cookie; 32+ characters. */
   SESSION_SECRET: z.string().min(32),
   /**

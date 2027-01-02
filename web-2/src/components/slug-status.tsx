@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query"
 import { CircleCheckIcon, CircleXIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 
-import { slugCheckQuery } from "~/features/signup/api"
 import { Button } from "~/components/ui/button"
 import { Spinner } from "~/components/ui/spinner"
 import { useDebouncedValue } from "~/hooks/use-debounced-value"
+import { slugCheckQuery } from "~/lib/tenancy/slug-check"
 import { isReservedSlug, isValidSlug } from "~/lib/tenancy/slugs"
 
 /**

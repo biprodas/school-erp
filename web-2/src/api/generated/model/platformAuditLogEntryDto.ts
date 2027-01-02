@@ -5,11 +5,29 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
-import type { PlatformAuditLogActorType } from './platformAuditLogActorType';
-import type { PlatformAuditLogAfter } from './platformAuditLogAfter';
-import type { PlatformAuditLogBefore } from './platformAuditLogBefore';
+import type { PlatformAuditLogEntryDtoActorType } from './platformAuditLogEntryDtoActorType';
+import type { PlatformAuditLogEntryDtoAfter } from './platformAuditLogEntryDtoAfter';
+import type { PlatformAuditLogEntryDtoBefore } from './platformAuditLogEntryDtoBefore';
+import type { PlatformAuditLogEntryDtoNames } from './platformAuditLogEntryDtoNames';
 
-export interface PlatformAuditLog {
+export interface PlatformAuditLogEntryDto {
+  /**
+     * Null for the system, and for sign-in attempts by nobody we know.
+     * @nullable
+     */
+  actorName: string | null;
+  /**
+     * What was acted on, when it still has a name to show.
+     * @nullable
+     */
+  entityName: string | null;
+  /**
+     * The school concerned; null when there is none or it was deleted.
+     * @nullable
+     */
+  orgName: string | null;
+  /** Names for the ids found in the row (`before`, `after`), by id. */
+  names: PlatformAuditLogEntryDtoNames;
   /** @nullable */
   orgId: string | null;
   id: string;
@@ -18,7 +36,7 @@ export interface PlatformAuditLog {
      * @nullable
      */
   actorUserId: string | null;
-  actorType: PlatformAuditLogActorType;
+  actorType: PlatformAuditLogEntryDtoActorType;
   /** One of `AUDIT_ACTIONS`, e.g. `role.updated`. */
   action: string;
   /** @nullable */
@@ -26,9 +44,9 @@ export interface PlatformAuditLog {
   /** @nullable */
   entityId: string | null;
   /** @nullable */
-  before: PlatformAuditLogBefore;
+  before: PlatformAuditLogEntryDtoBefore;
   /** @nullable */
-  after: PlatformAuditLogAfter;
+  after: PlatformAuditLogEntryDtoAfter;
   /** @nullable */
   ip: string | null;
   /** @nullable */

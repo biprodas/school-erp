@@ -5,13 +5,27 @@
  * Tenant, portal and platform endpoints of the School ERP.
  * OpenAPI spec version: 1.0.0
  */
+import type { PlatformUserFindAllKind } from './platformUserFindAllKind';
 import type { PlatformUserFindAllPlatformRole } from './platformUserFindAllPlatformRole';
 
 export type PlatformUserFindAllParams = {
-  id?: string;
-  /** @maxLength 255 */
-  name?: string;
-  email?: string;
+  /**
+   * Part of the name, email or phone number.
+   * @maxLength 120
+   */
+  q?: string;
+  kind?: PlatformUserFindAllKind;
   /** E.g. `support`, to list one kind of platform staff. */
   platformRole?: PlatformUserFindAllPlatformRole;
+  /**
+   * 1-based page number.
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Items per page (max 100).
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
 };

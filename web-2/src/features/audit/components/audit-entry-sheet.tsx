@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { type ReactNode } from "react"
 
 import type { AuditLogEntryDto } from "~/api/generated/model"
+import { AuditChanges } from "~/components/audit/audit-changes"
 import { Button } from "~/components/ui/button"
 import {
   Sheet,
@@ -14,9 +15,8 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet"
 import { useSchoolFormat } from "~/features/settings/use-school-format"
-import { describeUserAgent } from "~/features/account/user-agent"
+import { describeUserAgent } from "~/lib/user-agent"
 
-import { changesOf } from "../changes"
 import { useAuditText } from "../use-audit-text"
 
 /** Records with a page of their own. */
@@ -125,7 +125,12 @@ function Entry({
           {device && <Item label={t("device")}>{device}</Item>}
           {entry.ip && <Item label={t("ip")}>{entry.ip}</Item>}
         </dl>
-        <Changes entry={entry} />
+        <AuditChanges
+          before={entry.before}
+          after={entry.after}
+          field={(key) => text.field(key, entry.names)}
+          value={(raw, key) => text.value(raw, key, entry.names)}
+        />
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
     </>
@@ -138,72 +143,5 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="break-words">{children}</dd>
     </div>
-  )
-}
-
-/**
- * The fields that changed with their old and new values. Something new,
- * deleted or just noted has one side only, so it's a plain list.
- */
-function Changes({ entry }: { entry: AuditLogEntryDto }) {
-  const t = useTranslations("audit")
-  const text = useAuditText()
-  const { before, after, names } = entry
-  const changes = changesOf(before, after)
-  if (!changes.length) return null
-  const both = before !== null && after !== null
-
-  return (
-    <section aria-labelledby="audit-changes" className="flex flex-col gap-2">
-      <h3 id="audit-changes" className="font-medium">
-        {both ? t("changes") : before ? t("asItWas") : t("details")}
-      </h3>
-      <dl className="flex flex-col divide-y rounded-lg border">
-        {changes.map((change) => {
-          const key = change.path.at(-1) ?? ""
-          const show = (raw: unknown) => text.value(raw, key, names)
-          return (
-            <div
-              key={change.path.join(".")}
-              className="flex flex-col gap-1 px-3 py-2.5"
-            >
-              <dt className="font-medium break-words">
-                {change.path.map((part) => text.field(part, names)).join(" › ")}
-              </dt>
-              {change.kind === "list" ? (
-                <>
-                  {change.added.length > 0 && (
-                    <Side label={t("added")}>{show(change.added)}</Side>
-                  )}
-                  {change.removed.length > 0 && (
-                    <Side label={t("removed")}>{show(change.removed)}</Side>
-                  )}
-                </>
-              ) : both && change.before !== undefined ? (
-                <>
-                  <Side label={t("before")}>{show(change.before)}</Side>
-                  <Side label={t("after")}>{show(change.after)}</Side>
-                </>
-              ) : (
-                <dd className="break-words whitespace-pre-line">
-                  {show(change.before ?? change.after)}
-                </dd>
-              )}
-            </div>
-          )
-        })}
-      </dl>
-    </section>
-  )
-}
-
-function Side({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <dd className="grid grid-cols-[5rem_1fr] gap-x-2">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-words whitespace-pre-line">
-        {children}
-      </span>
-    </dd>
   )
 }

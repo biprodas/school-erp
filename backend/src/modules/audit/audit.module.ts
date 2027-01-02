@@ -9,6 +9,7 @@ import { AuditLogRepository } from './repositories/audit-log.repository';
 import { AuditNameRepository } from './repositories/audit-name.repository';
 import { AuditLogService } from './services/audit-log.service';
 import { AuditService } from './services/audit.service';
+import { PlatformAuditLogService } from './services/platform-audit-log.service';
 import { PlatformAuditService } from './services/platform-audit.service';
 
 /**
@@ -31,6 +32,7 @@ import { PlatformAuditService } from './services/platform-audit.service';
     AuditNameRepository,
     AuditService,
     AuditLogService,
+    PlatformAuditLogService,
     PlatformAuditService,
   ],
   exports: [AuditService, PlatformAuditService],

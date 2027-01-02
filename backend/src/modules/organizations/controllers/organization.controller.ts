@@ -29,7 +29,19 @@ import {
 } from '../dto/platform-organization.dto';
 import { OrganizationService } from '../services/organization.service';
 import { ResponseMessage } from '~/common/decorators/response.decorators';
-import { ApiEmptyResponse } from '~/common/decorators/api-response.decorators';
+import {
+  ApiEmptyResponse,
+  ApiPaginatedResponse,
+} from '~/common/decorators/api-response.decorators';
+import {
+  CreatedOrganizationDto,
+  DirectoryEntryDto,
+  FilterOrganizationMemberDto,
+  OrganizationMemberDto,
+  OrganizationOverviewDto,
+  OwnerActivationDto,
+  TransferredOwnershipDto,
+} from '../dto/organization-directory.dto';
 
 @ApiTags('Platform / Organizations')
 @ApiBearerAuth('platform-jwt')
@@ -41,8 +53,9 @@ export class OrganizationController {
   /**
    * Staff with `organizations:read`: the school directory (filters,
    * paginated, with plan, district and active students). Others: the
-   * schools they belong to.
+   * schools they belong to, unpaginated.
    */
+  @ApiPaginatedResponse(DirectoryEntryDto)
   @Get()
   @ResponseMessage('List of organizations')
   findAll(
@@ -61,13 +74,35 @@ export class OrganizationController {
     return this.organizationService.findByIdForUser(ctx, id);
   }
 
+  /** The school with its owner, what it may use and how much it uses. */
+  @Get(':id/overview')
+  @RequirePlatformPermissions(PLATFORM_PERMISSIONS.ORGANIZATIONS_READ)
+  @ResponseMessage('Organization found')
+  overview(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<OrganizationOverviewDto> {
+    return this.organizationService.getOverview(id);
+  }
+
+  /** Active and invited members, to choose a new owner from. */
+  @ApiPaginatedResponse(OrganizationMemberDto)
+  @Get(':id/members')
+  @RequirePlatformPermissions(PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE)
+  @ResponseMessage('List of members')
+  findMembers(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() filter: FilterOrganizationMemberDto,
+  ) {
+    return this.organizationService.findMembers(id, filter);
+  }
+
   @Post()
   @RequirePlatformPermissions(PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE)
   @ResponseMessage('Organization created successfully')
   async create(
     @ReqContext() ctx: RequestContextDto,
     @Body() createOrganizationDto: CreateOrganizationDto,
-  ) {
+  ): Promise<CreatedOrganizationDto> {
     const { organization, ownerActivation } =
       await this.organizationService.createOrganization(
         ctx,
@@ -126,7 +161,7 @@ export class OrganizationController {
     @ReqContext() ctx: RequestContextDto,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: TransferOwnershipDto,
-  ) {
+  ): Promise<TransferredOwnershipDto> {
     const { membership, ownerActivation } =
       await this.organizationService.transferOwnership(ctx, id, dto);
 
@@ -142,7 +177,7 @@ export class OrganizationController {
   reissueOwnerActivation(
     @ReqContext() ctx: RequestContextDto,
     @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  ): Promise<OwnerActivationDto> {
     return this.organizationService.reissueOwnerActivation(ctx, id);
   }
 

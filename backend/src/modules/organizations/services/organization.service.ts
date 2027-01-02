@@ -23,6 +23,7 @@ import { Plan } from '~/modules/plans/entities/plan.entity';
 import {
   PLAN_LIMIT_KEYS,
   PlanCode,
+  type PlanLimitKey,
   type PlanLimits,
   TRIAL_DAYS,
 } from '~/modules/plans/plans.catalog';
@@ -31,6 +32,7 @@ import { OrgSettings } from '~/modules/settings/entities/org-settings.entity';
 import { Paginated } from '~/common/dto/paginated.dto';
 import { DEFAULT_PAGE_SIZE } from '~/common/dto/pagination-query.dto';
 import { Membership } from '~/modules/memberships/entities/membership.entity';
+import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
 import { MembershipRole } from '~/modules/memberships/enums/membership-role.enum';
 import { User } from '~/modules/users/entities/user.entity';
 import { UserService } from '~/modules/users/services/user.service';
@@ -55,6 +57,12 @@ import {
   FilterOrganizationDto,
   SetLimitsDto,
 } from '../dto/platform-organization.dto';
+import {
+  DirectoryEntryDto,
+  FilterOrganizationMemberDto,
+  OrganizationMemberDto,
+  OrganizationOverviewDto,
+} from '../dto/organization-directory.dto';
 import { RequestContextDto } from '~/common/dto/request-context.dto';
 import {
   PLATFORM_PERMISSIONS,
@@ -64,6 +72,7 @@ import {
 import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
 import { AUDIT_ACTIONS, type AuditAction } from '~/modules/audit/audit-actions';
 import { likeEscape } from '~/shared/database/like';
+import { personSearch } from '~/shared/database/person-search';
 
 /** What the platform audit log keeps of an organization. */
 function organizationSnapshot(org: Organization) {
@@ -91,23 +100,6 @@ export interface SignupOrganizationInput {
   slug: string;
   type: OrganizationType;
   ownerUserId: string;
-}
-
-/** A row of the school directory (`GET /organizations`, super-admin). */
-export interface DirectoryEntry {
-  id: string;
-  name: string;
-  slug: string;
-  status: OrganizationStatus;
-  type: OrganizationType;
-  plan: { code: string; name: string } | null;
-  addOnModules: string[];
-  limitOverrides: Partial<PlanLimits> | null;
-  trialEndsAt: Date | null;
-  onboardingCompletedAt: Date | null;
-  district: string | null;
-  activeStudentCount: number;
-  createdAt: Date;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -142,7 +134,9 @@ export class OrganizationService {
    * - Non-admin caller: caller automatically becomes OWNER. Any
    *   `dto.ownerUserId` is ignored.
    * - Admin caller with `dto.ownerUserId`: that user becomes OWNER.
-   * - Admin caller without `dto.ownerUserId`: the organization is created
+   * - Admin caller with `dto.owner`: the account with that email or phone
+   *   becomes OWNER; it is created when there is none.
+   * - Admin caller with neither: the organization is created
    *   with no membership; assign an owner later via `transferOwnership`.
    *
    * Everything (org row, system roles, settings row, owner membership +
@@ -156,7 +150,8 @@ export class OrganizationService {
     const { user } = ctx;
 
     let owner: User | undefined;
-    if (can(ctx, PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE)) {
+    const manages = can(ctx, PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE);
+    if (manages) {
       if (dto.ownerUserId) {
         // Validate up-front so we never fail half-way through.
         owner = await this.userService.findById(ctx, dto.ownerUserId);
@@ -167,13 +162,14 @@ export class OrganizationService {
 
     const {
       ownerUserId: _ownerUserId,
+      owner: newOwner,
       planCode = PlanCode.FREE,
       trialDays,
       ...fields
     } = dto;
     const plan = await this.findPlanOrFail(planCode);
 
-    const { organization, token } = await this.dataSource.transaction(
+    const { organization, token, signOut } = await this.dataSource.transaction(
       async (manager) => {
         const organization = await this.insertOrganization(manager, {
           ...fields,
@@ -186,6 +182,14 @@ export class OrganizationService {
             : {}),
         });
 
+        let signOut = false;
+        if (manages && !owner && newOwner) {
+          ({ user: owner, signOut } =
+            await this.ownerProvisioning.findOrCreateAccount(
+              manager,
+              newOwner,
+            ));
+        }
         let token: string | undefined;
         if (owner) {
           ({ token } = await this.ownerProvisioning.provisionOwner(manager, {
@@ -207,12 +211,13 @@ export class OrganizationService {
           },
           manager,
         );
-        return { organization, token };
+        return { organization, token, signOut };
       },
     );
 
     let ownerActivation: OwnerActivation | undefined;
     if (owner && token) {
+      if (signOut) await this.sessions.revokeAllForUser(owner.id);
       await this.ownerProvisioning.sendActivationEmail(
         owner,
         organization.slug,
@@ -446,12 +451,23 @@ export class OrganizationService {
     }
 
     const owner = await this.userService.findById(ctx, ownerMembership.userId);
-    const { token } = await this.dataSource.transaction((manager) =>
-      this.ownerProvisioning.provisionOwner(manager, {
+    const { token } = await this.dataSource.transaction(async (manager) => {
+      const provisioned = await this.ownerProvisioning.provisionOwner(manager, {
         orgId,
         userId: owner.id,
-      }),
-    );
+      });
+      await this.platformAudit.record(
+        {
+          action: AUDIT_ACTIONS.ORGANIZATION_ACTIVATION_RESENT,
+          orgId,
+          entityType: 'organization',
+          entityId: orgId,
+          after: { ownerUserId: owner.id },
+        },
+        manager,
+      );
+      return provisioned;
+    });
     await this.ownerProvisioning.sendActivationEmail(
       owner,
       organization.slug,
@@ -470,7 +486,7 @@ export class OrganizationService {
   async getAllOrganizations(
     ctx: RequestContextDto,
     filter: FilterOrganizationDto = {},
-  ): Promise<Organization[] | Paginated<DirectoryEntry>> {
+  ): Promise<Organization[] | Paginated<DirectoryEntryDto>> {
     if (!can(ctx, PLATFORM_PERMISSIONS.ORGANIZATIONS_READ)) {
       return this.getOrganizationsByUser(ctx, ctx.user?.id ?? '');
     }
@@ -480,21 +496,10 @@ export class OrganizationService {
   /** School directory with plan, district and active student count. */
   async findDirectory(
     filter: FilterOrganizationDto,
-  ): Promise<Paginated<DirectoryEntry>> {
+  ): Promise<Paginated<DirectoryEntryDto>> {
     const page = filter.page ?? 1;
     const limit = filter.limit ?? DEFAULT_PAGE_SIZE;
-    const qb = this.organizationRepository
-      .createQueryBuilder('o')
-      .leftJoinAndSelect('o.plan', 'plan')
-      .leftJoin(OrgSettings, 'settings', 'settings.orgId = o.id')
-      .addSelect(`settings.profile -> 'address' ->> 'district'`, 'district')
-      // Root connection: no RLS, so the subquery filters on org_id itself.
-      .addSelect(
-        `(SELECT count(*) FROM "students" s
-          WHERE s."org_id" = o."id" AND s."status" = 'active'
-            AND s."deleted_at" IS NULL)`,
-        'active_students',
-      );
+    const qb = this.directoryQuery();
     if (filter.q) {
       qb.andWhere('(o.name ILIKE :q OR o.slug ILIKE :q)', {
         q: `%${likeEscape(filter.q)}%`,
@@ -532,30 +537,95 @@ export class OrganizationService {
       .addOrderBy('o.id', 'ASC')
       .offset((page - 1) * limit)
       .limit(limit)
-      .getRawAndEntities<{
-        district: string | null;
-        active_students: string;
-      }>();
+      .getRawAndEntities<DirectoryRaw>();
 
-    const items = entities.map((org, i): DirectoryEntry => {
-      const row = raw[i];
-      return {
-        id: org.id,
-        name: org.name,
-        slug: org.slug,
-        status: org.status,
-        type: org.type,
-        plan: org.plan ? { code: org.plan.code, name: org.plan.name } : null,
-        addOnModules: org.addOnModules,
-        limitOverrides: org.limitOverrides,
-        trialEndsAt: org.trialEndsAt,
-        onboardingCompletedAt: org.onboardingCompletedAt,
-        district: row?.district ?? null,
-        activeStudentCount: Number(row?.active_students ?? 0),
-        createdAt: org.createdAt,
-      };
-    });
-    return new Paginated(items, total, { page, limit });
+    return new Paginated(
+      entities.map((org, i) => toDirectoryEntry(org, raw[i])),
+      total,
+      { page, limit },
+    );
+  }
+
+  /** Schools with their plan, district and active student count. */
+  private directoryQuery() {
+    return (
+      this.organizationRepository
+        .createQueryBuilder('o')
+        .leftJoinAndSelect('o.plan', 'plan')
+        .leftJoin(OrgSettings, 'settings', 'settings.orgId = o.id')
+        .addSelect(`settings.profile -> 'address' ->> 'district'`, 'district')
+        // Root connection: no RLS, so the subquery filters on org_id itself.
+        .addSelect(
+          `(SELECT count(*) FROM "students" s
+          WHERE s."org_id" = o."id" AND s."status" = 'active'
+            AND s."deleted_at" IS NULL)`,
+          'active_students',
+        )
+    );
+  }
+
+  /** One school for the console: its plan, limits, use and owner. */
+  async getOverview(id: string): Promise<OrganizationOverviewDto> {
+    const { entities, raw } = await this.directoryQuery()
+      .where('o.id = :id', { id })
+      .getRawAndEntities<DirectoryRaw>();
+    const org = entities[0];
+    if (!org) throw new NotFoundException('Organization not found');
+
+    const usage = (key: PlanLimitKey) => this.entitlements.usage(id, key);
+    const [plan, owner, students, storageMb, users, admins] = await Promise.all(
+      [
+        this.entitlements.summary(id),
+        this.membershipRepository.findOne({
+          where: { orgId: id, role: MembershipRole.OWNER },
+          relations: { user: true },
+          order: { createdAt: 'ASC' },
+        }),
+        usage('students'),
+        usage('storageMb'),
+        usage('users'),
+        usage('admins'),
+      ],
+    );
+    return {
+      ...toDirectoryEntry(org, raw[0]),
+      eiin: org.eiin,
+      owner: owner?.user ? toMember(owner) : null,
+      onTrial: plan.onTrial,
+      effectivePlanCode: plan.effectiveCode,
+      modules: plan.modules,
+      limits: plan.limits,
+      usage: { students, storageMb, users, admins },
+    };
+  }
+
+  /**
+   * People who can take over a school: its active and invited members,
+   * school admins first.
+   */
+  async findMembers(
+    id: string,
+    { q, page = 1, limit = DEFAULT_PAGE_SIZE }: FilterOrganizationMemberDto,
+  ): Promise<Paginated<OrganizationMemberDto>> {
+    const qb = this.membershipRepository
+      .createQueryBuilder('m')
+      .innerJoinAndSelect('m.user', 'u')
+      .where('m.orgId = :id', { id })
+      .andWhere('m.status IN (:...statuses)', {
+        statuses: [MembershipStatus.ACTIVE, MembershipStatus.PENDING],
+      });
+    if (q?.trim()) {
+      const { sql, params } = personSearch('u', q);
+      qb.andWhere(sql, params);
+    }
+    const [items, total] = await qb
+      .orderBy('m.isAdmin', 'DESC')
+      .addOrderBy('u.name', 'ASC')
+      .addOrderBy('m.id', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+    return new Paginated(items.map(toMember), total, { page, limit });
   }
 
   /** `PATCH /organizations/:id/plan` (super-admin). */
@@ -879,7 +949,10 @@ export class OrganizationService {
     }
 
     const before = organizationSnapshot(organization);
-    Object.assign(organization, dto);
+    // Only what was sent: an omitted DTO field is there as `undefined`.
+    if (dto.name !== undefined) organization.name = dto.name;
+    if (dto.type !== undefined) organization.type = dto.type;
+    if (dto.status !== undefined) organization.status = dto.status;
     const saved = await this.dataSource.transaction(async (manager) => {
       const result = await manager.save(organization);
       await this.platformAudit.record(
@@ -968,6 +1041,48 @@ export class OrganizationService {
     }
   }
 }
+
+/** Columns the directory query adds to each school. */
+interface DirectoryRaw {
+  district: string | null;
+  active_students: string;
+}
+
+function toDirectoryEntry(
+  org: Organization,
+  raw: DirectoryRaw | undefined,
+): DirectoryEntryDto {
+  return {
+    id: org.id,
+    name: org.name,
+    slug: org.slug,
+    status: org.status,
+    type: org.type,
+    plan: org.plan ? { code: org.plan.code, name: org.plan.name } : null,
+    addOnModules: org.addOnModules,
+    limitOverrides: org.limitOverrides,
+    trialEndsAt: org.trialEndsAt,
+    onboardingCompletedAt: org.onboardingCompletedAt,
+    district: raw?.district ?? null,
+    activeStudentCount: Number(raw?.active_students ?? 0),
+    createdAt: org.createdAt,
+  };
+}
+
+const toMember = ({
+  user,
+  status,
+  role,
+  isAdmin,
+}: Membership): OrganizationMemberDto => ({
+  userId: user.id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone,
+  status,
+  isOwner: role === MembershipRole.OWNER,
+  isAdmin,
+});
 
 /** `ERP.Acme-Scl.com.:443` → `erp.acme-scl.com`. */
 export function normalizeHostname(host: string): string {

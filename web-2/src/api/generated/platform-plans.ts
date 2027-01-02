@@ -6,19 +6,29 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
+
+import type {
+  PlanCatalogDto,
+  PlanDto,
+  UpdatePlanDto
+} from './model';
 
 import { orvalFetch } from '../../lib/api/orval-fetch';
 import type { ErrorType } from '../../lib/api/orval-fetch';
@@ -27,6 +37,26 @@ import type { ErrorType } from '../../lib/api/orval-fetch';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -52,9 +82,9 @@ export const getPlatformPlanFindAllUrl = () => {
   return `/api/platform/plans`
 }
 
-export const platformPlanFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const platformPlanFindAll = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<PlanCatalogDto> => {
 
-  return orvalFetch<void>(getPlatformPlanFindAllUrl(),
+  return orvalFetch<PlanCatalogDto>(getPlatformPlanFindAllUrl(),
   {
     ...options,
     method: 'GET'
@@ -138,3 +168,75 @@ export function usePlatformPlanFindAll<TData = Awaited<ReturnType<typeof platfor
 
 
 
+export const getPlatformPlanUpdateUrl = (code: string,) => {
+
+
+
+
+  return `/api/platform/plans/${code}`
+}
+
+/**
+ * @summary Changes a plan for every school on it, at once.
+ */
+export const platformPlanUpdate = async (code: string,
+    updatePlanDto: UpdatePlanDto, options?: Parameters<typeof orvalFetch>[1]): Promise<PlanDto> => {
+
+  return orvalFetch<PlanDto>(getPlatformPlanUpdateUrl(code),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updatePlanDto)
+  }
+);}
+
+
+
+
+
+export const getPlatformPlanUpdateMutationKey = () => ['platformPlanUpdate'] as const;
+
+export const getPlatformPlanUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlanUpdate>>, TError,PlatformPlanUpdateMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof platformPlanUpdate>>, TError,PlatformPlanUpdateMutationVariables, TContext> => {
+
+const mutationKey = getPlatformPlanUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof platformPlanUpdate>>, PlatformPlanUpdateMutationVariables> = (props) => {
+          const {code,data} = props ?? {};
+
+          return  platformPlanUpdate(code,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlatformPlanUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof platformPlanUpdate>>>
+    export type PlatformPlanUpdateMutationBody = UpdatePlanDto
+    export type PlatformPlanUpdateMutationError = ErrorType<unknown>
+    export type PlatformPlanUpdateMutationVariables = {code: string;data: UpdatePlanDto}
+
+    /** @summary Changes a plan for every school on it, at once. */
+export const usePlatformPlanUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof platformPlanUpdate>>, TError,PlatformPlanUpdateMutationVariables, TContext>, request?: SecondParameter<typeof orvalFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof platformPlanUpdate>>,
+        TError,
+        PlatformPlanUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPlatformPlanUpdateMutationOptions(options), queryClient);
+    }

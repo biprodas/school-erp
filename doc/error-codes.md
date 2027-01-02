@@ -54,6 +54,8 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ALREADY_IN_SCHOOL` | You are already signed in to this school |
 | `EMAIL_NOT_VERIFIED` | Please verify your email before logging in. |
 | `EMAIL_TAKEN` | Email already registered |
+| `IDENTIFIER_CONFLICT` | The email and the phone number belong to different accounts |
+| `IDENTIFIER_REQUIRED` | An email address or a phone number is required |
 | `IDENTITY_ALREADY_LINKED` | Another account of this provider is already linked |
 | `IDENTITY_IN_USE` | This account is already linked to another user |
 | `IDENTITY_NOT_LINKED` | No linked account |
@@ -63,6 +65,7 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `LINK_USED` | This ${label} link was already used |
 | `MEMBER_NOT_ACTIVE` | This membership is ${member.status} |
 | `MEMBERSHIP_PENDING` | Please activate your account using your invitation link. |
+| `OWNER_ACCOUNT_BLOCKED` | This account is ${existing.status} and can't own a school |
 | `PASSWORD_ALREADY_SET` | This person already has their own password |
 | `PASSWORD_REQUIRED` | Set a password before unlinking, so you can still sign in |
 | `SESSION_REVOKED` | Your session has ended. Please sign in again. |
@@ -136,7 +139,6 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `EMPLOYEE_NUMBER_EXHAUSTED` | Could not generate a free employee number; enter one |
 | `EMPLOYEE_NUMBER_TAKEN` | Employee number already in use |
 | `FILE_REQUIRED` | Attach the image as the multipart field "file" |
-| `IDENTIFIER_REQUIRED` | Add an email address or a phone number first |
 | `INVALID_NUMBERING_PATTERN` | The employee number pattern can only use dates and {SEQ} |
 | `ROLE_REQUIRED` | Choose a role, or give the designation a default role, before inviting |
 | `USER_ALREADY_LINKED` | User is already linked to another employee |
@@ -485,7 +487,6 @@ Every error response is `{ success: false, statusCode, message, code?, … }`. T
 | `ADMIN_ONLY` | Only a school admin can change a school admin |
 | `ALREADY_MEMBER` | User is already a member of this organization |
 | `CANNOT_CHANGE_OWN_ACCESS` | You cannot change your own status or platform role |
-| `IDENTIFIER_CONFLICT` | The email and the phone number belong to different accounts |
 | `LAST_SUPER_ADMIN` | The platform needs at least one active super admin |
 | `OWN_ACCESS` | You can't change your own access |
 | `OWNER_PROTECTED` | The school owner's access can't be changed here |

@@ -7,15 +7,20 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { normalizeEmail } from '~/common/identity/identifier';
-import { hashPassword } from '~/common/identity/password';
+import { hashPassword, temporaryPassword } from '~/common/identity/password';
 import { Not, Repository } from 'typeorm';
 import { RequestContextDto } from '~/common/dto/request-context.dto';
 import {
   PLATFORM_PERMISSIONS,
   platformCan,
 } from '~/common/auth/platform-permissions';
-import { CreateUserDto } from '../dto/create-user.dto';
-import { FilterUserDto } from '../dto/filter-user.dto';
+import { Paginated } from '~/common/dto/paginated.dto';
+import { DEFAULT_PAGE_SIZE } from '~/common/dto/pagination-query.dto';
+import { AUDIT_ACTIONS } from '~/modules/audit/audit-actions';
+import { PlatformAuditService } from '~/modules/audit/services/platform-audit.service';
+import { personSearch } from '~/shared/database/person-search';
+import { CreatedUserDto, CreateUserDto } from '../dto/create-user.dto';
+import { AccountKind, FilterUserDto } from '../dto/filter-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { User } from '../entities/user.entity';
 import { PlatformRole } from '../enums/platform-role.enum';
@@ -30,24 +35,40 @@ export class UserService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly sessions: SessionService,
+    private readonly platformAudit: PlatformAuditService,
   ) {}
 
+  /** One page of accounts by name. */
   async findAll(
-    ctx: RequestContextDto,
-    filterUserDto: FilterUserDto,
-  ): Promise<User[]> {
+    _ctx: RequestContextDto,
+    {
+      q,
+      kind,
+      platformRole,
+      page = 1,
+      limit = DEFAULT_PAGE_SIZE,
+    }: FilterUserDto,
+  ): Promise<Paginated<User>> {
     this.logger.log(`${this.findAll.name} Service Called`);
 
-    const { id, name, email, platformRole } = filterUserDto;
-    // Unset filters must be left out: TypeORM 1.x throws on undefined.
-    return this.userRepo.find({
-      where: {
-        ...(id ? { id } : {}),
-        ...(name ? { name } : {}),
-        ...(email ? { email: normalizeEmail(email) } : {}),
-        ...(platformRole ? { platformRole } : {}),
-      },
-    });
+    const qb = this.userRepo.createQueryBuilder('u');
+    if (kind === AccountKind.STAFF) {
+      qb.andWhere('u.platformRole <> :none', { none: PlatformRole.USER });
+    }
+    if (platformRole) {
+      qb.andWhere('u.platformRole = :platformRole', { platformRole });
+    }
+    if (q?.trim()) {
+      const { sql, params } = personSearch('u', q);
+      qb.andWhere(sql, params);
+    }
+    const [items, total] = await qb
+      .orderBy('u.name', 'ASC')
+      .addOrderBy('u.id', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+    return new Paginated(items, total, { page, limit });
   }
 
   async findById(_ctx: RequestContextDto, id: string): Promise<User> {
@@ -61,17 +82,21 @@ export class UserService {
   async createPlatformUser(
     ctx: RequestContextDto,
     dto: CreateUserDto,
-  ): Promise<User> {
+  ): Promise<CreatedUserDto> {
     this.logger.log(`${this.createPlatformUser.name} Service Called`);
 
     const existing = await this.userRepo.findOne({
       where: { email: normalizeEmail(dto.email) },
     });
     if (existing) {
-      throw new ConflictException('Email already registered');
+      throw new ConflictException({
+        message: 'Email already registered',
+        code: 'EMAIL_TAKEN',
+      });
     }
 
-    const hashedPassword = await hashPassword(dto.password);
+    const generated = dto.password ? null : temporaryPassword();
+    const hashedPassword = await hashPassword(dto.password ?? generated!);
     const user = this.userRepo.create({
       email: normalizeEmail(dto.email),
       password: hashedPassword,
@@ -81,8 +106,21 @@ export class UserService {
       status: dto.status ?? UserStatus.ACTIVE,
       platformRole: dto.platformRole ?? PlatformRole.USER,
     });
-    await this.userRepo.save(user);
-    return this.findById(ctx, user.id);
+    await this.userRepo.manager.transaction(async (manager) => {
+      await manager.save(user);
+      await this.platformAudit.record(
+        {
+          action: AUDIT_ACTIONS.PLATFORM_USER_CREATED,
+          entityType: 'user',
+          entityId: user.id,
+          after: { name: user.name, email: user.email, ...accessOf(user) },
+        },
+        manager,
+      );
+    });
+    const created = await this.findById(ctx, user.id);
+    // Assigned, not spread: the class carries the `@Exclude` rules.
+    return Object.assign(created, { temporaryPassword: generated });
   }
 
   async update(
@@ -118,7 +156,7 @@ export class UserService {
     }
 
     const user = await this.findById(ctx, targetId);
-    const before = { status: user.status, platformRole: user.platformRole };
+    const before = accessOf(user);
     const after = {
       status: dto.status ?? user.status,
       platformRole: dto.platformRole ?? user.platformRole,
@@ -127,7 +165,23 @@ export class UserService {
       await this.assertAnotherSuperAdmin(targetId);
     }
     Object.assign(user, dto);
-    const saved = await this.userRepo.save(user);
+    const saved = await this.userRepo.manager.transaction(async (manager) => {
+      const result = await manager.save(user);
+      // A school user renaming themselves isn't a platform action.
+      if (changesAccess) {
+        await this.platformAudit.record(
+          {
+            action: AUDIT_ACTIONS.PLATFORM_USER_UPDATED,
+            entityType: 'user',
+            entityId: targetId,
+            before,
+            after: accessOf(result),
+          },
+          manager,
+        );
+      }
+      return result;
+    });
     // A new role or a blocked account ends every sign-in: the role is in
     // the platform access token.
     const blocked =
@@ -154,7 +208,18 @@ export class UserService {
       await this.assertAnotherSuperAdmin(targetId);
     }
     await this.sessions.revokeAllForUser(targetId);
-    await this.userRepo.delete(targetId);
+    await this.userRepo.manager.transaction(async (manager) => {
+      await manager.delete(User, targetId);
+      await this.platformAudit.record(
+        {
+          action: AUDIT_ACTIONS.PLATFORM_USER_REMOVED,
+          entityType: 'user',
+          entityId: targetId,
+          before: { name: user.name, email: user.email, ...accessOf(user) },
+        },
+        manager,
+      );
+    });
   }
 
   /** The platform always keeps one active super admin to manage staff. */
@@ -174,6 +239,12 @@ export class UserService {
     }
   }
 }
+
+/** What the platform audit log keeps of an account's access. */
+const accessOf = ({ status, platformRole }: User) => ({
+  status,
+  platformRole,
+});
 
 const isActiveSuperAdmin = (user: {
   status: UserStatus;

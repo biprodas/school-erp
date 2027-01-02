@@ -33,15 +33,15 @@ export class AuditLogFilterBase extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   actorUserId?: string;
-}
 
-export class FilterAuditLogDto extends AuditLogFilterBase {
   /** Part of the name, email or phone of who acted. */
   @IsOptional()
   @IsString()
   @MaxLength(100)
   actor?: string;
+}
 
+export class FilterAuditLogDto extends AuditLogFilterBase {
   /** First and last day, in the school's time zone. */
   @IsOptional()
   @IsDateOnly()

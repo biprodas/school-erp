@@ -1,5 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { EntityManager } from 'typeorm';
+import { normalizeEmail, normalizePhone } from '~/common/identity/identifier';
+import { unusablePasswordHash } from '~/common/identity/password';
 import { AuthTokenType } from '~/common/tokens/auth-token-type.enum';
 import { generateToken, hashToken } from '~/common/tokens/secure-token.util';
 import { ACTIVATION_TTL_MS } from '~/common/tokens/token-ttl.constants';
@@ -8,6 +15,8 @@ import { AuthToken } from '../entities/auth-token.entity';
 import { Membership } from '~/modules/memberships/entities/membership.entity';
 import { MembershipRole } from '~/modules/memberships/enums/membership-role.enum';
 import { MembershipStatus } from '~/modules/memberships/enums/membership-status.enum';
+import { User } from '~/modules/users/entities/user.entity';
+import { UserStatus } from '~/modules/users/enums/user-status.enum';
 import { Role } from '~/modules/rbac/entities/role.entity';
 import { UserRole } from '~/modules/rbac/entities/user-role.entity';
 import { ADMIN_ROLE_NAME } from '~/modules/rbac/system-roles.seed';
@@ -15,6 +24,12 @@ import { ADMIN_ROLE_NAME } from '~/modules/rbac/system-roles.seed';
 export interface ProvisionOwnerInput {
   orgId: string;
   userId: string;
+}
+
+export interface OwnerAccountInput {
+  name: string;
+  email?: string;
+  phone?: string;
 }
 
 export interface OwnerRecipient {
@@ -39,6 +54,64 @@ export class OwnerProvisioningService {
   private readonly logger = new Logger(OwnerProvisioningService.name);
 
   constructor(private readonly mailService: MailService) {}
+
+  /**
+   * The account a new school's owner signs in with: the one that has the
+   * email or phone, else a new one without a password (the activation link
+   * lets its owner choose it). An account that was registered but never
+   * verified loses its password, and its sessions have to end (`signOut`):
+   * nobody has proved that whoever registered it is this person.
+   */
+  async findOrCreateAccount(
+    manager: EntityManager,
+    input: OwnerAccountInput,
+  ): Promise<{ user: User; signOut: boolean }> {
+    const email = input.email ? normalizeEmail(input.email) : null;
+    const phone = input.phone ? normalizePhone(input.phone) : null;
+    if (!email && !phone) {
+      throw new BadRequestException({
+        message: 'An email address or a phone number is required',
+        code: 'IDENTIFIER_REQUIRED',
+      });
+    }
+    const users = manager.getRepository(User);
+    const byEmail = email ? await users.findOne({ where: { email } }) : null;
+    const byPhone = phone ? await users.findOne({ where: { phone } }) : null;
+    if (byEmail && byPhone && byEmail.id !== byPhone.id) {
+      throw new ConflictException({
+        message: 'The email and the phone number belong to different accounts',
+        code: 'IDENTIFIER_CONFLICT',
+      });
+    }
+
+    const existing = byEmail ?? byPhone;
+    if (!existing) {
+      const user = await users.save(
+        users.create({
+          name: input.name.trim(),
+          email,
+          phone,
+          password: await unusablePasswordHash(),
+          passwordSet: false,
+          status: UserStatus.ACTIVE,
+        }),
+      );
+      return { user, signOut: false };
+    }
+    if (existing.status === UserStatus.ACTIVE) {
+      return { user: existing, signOut: false };
+    }
+    if (existing.status !== UserStatus.PENDING) {
+      throw new ConflictException({
+        message: `This account is ${existing.status} and can't own a school`,
+        code: 'OWNER_ACCOUNT_BLOCKED',
+      });
+    }
+    existing.password = await unusablePasswordHash();
+    existing.passwordSet = false;
+    existing.mustChangePassword = false;
+    return { user: await users.save(existing), signOut: true };
+  }
 
   async provisionOwner(
     manager: EntityManager,

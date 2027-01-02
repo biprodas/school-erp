@@ -152,6 +152,10 @@ describe('OrganizationService', () => {
         .fn()
         .mockResolvedValue({ token: 'activation-token' }),
       sendActivationEmail: jest.fn(),
+      findOrCreateAccount: jest.fn().mockResolvedValue({
+        user: { id: 'made-owner', email: 'rina@test.com', name: 'Rina' },
+        signOut: false,
+      }),
     };
 
     // Repositories used inside dataSource.transaction(...)
@@ -460,6 +464,43 @@ describe('OrganizationService', () => {
       expect(manager.create).toHaveBeenCalledWith(Organization, {
         ...dto,
         planId: 'plan-free',
+      });
+    });
+
+    it('ADMIN with owner details finds or makes that account in the transaction', async () => {
+      const owner = { name: 'Rina', email: 'rina@test.com' };
+      await service.createOrganization(superAdminCtx(), { ...dto, owner });
+
+      expect(ownerProvisioning.findOrCreateAccount).toHaveBeenCalledWith(
+        manager,
+        owner,
+      );
+      expect(ownerProvisioning.provisionOwner).toHaveBeenCalledWith(manager, {
+        orgId: 'new-org-id',
+        userId: 'made-owner',
+      });
+      expect(ownerProvisioning.sendActivationEmail).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'made-owner' }),
+        'new-org',
+        'activation-token',
+      );
+      // Not an organization column.
+      expect(manager.create).toHaveBeenCalledWith(Organization, {
+        ...dto,
+        planId: 'plan-free',
+      });
+      expect(sessions.revokeAllForUser).not.toHaveBeenCalled();
+    });
+
+    it('Non-ADMIN owner details are ignored', async () => {
+      await service.createOrganization(userCtx('user-id'), {
+        ...dto,
+        owner: { name: 'Rina', email: 'rina@test.com' },
+      });
+      expect(ownerProvisioning.findOrCreateAccount).not.toHaveBeenCalled();
+      expect(ownerProvisioning.provisionOwner).toHaveBeenCalledWith(manager, {
+        orgId: 'new-org-id',
+        userId: 'user-id',
       });
     });
 

@@ -10,6 +10,7 @@ import { ariaFor, FormField } from "~/components/forms/form-field"
 import { PasswordInput } from "~/components/forms/password-input"
 import { SubmitButton } from "~/components/forms/submit-button"
 import { useActionForm } from "~/components/forms/use-action-form"
+import { SlugStatus } from "~/components/slug-status"
 import { Button, buttonVariants } from "~/components/ui/button"
 import { FieldDescription, FieldSeparator } from "~/components/ui/field"
 import { Input } from "~/components/ui/input"
@@ -29,7 +30,6 @@ import { cn } from "~/lib/utils"
 
 import { startSignup } from "../actions"
 import { signupSchema, type SignupValues } from "../schemas"
-import { SlugStatus } from "./slug-status"
 
 /** What "Sign up with Google" verified (decoded from the ticket). */
 export interface GoogleSignup {
