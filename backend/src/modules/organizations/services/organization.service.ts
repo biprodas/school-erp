@@ -134,7 +134,9 @@ export class OrganizationService {
    * - Non-admin caller: caller automatically becomes OWNER. Any
    *   `dto.ownerUserId` is ignored.
    * - Admin caller with `dto.ownerUserId`: that user becomes OWNER.
-   * - Admin caller without `dto.ownerUserId`: the organization is created
+   * - Admin caller with `dto.owner`: the account with that email or phone
+   *   becomes OWNER; it is created when there is none.
+   * - Admin caller with neither: the organization is created
    *   with no membership; assign an owner later via `transferOwnership`.
    *
    * Everything (org row, system roles, settings row, owner membership +
@@ -148,7 +150,8 @@ export class OrganizationService {
     const { user } = ctx;
 
     let owner: User | undefined;
-    if (can(ctx, PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE)) {
+    const manages = can(ctx, PLATFORM_PERMISSIONS.ORGANIZATIONS_MANAGE);
+    if (manages) {
       if (dto.ownerUserId) {
         // Validate up-front so we never fail half-way through.
         owner = await this.userService.findById(ctx, dto.ownerUserId);
@@ -159,13 +162,14 @@ export class OrganizationService {
 
     const {
       ownerUserId: _ownerUserId,
+      owner: newOwner,
       planCode = PlanCode.FREE,
       trialDays,
       ...fields
     } = dto;
     const plan = await this.findPlanOrFail(planCode);
 
-    const { organization, token } = await this.dataSource.transaction(
+    const { organization, token, signOut } = await this.dataSource.transaction(
       async (manager) => {
         const organization = await this.insertOrganization(manager, {
           ...fields,
@@ -178,6 +182,14 @@ export class OrganizationService {
             : {}),
         });
 
+        let signOut = false;
+        if (manages && !owner && newOwner) {
+          ({ user: owner, signOut } =
+            await this.ownerProvisioning.findOrCreateAccount(
+              manager,
+              newOwner,
+            ));
+        }
         let token: string | undefined;
         if (owner) {
           ({ token } = await this.ownerProvisioning.provisionOwner(manager, {
@@ -199,12 +211,13 @@ export class OrganizationService {
           },
           manager,
         );
-        return { organization, token };
+        return { organization, token, signOut };
       },
     );
 
     let ownerActivation: OwnerActivation | undefined;
     if (owner && token) {
+      if (signOut) await this.sessions.revokeAllForUser(owner.id);
       await this.ownerProvisioning.sendActivationEmail(
         owner,
         organization.slug,
@@ -936,7 +949,10 @@ export class OrganizationService {
     }
 
     const before = organizationSnapshot(organization);
-    Object.assign(organization, dto);
+    // Only what was sent: an omitted DTO field is there as `undefined`.
+    if (dto.name !== undefined) organization.name = dto.name;
+    if (dto.type !== undefined) organization.type = dto.type;
+    if (dto.status !== undefined) organization.status = dto.status;
     const saved = await this.dataSource.transaction(async (manager) => {
       const result = await manager.save(organization);
       await this.platformAudit.record(

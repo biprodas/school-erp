@@ -149,6 +149,124 @@ describe('Platform administration (e2e)', () => {
     expect((error(taken).suggestions as string[]).length).toBeGreaterThan(0);
   });
 
+  it('makes the owner with the school: a new account, or the one that has the email', async () => {
+    const users = e.rootDs.getRepository(User);
+    const email = `orgs-owner-${runId}@e2e.test`;
+    const platformAdmin = await users.save(
+      users.create({
+        email: `orgs-padmin-${runId}@e2e.test`,
+        name: 'Platform admin',
+        password: 'not-used',
+        status: UserStatus.ACTIVE,
+        platformRole: PlatformRole.ADMIN,
+      }),
+    );
+    const staff = [platformAdmin.id];
+    try {
+      // An `admin` manages schools but can't make accounts on their own.
+      const token = await e.platformToken(platformAdmin.id, PlatformRole.ADMIN);
+      const create = (body: object) =>
+        e
+          .http()
+          .post('/api/organizations')
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+
+      const first = data<OrgBody & { activation: { token: string } }>(
+        await create({
+          name: `E2E Owned ${runId}`,
+          slug: `e2e-owned-${runId}`,
+          type: 'madrasa',
+          owner: {
+            name: 'Rina Akter',
+            email: ` ${email.toUpperCase()}`.trim(),
+          },
+        }).expect(201),
+      );
+      createdOrgIds.push(first.id);
+      expect(first).toMatchObject({ type: 'madrasa', status: 'active' });
+      expect(first.activation.token).toBeTruthy();
+      const owner = await users.findOneByOrFail({ email });
+      staff.push(owner.id);
+      expect(owner).toMatchObject({ name: 'Rina Akter', passwordSet: false });
+      const overview = await asAdmin()
+        .get(`/api/organizations/${first.id}/overview`)
+        .expect(200);
+      expect(data<{ owner: object }>(overview).owner).toMatchObject({
+        userId: owner.id,
+        status: 'pending',
+        isOwner: true,
+      });
+
+      // The same person again: one account, keeping its name.
+      const second = data<OrgBody>(
+        await create({
+          name: `E2E Owned Two ${runId}`,
+          slug: `e2e-owned2-${runId}`,
+          owner: { name: 'Someone Else', email },
+        }).expect(201),
+      );
+      createdOrgIds.push(second.id);
+      expect(await users.countBy({ email })).toBe(1);
+      expect((await users.findOneByOrFail({ email })).name).toBe('Rina Akter');
+
+      // Refused owners leave no school behind.
+      const slug = `e2e-owned3-${runId}`;
+      const none = await create({
+        name: 'No contact',
+        slug,
+        owner: { name: 'Nobody' },
+      }).expect(400);
+      expect(error(none)).toMatchObject({ code: 'IDENTIFIER_REQUIRED' });
+      await users.update(owner.id, { status: UserStatus.SUSPENDED });
+      const blocked = await create({
+        name: 'Blocked owner',
+        slug,
+        owner: { name: 'Rina', email },
+      }).expect(409);
+      expect(error(blocked)).toMatchObject({ code: 'OWNER_ACCOUNT_BLOCKED' });
+      expect(await e.rootDs.getRepository(Organization).countBy({ slug })).toBe(
+        0,
+      );
+    } finally {
+      await users.delete(staff);
+    }
+  });
+
+  it('edits a school, and suspending it closes its host until it is restored', async () => {
+    const org = await createSchool({
+      name: `E2E Edit ${runId}`,
+      slug: `e2e-edit-${runId}`,
+    });
+    const url = `/api/organizations/${org.id}`;
+    const edited = await asAdmin()
+      .patch(url, { name: `E2E Edited ${runId}`, type: 'college' })
+      .expect(200);
+    expect(data<OrgBody>(edited)).toMatchObject({
+      name: `E2E Edited ${runId}`,
+      type: 'college',
+      status: 'active',
+    });
+
+    const resolve = () =>
+      e.http().get(`/api/public/organizations/by-slug?slug=${org.slug}`);
+    await resolve().expect(200);
+    await asAdmin().patch(url, { status: 'suspended' }).expect(200);
+    await resolve().expect(404);
+    await asAdmin().patch(url, { status: 'active' }).expect(200);
+    await resolve().expect(200);
+
+    const log = await e.rootDs.getRepository(PlatformAuditLog).find({
+      where: { orgId: org.id, action: 'organization.updated' },
+      order: { createdAt: 'ASC' },
+    });
+    expect(log.map((row) => row.after?.status)).toEqual([
+      'active',
+      'suspended',
+      'active',
+    ]);
+  });
+
   it('lists the school directory with filters for a super-admin only', async () => {
     const org = await createSchool({
       name: `E2E Directory ${runId}`,

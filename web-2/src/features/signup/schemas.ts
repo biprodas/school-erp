@@ -1,7 +1,7 @@
 import { z } from "zod/mini"
 
 import type { FieldMessage } from "~/lib/forms/form-state"
-import { isReservedSlug, isValidSlug } from "~/lib/tenancy/slugs"
+import { slugSchema } from "~/lib/tenancy/slug-schema"
 
 // Rules from `StartSignupDto` (backend/src/modules/signup/dto/signup.dto.ts)
 // and `FindSchoolDto`. Messages are keys under `validation`.
@@ -20,15 +20,6 @@ const email = z.pipe(
       z.maxLength(254, message("emailInvalid"))
     ),
   z.email(message("emailInvalid"))
-)
-
-/** A school address (slug), checked the way the backend does. */
-export const slug = z.string(message("slugRequired")).check(
-  z.trim(),
-  z.toLowerCase(),
-  z.minLength(1, message("slugRequired")),
-  z.refine(isValidSlug, message("slugInvalid")),
-  z.refine((value) => !isReservedSlug(value), message("slugReserved"))
 )
 
 /**
@@ -60,7 +51,7 @@ export const signupSchema = z
       tooShort: "schoolNameTooShort",
       tooLong: "schoolNameTooLong",
     }),
-    slug,
+    slug: slugSchema,
     ownerName: name(2, 100, {
       required: "ownerNameRequired",
       tooShort: "ownerNameTooShort",
@@ -105,7 +96,7 @@ export const schoolAddressSchema = (rootDomain: string) =>
         z.string(message("slugRequired")),
         z.transform((value: string) => addressToSlug(value, rootDomain))
       ),
-      slug
+      slugSchema
     ),
   })
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { keepPreviousData } from "@tanstack/react-query"
+import { PlusIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { parseAsString, parseAsStringLiteral } from "nuqs"
@@ -14,9 +15,12 @@ import {
   SelectFilter,
 } from "~/components/data-table/data-table-filters"
 import { useListParams } from "~/components/data-table/use-list-params"
+import { Button } from "~/components/ui/button"
 
+import { usePlatformCan } from "../../access/platform-access"
 import { useConsoleFormat } from "../../use-console-format"
 import { PLAN_CODES } from "../schemas"
+import { CreateSchoolSheet } from "./school-sheets"
 import { SCHOOL_STATUSES, SchoolStatus } from "./school-status"
 
 const col = columnHelper<DirectoryEntryDto>()
@@ -30,7 +34,9 @@ export function SchoolsList() {
   const tPlans = useTranslations("admin.plans.names")
   const tTable = useTranslations("dataTable")
   const f = useConsoleFormat()
+  const canManage = usePlatformCan()("organizations:manage")
   const [now] = useState(() => Date.now())
+  const [creating, setCreating] = useState(false)
   const list = useListParams({
     q: parseAsString,
     status: parseAsStringLiteral(SCHOOL_STATUSES),
@@ -99,49 +105,62 @@ export function SchoolsList() {
   ]
 
   return (
-    <DataTable
-      caption={t("title")}
-      columns={columns}
-      data={query.data}
-      getRowId={(row) => row.id}
-      paging={list}
-      isPending={query.isPending}
-      isPlaceholderData={query.isPlaceholderData}
-      error={query.error}
-      onRetry={() => void query.refetch()}
-      filtered={list.filtered}
-      onClearFilters={list.clearFilters}
-      empty={{ title: t("emptyTitle"), description: t("emptyDescription") }}
-      toolbar={
-        <>
-          <SearchFilter
-            label={t("search")}
-            placeholder={t("searchPlaceholder")}
-            value={q}
-            onChange={(value) => list.setFilter("q", value, { replace: true })}
-          />
-          <SelectFilter
-            label={t("status")}
-            allLabel={tTable("all")}
-            value={status}
-            onChange={(value) => list.setFilter("status", value)}
-            options={SCHOOL_STATUSES.map((value) => ({
-              value,
-              label: t(`statuses.${value}`),
-            }))}
-          />
-          <SelectFilter
-            label={t("plan")}
-            allLabel={tTable("all")}
-            value={plan}
-            onChange={(value) => list.setFilter("plan", value)}
-            options={PLAN_CODES.map((value) => ({
-              value,
-              label: tPlans(value),
-            }))}
-          />
-        </>
-      }
-    />
+    <>
+      <DataTable
+        caption={t("title")}
+        columns={columns}
+        data={query.data}
+        getRowId={(row) => row.id}
+        paging={list}
+        isPending={query.isPending}
+        isPlaceholderData={query.isPlaceholderData}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        filtered={list.filtered}
+        onClearFilters={list.clearFilters}
+        empty={{ title: t("emptyTitle"), description: t("emptyDescription") }}
+        toolbar={
+          <>
+            <SearchFilter
+              label={t("search")}
+              placeholder={t("searchPlaceholder")}
+              value={q}
+              onChange={(value) =>
+                list.setFilter("q", value, { replace: true })
+              }
+            />
+            <SelectFilter
+              label={t("status")}
+              allLabel={tTable("all")}
+              value={status}
+              onChange={(value) => list.setFilter("status", value)}
+              options={SCHOOL_STATUSES.map((value) => ({
+                value,
+                label: t(`statuses.${value}`),
+              }))}
+            />
+            <SelectFilter
+              label={t("plan")}
+              allLabel={tTable("all")}
+              value={plan}
+              onChange={(value) => list.setFilter("plan", value)}
+              options={PLAN_CODES.map((value) => ({
+                value,
+                label: tPlans(value),
+              }))}
+            />
+            {canManage && (
+              <Button className="sm:ml-auto" onClick={() => setCreating(true)}>
+                <PlusIcon data-icon="inline-start" />
+                {t("createSheet.title")}
+              </Button>
+            )}
+          </>
+        }
+      />
+      {canManage && (
+        <CreateSchoolSheet open={creating} onOpenChange={setCreating} />
+      )}
+    </>
   )
 }

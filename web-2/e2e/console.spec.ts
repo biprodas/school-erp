@@ -1,6 +1,7 @@
 import type { Browser, Page } from "@playwright/test"
 
-import { adminUrl, E2E, uniqueId } from "./support/env"
+import { adminUrl, E2E, onHost, uniqueId } from "./support/env"
+import { linkFromMail } from "./support/mail"
 import { bff, createSchool, settle } from "./support/school"
 import { expect, expectAccessible, test } from "./support/test"
 
@@ -179,6 +180,73 @@ test("a super admin runs a school's trial, plan and limits; support sees it read
   await expect(
     page.getByText("Sadia Support is no longer on the team")
   ).toBeVisible()
+})
+
+test("a super admin creates a school for a customer, edits it, and suspends it", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120_000)
+  const slug = uniqueId("made").toLowerCase()
+  const email = `owner-${slug}@example.test`
+  await signInAsSuperAdmin(page)
+  await page.goto(adminUrl(`/schools?q=${slug}`))
+  await settle(page)
+  await page.getByRole("button", { name: "New school" }).click()
+  const create = page.getByRole("dialog", { name: "New school" })
+  await create.getByLabel("School name").fill(`E2E ${slug}`)
+  await create.getByLabel("Web address").fill(slug)
+  await expect(create.getByText(/is free$/)).toBeVisible()
+  await create.getByLabel("Name", { exact: true }).fill("Rina Akter")
+  await create.getByLabel("Email").fill(email)
+  await expectAccessible(page)
+  await create.getByRole("button", { name: "Create school" }).click()
+
+  await page.waitForURL(/\/schools\/[0-9a-f-]{36}$/)
+  await expect(
+    page.getByRole("heading", { level: 1, name: `E2E ${slug}` })
+  ).toBeVisible()
+  await expect(page.getByText("Hasn't activated yet")).toBeVisible()
+  await expect(page.getByText(/^Trial until/)).toBeVisible()
+  await settle(page)
+  await noSidewaysScroll(page)
+  await expectAccessible(page)
+
+  // The owner opens the school from the email.
+  const token = await linkFromMail(email, /activate\?token=([A-Za-z0-9_-]+)/)
+  const owner = await otherPage(browser, page)
+  await owner.goto(onHost(slug, `/activate?token=${token}`))
+  await expect(owner.getByText(email).first()).toBeVisible()
+
+  await page.getByRole("button", { name: "Edit details" }).click()
+  const edit = page.getByRole("dialog", { name: "Edit details" })
+  await edit.getByLabel("School name").fill(`E2E ${slug} College`)
+  await edit.getByLabel("Kind").selectOption("college")
+  await expectAccessible(page)
+  await edit.getByRole("button", { name: "Save" }).click()
+  await expect(
+    page.getByRole("heading", { level: 1, name: `E2E ${slug} College` })
+  ).toBeVisible()
+
+  // Suspended, its pages are closed to everyone; restored, they open again.
+  const setStatus = async (name: RegExp, check?: () => Promise<void>) => {
+    await page.getByRole("button", { name: "Change status" }).click()
+    const sheet = page.getByRole("dialog", { name: "Change status" })
+    await sheet.getByRole("radio", { name }).click()
+    await check?.()
+    await sheet.getByRole("button", { name: "Change status" }).click()
+    await expect(sheet).toBeHidden()
+  }
+  const isOpen = async () =>
+    (await fetch(`${E2E.api}/public/organizations/by-slug?slug=${slug}`)).ok
+  await setStatus(/^Suspended/, () => expectAccessible(page))
+  await expect(page.getByText("Suspended", { exact: true })).toBeVisible()
+  await expectAccessible(page)
+  expect(await isOpen()).toBe(false)
+  await setStatus(/^On trial/)
+  await expect(page.getByText(/^Trial until/)).toBeVisible()
+  expect(await isOpen()).toBe(true)
+  await owner.context().close()
 })
 
 test("plans open for editing, and the job dashboard opens once", async ({

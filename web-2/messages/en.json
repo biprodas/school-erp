@@ -176,7 +176,7 @@
       "search": "Search schools",
       "searchPlaceholder": "Name or web address",
       "emptyTitle": "No schools yet",
-      "emptyDescription": "Schools appear here once they sign up.",
+      "emptyDescription": "Schools appear here once they sign up or you create one.",
       "statuses": {
         "pending": "Waiting",
         "trial": "On trial",
@@ -269,6 +269,49 @@
         },
         "save": "Transfer ownership",
         "saved": "{name} now owns the school"
+      },
+      "createSheet": {
+        "title": "New school",
+        "description": "For a customer who isn't signing up on their own.",
+        "name": "School name",
+        "start": "Starts",
+        "starts": {
+          "trial": "On a trial",
+          "active": "On its plan, from today"
+        },
+        "days": "Trial length in days (1 to 90)",
+        "trialHint": "During the trial the school has at least the Standard plan. After it, the plan chosen here.",
+        "owner": "Owner",
+        "ownerHint": "They get full access and an email with a link to open the school. Without an email address, make the link on the school's page and give it to them. If they already have an account, it is used.",
+        "ownerName": "Name",
+        "ownerEmail": "Email",
+        "ownerPhone": "Phone number",
+        "ownerConflict": "The owner's email and phone number belong to two different accounts. Use one of them.",
+        "ownerBlocked": "The owner's account is blocked. Choose someone else, or have the account reactivated first.",
+        "save": "Create school",
+        "saved": "{name} created",
+        "savedEmail": "{name} created. The link goes to {email}."
+      },
+      "editSheet": {
+        "title": "Edit details",
+        "description": "The school changes its web address itself, in its settings.",
+        "save": "Save",
+        "saved": "Details saved"
+      },
+      "statusSheet": {
+        "title": "Change status",
+        "description": "Takes effect at once.",
+        "hints": {
+          "trial": "Works as usual. Until the trial ends the school has at least the Standard plan.",
+          "active": "Works as usual, on its own plan.",
+          "past_due": "Works as usual. Marks that a payment is late.",
+          "suspended": "Closed: nobody there can sign in, families included. Nothing is deleted.",
+          "archived": "Closed like a suspended school, for one that has left. Nothing is deleted.",
+          "inactive": "Closed: nobody there can sign in. Nothing is deleted.",
+          "pending": "Closed until you open it."
+        },
+        "save": "Change status",
+        "saved": "Status changed: {status}"
       }
     },
     "users": {

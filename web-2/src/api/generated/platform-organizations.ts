@@ -27,6 +27,7 @@ import type {
 import type {
   ChangePlanDto,
   CreateOrganizationDto,
+  CreatedOrganizationDto,
   ExtendTrialDto,
   Organization,
   OrganizationFindAll200,
@@ -219,9 +220,9 @@ export const getOrganizationCreateUrl = () => {
   return `/api/organizations`
 }
 
-export const organizationCreate = async (createOrganizationDto: CreateOrganizationDto, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
+export const organizationCreate = async (createOrganizationDto: CreateOrganizationDto, options?: Parameters<typeof orvalFetch>[1]): Promise<CreatedOrganizationDto> => {
 
-  return orvalFetch<void>(getOrganizationCreateUrl(),
+  return orvalFetch<CreatedOrganizationDto>(getOrganizationCreateUrl(),
   {
     ...options,
     method: 'POST',

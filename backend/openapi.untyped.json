@@ -50,7 +50,6 @@
   "POST /api/onboarding/templates/curriculum/{code}/switch",
   "POST /api/onboarding/templates/fee-heads/apply",
   "POST /api/onboarding/templates/grading/{code}/apply",
-  "POST /api/organizations",
   "POST /api/platform/auth/change-password",
   "POST /api/platform/auth/forgot-password",
   "POST /api/platform/auth/handoff",

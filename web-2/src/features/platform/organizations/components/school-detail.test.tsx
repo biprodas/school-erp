@@ -7,6 +7,7 @@ import { fail, mockApi, ok, page } from "~/test/api"
 import { renderConsole, SUPER_ADMIN, SUPPORT } from "../../test"
 import { SchoolDetail } from "./school-detail"
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }))
 afterEach(() => vi.unstubAllGlobals())
 
 const SCHOOL = {
@@ -187,6 +188,57 @@ it("sends only the limits that differ from the plan", async () => {
     })
   )
   expect(writes()[0]!.body).not.toHaveProperty("students")
+})
+
+it("edits the name and kind", async () => {
+  const { writes } = backend()
+  renderConsole(<SchoolDetail id="s1" />)
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Edit details" })
+  )
+  const sheet = await screen.findByRole("dialog", { name: "Edit details" })
+  const name = within(sheet).getByLabelText("School name")
+  expect(name).toHaveValue("Padma High School")
+  await userEvent.clear(name)
+  await userEvent.type(name, " Padma College ")
+  await userEvent.selectOptions(within(sheet).getByLabelText("Kind"), "college")
+  await userEvent.click(within(sheet).getByRole("button", { name: "Save" }))
+  await waitFor(() =>
+    expect(writes()[0]).toMatchObject({
+      method: "PATCH",
+      path: "/api/organizations/s1",
+      body: { name: "Padma College", type: "college" },
+    })
+  )
+})
+
+it("suspends a school, and offers a trial only to one that had it", async () => {
+  const { writes } = backend({
+    ...SCHOOL,
+    status: "active",
+    trialEndsAt: null,
+    onTrial: false,
+  })
+  renderConsole(<SchoolDetail id="s1" />)
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Change status" })
+  )
+  const sheet = await screen.findByRole("dialog", { name: "Change status" })
+  expect(within(sheet).getByRole("radio", { name: /^Active/ })).toBeChecked()
+  expect(within(sheet).queryByRole("radio", { name: /^On trial/ })).toBeNull()
+  await userEvent.click(
+    within(sheet).getByRole("radio", { name: /^Suspended/ })
+  )
+  await userEvent.click(
+    within(sheet).getByRole("button", { name: "Change status" })
+  )
+  await waitFor(() =>
+    expect(writes()[0]).toMatchObject({
+      method: "PATCH",
+      path: "/api/organizations/s1",
+      body: { status: "suspended" },
+    })
+  )
 })
 
 it("hands the school to another member", async () => {

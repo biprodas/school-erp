@@ -34,6 +34,7 @@ import {
   ApiPaginatedResponse,
 } from '~/common/decorators/api-response.decorators';
 import {
+  CreatedOrganizationDto,
   DirectoryEntryDto,
   FilterOrganizationMemberDto,
   OrganizationMemberDto,
@@ -101,7 +102,7 @@ export class OrganizationController {
   async create(
     @ReqContext() ctx: RequestContextDto,
     @Body() createOrganizationDto: CreateOrganizationDto,
-  ) {
+  ): Promise<CreatedOrganizationDto> {
     const { organization, ownerActivation } =
       await this.organizationService.createOrganization(
         ctx,

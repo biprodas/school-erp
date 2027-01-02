@@ -16,6 +16,7 @@ import { flushSync } from "react-dom"
 import { ariaFor, FormField } from "~/components/forms/form-field"
 import { SubmitButton } from "~/components/forms/submit-button"
 import { Alert, AlertDescription } from "~/components/ui/alert"
+import { SlugStatus } from "~/components/slug-status"
 import { Button } from "~/components/ui/button"
 import { FieldDescription } from "~/components/ui/field"
 import {
@@ -29,7 +30,6 @@ import { IDLE } from "~/lib/forms/form-state"
 
 import { verifySignup } from "../actions"
 import type { SignupPreview } from "../api"
-import { SlugStatus } from "./slug-status"
 
 const SLUG_MESSAGES = {
   taken: "slugTaken",

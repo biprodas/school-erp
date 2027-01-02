@@ -20,6 +20,7 @@ import { isPlanModule, LIMIT_KEYS, type LimitKey } from "../../plans/modules"
 import { useConsoleFormat } from "../../use-console-format"
 import { OwnerCard } from "./owner-card"
 import { ChangePlanSheet, ExtendTrialSheet, LimitsSheet } from "./plan-sheets"
+import { EditSchoolSheet, SchoolStatusSheet } from "./school-sheets"
 import { SchoolStatus } from "./school-status"
 import { Section } from "./section"
 
@@ -58,19 +59,48 @@ function School({ school }: { school: OrganizationOverviewDto }) {
   const t = useTranslations("admin.schools")
   const f = useConsoleFormat()
   const can = usePlatformCan()
+  const manages = can("organizations:manage")
+  const [editing, setEditing] = useState(false)
+  const [changingStatus, setChangingStatus] = useState(false)
 
   return (
     <>
       <PageHeader title={school.name}>
-        {can("audit:read") && (
-          <Link
-            href={`/audit-log?school=${school.id}`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("history")}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {can("audit:read") && (
+            <Link
+              href={`/audit-log?school=${school.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("history")}
+            </Link>
+          )}
+          {manages && (
+            <>
+              <Button variant="outline" onClick={() => setChangingStatus(true)}>
+                {t("statusSheet.title")}
+              </Button>
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                {t("editSheet.title")}
+              </Button>
+            </>
+          )}
+        </div>
       </PageHeader>
+      {manages && (
+        <>
+          <EditSchoolSheet
+            open={editing}
+            onOpenChange={setEditing}
+            school={school}
+          />
+          <SchoolStatusSheet
+            open={changingStatus}
+            onOpenChange={setChangingStatus}
+            school={school}
+          />
+        </>
+      )}
       <dl className="mb-6 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
         <Item label={t("status")}>
           <SchoolStatus status={school.status} />

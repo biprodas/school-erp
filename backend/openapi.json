@@ -10158,7 +10158,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedOrganizationDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -30313,6 +30320,27 @@
           "usage"
         ]
       },
+      "NewOwnerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Used for a new account; an existing one keeps its name.",
+            "maxLength": 160
+          },
+          "email": {
+            "type": "string",
+            "description": "Gets the activation link.",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "CreateOrganizationDto": {
         "type": "object",
         "properties": {
@@ -30328,6 +30356,14 @@
             "type": "string",
             "description": "Only honored when the caller is an admin. If provided, an OWNER\nmembership is created for this user atomically with the organization.",
             "format": "uuid"
+          },
+          "owner": {
+            "description": "Platform staff only, instead of `ownerUserId` (which wins): the account\nwith this email or phone becomes OWNER, and is made if there is none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewOwnerDto"
+              }
+            ]
           },
           "type": {
             "type": "string",
@@ -30360,6 +30396,171 @@
         "required": [
           "name",
           "slug"
+        ]
+      },
+      "OwnerActivationDto": {
+        "type": "object",
+        "properties": {
+          "orgSlug": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Only for the owner and staff who can manage schools."
+          }
+        },
+        "required": [
+          "orgSlug"
+        ]
+      },
+      "CreatedOrganizationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "trial",
+              "active",
+              "past_due",
+              "inactive",
+              "suspended",
+              "archived"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "school",
+              "college",
+              "madrasa",
+              "coaching",
+              "english_medium"
+            ],
+            "type": "string"
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Subscription plan; null means Free (see `EntitlementService`)."
+          },
+          "plan": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Plan"
+              }
+            ]
+          },
+          "addOnModules": {
+            "description": "Modules bought on top of the plan (PRD 3.3 add-ons).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitOverrides": {
+            "type": "object",
+            "nullable": true,
+            "description": "Per-school limits set by a super-admin; a key here replaces the plan's\nvalue (`null` = unlimited)."
+          },
+          "trialEndsAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "onboardingCompletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Set when the onboarding checklist is completed or skipped (M1)."
+          },
+          "curriculumTemplate": {
+            "type": "string",
+            "nullable": true,
+            "description": "The curriculum template the school set up from (`nctb`, …). One per\nschool; another is refused while the school has classes."
+          },
+          "listedInDirectory": {
+            "type": "boolean",
+            "description": "Listed in the public \"Find your school\" directory."
+          },
+          "eiin": {
+            "type": "string",
+            "nullable": true,
+            "description": "Bangladesh Educational Institution Identification Number."
+          },
+          "logoFileId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A `files` row of this school (purpose `org_logo`)."
+          },
+          "parentOrgId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Group or trust the school belongs to (Phase 3; unused until then)."
+          },
+          "parentOrg": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Organization"
+              }
+            ]
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "activation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OwnerActivationDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status",
+          "type",
+          "planId",
+          "addOnModules",
+          "limitOverrides",
+          "trialEndsAt",
+          "onboardingCompletedAt",
+          "curriculumTemplate",
+          "listedInDirectory",
+          "eiin",
+          "logoFileId",
+          "parentOrgId",
+          "memberships",
+          "createdAt",
+          "updatedAt",
+          "activation"
         ]
       },
       "UpdateOrganizationDto": {
@@ -30484,21 +30685,6 @@
         },
         "required": [
           "newOwnerUserId"
-        ]
-      },
-      "OwnerActivationDto": {
-        "type": "object",
-        "properties": {
-          "orgSlug": {
-            "type": "string"
-          },
-          "token": {
-            "type": "string",
-            "description": "Only for the owner and staff who can manage schools."
-          }
-        },
-        "required": [
-          "orgSlug"
         ]
       },
       "TransferredOwnershipDto": {

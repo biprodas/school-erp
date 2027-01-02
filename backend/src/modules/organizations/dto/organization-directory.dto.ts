@@ -7,6 +7,7 @@ import {
   PlanLimitOverridesDto,
   PlanLimitsDto,
 } from '~/modules/plans/dto/plan-limits.dto';
+import { Organization } from '../entities/organization.entity';
 import { OrganizationStatus } from '../enums/organization-status.enum';
 import { OrganizationType } from '../enums/organization-type.enum';
 
@@ -89,6 +90,11 @@ export class OwnerActivationDto {
   orgSlug: string;
   /** Only for the owner and staff who can manage schools. */
   token?: string;
+}
+
+/** `POST /organizations`; `activation` is null for a school without an owner. */
+export class CreatedOrganizationDto extends Organization {
+  activation: OwnerActivationDto | null;
 }
 
 /** The new owner's membership, with their activation link's token. */

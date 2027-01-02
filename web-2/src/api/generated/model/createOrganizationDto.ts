@@ -7,6 +7,7 @@
  */
 import type { CreateOrganizationDtoPlanCode } from './createOrganizationDtoPlanCode';
 import type { CreateOrganizationDtoType } from './createOrganizationDtoType';
+import type { NewOwnerDto } from './newOwnerDto';
 
 export interface CreateOrganizationDto {
   /**
@@ -20,6 +21,11 @@ export interface CreateOrganizationDto {
      * membership is created for this user atomically with the organization.
      */
   ownerUserId?: string;
+  /**
+     * Platform staff only, instead of `ownerUserId` (which wins): the account
+     * with this email or phone becomes OWNER, and is made if there is none.
+     */
+  owner?: NewOwnerDto;
   /** Defaults to `school`. */
   type?: CreateOrganizationDtoType;
   /** Defaults to `free`. */
